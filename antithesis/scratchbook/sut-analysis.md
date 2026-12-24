@@ -291,3 +291,11 @@ deterministic schedules using clones with explicit worker indices.
 Check pool conservation, reuse before consumption, validation, ordering
 and output attribution on replay. Separate elapsed time from stable
 worker identity. No claims about racing threads.
+
+### Command-line settings, failure replay and rendered calls
+
+Pinned runner.py:856–1004, generators/base.py:189–204, pretty.py:314–317
+and __init__.py:142–144. Study CLI options over decorator settings,
+engine version, replay precedence, command errors and custom printer
+dispatch. Exercise only in-process argument lists with fixed program
+names, isolated database and synthetic local data.

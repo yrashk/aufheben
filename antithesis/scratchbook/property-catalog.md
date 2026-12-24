@@ -287,3 +287,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   updates, version identity and link policy after a default change.
 * [F455–457 workers](properties/workers.md) compare clone choice
   exhaustion, pool restoration and inherited worker labels.
+* [F458–460 command line](properties/command.md) cover decorator and
+  CLI ordering, settings lifetime and custom printer dispatch.

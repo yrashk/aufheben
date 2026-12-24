@@ -1482,3 +1482,45 @@ class Histories(unittest.TestCase):
         changed, = law.execute([[('',swapped,None)]],'-I')[0]
         self.assertEqual(changed['calls'],rows['reverse-notes']['calls'])
         self.assertNotEqual(changed['trailers'],rows['reverse-notes']['trailers'])
+
+    def test_command_histories(self):
+        for seed,tail in [(1569101,''),(1569261,'-fresh')]:
+            batch = law.run(law.command,seed)
+            self.assertEqual(batch,report('public-command'+tail))
+            self.assertEqual(len(batch['subsets']),22)
+            for name,r in batch['subsets'].items():
+                if name not in ('seed','last','hide','override','bad-seed'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                a,b = (r['first'][path] for path in ('original','native'))
+                self.assertEqual(b['calls'],[])
+                self.assertEqual(b['failures'],[['AttributeError',['set_from_string'],[]]])
+                if name!='override':
+                    self.assertEqual(a['retry'],b['retry'])
+
+    def test_command_mutations(self):
+        steps = list(law.command(2,0,1))
+        inputs = {name:p for name,p,_ in steps}
+        results, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        a, = rows['default']['hints']
+        b, = rows['seed']['hints']
+        self.assertEqual((a,b),('AAEAAAAACgEAAAAH','AAEAAAAACgEAAAAF'))
+        self.assertEqual(rows['default'],rows['seed']['retry'])
+        self.assertEqual(rows['both']['calls'],rows['override']['calls'])
+        self.assertEqual(rows['both']['calls'],rows['last-blob']['calls'])
+        self.assertEqual(rows['duplicate']['calls'],rows['call']['calls']*2)
+        self.assertEqual(rows['outer']['calls'],[[['add',7],['show',9],9]])
+        self.assertEqual(rows['plain']['calls'],[[['add',7],9]])
+        self.assertEqual(rows['budget']['calls'],[])
+        self.assertEqual(rows['budget']['retry'],rows['call'])
+        for flag in ('-I','-S'):
+            names = ['both','second','neither']
+            replay = [(n,dict(inputs[n],decorators=[a],argv=['--failure-blob',b]),None) for n in names]
+            swapped = dict(inputs['second'],decorators=[b],argv=['--failure-blob',a])
+            replay.append(('swap',swapped,None))
+            out, = law.execute([replay],flag)
+            self.assertEqual(out[:-1],[rows[n] for n in names])
+            self.assertEqual([r[-1] for r in out[-1]['calls']],[7,9,9,9,9])
+            self.assertEqual(len(out[-1]['retry']['calls']),1)

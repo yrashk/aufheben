@@ -7010,3 +7010,10 @@ visible separately from those controls.
 track worker attribution, consuming filters and pool balances on two
 clone streams. Keep missing native Python pool and worker methods
 separate from omitted child reports on otherwise matching replays.
+
+### Command-line invocation
+
+[F458–F460](properties/README.md#command-line-replay-and-printer-dispatch-f458f460)
+check the one-case entry point, replay order, usage errors and custom
+printer arguments. Native Python still lacks the setting parser used
+by main. Treat engine version strings as implementation identity.

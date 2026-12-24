@@ -1917,3 +1917,15 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.TestCase.set_worker' in calls,step in ('marked','negative'))
                     self.assertEqual('hegel.TestCase.note' in calls,
                                      not pooled and (path=='original' or step!='marked'))
+
+    def test_command_reach(self):
+        law = self.data['laws']['command']
+        for path in ('original','native'):
+            for step in ('unmapped','call','plain','pass','outer','override'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.main',calls)
+                    self.assertIn('hegel.engine_version',calls)
+                    self.assertEqual('hegel.Generator.print_as_call' in calls,step=='unmapped')
+                    self.assertEqual('hegel.pretty_print' in calls,
+                                     step in ('call','pass','outer') or (step=='override' and path=='original'))

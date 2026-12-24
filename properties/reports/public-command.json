@@ -1,0 +1,1532 @@
+{
+  "law": "command",
+  "seed": 1569101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2,
+      "seed": 1190941,
+      "budget": 19
+    },
+    {
+      "k": 1024,
+      "seed": 511,
+      "budget": 14
+    },
+    {
+      "k": 38,
+      "seed": 1,
+      "budget": 2
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "5a9c8190dd043cd471e2b458b5e46f34de6f5b4d6a6fbe30fbe6466910783898",
+  "subsets": {
+    "default": {
+      "exact": 4,
+      "total": 4
+    },
+    "pass": {
+      "exact": 4,
+      "total": 4
+    },
+    "seed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([5, 2])"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([5, 2])"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAF"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ],
+              [
+                "item_1 = add([5, 2])",
+                "rerun with: --failure-blob AAEAAAAACgEAAAAF"
+              ]
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "set_from_string"
+              ],
+              []
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        }
+      }
+    },
+    "last": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": 9
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([7, 2])"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": 9
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([7, 2])"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "9"
+              ],
+              [
+                "item_1 = add([7, 2])",
+                "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+              ]
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "set_from_string"
+              ],
+              []
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        }
+      }
+    },
+    "hide": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": 9
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([7, 2])"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": 9
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = add([7, 2])"
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "9"
+              ],
+              [
+                "item_1 = add([7, 2])"
+              ]
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "set_from_string"
+              ],
+              []
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ],
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [
+              [
+                "generate",
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ],
+              [
+                null,
+                "failed",
+                {
+                  "item_1": 9
+                },
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "item_1 = add([7, 2])"
+              ]
+            ],
+            "hints": [
+              "AAEAAAAACgEAAAAH"
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])",
+                  "rerun with: --failure-blob AAEAAAAACgEAAAAH"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        }
+      }
+    },
+    "call": {
+      "exact": 4,
+      "total": 4
+    },
+    "outer": {
+      "exact": 4,
+      "total": 4
+    },
+    "plain": {
+      "exact": 4,
+      "total": 4
+    },
+    "fixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "unmapped": {
+      "exact": 4,
+      "total": 4
+    },
+    "unmapped-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "both": {
+      "exact": 4,
+      "total": 4
+    },
+    "first": {
+      "exact": 4,
+      "total": 4
+    },
+    "second": {
+      "exact": 4,
+      "total": 4
+    },
+    "neither": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate": {
+      "exact": 4,
+      "total": 4
+    },
+    "last-blob": {
+      "exact": 4,
+      "total": 4
+    },
+    "stack": {
+      "exact": 4,
+      "total": 4
+    },
+    "override": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              [
+                "show",
+                7
+              ],
+              [
+                "add",
+                7
+              ],
+              9
+            ],
+            [
+              [
+                "show",
+                5
+              ],
+              [
+                "add",
+                5
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "_MultipleExceptions",
+              "Property-based test failed with 2 distinct failures.",
+              [
+                [
+                  "ValueError",
+                  [
+                    "9"
+                  ],
+                  [
+                    "item_1 = add([7, 2])"
+                  ]
+                ],
+                [
+                  "ValueError",
+                  [
+                    "7"
+                  ],
+                  [
+                    "item_1 = add([5, 2])"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "output": "",
+          "stdout": ""
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "set_from_string"
+              ],
+              []
+            ]
+          ],
+          "output": "",
+          "stdout": ""
+        }
+      }
+    },
+    "bad-seed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "SystemExit",
+              [
+                "2"
+              ],
+              []
+            ]
+          ],
+          "output": "usage: python_history.py [-h] [--profile NAME] [--verbosity VALUE]\n                         [--seed VALUE] [--derandomize VALUE]\n                         [--database VALUE] [--suppress-health-check VALUE]\n                         [--phases VALUE] [--observability VALUE]\n                         [--observability-phases VALUE]\n                         [--report-multiple-failures VALUE]\n                         [--stop-on-first-failure VALUE]\n                         [--show-statistics VALUE] [--unbounded-choices VALUE]\n                         [--print-blob VALUE] [--backend VALUE]\n                         [--nondeterminism-strictness VALUE]\n                         [--failure-blob BLOB]\npython_history.py: error: --seed: `seed` expects an integer or \"none\", got \"wrong\"\n",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [],
+            "hints": [],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "set_from_string"
+              ],
+              []
+            ]
+          ],
+          "output": "",
+          "stdout": "",
+          "retry": {
+            "calls": [
+              [
+                [
+                  "show",
+                  7
+                ],
+                [
+                  "add",
+                  7
+                ],
+                9
+              ]
+            ],
+            "events": [],
+            "hints": [],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "9"
+                ],
+                [
+                  "item_1 = add([7, 2])"
+                ]
+              ]
+            ],
+            "output": "",
+            "stdout": ""
+          }
+        }
+      }
+    },
+    "budget": {
+      "exact": 4,
+      "total": 4
+    },
+    "abbreviation": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

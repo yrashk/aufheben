@@ -3689,6 +3689,27 @@
       "title": "Worker labels follow clone creation while draw names follow execution",
       "case": "Clone once, set worker two, clone again and relabel the parent three. Draw a digit on the parent, second clone and first clone. Reverse that schedule and change worker two to the largest valid index.",
       "body": "Values stay with their streams. The original groups the first clone, second clone and parent in that order. Invalid relabelling leaves the inherited worker intact. Native Python lacks set_worker. Without labels it reproduces the digits but omits both child sections. The [comparison](properties/reports/public-workers.json) ignores elapsed times and scores the remaining report text."
+    },
+    {
+      "id": "F458",
+      "category": "Replay",
+      "title": "Command-line failure recordings append to decorator recordings",
+      "case": "Map a digit by adding two. Save seven at seed zero and five at seed one. Supply seven through a decorator and five with --failure-blob. Fail only on the mapped value seven.",
+      "body": "Both paths retry the first digit four times before failing on the second. The next invocation without options retries only the decorator. Repeating the CLI option keeps its last value. Supplying one blob through both routes instead produces [two failures](properties/reports/public-command.json), including two copies of the draw report."
+    },
+    {
+      "id": "F459",
+      "category": "Settings",
+      "title": "A command-line seed override lasts for one invocation",
+      "case": "Give main a settings object with seed zero, override with --seed 1, then call the same wrapper without arguments. Try an invalid seed before failure replay.",
+      "body": "The original draws five and then seven. A malformed seed exits with status two before any replay. Native Python lacks set_from_string and raises AttributeError in both cases. The [retry after the error](properties/reports/public-command-fresh.json) still agrees. Both reject --test-cases and abbreviated options."
+    },
+    {
+      "id": "F460",
+      "category": "Reports",
+      "title": "Moving a printer outside a mapped call changes its argument",
+      "case": "Replay seven with a printer that renders a list containing its input and two. Map by adding two and display the call as add. Move the printer outside that call, then request plain repr.",
+      "body": "Both Python paths report add([7, 2]), then [9, 2], then 9. The [callback traces](properties/reports/public-command.json) show exactly which function ran first. Applying print_as_call to the unmapped source instead raises InvalidArgument before either callback."
     }
   ]
 }

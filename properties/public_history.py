@@ -1892,7 +1892,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
-    verifier = {workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
+    verifier = {command:verify_command, workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
         alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
@@ -3409,7 +3409,108 @@ def workers(k,seed,budget):
     yield replay('label-miss',dict(marked,blob=tape),[tail,right,left],miss=True,goal=[tail,right,left+1])
 
 
+def verify_command(history,results):
+    for (name,p,expected),actual in zip(history,results,strict=True):
+        if expected['output']:
+            # Independently check the usage contract and option-specific
+            # error. The exact differential also checks the whole synopsis.
+            text = actual['output']
+            if not (text.startswith('usage: python_history.py ') and '--failure-blob BLOB' in text
+                    and text.endswith('python_history.py: error: '+expected['output']+'\n')):
+                raise ValueError((name,text))
+            expected = dict(expected,output=text)
+        diff = difference(expected,actual)
+        if diff:
+            raise ValueError((name,p,diff))
+
+
+def command(k,seed,budget):
+    inner,x,other,y = [(0,7,1,5),(3,4,4,8),(5,3,6,1),(1,5,0,7)][seed%4]
+    a,b = canonical((x,)),canonical((y,))
+    base = dict(command=True,k=k,seed=inner,budget=budget,fail=[k+x,k+y],argv=[])
+    def draw(d,style):
+        row = [['add',d]]
+        if style=='call':
+            row.insert(0,['show',d])
+            shown = f'add([{d}, {k}])'
+        elif style=='outer':
+            row.append(['show',d+k])
+            shown = str([d+k,k])
+        else:
+            shown = str(d+k)
+        return row+[k+d],'item_1 = '+shown
+    def result(calls,failures,events=None,hints=None,output=''):
+        return dict(calls=calls,failures=failures,events=events or [],hints=hints or [],output=output,stdout='')
+    def generated(d,hit=True,print_blob=True):
+        row,text = draw(d,'call')
+        blob = canonical((d,))
+        events = [[phase,'failed' if hit else 'passed',dict(item_1=k+d),[alternative_node(d,9)],text]
+                  for phase in (['generate',None] if hit else ['generate'])]
+        notes = [text]+(['rerun with: --failure-blob '+blob] if print_blob else [])
+        return result([row]*(6 if hit else 1),[['ValueError',[str(k+d)],notes]] if hit else [],
+                      events,[blob] if hit and print_blob else [])
+    def replay(digits,fail,style='call',suggestion='stop passing --failure-blob'):
+        calls,errors = [],[]
+        for d in digits:
+            row,text = draw(d,style)
+            hit = k+d in fail
+            calls.extend([row]*(1 if hit else 4))
+            if hit:
+                errors.append(['ValueError',[str(k+d)],[text]])
+        if len(errors)>1:
+            message = f'Property-based test failed with {len(errors)} distinct failures.'
+            errors = [['_MultipleExceptions',message,errors]]
+        if not errors:
+            if len(digits)==1:
+                message = ('the supplied failure blob did not reproduce a failure. The failure may have '
+                           'been fixed, or, for a nondeterministic blob, it may not have recurred within '
+                           'the replay budget (a bug failing 10% of the time escapes it about 5% of the time). '
+                           f'Re-run to retry, or {suggestion} once the failure is fixed.')
+            else:
+                message = (f'none of the {len(digits)} supplied failure blobs reproduced a failure. '
+                           'The failures may have been fixed, or, for nondeterministic blobs, they may not '
+                           f'have recurred within the replay budget. Re-run to retry, or {suggestion} '
+                           'once the failures are fixed.')
+            errors = [['DidNotReproduce',[message],[]]]
+        return result(calls,errors)
+
+    yield 'default',base,generated(x)
+    yield 'pass',dict(base,fail=[]),generated(x,False)
+    for name,argv,d in [('seed',['--seed',str(other)],y),
+                        ('last',['--seed',str(other),f'--seed={inner}'],x),
+                        ('hide',['--print-blob','false'],x)]:
+        yield name,dict(base,argv=argv,retry=True),dict(generated(d,print_blob=name!='hide'),retry=generated(x))
+    cli = dict(base,argv=['--failure-blob',a])
+    for style in ('call','outer','plain'):
+        p = dict(cli,outer=style=='outer',plain=style=='plain')
+        yield style,p,replay([x],p['fail'],style)
+    yield 'fixed',dict(cli,fail=[]),replay([x],[])
+    invalid = result([[]],[['InvalidArgument',['print_as_call is only available on a mapped generator'],[]]])
+    yield 'unmapped',dict(base,raw=True),invalid
+    yield 'unmapped-replay',dict(cli,raw=True),invalid
+
+    pair = dict(base,decorators=[a],argv=['--failure-blob',b],retry=True)
+    for name,fail in [('both',base['fail']),('first',[k+x]),('second',[k+y]),('neither',[])]:
+        expected = replay([x,y],fail,suggestion='remove the decorator and stop passing --failure-blob')
+        yield name,dict(pair,fail=fail),dict(expected,retry=replay([x],fail,suggestion='remove the decorator'))
+    for name,decorators,argv,digits in [
+        ('duplicate',[a],cli['argv'],[x,x]),
+        ('last-blob',[a],cli['argv']+pair['argv'],[x,y]),
+        ('stack',[b,a],pair['argv'],[x,y,y]),
+        ('override',[a],['--seed',str(other),'--report-multiple-failures','false']+pair['argv'],[x,y]),
+    ]:
+        yield name,dict(base,decorators=decorators,argv=argv),replay(digits,base['fail'])
+    for name,flag,value,error in [
+        ('bad-seed','--seed','wrong','--seed: `seed` expects an integer or "none", got "wrong"'),
+        ('budget','--test-cases',str(budget),f'unrecognized arguments: --test-cases {budget}'),
+        ('abbreviation','--se',str(inner),f'unrecognized arguments: --se {inner}'),
+    ]:
+        expected = result([],[['SystemExit',['2'],[]]],output=error)
+        yield name,dict(pair,argv=pair['argv']+[flag,value]),dict(expected,retry=replay([x],base['fail']))
+
+
 seeds = {
+    1569101:(command,),
     1568101:(workers,),
     1567101:(sources,),
     1566101:(civil,),

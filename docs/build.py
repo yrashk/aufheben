@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'command': ('F458','F459','F460'),
     'workers': ('F455','F456','F457'),
     'sources': ('F452','F453','F454'),
     'civil': ('F449','F450','F451'),
@@ -1839,6 +1840,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('command','Which recordings does the command line replay?',
+         'Combine decorator and command-line failures, change the predicate and retry '
+         'the same entry point. Native Python matches replay and printer dispatch. '
+         'It lacks set_from_string for command-line settings.'),
         ('workers','Which worker owns a replayed draw?',
          'Reorder two clones and a parent. Distinguish a depleted pool from an exhausted '
          'clone stream and check the report after changing worker labels. Native Python '

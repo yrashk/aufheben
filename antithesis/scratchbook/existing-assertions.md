@@ -228,3 +228,11 @@ Pool.values_reusable and TestCase.set_worker on both paths. F356 covers
 filter rollback within a state machine. test_stateful.py:733–801 uses
 concurrent rules without same-recording replay under schedule changes.
 test_test_case.py:626 checks index validation.
+
+### Command-line settings, failure replay and rendered calls
+
+The matrix through workers lacks main, engine_version, pretty_print
+and the base print_as_call error path. F437–439 use the mapped override.
+test_main.py:42–197 checks option overrides and basic reproduction.
+No public history combines CLI and decorator recordings with changed
+predicates and printer dispatch.

@@ -11569,3 +11569,28 @@ exact comparisons. Native Python errors on 76 at new_pool or set_worker.
 The other 20 agree after excluding rendered text and notes. They remain
 failures. The batches share their smallest example. No simultaneous
 thread execution, timing distribution or worker ranking is measured.
+
+### Command-line replay and printer dispatch (F458–F460)
+
+```sh
+python public_history.py command --subset second
+python public_history.py command --subset duplicate
+python public_history.py command --seed 1569261 --subset bad-seed
+python public_history.py command --subset outer
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L3412-L3509) passes explicit argument lists
+to the same decorated entry point in an isolated directory. A generated
+settings budget is overridden by main's single-case semantics. Check
+the emitted blob, changed predicates, each exception and its notes,
+stdout, stderr and the next invocation without arguments. The original
+must report engine 0.53.8 and the native path aufheben-python-dev.
+Those identity checks are separate from the differential score.
+
+The [primary](reports/public-command.json) and
+[fresh](reports/public-command-fresh.json) batches each score 68/88.
+All 20 errors are at native set_from_string, including an invalid
+seed that should exit with status two. The smallest example overlaps.
+These are Python public histories and do not extend worker rankings.

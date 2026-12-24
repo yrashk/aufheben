@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'command' in p:
+        return command(p,db)
     if 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
@@ -1504,6 +1506,71 @@ def workers(tc,p,row):
         row.append(tc.draw(g.integers(0,9),name='tail'))
     if p.get('goal') is None or row==p['goal']:
         raise ValueError(row[-1])
+
+
+def command(p,db):
+    from unittest.mock import patch
+    import contextlib
+    import io
+    version = h.engine_version()
+    if version!=('aufheben-python-dev' if sys.flags.no_site else '0.53.8'):
+        raise ValueError(('unexpected engine version',version))
+    def body(tc):
+        row = []
+        calls.append(row)
+        def show(x,printer):
+            row.append(['show',x])
+            h.pretty_print([x,p['k']],printer)
+        def add(x):
+            row.append(['add',x])
+            return x+p['k']
+        gen = g.integers(0,9).print_with(show)
+        if p.get('raw'):
+            gen = gen.print_as_call('add')
+        else:
+            gen = gen.map(add).print_as_call('add')
+        if p.get('outer'):
+            gen = gen.print_with(show)
+        if p.get('plain'):
+            gen = gen.print_as_repr()
+        x = tc.draw(gen,name='item')
+        row.append(x)
+        if x in p['fail']:
+            raise ValueError(x)
+
+    def observe(o):
+        if isinstance(o,h.TestCaseObservation):
+            events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes,o.representation])
+    def failure(exc):
+        if isinstance(exc,BaseExceptionGroup):
+            return [type(exc).__name__,exc.message,[failure(child) for child in exc.exceptions]]
+        return [type(exc).__name__,list(map(str,exc.args)),getattr(exc,'__notes__',[])]
+
+    settings = h.Settings(seed=p['seed'],test_cases=p['budget'],database=None,phases=[h.Phase.generate],
+                          print_blob=True,report_multiple_failures=False,stop_on_first_failure=True)
+    fn = h.main(settings=settings)(body)
+    for blob in p.get('decorators',[]):
+        fn = h.reproduce_failure(blob)(fn)
+    def invoke(argv):
+        nonlocal calls,events
+        calls,events,hints,failures = [],[],[],[]
+        stream,stdout = io.StringIO(),io.StringIO()
+        try:
+            with h.observe(observe),contextlib.redirect_stderr(stream),contextlib.redirect_stdout(stdout):
+                fn(argv)
+        except (Exception,SystemExit) as exc:
+            failures.append(failure(exc))
+            for line in getattr(exc,'__notes__',[]):
+                if line.startswith('rerun with: --failure-blob '):
+                    hints.append(line.split()[-1])
+        return dict(calls=calls,events=events,hints=hints,failures=failures,output=stream.getvalue(),stdout=stdout.getvalue())
+
+    calls,events = [],[]
+    with contextlib.chdir(db),patch.dict(os.environ,COLUMNS='80'):
+        result = invoke(p['argv'])
+        if p.get('retry'):
+            result['retry'] = invoke([])
+    return result
 
 
 entries = trace_entries() if '--entries' in sys.argv else None
