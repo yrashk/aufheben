@@ -4102,6 +4102,13 @@
       "title": "Adjacent integer thresholds split the largest finite callback",
       "case": "Replay AAEAAAAC////////738= with no bounds. At width 32 the callback is M = 2¹²⁸ − 2¹⁰⁴.",
       "body": "An exact window at M reproduces the failure. Moving both thresholds by one makes it disappear even though both integers round to the same binary64 number. The same rule applies to the maximum binary64 value. Nine paths now match. Six still return errors on the valid controls. Compare [scalar and singleton controls](properties/test_float_shape.py) with the [earlier results](properties/reports/float-shape-before/float-shape.json)."
+    },
+    {
+      "id": "F517",
+      "category": "Reports",
+      "title": "A negative finite choice can become the largest positive binary32 value",
+      "case": "Replay AAEAAAAC////////7/8= with no generator bounds. Width 64 returns the most negative finite binary64 value. Width 32 returns M = 2¹²⁸ − 2¹⁰⁴.",
+      "body": "On finite overflow, Hegel maps the fraction bits into the permitted range. All ones select the high endpoint for either sign. Zero selects the low endpoint. A lower-only failure threshold at the projected integer reproduces once. Raising it by one yields four passing callbacks in the pinned oracle. See the [signed witnesses](properties/test_float_shape.py) and [replay law](properties/float_overflow.py)."
     }
   ]
 }

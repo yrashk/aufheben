@@ -33,6 +33,23 @@ def generator(p, depth):
     return gen
 
 
+def comparison(label, n, suffix, tail, name, field, p, target, fails, *, lower_only=False):
+    _, req, expected = valid(name,[field])
+    if suffix:
+        _, extra, _ = valid(name,[field],tail)
+        req['blob'] = extra['blob']
+    event = expected['trace'][0]
+    for _ in range(n):
+        event['draws'] = [event['draws']]
+    limit = wrapped(target,n)
+    verify(name,req['blob'],generator(p,n),limit,None if lower_only else limit,fails,event)
+    event['verdict'] = 'fail' if fails else 'pass'
+    spec = dict(program(p,n),fail_at=limit,fail_through=limit)
+    if lower_only:
+        del spec["fail_through"]
+    return label+'-'+name,ref.encode(dict(req,program=spec)),expected
+
+
 def probes(exponent, negative, depth, suffix, tail, width):
     sign = -1 if negative else 1
     edge = sign*2.**exponent
@@ -47,19 +64,8 @@ def probes(exponent, negative, depth, suffix, tail, width):
     maximum = float.fromhex('0x1.fffffep127') if width==32 else sys.float_info.max
 
     for label, n in [('scalar',0),('wrapped',depth)]:
-        def step(name, field, p, target, fails):
-            _, req, expected = valid(name,[field])
-            if suffix:
-                _, extra, _ = valid(name,[field],tail)
-                req['blob'] = extra['blob']
-            event = expected['trace'][0]
-            for _ in range(n):
-                event['draws'] = [event['draws']]
-            limit = wrapped(target,n)
-            verify(name,req['blob'],generator(p,n),limit,limit,fails,event)
-            event['verdict'] = 'fail' if fails else 'pass'
-            spec = dict(program(p,n),fail_at=limit,fail_through=limit)
-            return label+'-'+name,ref.encode(dict(req,program=spec)),expected
+        def step(*args):
+            return comparison(label,n,suffix,tail,*args)
 
         control = step('closed',(word(raw),32,word(first),lo,hi),bounds,first,True)
         yield control

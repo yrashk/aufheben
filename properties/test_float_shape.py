@@ -61,3 +61,47 @@ class FloatShape(unittest.TestCase):
         self.assertEqual(float(a),float(b))
         self.assertEqual([steps['scalar-'+k][1]['trace'][0]['verdict'] for k in ('equal','neighbour')],
                          ['fail','pass'])
+
+
+class SignedOverflow(unittest.TestCase):
+    def test_scores_and_reach(self):
+        import float_overflow
+        steps = {f'{sign}{width}-{delta}' for sign in ('negative','positive')
+                 for width in (32,64) for delta in ('below','equal','above')}
+        coverage = set()
+        for suffix,seed in [('',1591101),('-fresh',1591259)]:
+            rows, cases, digest = float_overflow.campaign(seed)
+            report = json.loads(Path(f'reports/float-overflow{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual(len(rows),12)
+            self.assertEqual(set(report['workers']),SUPPORTED | ERRORS)
+            for worker, groups in report['workers'].items():
+                category = 'exact' if worker in SUPPORTED else 'replay:error'
+                self.assertEqual({k:g['counts'] for k,g in groups.items()},
+                                 {k:{category:12} for k in steps})
+            for row, history in zip(rows,cases,strict=True):
+                coverage.add((row['full'],bool(row['depth'])))
+                self.assertEqual({k for k,_,_ in history},steps)
+                self.assertEqual(len({r['blob'] for _,r,_ in history}),2)
+                for name,req,expected in history:
+                    self.assertNotIn('fail_through',req['program'])
+                    self.assertEqual(req['blob'] != expected['result']['blob'],row['suffix'])
+                    event, = expected['trace']
+                    self.assertEqual(event['verdict'],'pass' if name.endswith('above') else 'fail')
+        self.assertEqual(len(coverage),4)
+
+    def test_signed_witnesses(self):
+        import float_overflow
+        for exponent, full, projected in [(1023,True,'47efffffe0000000'),(128,False,'c7efffffe0000000')]:
+            checks = {k:(r,e) for k,r,e in float_overflow.probes(exponent,full,True,0,False,False)}
+            if full:
+                self.assertEqual(checks['negative32-equal'][0]['blob'],'AAEAAAAC////////7/8=')
+            for sign in ('negative','positive'):
+                req, exp = checks[sign+'32-equal']
+                self.assertEqual(exp['trace'][0]['draws'],[['f64',projected]])
+                self.assertEqual(checks[sign+'64-equal'][0]['blob'],req['blob'])
+                for width in ('32','64'):
+                    thresholds = [int(checks[sign+width+'-'+s][0]['program']['fail_at'][1])
+                                  for s in ('below','equal','above')]
+                    self.assertEqual(thresholds,list(range(thresholds[0],thresholds[0]+3)))
+                    self.assertEqual(len(set(map(float,thresholds))),1)

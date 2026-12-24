@@ -5,6 +5,7 @@ from pathlib import Path
 
 from affine_history import measure
 import float_shape
+import float_overflow
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -45,7 +46,7 @@ def main():
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     args = parser.parse_args()
     histories = []
-    for law in (float_shrink, float_midpoint, float_verdict, float_winner, float_shape):
+    for law in (float_shrink, float_midpoint, float_verdict, float_winner, float_shape, float_overflow):
         slug = law.__name__.replace('_','-')
         for suffix in ('','-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
@@ -55,11 +56,11 @@ def main():
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
     for name, command in args.worker:
         groups = measure(command, histories)
-        if len(groups) != 30 or any(
+        if len(groups) != 42 or any(
                 g['counts'] != {'exact':143 if name in ('winner','successor') else 24}
                 for name, g in groups.items()):
             raise ValueError((name, groups))
-        print(name, '622 scalar replays and 336 scalar/singleton checks matched')
+        print(name, '622 scalar replays, 336 scalar/singleton and 288 overflow checks matched')
 
 
 if __name__ == '__main__':

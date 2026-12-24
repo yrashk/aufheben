@@ -428,3 +428,7 @@ initially accepted any failure after recording a completed draw.
 F515–516 isolate the scalar and tuple predicate paths. The standalone
 C++ worker accepts a bare float and a bounded tuple but validates the
 entire scalar predicate as if it were part of the generator.
+
+F517 follows finite overflow through draws.rs 169–193 and state.rs
+1326–1338. The absolute fraction determines the remapped endpoint.
+The replay blob retains the signed input even when both callbacks agree.

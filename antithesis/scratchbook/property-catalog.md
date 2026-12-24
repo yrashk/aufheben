@@ -343,3 +343,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F515–516 scalar and singleton replay](properties/float-shape.md)
   (high priority) separates invalid arguments, incompatible raw choices
   and a changed exact threshold.
+* [F517 signed overflow](properties/float-overflow.md) (high priority)
+  pairs opposite raw signs with exact lower-only predicate edits.

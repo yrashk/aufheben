@@ -11,6 +11,7 @@ import float_stream
 import float_shrink
 import float_product
 import float_shape
+import float_overflow
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -74,3 +75,10 @@ if __name__ == '__main__':
     check(float_shape, shape, 'wrapped-invalid', 'floats.lua',
           'assert(not small or (narrow(lo) == lo and narrow(hi) == hi), "inexact binary32 bound")',
           '', 'accepted-invalid')
+    overflow = dict(exponent=1023, full=True, negative=True, depth=0, suffix=False, tail=False)
+    check(float_overflow, overflow, 'negative32-equal', 'floats.lua',
+          'x = a + scaled', 'x = raw < 0 and a or b',
+          'replay:event', '.draws[0][1]')
+    check(float_overflow, overflow, 'negative64-above', 'protocol.lua',
+          'a = {"integer", string.format("%.0f", a)}', 'b = tonumber(b[2])',
+          'replay:event', '.verdict')

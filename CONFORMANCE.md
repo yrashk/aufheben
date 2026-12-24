@@ -7177,3 +7177,8 @@ or shrink credit. Exact tuple search and nonnumeric comparison remain open.
 [F515–516](antithesis/scratchbook/properties/float-shape.md) pair scalar
 and singleton replays. Validate raw choices against the effective bounds
 before projection, then compare projected callbacks to exact thresholds.
+
+[F517](antithesis/scratchbook/properties/float-overflow.md) extends the
+shape law to signed overflow. Check both raw signs, both public widths
+and the exact integer frontier with no upper threshold. Nine of 15
+paths matched. Six returned errors on every supplied tape.

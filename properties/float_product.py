@@ -32,7 +32,7 @@ def verify(name, blob, gen, low, high, fails, event):
     def prop(tc):
         value = tc.draw(gen)
         calls.append(oracle.portable(value))
-        if low <= value <= high:
+        if low <= value and (high is None or value <= high):
             raise AssertionError(value)
 
     with contextlib.redirect_stderr(io.StringIO()):

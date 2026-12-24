@@ -2996,6 +2996,32 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_overflow_law(data):
+    steps = [f'{sign}{width}-{step}' for sign in ('negative','positive')
+             for width in (32,64) for step in ('below','equal','above')]
+    matched, rows, code = history_results(data, 'float-overflow', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-overflow">
+    <summary>F517 · Can narrowing reverse the sign of a finite float?</summary>
+    <p>Replay opposite signs with identical fraction bits. At width 64 the signs
+    survive. At width 32 both choices overflow. An all-ones fraction sends
+    <a href="findings.html#F517">both signs to the positive maximum</a>.
+    An all-zero fraction sends both to the negative minimum.</p>
+    <p>Each column names the raw sign, width and position of the lower failure
+    threshold relative to the projected integer. One below and equal reproduce.
+    One above passes. The raw choice stays in the consumed tape.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each column counts
+    exact replays in 24 trials including repeated controls. Six paths returned
+    errors throughout. This extends <a href="#float-shape">scalar and singleton
+    replay</a> without adding ranking points.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-overflow.json">Seed 1591101</a> ·
+    <a href="{BLOB}/properties/reports/float-overflow-fresh.json">Seed 1591259</a> ·
+    <a href="{BLOB}/properties/test_float_shape.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_shape_law(data):
     steps = [f'{shape}-{step}' for shape in ('scalar','wrapped')
              for step in 'closed open invalid widen retarget equal neighbour'.split()]
@@ -5960,6 +5986,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_overflow_law(data)}
     {float_shape_law(data)}
     {float_product_law(data)}
     {float_verdict_law(data)}
@@ -6446,6 +6473,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F517':
+            extra += '<p><a href="properties.html#float-overflow">See the signed overflow law and subset scores</a></p>'
         if e['id'] in ('F515', 'F516'):
             extra += '<p><a href="properties.html#float-shape">See the shape law and subset scores</a></p>'
         if e['id'] in ('F513', 'F514'):

@@ -349,3 +349,7 @@ prefix legally prevents a comparison with an unordered field.
 F513–514 tested tuple order after projection. Open-bound probes tested
 stale scalar tapes. Neither compared both shapes across a width change,
 a nonrepresentable argument and an exact large integer threshold.
+
+F516 moved both bounds together for positive maxima. Float transfer
+tested zero fraction with a fixed suffix. Neither rules out saturation
+by sign under a one-sided predicate on a negative overflowing choice.

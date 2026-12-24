@@ -12367,3 +12367,28 @@ The nine paths above matched every step. Six paths still reject valid
 controls. The two C++ paths share a comparator and engine. The two Python
 paths share an engine. Tests distinguish a completed passing callback from
 an error. This evidence does not cover shrinking a maximum finite choice.
+
+### Signed float overflow replay
+
+[F517](../antithesis/scratchbook/properties/float-overflow.md) uses the
+same scalar and singleton comparison as F515–516. Replay opposite signs
+with zero or all-one fraction bits. An unbounded binary32 draw maps
+these overflowing finite words to the negative and positive endpoints
+respectively. A binary64 draw preserves the raw word. Move only the
+lower predicate by one around the exact projected integer.
+
+```sh
+python float_overflow.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --seed 1591101 --subset negative32-equal --out /tmp/signed-overflow.json
+python -m unittest test_float_shape test_float_product test_float_verdict
+python check_lua_floats.py
+```
+
+Omit `--subset` for all 12 steps. Combine negative or positive with
+32 or 64 and append -below, -equal or -above. Repeat with seed 1591259.
+[First](reports/float-overflow.json) and [fresh](reports/float-overflow-fresh.json)
+reports use the workers at 76f8a46b and hegeltest 0.6.1 with libhegel
+0.53.8. Each includes 12 histories with repeated controls. The nine
+paths in the preceding live check matched all 288 steps per path.
+Ada, C, COBOL, Fortran, Kotlin and Pascal returned replay errors.
+No matrix credit or generation results follow from these checks.
