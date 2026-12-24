@@ -1,0 +1,1365 @@
+{
+  "seed": 1507101,
+  "examples": [
+    {
+      "bits": 190,
+      "sign": -1,
+      "origin": 1569275433846670190958947355801916604025588861116008628225,
+      "width": 255,
+      "budget": 3,
+      "seed": 0,
+      "gap": 1,
+      "scale": -9,
+      "distance": 109
+    },
+    {
+      "bits": 190,
+      "sign": 1,
+      "origin": 1569275433846670190958947355801916604025588861116008628227,
+      "width": 65537,
+      "budget": 10,
+      "seed": 109094091,
+      "gap": 2,
+      "scale": -9,
+      "distance": 794
+    },
+    {
+      "bits": 191,
+      "sign": -1,
+      "origin": 3138550867693340381917894711603833208051177722232017256674,
+      "width": 4294967295,
+      "budget": 10,
+      "seed": 3628799,
+      "gap": 5,
+      "scale": 7,
+      "distance": 43564
+    },
+    {
+      "bits": 191,
+      "sign": 1,
+      "origin": 3138550867693340381917894711603833208051177722232017256550,
+      "width": 257,
+      "budget": 10,
+      "seed": 295973,
+      "gap": 3,
+      "scale": -9,
+      "distance": 87
+    },
+    {
+      "bits": 255,
+      "sign": -1,
+      "origin": 57896044618658097711785492504343953926634992332820282019728792003956564820251,
+      "width": 255,
+      "budget": 5,
+      "seed": 58366,
+      "gap": 1,
+      "scale": 3,
+      "distance": 194
+    },
+    {
+      "bits": 255,
+      "sign": 1,
+      "origin": 57896044618658097711785492504343953926634992332820282019728792003956564820672,
+      "width": 256,
+      "budget": 7,
+      "seed": 16,
+      "gap": 3,
+      "scale": 3,
+      "distance": 41
+    },
+    {
+      "bits": 511,
+      "sign": -1,
+      "origin": 6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042049,
+      "width": 256,
+      "budget": 8,
+      "seed": 2147483647,
+      "gap": 1,
+      "scale": -1,
+      "distance": 147
+    },
+    {
+      "bits": 511,
+      "sign": 1,
+      "origin": 6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042188,
+      "width": 65537,
+      "budget": 5,
+      "seed": 107,
+      "gap": 5,
+      "scale": -1,
+      "distance": 882
+    },
+    {
+      "bits": 1024,
+      "sign": -1,
+      "origin": 179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137645,
+      "width": 257,
+      "budget": 4,
+      "seed": 131072,
+      "gap": 5,
+      "scale": -1,
+      "distance": 144
+    },
+    {
+      "bits": 1024,
+      "sign": 1,
+      "origin": 179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224138106,
+      "width": 255,
+      "budget": 10,
+      "seed": 410980,
+      "gap": 2,
+      "scale": -1,
+      "distance": 111
+    },
+    {
+      "bits": 1086,
+      "sign": -1,
+      "origin": 829039629546744292771820940160685289674984037433926116789867962480354670870508940869469731641086461932286270932241661589052656588332210081247286886157264936638535369836815816148856454111613814133718088411024363800829982652107541293539751344738957542771957991474621520086357666263984138371835197475414041654508370907518954635337,
+      "width": 257,
+      "budget": 9,
+      "seed": 385,
+      "gap": 1,
+      "scale": 3,
+      "distance": 52
+    },
+    {
+      "bits": 1086,
+      "sign": 1,
+      "origin": 829039629546744292771820940160685289674984037433926116789867962480354670870508940869469731641086461932286270932241661589052656588332210081247286886157264936638535369836815816148856454111613814133718088411024363800829982652107541293539751344738957542771957991474621520086357666263984138371835197475414041654508370907518954635569,
+      "width": 256,
+      "budget": 7,
+      "seed": 1884,
+      "gap": 1,
+      "scale": -1,
+      "distance": 127
+    }
+  ],
+  "sha256": "b55ec8b9d87ca227494607eaad995c8dab9612046884d832b75cdaa31ea40746",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 2,
+          "worker": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "exact": 2,
+          "worker": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "exact": 2,
+          "worker": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 2,
+          "worker": 10
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "cpp": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "near_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "span": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1461501637330902918203684832716283019655932543232\""
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1461501637330902918203684832716283019655932543232\""
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1461501637330902918203684832716283019655932543232\""
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1461501637330902918203684832716283019655932543232\""
+          }
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1461501637330902918203684832716283019655932543232\""
+          }
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1569275433846670190958947355801916604025588861116008628480\""
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1569275433846670190958947355801916604025588861116008628480\""
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1569275433846670190958947355801916604025588861116008628480\""
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1569275433846670190958947355801916604025588861116008628480\""
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1569275433846670190958947355801916604025588861116008628480\""
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-2353913150770005286438421033702874906038383291674012942336\""
+          }
+        }
+      }
+    },
+    "lua": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "near_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "near_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "near_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "near_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "near_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "far_raw": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "far_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "far_mapped": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "far_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "far_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "span": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "3fa728413856a634e30fa40fe49f363493a34ff9"
+}

@@ -53,7 +53,7 @@ static void integer(wide x) {
         printf("%" PRId64, (int64_t)x);
         return;
     }
-    char buffer[60], *s = buffer + sizeof buffer;
+    char buffer[RAW_SPACE], *s = buffer + sizeof buffer;
     *--s = 0;
     uwide magnitude = x < 0 ? -(uwide)x : (uwide)x;
     do {
@@ -72,7 +72,9 @@ static bool rejected(const program *p) {
 
 static wide sample(ah_case *tc, wide lo, wide hi) {
     if (lo < INT64_MIN || hi > UINT64_MAX || (hi > INT64_MAX && lo < 0))
-#if AH_BITS > 128
+#if AH_BITS == 1088
+        return ah_int1088(tc,lo,hi);
+#elif AH_BITS > 128
         return ah_int192(tc,lo,hi);
 #else
         return ah_int128(tc,lo,hi);
@@ -284,20 +286,24 @@ static bool request(json *input, scalar_projection *map) {
         }
         if (op || json_object_object_get(obj, "fail_at")) {
             v = json_object_object_get(obj, "fail_at");
+            json *upper;
+            p.bounded = json_object_object_get_ex(obj, "fail_through", &upper);
+            fields -= 1 + p.bounded;
+            p.threshold = true;
+            p.ceiling = UINT64_MAX;
+            /* A changed predicate may lie one past the largest raw
+               choice. Compare it in the identity projection's image. */
+            if (!p.map && (!number(v, &p.floor) || (p.bounded && !number(upper, &p.ceiling)))) {
+                if (p.list || p.dependent || !prepare_projection(map, "1", "0")) return false;
+                p.map = map;
+            }
             if (p.map) {
                 p.lower = decimal(v);
                 if (!valid_decimal(p.lower, SIZE_MAX)) return false;
-            } else if (!number(v, &p.floor)) return false;
-            fields--;
-            p.threshold = true;
-            p.ceiling = UINT64_MAX;
-            if (json_object_object_get_ex(obj, "fail_through", &v)) {
-                p.bounded = true;
-                if (p.map) {
-                    p.upper = decimal(v);
+                if (p.bounded) {
+                    p.upper = decimal(upper);
                     if (!valid_decimal(p.upper, SIZE_MAX)) return false;
-                } else if (!number(v, &p.ceiling)) return false;
-                fields--;
+                }
             }
         }
         if (fields != 3) return false;

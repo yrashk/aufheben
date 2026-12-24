@@ -7,8 +7,16 @@ from masked_distance import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, compact=False, subset=None, *, boundary=False):
-    if boundary:
+def run(seed, compact=False, subset=None, *, boundary=False, giant=False, giant_edge=False):
+    if giant_edge:
+        from giant_boundary import campaign as edge
+        _, cases, _ = edge(seed)
+        law = 'giant-boundary'
+    elif giant:
+        from giant_translation import campaign as translated
+        _, cases, _ = translated(seed)
+        law = 'giant-translation'
+    elif boundary:
         from masked_boundary import campaign as limits
         _, cases, _ = limits(seed)
         law = 'masked-boundary'
@@ -38,5 +46,7 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--compact', action='store_true')
     mode.add_argument('--boundary', action='store_true')
+    mode.add_argument('--giant', action='store_true')
+    mode.add_argument('--giant-edge', action='store_true')
     parser.add_argument('--subset')
     print(json.dumps(run(**vars(parser.parse_args())), indent=2))

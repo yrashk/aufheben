@@ -31,7 +31,7 @@ in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
 inflation routines are needed from the system library.
 
 The list marker allowance adds 65 Boolean slots to the 64 ordinary
-choices. The result buffer now holds 2740 base64 characters and a
+choices. The default result buffer holds 2740 base64 characters and a
 terminator for the largest raw recording. Rebuild C callers because
 the size of `ah_result` has changed.
 
@@ -104,13 +104,33 @@ The recorder emits only the resulting choices in draw order.
 
 Tuple maps use [signed decimal arithmetic](projection.inc) in the C
 worker. Each coefficient can have up to 512 decimal digits plus a sign.
-The raw sampler still uses the compiler's 128 or 192 bit path. Scalar
+The default raw sampler uses the compiler’s 128 or 192 bit path. Scalar
 maps and public callbacks retain their existing limits.
 
 The scalar worker uses the [tuple decimal arithmetic](projection.inc)
 with scratch space sized from the coefficient strings. It computes
 residues a digit at a time and compares signed decimal window endpoints.
-Only the raw draw enters the tape. The sampler uses signed 192-bit
+Only the raw draw enters the tape. The default sampler uses signed 192-bit
 integers where supported and 128 bits otherwise. Larger scalar divisors
 use decimal long division in the same scratch space after projection.
 List and dependent filters have separate size limits.
+
+## Extended integer build
+
+On targets with `__BITINT_MAXWIDTH__ >= 1088`, define `AH_EXTENDED` for
+the entire program to enable `ah_i1088` and `ah_int1088` with the same
+inclusive bounds as `ah_int192`. Check `AH_HAS_INT1088` after including
+hegel.h. The Makefile enables this mode for the JSON worker and extended
+tests. The ordinary build retains its original API and result layout.
+**Recompile every translation unit with the same setting.** The extended
+`ah_result` stores up to 12,300 base64 characters plus the terminator.
+The extended engine uses larger stack frames for cases and compression.
+
+The extended width covers both signs of 2¹⁰²⁴ with headroom for a
+translated interval. [The sampler](big.inc) caps the distribution input
+at the largest finite binary64 value and retains the integer bound for
+sampling bytes. Shrinking still needs a rankable interval. One-sided
+intervals of span through 2⁶⁴−1 qualify at any supported origin.
+An integer predicate outside the raw range uses the worker's decimal
+identity projection, so replay can test a threshold beyond the maximum.
+Integers beyond the signed raw width still require another representation.

@@ -369,3 +369,22 @@ From properties run `python divisor_edge.py --worker c
 also passed under address and undefined-behavior sanitizers. Use
 `-U__BITINT_MAXWIDTH__` to exercise the 128-bit fallback. Raw input
 bounds and list divisors remain compiler-width limited.
+
+## Extended integer checks
+
+GCC 14.2 passed `make -B test build/worker build/verify` and the two
+corpora above with 348 generation runs and 174 replays. The edition 2
+mirror edit printed AAEAAAAACgEAAAAA and the truncated page count failed
+at one row. AAEAAAAACgEAAAAB reproduced that failure and passed after repair.
+`giant_tests.c` exercised both signs at 2¹⁰²⁴, a changed threshold and
+64-choice recordings at the signed limits and with dense payloads.
+Compile with `-DAH_EXTENDED -O1 -fsanitize=address,undefined` and the
+same libraries as tests.c. The sanitizer run passed, as did tests.c with
+`-U__BITINT_MAXWIDTH__`. This compiler produced inconsistent results at
+-O2 when a test formed both bounds inline from a sign and 1088-bit base.
+The regression materializes its bounds separately. Prefer integer shifts
+for the largest finite double's integer value. A direct cast of that
+floating constant produced wrong wide comparisons on this toolchain.
+From properties run `python giant_translation.py --worker c ../implementations/c/build/worker --out /tmp/giant.json`
+and repeat with giant_boundary.py. Signed 1088-bit generation is finite.
+The default build has smaller limits as documented in NATIVE.md.

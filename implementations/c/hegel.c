@@ -296,7 +296,12 @@ u64 ah_uint(ah_case *tc, u64 lo, u64 hi) {
 }
 
 #if AH_BITS > 128
-wide ah_int192(ah_case *tc, wide lo, wide hi) {
+#if AH_BITS == 1088
+ah_i1088 ah_int1088(ah_case *tc, ah_i1088 lo, ah_i1088 hi) {
+    return draw(tc, false, lo, hi, 0);
+}
+#endif
+ah_i192 ah_int192(ah_case *tc, ah_i192 lo, ah_i192 hi) {
     return draw(tc, false, lo, hi, 0);
 }
 #endif
@@ -319,7 +324,7 @@ static const char digits[] =
 #include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
-    unsigned char data[2055] = {0, tc->used};
+    unsigned char data[AH_TAPE_BYTES] = {0, tc->used};
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
@@ -420,9 +425,9 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
 
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
-    unsigned char raw[2055], plain[2054];
+    unsigned char raw[AH_TAPE_BYTES], plain[AH_TAPE_BYTES-1];
     size_t len = strlen(blob);
-    if (len < 4 || len % 4 || len > 2740) return false;
+    if (len < 4 || len % 4 || len > 4*(AH_TAPE_BYTES/3)) return false;
     unsigned n = 0, bits = 0, buf = 0;
     size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
     for (size_t i = 0; i < len - pad; i++) {

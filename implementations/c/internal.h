@@ -1,7 +1,11 @@
 #ifndef AUFHEBEN_C_INTERNAL_H
 #define AUFHEBEN_C_INTERNAL_H
 #include "hegel.h"
-#if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
+#ifdef AH_HAS_INT1088
+#define AH_BITS 1088
+typedef ah_i1088 wide;
+typedef unsigned _BitInt(1088) uwide;
+#elif defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
 #define AH_BITS 192
 typedef ah_i192 wide;
 typedef unsigned _BitInt(192) uwide;

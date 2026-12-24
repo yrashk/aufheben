@@ -45,7 +45,14 @@ static wide big_sample(ah_case *tc, wide lo, wide hi, double x) {
     wide center = lo > 0 ? lo : hi < 0 ? hi : 0;
     uwide below = (uwide)center - (uwide)lo, above = (uwide)hi - (uwide)center;
     uwide limit = below > above ? below : above;
-    double m = quantile(s,0,(double)limit,NULL);
+    /* state.rs clamps spans too large for binary64 before the CDF. */
+#if AH_BITS > 1024
+    const uwide max_double = (uwide)((1ULL << 53) - 1) << 971;
+    double top = limit > max_double ? 0x1.fffffffffffffp1023 : (double)limit;
+#else
+    double top = (double)limit;
+#endif
+    double m = quantile(s,0,top,NULL);
     unsigned bits = bit_count(limit);
     unsigned width = m < 1 ? 0 : (unsigned)log2(m)+1;
     if (width > bits) width = bits;
