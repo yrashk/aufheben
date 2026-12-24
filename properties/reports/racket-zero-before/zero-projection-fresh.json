@@ -1,0 +1,1424 @@
+{
+  "seed": 1582259,
+  "examples": [
+    {
+      "lower": 128,
+      "upper": 128,
+      "reverse": false,
+      "tail": true
+    },
+    {
+      "lower": 256,
+      "upper": 937,
+      "reverse": false,
+      "tail": false
+    },
+    {
+      "lower": 151,
+      "upper": 285,
+      "reverse": true,
+      "tail": true
+    },
+    {
+      "lower": 249,
+      "upper": 1023,
+      "reverse": true,
+      "tail": true
+    },
+    {
+      "lower": 400,
+      "upper": 378,
+      "reverse": true,
+      "tail": true
+    },
+    {
+      "lower": 383,
+      "upper": 206,
+      "reverse": true,
+      "tail": false
+    },
+    {
+      "lower": 255,
+      "upper": 737,
+      "reverse": false,
+      "tail": false
+    },
+    {
+      "lower": 230,
+      "upper": 339,
+      "reverse": true,
+      "tail": false
+    },
+    {
+      "lower": 332,
+      "upper": 305,
+      "reverse": true,
+      "tail": true
+    },
+    {
+      "lower": 511,
+      "upper": 512,
+      "reverse": true,
+      "tail": false
+    },
+    {
+      "lower": 511,
+      "upper": 511,
+      "reverse": true,
+      "tail": false
+    },
+    {
+      "lower": 655,
+      "upper": 405,
+      "reverse": true,
+      "tail": false
+    }
+  ],
+  "sha256": "3a24a6f690c7a2159e95cf875d42055b9291c04c8d4efffdc80e4c41aadc9475",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported scalar request"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported scalar request"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      }
+    },
+    "python": {
+      "both": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "both": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported generator"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported generator"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      }
+    },
+    "racket": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "both": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][1][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "crossed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ada": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Ada program"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Ada program"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Pascal program"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Pascal program"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "both": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "ceiling": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "returned": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "crossed": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "tight_floor": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "invalid or unsupported tuple replay"
+            }
+          }
+        }
+      },
+      "tight_ceiling": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "invalid or unsupported tuple replay"
+            }
+          }
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      }
+    }
+  },
+  "revision": "fab38ed8846ccea81fc376c7ada20c57db038b0a"
+}

@@ -1552,6 +1552,11 @@ class CatalogTest(unittest.TestCase):
             self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
+            for key in ('F499','F500'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#zero-projection"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
+            for slug in ('zero-projection','float-collision'):
+                self.assertIn(f'racket-zero-before/{slug}-fresh.json',guide)
             for key in ('F488','F489','F490'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-collision"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])

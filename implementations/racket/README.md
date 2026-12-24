@@ -50,6 +50,13 @@ Replace `(abs (- b a))` with `(- b a)` and rerun. A trip from 12 to −2 via 0 c
 
 Use `and` to add `(<= (min a b) stop (max a b))` to the predicate. That checks the location of the stop directly.
 
+For fractional positions, try a single position first. Use
+`(floats #:width 32 #:min -1 #:max 1)` as the generator and
+`(lambda (v) (and (flonum? v) (<= -1 v 1)))` as the predicate.
+The endpoints are inclusive and must fit the chosen width exactly.
+The default width is 64. Racket receives a flonum at either width.
+Use `eqv?` to distinguish negative zero from positive zero.
+
 ## Test a function
 
 Create `clock.rkt`. A countdown can move a clock back past midnight. Test that the resulting hour still fits on a 24-hour display.

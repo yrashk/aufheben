@@ -1,6 +1,6 @@
 #lang racket/base
-(require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent counted-sum run replay
+(require (only-in "floats.rkt" floats) "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
+(provide floats ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent counted-sum run replay
          check-property replay-property (struct-out exn:fail:property))
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))

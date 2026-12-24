@@ -7083,7 +7083,7 @@ The 11 overlapping subsets stay outside the ranked family totals.
 [Float collision F488–490](antithesis/scratchbook/properties/float-collision.md)
 now matches all 11 subsets on both Python paths. Both C++ paths, Java,
 Go and TypeScript still return +0 for negative integer and −0 ceilings.
-Racket preserves negative integers but loses −0. Ada, C, COBOL, Fortran,
+Racket now preserves negative integers and −0. Ada, C, COBOL, Fortran,
 Kotlin, Lua and Pascal error on valid controls.
 
 [Public float ceilings F491–493](antithesis/scratchbook/properties/ceilings.md)
@@ -7101,3 +7101,12 @@ available. The two paths share an engine. No ranking points were added.
 separate floor and ceiling sign loss. All eight workers accepting the
 valid tuples reject the two opposite-sign raw zeros after tightening
 a bound. Seven paths error on valid controls.
+
+
+Racket now passes all nine signed-zero and 11 float-collision subsets
+on both seeds, including changed-predicate callback replay on the saved
+tuple. [Earlier failures](properties/reports/racket-zero-before/) remain
+available. Both Python paths matched throughout the paired zero test.
+Both C++ paths, Go, Java and TypeScript still lose a negative zero on
+either side. The 33-family Racket floor and its negative control reran
+unchanged.

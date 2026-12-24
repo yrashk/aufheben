@@ -286,3 +286,25 @@ number of draws during an inspection remain outside this evidence.
 Racket CS 8.16. `sh test.sh` passed including worker tests, fixture comparisons and self-hosted properties. Both 64-case examples passed. Signed subtraction failed on (12 −2 0) and remainder on −1. Replaying AAEAAAAACgEAAAD/ failed then passed with modulo.
 
 Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.
+
+### Signed endpoints and public floats
+
+Racket CS 8.16. Ran the edition 2 trip and clock examples as temporary
+sibling modules with `racket`. Each passed 64 cases. Removing the first
+absolute value failed at (12 −2 0). Replacing modulo with remainder
+shrank to −1. Replaying AAEAAAAACgEAAAD/ returned fail and then pass
+with modulo restored. The bounded float variation ran for 64 cases.
+
+Run `sh implementations/racket/test.sh` from the root. On this run the
+15 corpus comparisons covered 763 runs, 26,554 calls and 220 failure
+replays. The self-hosted false property shrank to 10. Before correction,
+`racket callback-test.rkt` reported (−0.0 0.0 #t) on the saved overflow
+pair. The corrected version returns (−0.0 −0.0 #t). The inverse predicate
+fails on the same bytes. Tightening either signed bound rejects a raw
+zero before the predicate. Restoring the bounds permits one callback.
+
+From properties run `python check_racket_zeros.py` with pinned dependencies.
+The [recheck](../../properties/README.md#racket-signed-endpoint-recheck)
+preserves the earlier discrepancies. The public constructor exposes
+closed bounds. Float shrinking, independent NaN and infinity options
+and cross-platform payload behavior remain outside this result.

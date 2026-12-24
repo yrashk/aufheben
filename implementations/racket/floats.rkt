@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/list racket/math racket/format "random.rkt")
-(provide draw-float)
+(provide draw-float floats)
 
 ;; Preserve the raw binary64 choice independently of width conversion.
 (define (bits x [size 8])
@@ -13,6 +13,26 @@
 (define max64 (real-of #x7fefffffffffffff))
 (define max32 (real-of #x7f7fffff 4))
 (define (below x) (real-of (sub1 (bits x))))
+;; Only the public constructor opts into native callback values. JSON
+;; programs retain tagged binary64 words, including signaling NaNs.
+(define native-key (gensym 'flonum))
+(define (floats #:width [width 64] #:min [lo -inf.0] #:max [hi +inf.0])
+  (unless (memv width '(32 64))
+    (raise-argument-error 'floats "32 or 64" width))
+  (define (bound x)
+    (unless (and (real? x) (not (nan? x)))
+      (raise-argument-error 'floats "non-NaN real bound" x))
+    (define size (if (= width 32) 4 8))
+    (define y (real-of (bits x size) size))
+    (unless (= x y)
+      (error 'floats "bound ~s is not exactly representable at width ~a" x width))
+    y)
+  (define a (bound lo))
+  (define b (bound hi))
+  (when (or (> a b) (and (eqv? a 0.0) (eqv? b -0.0)))
+    (error 'floats "empty float interval"))
+  (hash 'kind "float" 'width width 'lo a 'hi b native-key #t))
+
 (define (draw-float p r weights choose)
   (define narrow? (= (hash-ref p 'width) 32))
   (define size (if narrow? 4 8))
@@ -165,6 +185,11 @@
            (if (rational? y) (bits y)
                (let* ([a (max low (- max32))] [b (min high max32)]
                       [fraction (/ (bitwise-and (bits raw) mask) (exact->inexact mask))]
-                      [v (+ a (* (- b a) fraction))])
-                 (bits (real-of (bits (min b (max a v)) 4) 4))))]))
-  (list "f64" (~r result #:base 16 #:min-width 16 #:pad-string "0")))
+                      [v (+ a (* (- b a) fraction))]
+                      ;; Cancellation can give +0.0 at a -0.0 endpoint.
+                      ;; On equality keep the endpoint's sign.
+                      [bounded (cond [(>= v b) b] [(<= v a) a] [else v])])
+                 (bits (real-of (bits bounded 4) 4))))]))
+  (if (hash-ref p native-key #f)
+      (real-of result)
+      (list "f64" (~r result #:base 16 #:min-width 16 #:pad-string "0"))))

@@ -25,7 +25,11 @@ class ZeroProjection(unittest.TestCase):
             self.assertEqual(set(report['workers']),paths | errors)
             for field in ('tail','reverse'):
                 self.assertEqual({row[field] for row in rows},{True,False})
-            for worker,groups in report['workers'].items():
+            before = json.loads(Path(f'reports/racket-zero-before/zero-projection{suffix}.json').read_text())
+            self.assertEqual(before['sha256'],digest)
+            expected = dict(before['workers'],racket={s:{'counts':{'exact':12}} for s in STEPS})
+            self.assertEqual(report['workers'],expected)
+            for worker,groups in before['workers'].items():
                 self.assertEqual(list(groups),STEPS)
                 for name,group in groups.items():
                     category = 'exact'

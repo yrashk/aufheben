@@ -3982,7 +3982,7 @@
       "category": "Reports",
       "title": "A negative zero floor and ceiling can behave differently",
       "case": "At width 32 replay AAMAAAACAAAAAAAA8EcC/////////8cBAQ== with a negative zero floor on the first float and a negative zero ceiling on the second.",
-      "body": "Pinned replay returns two negative zeros and True. Racket initially lost the sign only at the ceiling. Reversing the order moved the error with that field. Five other paths lost the sign at either endpoint. The [paired probes](properties/zero_projection.py) check both positions and unchanged choice bytes."
+      "body": "Pinned replay returns two negative zeros and True. Racket [initially lost the sign](properties/reports/racket-zero-before/zero-projection.json) only at the ceiling. The [repair](implementations/racket/floats.rkt) preserves both signs. Reversing the order moved the error with that field. Five other paths lost the sign at either endpoint. The [paired probes](properties/zero_projection.py) check both positions and unchanged choice bytes."
     },
     {
       "id": "F500",

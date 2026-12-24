@@ -28,8 +28,12 @@ class Collision(unittest.TestCase):
             before = json.loads(Path(f'reports/python-float-before/float-collision{suffix}.json').read_text())
             self.assertEqual(before['sha256'],digest)
             self.assertEqual(before['workers'].keys(),report['workers'].keys())
+            intermediate = json.loads(Path(f'reports/racket-zero-before/float-collision{suffix}.json').read_text())
+            self.assertEqual(intermediate['sha256'],digest)
+            self.assertEqual(report['workers'],dict(intermediate['workers'],
+                             racket={step:{'counts':{'exact':12}} for step in STEPS}))
             for worker, groups in before['workers'].items():
-                current = report['workers'][worker]
+                current = intermediate['workers'][worker]
                 if worker in ('python','python-frontend'):
                     self.assertEqual(current,{step:{'counts':{'exact':12}} for step in STEPS})
                 else:

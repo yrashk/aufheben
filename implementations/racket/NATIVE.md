@@ -73,3 +73,9 @@ can immediately lower both distances. After bisection stabilizes, the
 records the trial one step closer to zero without adopting it.
 
 Forced Boolean replay consumes one source slot when present. A missing forced tail can be reconstructed. Ordinary draws still require a compatible record. The worker checks inclusive bounds on nested integer and Boolean tuples during replay. See [maintenance](MAINTENANCE.md#forced-boolean-replay).
+
+The public `floats` generator and JSON worker share the native sampler
+and width conversion in [floats.rkt](floats.rkt). The public constructor
+returns flonums to callbacks. The worker retains its tagged binary64
+representation. Replay preserves the original choice even when the
+callback receives a zero after narrowing.

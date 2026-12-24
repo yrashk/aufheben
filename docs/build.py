@@ -1847,19 +1847,20 @@ def history_entries(data):
     <tbody>{''.join(rows)}</tbody></table></details>'''
 
 
-def earlier_float_results(slug):
+def earlier_float_results(slug, language='Python'):
+    archive = {'Python':'python-float-before','Racket':'racket-zero-before'}[language]
     links = []
     for suffix in ('','-fresh'):
         filename = f'{slug}{suffix}.json'
         directory = ROOT/'properties/reports'
-        before = json.loads((directory/'python-float-before'/filename).read_text())
+        before = json.loads((directory/archive/filename).read_text())
         current = json.loads((directory/filename).read_text())
         require(all(current[k]==before[k] for k in ('seed','examples','hegeltest','libhegel')),
                 f'Different float inputs for {filename}')
         if 'workers' in current:
             require(current['sha256']==before['sha256'],f'Different replay programs in {filename}')
-        links.append(f'<a href="{BLOB}/properties/reports/python-float-before/{filename}">{before["seed"]}</a>')
-    return '<p>Before the Python repair · '+' · '.join(links)+'</p>'
+        links.append(f'<a href="{BLOB}/properties/reports/{archive}/{filename}">{before["seed"]}</a>')
+    return f'<p>Before the {language} repair · '+' · '.join(links)+'</p>'
 
 
 def direct_floor_results(name='floors'):
@@ -3012,6 +3013,10 @@ def zero_projection_law(data):
     Seven workers returned errors on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('zero-projection','Racket')}
+    <p>Racket now retains the sign at both endpoints. Its
+    <a href="{BLOB}/implementations/racket/callback-test.rkt">public replay test</a>
+    checks a predicate and its inverse on the same tuple.</p>
     <p><a href="{BLOB}/properties/reports/zero-projection.json">Seed 1582101</a> ·
     <a href="{BLOB}/properties/reports/zero-projection-fresh.json">Seed 1582259</a> ·
     <a href="{BLOB}/properties/test_zero_projection.py">Changed predicate and mutations</a></p>
@@ -3049,9 +3054,9 @@ def float_collision_law(data):
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Both Python paths now match. Six other paths return positive zero for a
-    negative zero ceiling. Of those six, only Racket restores a negative integer
-    ceiling. Seven paths errored on valid replays.</p>
+    <p>Both Python paths and Racket now match. Five other paths return positive
+    zero for negative integer and negative zero ceilings. Seven paths errored on valid replays.</p>
+    {earlier_float_results('float-collision','Racket')}
     {earlier_float_results('float-collision')}
     <p><a href="{BLOB}/properties/reports/float-collision.json">Seed 1578293</a> ·
     <a href="{BLOB}/properties/reports/float-collision-fresh.json">Seed 1578467</a> ·

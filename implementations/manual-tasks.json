@@ -70,6 +70,13 @@
     "assertion": "exn:fail:property-blob"
   },
   {
+    "api": "racket",
+    "task": "Draw bounded native floats and replay signed zeros under a changed predicate",
+    "example": "(floats #:width 32 #:min -1 #:max 1)",
+    "test": "callback-test.rkt",
+    "assertion": "(replay-property zeros (lambda (xs) (not (both-negative? xs))) overflow)"
+  },
+  {
     "api": "rattle",
     "task": "Run an integer predicate and reduce the failing input",
     "example": "stream::check_integer",

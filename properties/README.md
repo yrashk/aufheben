@@ -12043,3 +12043,25 @@ for hegeltest 0.6.1 and libhegel 0.53.8. Two seeds, 12 rows each,
 nine overlapping subsets and 15 workers. The changed predicate runs
 on original Python. Direct replay of the projected zeros separates
 admission from arithmetic. No ranking change.
+
+### Racket signed endpoint recheck
+
+    python check_racket_zeros.py
+    python differential.py --seed 1582477 --cases 16 --vary-budget \
+      --family float32 --family float64 --family float-adjacent \
+      --family float-bounds --family float-extremes --family float-fraction \
+      --family float-normal-seam --family float-subnormal --family float-zero \
+      --out /tmp/racket-floats.json --worker racket ../implementations/racket/worker.rkt
+    python float_open_replay.py --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/open.json
+
+Racket CS 8.16 matched both seeds on all nine paired-zero and 11 collision
+subsets. [Earlier evidence](reports/racket-zero-before/) retains the sign
+loss. The revision field identifies the checkout before applying the
+Racket changes shipped with the rerun. Fourteen other paths retained their
+prior results. The [fresh run](reports/racket-float-varied.json) matched
+144 programs at budgets 1 through 64. All 72 open-bound replay pairs
+matched. The 330 trials at seed 1480729 and the four expected differences
+in eight control trials at seed 1480799 reproduced the [historical
+reports](reports/racket-floor-1480729.json) and [control](reports/racket-control-1480799.json)
+after JSON decoding. These overlapping checks do not
+change the ranked family totals.
