@@ -196,7 +196,10 @@ local function mutate(tc, parent, seen, emit)
         local c,d = table.unpack(group[math.max(i,j)])
         if a == b or c == d then goto continue end
         local x, y = tc.nodes[a].constraints, tc.nodes[c].constraints
-        if x.min_value ~= y.min_value or x.max_value ~= y.max_value or x.p ~= y.p then
+        if tc.nodes[a].type ~= tc.nodes[c].type or x.min_value ~= y.min_value
+            or x.max_value ~= y.max_value or x.p ~= y.p
+            or x.smallest_nonzero_magnitude ~= y.smallest_nonzero_magnitude
+            or x.allow_nan ~= y.allow_nan or x.allow_infinity ~= y.allow_infinity then
             goto continue
         end
         local prefix = {}

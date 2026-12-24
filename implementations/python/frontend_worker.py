@@ -17,16 +17,17 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
     raise RuntimeError("expected the local frontend")
 
 
-def replay_failure(p, encoded, observe_rejection=False):
-    def product(spec):
-        def part(item):
-            if item["kind"] == "tuple":
-                return product(item)
-            if item["kind"] in oracle.VALUE_KINDS:
-                return oracle.generator(item)
-            return oracle.ref.compile_generator(item)
-        return oracle.g.tuples(*(part(item) for item in spec["parts"]))
+def product(spec):
+    def part(item):
+        if item["kind"] == "tuple":
+            return product(item)
+        if item["kind"] in oracle.VALUE_KINDS:
+            return oracle.generator(item)
+        return oracle.ref.compile_generator(item)
+    return oracle.g.tuples(*(part(item) for item in spec["parts"]))
 
+
+def replay_failure(p, encoded, observe_rejection=False):
     multi = p["kind"] in ("streams", "counted", "counted-sum", "dependent")
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
@@ -104,9 +105,11 @@ def generate(p, seed, budget):
     if p["kind"] == "counted-sum" and p.get("shrink") is not False and not (
             p.get("shrink") is True and (p.get("fail_at") == 0 or (p.get("fail_at") == 1 and p["hi"] <= 10))):
         raise ValueError("counted-sum requires shrink=false or shrink=true with an empty or unit minimum")
-    if p["kind"] == "tuple" and any(part["kind"] in oracle.VALUE_KINDS for part in p["parts"]):
-        from mixed_campaign import generator
-        run = oracle.ref.record(p, seed, budget=budget, generator=generator(p))
+    def has_value(spec):
+        return spec["kind"] in oracle.VALUE_KINDS or (
+            spec["kind"] == "tuple" and any(map(has_value, spec["parts"])))
+    if p["kind"] == "tuple" and has_value(p):
+        run = oracle.ref.record(tuple_thresholds(p), seed, budget=budget, generator=product(p))
         for event in run["trace"]:
             event["draws"] = oracle.portable(event["draws"])
     else:

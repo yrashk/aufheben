@@ -13,6 +13,7 @@ import float_product
 import float_shape
 import float_overflow
 import float_thirds
+import float_copy
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -89,3 +90,7 @@ if __name__ == '__main__':
           'replay:event', '.draws[0][1]')
     check(float_thirds, thirds, 'one-alias', 'floats.lua',
           'if p.lo_open then', 'if false then', 'replay:event', '.choice_nodes[0].constraints.min_value')
+    copies = dict(exponent=0, depth=0, reverse=False, seed=0, budget=12)
+    check(float_copy, copies, 'split', 'hegel.lua',
+          'or x.smallest_nonzero_magnitude ~= y.smallest_nonzero_magnitude',
+          '', 'generate:.choice_nodes', '.choice_nodes[0].value')

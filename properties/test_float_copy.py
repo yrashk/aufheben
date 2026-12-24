@@ -16,6 +16,15 @@ def histories():
         rows,cases,digest = law.campaign(seed)
         if (rows,digest,seed) != (report['examples'],report['sha256'],report['seed']):
             raise ValueError('float copy input drift')
+        updated = json.loads(Path(f'reports/float-copy-repaired{suffix}.json').read_text())
+        for field in ('seed','examples','sha256','hegeltest','libhegel'):
+            if updated[field] != report[field]:
+                raise ValueError('different replay cohort',field)
+        expected = report['workers'].copy()
+        for name in DIVERGED:
+            expected[name] = {step:{'counts':{'exact':12}} for step in expected[name]}
+        if updated['workers'] != expected:
+            raise ValueError('unexpected copy results')
         yield report,cases
 
 

@@ -669,3 +669,9 @@ Run `sh test.sh` here. 739 corpus runs and 198 replays passed.
 steps per path. The standalone worker validates the float generator separately from its predicate. Both C++ paths use the same GMP comparison and endpoint validation. The C++ callback test verifies the raw choice before narrowing.
 The wire protocol does not distinguish exception types on rejected
 requests. Exact shrinking at the largest finite value remains open.
+
+## Float span copies
+
+The shared proposal engine now checks float constraints and caches raw tapes, including tapes without integer or Boolean slots.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+The standalone verifier passed 739 runs, 25,261 calls and 198 replays. Timer and Shipping passed and both prescribed changes failed. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.

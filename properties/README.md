@@ -12450,3 +12450,13 @@ python -m unittest test_float_copy
 
 Omit --subset for all nine checks. These unranked probes include
 repeated controls and do not measure native float shrinking.
+
+At f85cf262 with the repairs, the [first](reports/float-copy-repaired.json)
+and [fresh](reports/float-copy-repaired-fresh.json) comparisons retain
+the same inputs. Both C++ paths, both Python paths and Lua now match all
+216 steps each. The two C++ paths share one engine, as do the two Python
+paths. Kotlin still errors on generation. The other results are unchanged.
+CI uses `python check_float_verdict.py --worker lua 'lua ../implementations/lua/worker.lua'`
+and the other worker commands above. `python check_lua_floats.py` removes
+the minimum magnitude comparison and requires a mismatch at the first raw
+slot. The regression also substitutes a previously seen donor.

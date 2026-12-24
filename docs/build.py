@@ -1651,6 +1651,8 @@ def history_results(data, slug, count, steps, *, has_before=True):
         name = worker_link(labels[key], key, profiles)
         rows.append(f'<tr><th>{name}</th>{cells}</tr>')
     filename = ('dependent_decimal' if slug=='dependent-sign' else slug.replace('-', '_')) + '.py'
+    if slug == 'float-copy-repaired':
+        filename = 'float_copy.py'
     source = (ROOT / 'properties' / filename).read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, filename)
@@ -3024,7 +3026,7 @@ def shifted_tail_law(data):
 
 def float_copy_law(data):
     steps = 'copy split fresh second-hidden second-visible second-changed first-hidden first-visible first-changed'.split()
-    matched, rows, code = history_results(data, 'float-copy', 12, steps, has_before=False)
+    matched, rows, code = history_results(data, 'float-copy-repaired', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
     return f"""<details class="prose" id="float-copy">
     <summary>F519 · Which float did the runner copy?</summary>
@@ -3033,12 +3035,14 @@ def float_copy_law(data):
     Split the widths to prevent copying. Vary the seed and budget in fresh.
     Replay each copy, widen both fields and change the failure threshold.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact
-    outcomes in 24 trials including repeated controls. Five paths diverged
-    during generation. Kotlin matched replay only. Five paths returned errors
+    outcomes in 24 trials including repeated controls. Both C++ paths, both Python paths and Lua now match
+    after diverging during generation. Kotlin matched replay only. Five paths returned errors
     throughout. These scores do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p><a href="{BLOB}/properties/reports/float-copy.json">Seed 1593101</a> ·
+    <p>After repairs · <a href="{BLOB}/properties/reports/float-copy-repaired.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-copy-repaired-fresh.json">Fresh run</a></p>
+    <p>Before repairs · <a href="{BLOB}/properties/reports/float-copy.json">Seed 1593101</a> ·
     <a href="{BLOB}/properties/reports/float-copy-fresh.json">Seed 1593259</a> ·
     <a href="{BLOB}/properties/test_float_copy.py">Regression checks</a></p>
     <details><summary>Read the property</summary>{code}</details></details>"""

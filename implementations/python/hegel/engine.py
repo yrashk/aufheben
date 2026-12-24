@@ -449,7 +449,7 @@ def run_program(program, seed, budget=32):
         e = case.event(program)
         trace.append(e)
         vs = [n["value"] for n in case.nodes]
-        if program["kind"] == "streams":
+        if program["kind"] == "streams" or any(n["type"] == "float" for n in case.nodes):
             seen.add(key(node_values(case.nodes)))
         elif all(type(x) in (int, bool) for x in vs):
             seen.add(key(vs))

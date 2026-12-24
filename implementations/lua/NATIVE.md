@@ -108,3 +108,8 @@ leaves, including reached and skipped NaNs. The protocol compares the decoded ca
 
 [Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
 and numeric windows at finite maxima. The worker compares integral floats beyond the signed range as exact decimal digits. Rounding a tagged threshold to a double and removing bound validation both break live checks.
+
+## Float span copies
+
+The proposal filter now checks the minimum nonzero magnitude and nonfinite permissions. Removing the magnitude check changes the first raw word at callback 11.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.

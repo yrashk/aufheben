@@ -962,7 +962,7 @@ public:
                 if (!flag->collection) flags.emplace_back(i,i+1);
             }
         }
-        if (!ints.empty() || !flags.empty()) seen.insert(values);
+        seen.insert(values);
         if (!fresh_success) return;
         groups.clear();
         if (tc.span_groups().empty()) {
@@ -1005,6 +1005,12 @@ public:
                 if (left->lo!=right.lo || left->hi!=right.hi) continue;
             } else if (auto left = std::get_if<BooleanChoice>(&source[a])) {
                 if (left->p != std::get<BooleanChoice>(source[c]).p) continue;
+            } else if (auto left = std::get_if<FloatChoice>(&source[a])) {
+                const auto& right = std::get<FloatChoice>(source[c]);
+                if (std::bit_cast<uint64_t>(left->lo) != std::bit_cast<uint64_t>(right.lo) ||
+                    std::bit_cast<uint64_t>(left->hi) != std::bit_cast<uint64_t>(right.hi) ||
+                    left->smallest != right.smallest || left->nan != right.nan ||
+                    left->infinity != right.infinity) continue;
             } else continue;
             Tape values;
             auto append = [&](size_t first,size_t end) {

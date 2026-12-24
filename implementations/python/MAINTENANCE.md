@@ -350,3 +350,9 @@ Run `python -S -m unittest -q test_engine test_frontend` here. 76 local tests an
 steps per path. The direct engine checks endpoint precision before stepping an open bound. The adapted frontend already rejected these arguments.
 The wire protocol does not distinguish exception types on rejected
 requests. Exact shrinking at the largest finite value remains open.
+
+## Float span copies
+
+The worker caches raw float tapes. The adapted runner now proposes copies after successful float cases and the frontend worker compiles nested products recursively.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+The local suites passed 76 tests and the five selected upstream files passed 96. Both manual programs passed and their prescribed changes failed. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.

@@ -470,7 +470,8 @@ class Run:
             tape = [n["value"] for n in case.nodes]
             supported = all(type(x) in (int, bool) for x in tape)
             cloned = any(n["type"] == "clone" for n in case.nodes)
-            if cloned:
+            floating = any(n["type"] == "float" for n in case.nodes)
+            if cloned or floating:
                 seen.add(key(node_values(case.nodes)))
             elif supported:
                 seen.add(key(tape))
@@ -531,7 +532,7 @@ class Run:
                 return outcome.exception, blob(node_values(case.nodes))
             if outcome.status == STATUS_VALID:
                 valid += 1
-                if (cloned or supported) and prefix is None and valid >= 10:
+                if (cloned or supported or floating) and prefix is None and valid >= 10:
                     proposals = mutate(case, rng, seen)
             else:
                 invalid += 1

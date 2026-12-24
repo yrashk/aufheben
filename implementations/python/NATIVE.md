@@ -154,3 +154,8 @@ leaves, including reached and skipped NaNs. The adapted worker now constructs ne
 
 [Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
 and numeric windows at finite maxima. The direct engine checks endpoint precision before stepping an open bound. The adapted frontend already rejected these arguments.
+
+## Float span copies
+
+The worker caches raw float tapes. The adapted runner now proposes copies after successful float cases and the frontend worker compiles nested products recursively.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.

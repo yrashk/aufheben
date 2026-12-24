@@ -235,3 +235,9 @@ Run `sh test.sh` here. 18 upstream cases, 739 corpus runs and 198 replays passed
 steps per path. The adapted worker shares the C++ endpoint check and exact numeric ordering. The native replay test checks the incompatible tape before narrowing.
 The wire protocol does not distinguish exception types on rejected
 requests. Exact shrinking at the largest finite value remains open.
+
+## Float span copies
+
+The adapted API uses the shared C++ proposal engine.
+[Both seeds](../../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+The verifier passed 739 runs, 25,261 calls, 198 replays and 18 upstream cases. Seating and Shipping passed and both prescribed changes failed. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.

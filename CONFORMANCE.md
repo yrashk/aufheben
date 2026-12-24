@@ -7196,3 +7196,7 @@ error on the valid inputs. These unranked probes overlap other campaigns.
 [F519](antithesis/scratchbook/properties/float-copy.md) checks the raw
 donor sequence after the tenth valid tuple. Equal projected values
 must preserve distinct serialized choices through copying and replay.
+
+The [F519 recheck](properties/README.md#raw-float-span-copies) moves both
+C++ paths, both Python paths and Lua to exact on both seeds. Nine of 15
+paths matched all steps. Kotlin matched the six replay subsets.

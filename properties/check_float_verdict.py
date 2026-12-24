@@ -7,6 +7,7 @@ from affine_history import measure
 import float_shape
 import float_overflow
 import float_thirds
+import float_copy
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -55,7 +56,18 @@ def main():
             if rows != saved['examples'] or digest != saved['sha256']:
                 raise ValueError((slug, suffix, 'changed inputs'))
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
+    copies = []
+    for suffix in ('','-fresh'):
+        saved = json.loads(Path(f'reports/float-copy{suffix}.json').read_text())
+        rows, cases, digest = float_copy.campaign(saved['seed'])
+        if (rows,digest) != (saved['examples'],saved['sha256']):
+            raise ValueError('float copy input drift')
+        copies.extend(cases)
     for name, command in args.worker:
+        generated = measure(command,copies)
+        if len(generated) != 9 or any(g['counts'] != {'exact':24} for g in generated.values()):
+            raise ValueError(name,generated)
+        print(name, '216 float copy steps matched')
         groups = measure(command, histories)
         if len(groups) != 60 or any(
                 g['counts'] != {'exact':143 if name in ('winner','successor') else 24}

@@ -277,3 +277,8 @@ leaves, including reached and skipped NaNs. The two C++ workers share partial or
 
 [Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
 and numeric windows at finite maxima. The standalone worker validates the float generator separately from its predicate. Both C++ paths use the same GMP comparison and endpoint validation. The C++ callback test verifies the raw choice before narrowing.
+
+## Float span copies
+
+The shared proposal engine now checks float constraints and caches raw tapes, including tapes without integer or Boolean slots.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.

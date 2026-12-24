@@ -301,3 +301,9 @@ Run `lua test.lua && lua verify.lua` here. 554 generation traces and 174 final r
 steps per path. The worker compares integral floats beyond the signed range as exact decimal digits. Rounding a tagged threshold to a double and removing bound validation both break live checks.
 The wire protocol does not distinguish exception types on rejected
 requests. Exact shrinking at the largest finite value remains open.
+
+## Float span copies
+
+The proposal filter now checks the minimum nonzero magnitude and nonfinite permissions. Removing the magnitude check changes the first raw word at callback 11.
+[Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+Lua passed 554 generation traces and 174 replays with no skips. Slot and Pages passed. Their changes failed at one slot and one row. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.
