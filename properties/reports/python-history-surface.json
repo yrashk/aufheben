@@ -21559,6 +21559,350 @@
           1
         ]
       }
+    },
+    "masking": {
+      "seed": 1598101,
+      "sha256": "30bafa405263f908e05b218d22f573d2f199db17425842459181a10e82f799be",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "default-bare": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "default-before": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "default-after": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "default-text": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "default-reset": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "default-pass": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "default-replay": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "default-repair": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "named-bare": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "named-before": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "named-after": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "named-text": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "named-reset": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "named-pass": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "named-replay": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "named-repair": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
     }
   }
 }

@@ -652,6 +652,33 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'masking' in p:
+            x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
+            calls.append(x)
+            child = tc.clone()
+            mode,label = p['masking'],p['label']
+            key = 'target:'+label if label else 'target'
+            def events():
+                tc.event_value(key,-3)
+                child.event_value(key,-7)
+                if mode=='text':
+                    tc.event(key)
+            if mode=='before':
+                events()
+            child.target(x if x else 1e10,label)
+            if mode in ('after','text','pass') or (mode=='reset' and not x):
+                events()
+            try:
+                tc.target(-1,label)
+            except h.InvalidArgument:
+                tc.event('duplicate')
+            else:
+                raise AssertionError('lost target reservation')
+            if mode!='pass':
+                tc.assume(x!=0)
+                if not p.get('miss'):
+                    raise ValueError(x)
+            return
         if 'reservations' in p:
             trace = []
             calls.append(trace)
@@ -788,7 +815,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
                 if 'steps' in p:
                     events[-1].append(o.metadata.choice_spans)
-                if 'suffix' in p or 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
+                if 'masking' in p or 'suffix' in p or 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 
     def hint(blob):

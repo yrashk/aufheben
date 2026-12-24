@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'masking': ('F526',),
     'reservations': ('F525',),
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
@@ -2089,6 +2090,10 @@ def public_history_laws():
          'Predict each fresh draw from its position in a plain run. Alternate generation '
          'and integer climbs, restarting early when a new record appears. Native Python '
          'replays and repairs the saved failure without scoring.'),
+        ('masking','Which observation wins when a target and an event share a key?',
+         'Record a score from a clone. Write two events on the same key before or after it. '
+         'Reject zero, fail on the next value and check that the last event wins only within '
+         'that callback. Then replay the saved choices under a changed predicate.'),
         ('reservations','Does a rejected score reserve its target label?',
          'Catch a nonfinite score, register a finite score from another handle and try both '
          'again across nested clones. Reverse the handles. Check the trailing Boolean and '

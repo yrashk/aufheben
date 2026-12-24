@@ -380,3 +380,7 @@ from an improvement when canonicalization suppresses later draws.
 
 F363 drops scoring at replay. F389–391 include uncaught collision and
 scored replay, but no caught collision followed by reuse of a label.
+
+F525 covers replay only. F357 and F389 exercise target search but
+do not deliberately collide feature keys across event and target maps.
+Python tests/test_test_case.py checks ordinary target and event calls.

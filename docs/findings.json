@@ -4165,6 +4165,13 @@
       "title": "A rejected score leaves the target label available across clones",
       "case": "Replay AAIAAAAFAAAAAAEB. Catch a NaN score on the parent, register a finite score on the clone and repeat the NaN and finite calls.",
       "body": "The second NaN still fails the finite check. Both handles reject another finite score on that label. A distinct label succeeds and the parent still draws True. Repair the final predicate and each of four attempts starts with an empty registry. See the [law](properties/public_history.py) and [driver](baselines/python_history.py)."
+    },
+    {
+      "id": "F526",
+      "category": "Reports",
+      "title": "An event can hide a target without releasing its label",
+      "case": "At seed zero and budget three draw an integer from 0 to 100. A clone targets x. Only at zero, write −3 then −7 to target:x across the parent and clone. Reject zero and fail on the next draw.",
+      "body": "The rejected observation shows −7. The failure and final confirmation both show 79. Reversing event and score registration preserves the last event. A second target still fails on the occupied label. See the [law](properties/public_history.py) and [driver](baselines/python_history.py)."
     }
   ]
 }

@@ -524,6 +524,44 @@ def persistence(k,**_):
             yield label+'-'+name,p,r
 
 
+def masking(k,seed,budget):
+    """A feature key can hide a target without clearing its reservation."""
+    from pair_replay import body
+    from wide_replay import envelope
+    p = dict(lo=0,hi=k+98,seed=seed,budget=2+budget%4,phases=['generate'])
+    raw = ref.record(dict(kind='integer',lo=0,hi=p['hi']),seed,budget=p['budget'])
+    xs = [e['draws'][0] for e in raw['trace']]
+    if xs[0]!=0 or not xs[1]:
+        raise ValueError('need a distinct second draw')
+    x = xs[1]
+    blob = envelope(b'\x02\0\0\0'+body([x])[4:]+b'\x05\0\0\0\0')
+    for label in ('','é' if k%2 else 'x'):
+        key = 'target:'+label if label else 'target'
+        stem = 'named' if label else 'default'
+        for mode in ('bare','before','after','text','reset','pass'):
+            q = dict(p,masking=mode,label=label)
+            visits = xs if mode=='pass' else xs[:2]
+            finals = [] if mode=='pass' else [x]
+            result = observed(q,visits+finals*5,[('generate',v) for v in visits],finals,lambda v:'ValueError')
+            result['hints'] = [blob] if finals else []
+            for event in result['events']:
+                v = event[2]['x_1']
+                event[1] = 'passed' if not finals else ('gave_up' if v==0 else 'failed')
+                event[3].append(dict(type='clone',value=[],constraints=dict(spans=[]),was_forced=False))
+                score = float(v) if v else 1e10
+                if mode=='text':
+                    score = ''
+                elif mode!='bare' and (mode!='reset' or not v):
+                    score = -7.
+                event.append({key:score,'duplicate':''})
+            yield stem+'-'+mode,q,result
+        for repair in (False,True):
+            q = dict(p,masking='after',label=label,blob=blob,miss=repair)
+            error = ['DidNotReproduce',[]] if repair else ['ValueError',[str(x)]]
+            yield stem+('-repair' if repair else '-replay'),q,dict(
+                calls=[x]*(4 if repair else 1),events=[],hints=[],failures=[error])
+
+
 def reservations(k,seed,budget):
     """Score registration is atomic across clones and local to a replay attempt."""
     depth = 1 + k % 3
@@ -4189,6 +4227,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1598101:(masking,),
     1597101:(reservations,),
     1558101:(dispatch,),
     1557101:(wrappers,),

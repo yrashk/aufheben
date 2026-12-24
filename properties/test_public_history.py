@@ -563,6 +563,32 @@ class Histories(unittest.TestCase):
         edited = dict(same,hints=list(reversed(same['hints'])))
         self.assertIsNotNone(law.difference(same,edited))
 
+    def test_masking(self):
+        for seed,suffix in [(1598101,''),(1598259,'-fresh')]:
+            batch = law.run(law.masking,seed)
+            self.assertEqual(batch,report('public-masking'+suffix))
+            self.assertEqual(len(batch['subsets']),16)
+            for name,r in batch['subsets'].items():
+                replay = name.endswith(('-replay','-repair'))
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if replay else (4,0,4))
+
+    def test_masking_controls(self):
+        from copy import deepcopy
+        steps = list(law.masking(2,0,1))
+        original, = law.execute([steps],'-I')
+        runs = {name:r for (name,_,_),r in zip(steps,original,strict=True)}
+        self.assertEqual(runs['named-before'],runs['named-after'])
+        reset = runs['named-reset']
+        self.assertEqual(reset['calls'],[0]+[79]*6)
+        self.assertEqual([e[-1]['target:x'] for e in reset['events']],[-7.,79.,79.])
+        self.assertEqual(reset['hints'],['AAIAAAAACgEAAABPBQAAAAA='])
+        self.assertEqual(runs['named-repair']['calls'],[79]*4)
+        for i,value in [(0,1e10),(0,-3.),(1,-7.),(2,-7.)]:
+            mutant = deepcopy(reset)
+            mutant['events'][i][-1]['target:x'] = value
+            self.assertIsNotNone(law.difference(reset,mutant))
+
     def test_reservations(self):
         labels, depths, flags = set(), set(), set()
         for seed,suffix in [(1597101,''),(1597285,'-fresh'),(1597259,'-extra')]:

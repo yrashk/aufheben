@@ -7261,3 +7261,8 @@ After adding replay validation, each of the three F525 batches matches
 48/48 histories. [Prior and current results](properties/README.md#target-reservations-f525)
 also cover the scored replays in F371–372 and F389–391. These checks
 do not run the optimizer.
+
+[F526 feature collisions](properties/README.md#feature-collisions-f526)
+checks target reservations and displayed events on passed, rejected
+and failed callbacks. The initial adaptation matched 16/64 steps per
+batch, all from replay. The 48 generation steps errored on target.

@@ -1,5 +1,5 @@
 ---
-commit: 8a73cf44
+commit: 50cc0c17
 updated: 2026-12-24
 ---
 
@@ -361,3 +361,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   compares tied and shorter NaN recordings and forced replay after exhaustion.
 * [F525 target reservations](properties/target-reservations.md) (high priority)
   tests caught nonfinite scores and duplicate precedence across clone and replay boundaries.
+* [F526 feature collisions](properties/feature-collisions.md) (high priority)
+  distinguishes score reservations from visible events across generation and confirmation.

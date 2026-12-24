@@ -1,0 +1,2549 @@
+{
+  "law": "masking",
+  "seed": 1598101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2013,
+      "seed": 1588,
+      "budget": 3
+    },
+    {
+      "k": 64,
+      "seed": 2048,
+      "budget": 4
+    },
+    {
+      "k": 337,
+      "seed": 155230,
+      "budget": 15
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "30bafa405263f908e05b218d22f573d2f199db17425842459181a10e82f799be",
+  "subsets": {
+    "default-bare": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": 10000000000.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": 79.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": 79.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-before": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {
+                "target": -3.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {
+                "target": -3.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-after": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-text": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": ""
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": ""
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": ""
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-reset": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": 79.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": 79.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-pass": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            37
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 37
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 37,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target": -7.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "default-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "default-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "named-bare": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": 10000000000.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": 79.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": 79.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-before": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {
+                "target:x": -3.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {
+                "target:x": -3.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-after": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-text": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": ""
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": ""
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": ""
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-reset": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            79,
+            79,
+            79,
+            79,
+            79
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": 79.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": 79.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAABPBQAAAAA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "79"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-pass": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": [
+            0,
+            79,
+            37
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 79
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 79,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 37
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 37,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": []
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              {
+                "duplicate": "",
+                "target:x": -7.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 100,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAABQAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "named-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "named-repair": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

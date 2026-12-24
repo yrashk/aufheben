@@ -12749,3 +12749,24 @@ from 16 to 32 of 88. The comparison in
 same generated rows and preserves all remaining generation errors.
 Across all three reservation batches, 144 step observations correspond
 to 120 distinct serialized requests on five different recordings.
+
+### Feature collisions (F526)
+
+[masking](public_history.py) varies integer bounds, case budget, seed,
+default and named targets, event order and predicate. The original
+[stores events and targets separately](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/data_source.rs#L557-L590).
+A clone and its parent write the same feature. Check bare scores, events
+before and after a target, text replacing a number, reset on rejection,
+passing generation and replay with or without failure. Also require the
+duplicate target to raise. The final observation has no phase.
+
+```sh
+python public_history.py masking --subset named-reset
+python -m unittest test_public_history.Histories.test_masking test_public_history.Histories.test_masking_controls
+```
+
+[1598101](reports/public-masking.json) and
+[1598259](reports/public-masking-fresh.json) each check 16 subsets on
+four programs. The boundary is shared. No ranking change. At seed zero
+the original records AAIAAAAACgEAAABPBQAAAAA=, containing 79 and the
+empty clone. Replaying after repair reaches four callbacks.

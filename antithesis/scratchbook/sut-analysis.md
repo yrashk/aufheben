@@ -460,3 +460,8 @@ floats.rs 134–154 compares actual consumed nodes, including the suffix.
 Target scores cross Python type validation (test_case.py 354–377)
 and per-family finite and duplicate checks (native/data_source.rs
 557–578). Scope this pass to callbacks on actual replay tapes.
+
+F526 scope is generation-time observation of labels across clones.
+Pinned data_source.rs 557–590 stores targets and events by family.
+test_runner.rs 3155–3157 limits learning to valid or interesting cases,
+while 3284–3314 passes recorded targets to observation independently.
