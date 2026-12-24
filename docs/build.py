@@ -1222,6 +1222,9 @@ def history_results(data, slug, count, steps):
               'wide-flag-runs': ['lua', 'c', 'cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
+    for law in ('cdf-window','shifted-filter','joint-filter','affine-history',
+                'filtered-history','residue-filter','residue-wide'):
+        extras.setdefault(law, []).append('ada')
     for extra in extras.get(slug, []):
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
             path = ROOT / f'properties/reports/{extra}-{slug}{suffix}.json'
@@ -2091,6 +2094,36 @@ def shifted_tail_law(data):
     <a href="{BLOB}/properties/reports/tail-sweep-current.json">current differences</a> and the
     <a href="{BLOB}/properties/reports/kotlin-tail-history.json">archived Kotlin runs</a>.</p>
     {wider}{''.join(code)}</details>'''
+
+
+def cancel_filter_law(data):
+    slug = 'cancel-filter'
+    steps = ['mapped_short', 'mapped', 'replay', 'repair']
+    matched, rows, code = history_results(data, slug, 12, steps)
+    headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    return f'''<details class="prose" id="cancel-filter">
+    <summary>Can a small failure hide an overflowing product?</summary>
+    <p>Choose an offset that cancels a product wider than 128 bits at the
+    reduced choice. Require large rejected draws during generation and shrinking.
+    Stop one valid case early, run the whole search, replay the raw choice,
+    then move the failure window beyond the recorded result.</p>
+    <p>{matched} of {len(rows)} paths matched all four steps on both seeds.
+    Each cell counts matches out of 24. Pascal and Fortran refused every
+    request. C handled only the smallest scale group. Ada previously handled
+    only replay. The C++ frontends share an engine, as do the Python paths.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links(slug, 'Native scores')} ·
+    <a href="{BLOB}/properties/reports/cancel-filter-control.json">Ada mutations</a> ·
+    <a href="findings.html#F328">Long replay regression</a></p>
+    <p>Original and native Python callbacks and outcomes agree on the same
+    inputs. Each cell counts matches out of twelve.</p>
+    <table><thead><tr><th>Public calls by seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows(slug, steps, 12)}</tbody></table>
+    <p>Ada also matched <a href="{BLOB}/properties/reports/ada-scalar-history.json">980
+    distinct archived requests</a> and <a href="{BLOB}/properties/reports/ada-scalar-fresh.json">128
+    fresh programs</a>. All 91 failures matched on <a href="{BLOB}/properties/reports/ada-scalar-replay.json">replay
+    and predicate change</a>.</p>{code}</details>'''
 
 
 def residue_laws(data):
@@ -4148,6 +4181,7 @@ def guide(items, branches, source, data):
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {cancel_filter_law(data)}
     {residue_laws(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}

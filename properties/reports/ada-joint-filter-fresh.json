@@ -1,0 +1,233 @@
+{
+  "seed": 1502791,
+  "examples": [
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -156,
+        "hi": -7,
+        "multiple_of": 6,
+        "fail_at": -156,
+        "fail_through": -58,
+        "suppress_filter": true
+      },
+      "seed": 182,
+      "budget": 3,
+      "scale": 11,
+      "offset": -36
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 71,
+        "hi": 573,
+        "multiple_of": 10,
+        "fail_at": 135,
+        "fail_through": 573,
+        "suppress_filter": true
+      },
+      "seed": 1383532,
+      "budget": 3,
+      "scale": -11,
+      "offset": -90
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -528,
+        "hi": 428,
+        "multiple_of": 6,
+        "fail_at": -528,
+        "fail_through": -103,
+        "suppress_filter": true
+      },
+      "seed": 3737,
+      "budget": 4,
+      "scale": -11,
+      "offset": -24
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -333,
+        "hi": 348,
+        "multiple_of": 10,
+        "fail_at": 148,
+        "fail_through": 348,
+        "suppress_filter": true
+      },
+      "seed": 4294967295,
+      "budget": 3,
+      "scale": -1,
+      "offset": -40
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -327,
+        "hi": -6,
+        "multiple_of": 6,
+        "fail_at": -327,
+        "fail_through": -98,
+        "suppress_filter": true
+      },
+      "seed": 4294967294,
+      "budget": 3,
+      "scale": -11,
+      "offset": -6
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 73,
+        "hi": 556,
+        "multiple_of": 6,
+        "fail_at": 314,
+        "fail_through": 556,
+        "suppress_filter": true
+      },
+      "seed": 31,
+      "budget": 3,
+      "scale": 11,
+      "offset": -24
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -247,
+        "hi": 188,
+        "multiple_of": 10,
+        "fail_at": -247,
+        "fail_through": -110,
+        "suppress_filter": true
+      },
+      "seed": 8758111,
+      "budget": 4,
+      "scale": 11,
+      "offset": 100
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -371,
+        "hi": 458,
+        "multiple_of": 6,
+        "fail_at": 200,
+        "fail_through": 458,
+        "suppress_filter": true
+      },
+      "seed": 719,
+      "budget": 3,
+      "scale": 11,
+      "offset": 6
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -211,
+        "hi": -70,
+        "multiple_of": 10,
+        "fail_at": -211,
+        "fail_through": -101,
+        "suppress_filter": true
+      },
+      "seed": 48651444,
+      "budget": 3,
+      "scale": -1,
+      "offset": 0
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 42,
+        "hi": 612,
+        "multiple_of": 14,
+        "fail_at": 298,
+        "fail_through": 612,
+        "suppress_filter": true
+      },
+      "seed": 51,
+      "budget": 8,
+      "scale": 11,
+      "offset": 112
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -578,
+        "hi": 512,
+        "multiple_of": 6,
+        "fail_at": -578,
+        "fail_through": -103,
+        "suppress_filter": true
+      },
+      "seed": 8,
+      "budget": 9,
+      "scale": -11,
+      "offset": -54
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -511,
+        "hi": 581,
+        "multiple_of": 14,
+        "fail_at": 299,
+        "fail_through": 581,
+        "suppress_filter": true
+      },
+      "seed": 2,
+      "budget": 5,
+      "scale": 5,
+      "offset": 28
+    }
+  ],
+  "sha256": "86a07dab2daedc37e1bd7dd5644aa00d57c29a854948b142b30354cce83806e9",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "fb569d42a08fc97b39820ed14aa7a977865e5f00"
+}

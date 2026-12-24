@@ -1,0 +1,146 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "fb569d42a08fc97b39820ed14aa7a977865e5f00",
+  "sources": {
+    "fortran-scalar-fresh.json": {
+      "count": 128,
+      "sha256": "9a725c4da0279d9c185a6d17009e7abd28b303c1f3f6e19b5d5e1dbd0da0b8cd",
+      "start": 739
+    },
+    "pascal-scalar-fresh.json": {
+      "count": 128,
+      "sha256": "3e16e06fae0ad6429207a87371bbbf4ef648d234cc9f9446f0a0eb955c380644",
+      "start": 867
+    },
+    "shifted-divisible-order-before.json": {
+      "count": 258,
+      "sha256": "6e121cdf7da05f3bf6509edaa445940b90de0d7bce58ff31068b11f61de7abb6",
+      "start": 129
+    },
+    "shifted-divisible-verified.json": {
+      "count": 96,
+      "sha256": "89f600cc3e55a262bc7af877ede0d530bd23b6547e6df86190ecc1cb417907a7",
+      "start": 387
+    },
+    "shifted-divisible.json": {
+      "count": 129,
+      "sha256": "f8c38f53e781e577cfbd1d356f8f4c9c633dbb145b8e73322a287dc8a8daffa6",
+      "start": 0
+    },
+    "shifted-generation-fixed.json": {
+      "count": 96,
+      "sha256": "c6d737bcc20ab40a5e2ef9417e533eb1985a2e39d18a4b09c272291e141e931c",
+      "start": 643
+    },
+    "shifted-window.json": {
+      "count": 160,
+      "sha256": "5d38a705dfefe89816ba890d63ea3e4c6fcc176889f57155b5c7cb07a65e8984",
+      "start": 483
+    }
+  },
+  "workers": {
+    "ada": {
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    },
+    "before": {
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "error": {
+          "index": 739,
+          "message": "unsupported Ada program"
+        },
+        "errors": 128,
+        "matched": 0
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "error": {
+          "index": 867,
+          "message": "unsupported Ada program"
+        },
+        "errors": 128,
+        "matched": 0
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 129,
+          "message": "unsupported Ada program"
+        },
+        "errors": 258,
+        "matched": 0
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "error": {
+          "index": 387,
+          "message": "unsupported Ada program"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported Ada program"
+        },
+        "errors": 129,
+        "matched": 0
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "error": {
+          "index": 643,
+          "message": "unsupported Ada program"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 483,
+          "message": "unsupported Ada program"
+        },
+        "errors": 160,
+        "matched": 0
+      }
+    }
+  }
+}

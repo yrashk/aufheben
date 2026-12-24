@@ -2779,6 +2779,13 @@
       "title": "Doubling one raw integer can exceed a worker’s result range",
       "case": "Seed 0, budget one. Draw 4611686018427387904, double it and fail at 9223372036854775808. Replay AXicY2QAAi4OBjhwAAABRgBU after raising the threshold by one.",
       "body": "The choice fits signed 64 bits. The callback value requires a tagged decimal. [Neighboring cases](properties/reports/residue-boundary.json) show that both C++ workers accepted the negative edge and refused the positive one. Pascal refused scalar failure generation and some replay requests. These were worker limits. [Before repair](properties/reports/residue-wide-before.json), each path refused 48 requests. [After repair](properties/reports/residue-wide.json), GMP in the two C++ workers and two-word multiplication in Pascal preserved the source choice through filtering, shrinking and replay. The two C++ paths share an engine."
+    },
+    {
+      "id": "F328",
+      "category": "Replay",
+      "title": "A divisibility check stopped Ada replay at 6,433 bits",
+      "case": "Replay one integer x between x−1 and x+1 with fail_at equal to x. At 7d3d9c49, GNAT 14.2 accepted 2^6432−1 and terminated with Storage_Error at 2^6432. The program specified no filter.",
+      "body": "The worker converted the decoded decimal to a GNAT integer just to compute a remainder modulo one. It now skips that conversion, tests parity on the last digit and reduces digits for other divisors. The [persistent worker tests](properties/test_ada_recordings.py) retain seed 127258, both signs, changed predicates and small follow-up requests. Affine arithmetic still has the compiler’s size limit."
     }
   ]
 }

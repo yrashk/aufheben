@@ -9545,3 +9545,50 @@ sh check_residue_mutations.sh
 python differential.py --seed 1503427 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/fresh.json --worker ../implementations/pascal/build/worker
 python recheck.py reports/pascal-scalar-fresh.json --worker ../implementations/pascal/build/worker --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids pascal cpp cpp-adapted
 ```
+
+### Cancellation inside a filtered scalar search
+
+The [pinned integer search](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L345)
+works on the raw choice. The [cancel-filter law](cancel_filter.py#L9-L40)
+extends [joint-filter](joint_filter.py#L9-L95). For each shifted program,
+take the reduced image x and even divisor d. Choose a signed factor m of
+magnitude 1 modulo d near 2^129, 2^191, 2^256 or 2^511. Map y to
+m·y + (t − m·x), with t in {−d, 0, d}. Order the new window endpoints
+after mapping. This preserves both assumptions and the failing choices.
+The projection of x must be t, even though each cancelling term exceeds
+the signed 128-bit range. Rejected draws must exceed that range in both
+generation and shrink. The original joint-filter controls remain unscored
+in this extension.
+
+| Stable subset of cancel-filter | Required observation |
+| --- | --- |
+| mapped_short | Stop at the final valid pass before failure. Rejections consume no valid budget. |
+| mapped | Compare every projected draw, choice, verdict, acceptance flag and raw blob. |
+| replay | Reproduce t with the same source choice. |
+| repair | Move both window endpoints beyond the old upper endpoint and pass on the same tape. |
+
+[Before](reports/cancel-filter-before.json), Ada refused both generation
+subsets. [Seed 1503601](reports/cancel-filter.json) and [seed 1503757](reports/cancel-filter-fresh.json)
+give 96 distinct requests. Ada, both Python paths and both C++ paths
+each matched 96. C matched 24. Pascal and Fortran matched zero. Refusals
+remain split by generation and replay. The [original Python comparison](reports/cancel-filter-public.json)
+and [second seed](reports/cancel-filter-public-fresh.json) reuse these
+inputs. [Three Ada mutations](reports/cancel-filter-control.json) expose
+24 wrong verdicts from testing raw values, 12 wrong blobs from saving the
+first failure and 12 missing acceptances. They contribute no additional
+requests. [F328](../docs/findings.json) has a separate one-choice
+[regression](test_ada_recordings.py#L13-L44) at 2^6432.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8 after
+[building Ada](../implementations/ada/MAINTENANCE.md). Omit --subset
+for all four steps.
+
+```sh
+worker=../implementations/ada/build/worker
+python cancel_filter.py --seed 1503601 --subset mapped --worker ada "$worker" --out /tmp/cancel.json
+python filtered_precision_public.py --cancel --seed 1503757
+ADA_WORKER="$worker" python -m unittest test_cancel_filter test_ada_recordings
+sh check_cancel_mutations.sh
+python differential.py --seed 1503889 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/ada.json --worker "$worker"
+python recheck.py reports/ada-scalar-fresh.json --worker "$worker" --replay-only --check-fixed --exact-blob --record /tmp/ada-replay.json --ids ada
+```

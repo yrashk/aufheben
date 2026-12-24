@@ -6145,3 +6145,23 @@ of joint-filter, affine-history, filtered-history, shifted-filter and
 cdf-window. These comparisons overlap the supplemental reports.
 The Pascal search applies to one scalar in the worker. The general
 callback reducer and arbitrary-width inputs remain separate gaps.
+
+### Ada scalar windows and long replay
+
+GNAT 14.2 matched 398 of 1,020 [matrix requests](properties/reports/matrix.json),
+up from 267. Complete families rose from 44 to 65. There were 622
+errors and zero other observed differences. Ada matched all 995
+[archived rows](properties/reports/ada-scalar-history.json) covering
+980 distinct requests. The previous build refused all rows. It also
+matched both seeds of joint-filter, shifted-filter, affine-history,
+filtered-history, cdf-window, residue-filter and residue-wide. The
+[drift test](properties/test_cancel_filter.py) checks those reports
+separately. These cohorts overlap.
+
+The [fresh campaign](properties/reports/ada-scalar-fresh.json) matched
+128 programs across four families. [Replay](properties/reports/ada-scalar-replay.json)
+matched 91 failures with exact blobs and 91 changed predicates. The
+37 nonfailures had no failure recording. [Cancellation](properties/README.md#cancellation-inside-a-filtered-scalar-search)
+covers wide intermediate products in scalar windows. The raw sampler
+remains signed 128-bit. The new reducer is specific to scalar worker
+programs. F328 covers unprojected replay beyond GNAT's arithmetic limit.
