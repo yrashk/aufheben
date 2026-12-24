@@ -292,3 +292,20 @@ The worker stores the current tuple and its donors in 32-bit slots,
 with 256 bytes per remembered 64-slot tape. The property recorder
 adds a zero sign byte for 32768 through 65535. The scalar cache has
 98,304 slots covering the combined signed and unsigned 16-bit domains.
+
+## Tuple replay
+
+The native recording reader accepts a plan of 1 through 64 slots in
+`rec-replay-product`. Set `rec-needed` and each `rec-kind` to I with
+decimal bounds in `rec-minimum` and `rec-maximum`, B for an ordinary
+Boolean, or 0 or 1 for a forced flag. Read `rec-element` and
+`rec-canonical` only when `rec-ok` is 1. A forced slot consumes one
+declared record when available. Every remaining ordinary slot still
+requires a compatible stored choice. The reader validates the unused
+suffix before encoding the consumed values.
+
+The worker reuses the generation plan for nested products up to 32
+levels, with raw integer bounds −32768 through 65535. It compares
+projected values lexicographically at inclusive tuple bounds. A proper
+prefix sorts first. The supported bounds use matching integer and
+Boolean fields or end at a tuple boundary. See [maintenance](MAINTENANCE.md#tuple-replay-and-adjacent-flags).

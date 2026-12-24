@@ -62,6 +62,14 @@ copy "scalar-data.cpy".
 01 step-at usage binary-long.
 01 item-at usage binary-long.
 01 draw-plan pic x(8192).
+01 replay-product binary-char.
+01 lower-start binary-long.
+01 upper-start binary-long.
+01 bound-at binary-long.
+01 bound-level binary-long.
+01 bound-order binary-char.
+01 bound-token pic x(40).
+01 bound-value pic s9(37) packed-decimal.
 01 tuple-shape.
     02 frame occurs 32 times.
         03 frame-kind pic x(12).
@@ -109,6 +117,7 @@ procedure division.
 *> The protocol uses canonical scalar or nested tuple records. A tagged seed may
 *> exceed the signed 64-bit limit, so retain all its decimal digits.
 request-case.
+    move 0 to replay-product
     move spaces to compact-line
     move 0 to end-at
     compute input-size = function length(function trim(input-line trailing))
@@ -308,6 +317,7 @@ parse-probability.
 *> commas preserve nesting while X and I address Boolean and integer slots.
 *> AI wraps a single I slot and gives the map its own copy group.
 parse-tuple.
+    move 0 to lower-start upper-start
     move 0 to parse-error depth-now plan-size item-count span-count
     move 1 to pos-in-program
     unstring compact-line delimited by '"program":'
@@ -315,7 +325,7 @@ parse-tuple.
     end-unstring
     perform until pos-in-program > end-at or parse-error = 1
         *> Leave room for the longest field name in the lookahead.
-        if pos-in-program > length of compact-line - 8
+        if pos-in-program > length of compact-line - 15
             move 1 to parse-error exit paragraph
         end-if
         evaluate true
@@ -340,6 +350,16 @@ parse-tuple.
             add 1 to pos-in-program
           when depth-now = 0
             move 1 to parse-error exit paragraph
+          when replay-product = 1 and depth-now = 1 and
+              compact-line(pos-in-program:10) = '"fail_at":'
+            add 10 to pos-in-program
+            move pos-in-program to lower-start
+            perform skip-bound
+          when replay-product = 1 and depth-now = 1 and
+              compact-line(pos-in-program:15) = '"fail_through":'
+            add 15 to pos-in-program
+            move pos-in-program to upper-start
+            perform skip-bound
           when compact-line(pos-in-program:7) = '"kind":'
             add 7 to pos-in-program
             unstring compact-line delimited by ',' or '}'
@@ -481,54 +501,59 @@ run-tuple.
         perform tuple-next
         if valid-count > 1 display ',' with no advancing end-if
         display '{"phase":"generate","verdict":"pass","draws":[' with no advancing
-        move 0 to item-at
-        perform varying step-at from 1 by 1 until step-at > plan-size
-            evaluate draw-plan(step-at:1)
-              when 'X'
-                add 1 to item-at
-                if current-value(item-at) = 1 move 'true' to leaf-value(item-at)
-                else move 'false' to leaf-value(item-at) end-if
-                display function trim(leaf-value(item-at)) with no advancing
-              when 'A'
-                *> The I marker that follows owns the only choice node.
-                add 1 to item-at step-at
-                move current-value(item-at) to output-number
-                move function trim(output-number) to leaf-value(item-at)
-                move current-value(item-at) to ah-value
-                move leaf-scale(item-at) to ah-map-scale
-                move leaf-offset(item-at) to ah-map-offset
-                perform ah-project
-                move ah-projected to replay-text
-                move function trim(replay-text) to replay-number
-                perform display-integer
-              when 'I'
-                add 1 to item-at
-                move current-value(item-at) to output-number
-                move function trim(output-number) to leaf-value(item-at)
-                display function trim(leaf-value(item-at)) with no advancing
-              when other
-                display draw-plan(step-at:1) with no advancing
-            end-evaluate
-        end-perform
-        display '],"choice_nodes":[' with no advancing
-        perform varying item-at from 1 by 1 until item-at > item-count
-            if item-at > 1 display ',' with no advancing end-if
-            display '{"value":' function trim(leaf-value(item-at)) with no advancing
-            if leaf-kind(item-at) = 'I'
-                move leaf-low(item-at) to lo-text
-                move leaf-high(item-at) to hi-text
-                display ',"type":"integer","was_forced":false,"constraints":{"min_value":'
-                    function trim(lo-text) ',"max_value":' function trim(hi-text)
-                    ',"weights":null,"shrink_towards":0}}' with no advancing
-            else
-                display ',"type":"boolean","was_forced":' function trim(flag-forced(item-at))
-                    ',"constraints":{"p":' function trim(flag-p-text(item-at)) '}}'
-                    with no advancing
-            end-if
-        end-perform
-        display ']}' with no advancing
+        perform emit-product
     end-perform
     display '],"result":{"status":"pass"}}'.
+
+emit-product.
+    move 0 to item-at
+    perform varying step-at from 1 by 1 until step-at > plan-size
+        evaluate draw-plan(step-at:1)
+          when 'X'
+            add 1 to item-at
+            if current-value(item-at) = 1 move 'true' to leaf-value(item-at)
+            else move 'false' to leaf-value(item-at) end-if
+            display function trim(leaf-value(item-at)) with no advancing
+          when 'A'
+            *> The I marker that follows owns the only choice node.
+            add 1 to item-at step-at
+            move current-value(item-at) to output-number
+            move function trim(output-number) to leaf-value(item-at)
+            move current-value(item-at) to ah-value
+            move leaf-scale(item-at) to ah-map-scale
+            move leaf-offset(item-at) to ah-map-offset
+            perform ah-project
+            move ah-projected to replay-text
+            move function trim(replay-text) to replay-number
+            perform display-integer
+          when 'I'
+            add 1 to item-at
+            move current-value(item-at) to output-number
+            move function trim(output-number) to leaf-value(item-at)
+            display function trim(leaf-value(item-at)) with no advancing
+          when other
+            display draw-plan(step-at:1) with no advancing
+        end-evaluate
+    end-perform
+    display '],"choice_nodes":[' with no advancing
+    perform varying item-at from 1 by 1 until item-at > item-count
+        if item-at > 1 display ',' with no advancing end-if
+        display '{"value":' function trim(leaf-value(item-at)) with no advancing
+        if leaf-kind(item-at) = 'I'
+            move leaf-low(item-at) to lo-text
+            move leaf-high(item-at) to hi-text
+            display ',"type":"integer","was_forced":false,"constraints":{"min_value":'
+                function trim(lo-text) ',"max_value":' function trim(hi-text)
+                ',"weights":null,"shrink_towards":0}}' with no advancing
+        else
+            display ',"type":"boolean","was_forced":' function trim(flag-forced(item-at))
+                ',"constraints":{"p":' function trim(flag-p-text(item-at)) '}}'
+                with no advancing
+        end-if
+    end-perform
+    display ']}' with no advancing.
+
+copy "tuple-replay.cpy".
 
 extract-field.
     move space to field-token remaining-text
@@ -731,7 +756,28 @@ copy "counted-reduce.cpy".
 
 copy "recordings.cpy".
 
+read-blob.
+    move 0 to rec-ok
+    move '"blob":' to field-name perform extract-field
+    compute scan-at = function length(function trim(field-token))
+    if scan-at < 3 exit paragraph end-if
+    if field-token(1:1) not = '"' or field-token(scan-at:1) not = '"'
+        exit paragraph
+    end-if
+    move field-token(2:scan-at - 2) to rec-blob
+    move 1 to rec-ok.
+
 replay-case.
+    move '"parts":' to field-name perform extract-field
+    if field-token not = spaces
+        move 1 to replay-product
+        perform parse-tuple
+        if parse-error = 1 perform unsupported exit paragraph end-if
+        perform read-blob
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        perform replay-tuple
+        exit paragraph
+    end-if
     move 0 to replay-list replay-affine replay-counted rec-by-total rec-even-only
     move 1 to rec-multiple
     move '"kind":' to field-name perform extract-field
@@ -754,14 +800,8 @@ replay-case.
     if field-token not = spaces perform unsupported exit paragraph end-if
     move '"shrink_towards":' to field-name perform extract-field
     if field-token not = spaces perform unsupported exit paragraph end-if
-    move '"blob":' to field-name perform extract-field
-    compute scan-at = function length(function trim(field-token))
-    if scan-at < 3 perform unsupported exit paragraph end-if
-    if field-token(1:1) not = '"' or field-token(scan-at:1) not = '"'
-        perform unsupported exit paragraph
-    end-if
-    move field-token(2:scan-at - 2) to rec-blob
-    move 1 to rec-ok
+    perform read-blob
+    if rec-ok = 0 perform unsupported exit paragraph end-if
     move '"lo":' to field-name perform replay-field move field-token to rec-low
     move '"hi":' to field-name perform replay-field move field-token to rec-high
     move '"fail_at":' to field-name perform replay-field move field-token to rec-fail-at

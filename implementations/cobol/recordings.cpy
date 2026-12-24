@@ -25,6 +25,42 @@ rec-replay.
     move 1 to rec-needed
     perform rec-prefix.
 
+rec-replay-product.
+    move 0 to rec-ok rec-list-sum
+    if rec-needed < 1 or rec-needed > 64 exit paragraph end-if
+    move 4 to rec-list-mode
+    perform rec-prefix.
+
+rec-product-choice.
+    compute rec-slot-index = rec-taken + 1
+    evaluate rec-kind(rec-slot-index)
+      when 'I'
+        if rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
+        move rec-minimum(rec-slot-index) to rec-low
+        move rec-maximum(rec-slot-index) to rec-high
+        move 1 to rec-capture
+        exit paragraph
+      when 'B'
+        if rec-tag not = 1 or rec-pos > rec-size
+            move 0 to rec-ok exit paragraph
+        end-if
+        if rec-data(rec-pos:1) = x'00' move 0 to rec-digit
+        else move 1 to rec-digit end-if
+      when '0' move 0 to rec-digit
+      when '1' move 1 to rec-digit
+      when other move 0 to rec-ok exit paragraph
+    end-evaluate
+    add 1 to rec-taken
+    if rec-digit = 0
+        move '0' to rec-element(rec-taken)
+        move x'0100' to rec-envelope(rec-written + 1:2)
+    else
+        move '1' to rec-element(rec-taken)
+        move x'0101' to rec-envelope(rec-written + 1:2)
+    end-if
+    add 2 to rec-written
+    if rec-taken = rec-needed set rec-done to true end-if.
+
 rec-replay-list.
     move rec-list-size to rec-list-min rec-list-max
     perform rec-replay-bounded-list.
@@ -120,6 +156,13 @@ rec-prefix.
       when other set rec-integer to true
     end-evaluate
     perform rec-choices
+    if rec-list-mode = 4
+        *> Only forced slots can extend past the declared input count.
+        move -1 to rec-tag
+        perform until rec-done or rec-ok = 0
+            perform rec-product-choice
+        end-perform
+    end-if
     if not rec-done move 0 to rec-ok end-if
     if rec-ok = 1
         if rec-list-mode = 2
@@ -201,6 +244,9 @@ rec-choices.
         move 0 to rec-capture
         if rec-depth = 1
             evaluate true
+              when rec-list-mode = 4 and not rec-done
+                perform rec-product-choice
+                if rec-ok = 0 exit paragraph end-if
               when rec-integer
                 if rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
                 move 1 to rec-capture

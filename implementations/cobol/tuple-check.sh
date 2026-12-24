@@ -84,3 +84,15 @@ NR==1 {first=$0; if (!index($0,"\"trace\"")) exit 1}
 NR==2 {if (!index($0,"\"error\"")) exit 1}
 NR==3 {if ($0 != first) exit 1}
 END {if (NR!=3) exit 1}'
+
+# Replay the same mapped draw at an inclusive endpoint, then require
+# one more item inside the second tuple. A shorter source loses the integer.
+build/worker <<'JSON' | awk '
+NR == 1 && /"verdict":"fail","draws":\[\[true,\[-11\]\]\]/ { ok++ }
+NR == 2 && /"verdict":"pass","draws":\[\[true,\[-11\]\]\]/ { ok++ }
+NR == 3 && /"error"/ { ok++ }
+END { if (NR != 3 || ok != 3) exit 1 }'
+{"op":"replay","program":{"fail_at":[true,[-11]],"parts":[{"kind":"weighted","p":1},{"kind":"tuple","parts":[{"kind":"affine","lo":1,"hi":9,"scale":-2,"offset":1}]}],"kind":"tuple"},"blob":"AAIAAAAACgEAAAAFAAoBAAAABg=="}
+{"op":"replay","program":{"fail_at":[true,[-11,0]],"parts":[{"kind":"weighted","p":1},{"kind":"tuple","parts":[{"kind":"affine","lo":1,"hi":9,"scale":-2,"offset":1}]}],"kind":"tuple"},"blob":"AAIAAAAACgEAAAAFAAoBAAAABg=="}
+{"op":"replay","program":{"parts":[{"kind":"weighted","p":1},{"kind":"integer","lo":1,"hi":9}],"kind":"tuple"},"blob":"AAEAAAAACgEAAAAF"}
+JSON

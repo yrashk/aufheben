@@ -11,6 +11,11 @@ def run(seed, subset=None, *, forced=False):
         from forced_product import campaign as generate
     else:
         generate = campaign
+    law = 'forced-product-public' if forced else 'diffuse-copy-public'
+    return compare_products(generate, law, seed, subset)
+
+
+def compare_products(generate, law, seed, subset=None):
     _, cases, _ = generate(seed)
     rows, predictions = [], {}
     for history in cases:
@@ -20,13 +25,13 @@ def run(seed, subset=None, *, forced=False):
             calls = [event['draws'] for event in result['trace']]
             rows.append((name, request))
             expected = dict(calls=calls, status='returned')
-            if forced:
+            if request.get('op') == 'replay':
                 expected = (dict(calls=calls, status=calls[0]) if result['trace'][0]['verdict'] == 'fail'
                             else dict(calls=calls*4, status='miss'))
             predictions[json.dumps(request, sort_keys=True)] = expected
     if not rows:
         raise ValueError('unknown subset')
-    return compare_rows('forced-product-public' if forced else 'diffuse-copy-public', seed, rows,
+    return compare_rows(law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
 
@@ -34,6 +39,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1496001)
     parser.add_argument('--subset')
-    parser.add_argument('--forced', action='store_true')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--forced', action='store_true')
+    group.add_argument('--flag-runs', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, forced=args.forced), indent=2))
+    if args.flag_runs:
+        from flag_runs import campaign as flags
+        data = compare_products(flags, 'flag-runs-public', args.seed, args.subset)
+    else:
+        data = run(args.seed, args.subset, forced=args.forced)
+    print(json.dumps(data, indent=2))

@@ -276,6 +276,41 @@ procedure division.
     perform rec-check-counted
     if rec-ok not = 1 or rec-failed not = 1 or rec-list-sum not = 4294967294
         stop run returning 57 end-if
+    *> A forced position advances over an incompatible record. A stored
+    *> Boolean and the next bounded integer still need their own slots.
+    move 3 to rec-needed
+    move '1' to rec-kind(1)
+    move 'B' to rec-kind(2)
+    move 'I' to rec-kind(3)
+    move '1' to rec-minimum(3)
+    move '9' to rec-maximum(3)
+    move 'AAMAAAAACgEAAAAFAQEACgEAAAAG' to rec-blob
+    perform rec-replay-product
+    if rec-ok not = 1 or rec-canonical not = 'AAMAAAABAQEBAAoBAAAABg=='
+       or rec-element(3) not = '6' stop run returning 58 end-if
+    move '5' to rec-maximum(3)
+    perform rec-replay-product
+    if rec-ok not = 0 stop run returning 59 end-if
+    move '9' to rec-maximum(3)
+    move 'AAIAAAAACgEAAAAFAAoBAAAABg==' to rec-blob
+    move 2 to rec-needed
+    perform rec-replay-product
+    if rec-ok not = 0 stop run returning 60 end-if
+    move 'I' to rec-kind(2)
+    move '1' to rec-minimum(2) move '9' to rec-maximum(2)
+    perform rec-replay-product
+    if rec-ok not = 1 or rec-canonical not = 'AAIAAAABAQAKAQAAAAY='
+        stop run returning 61 end-if
+    move 'AAEAAAAACgEAAAAF' to rec-blob
+    perform rec-replay-product
+    if rec-ok not = 0 stop run returning 62 end-if
+    move 3 to rec-needed
+    move 'I' to rec-kind(1)
+    move '1' to rec-minimum(1) move '9' to rec-maximum(1)
+    move '0' to rec-kind(2) move '1' to rec-kind(3)
+    perform rec-replay-product
+    if rec-ok not = 1 or rec-canonical not = 'AAMAAAAACgEAAAAFAQABAQ=='
+        stop run returning 63 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

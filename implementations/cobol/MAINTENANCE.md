@@ -263,3 +263,22 @@ libxml version warning on stderr persisted.
 
 From properties run
 `python diffuse_history.py --seed 1495001 --worker cobol ../implementations/cobol/build/worker --out /tmp/diffuse.json`.
+
+## Tuple replay and adjacent flags
+
+GnuCOBOL 3.2.0 with zlib. Run `make -B test` here. Addition and Change
+passed. Subtraction failed at 0 and −1. Omitting the remainder failed
+at one cent, reproduced on AAEAAAAACgEAAAAB and stopped reproducing
+after repair. The libxml 212 versus 209 warning persisted on stderr.
+The recording suite checks slot replacement, repeated forced extension,
+type and range errors and ordinary exhaustion. The worker regression
+uses a changed bound inside a nested tuple. Replay supports the existing
+integer, affine and Boolean product plan. Neither general tuple shrinking
+nor products of text or floats are covered.
+
+From properties run
+`python flag_runs.py --worker cobol ../implementations/cobol/build/worker --out /tmp/flags.json`.
+Seed 1498001 matched 60 requests. The earlier 48-request version missed
+a change to proper prefix ordering. The longer subset caught it in all
+12 programs. The first forced-product batch matched 80 requests and
+mapped_replay.py matched 232 historical steps.

@@ -80,3 +80,12 @@
 01 rec-order usage binary-long.
 01 rec-check pic x(4096).
 copy "deflate-data.cpy".
+
+*> Product slots use I for an integer, B for a stored Boolean and
+*> 0 or 1 for a forced Boolean. Results are in rec-element.
+01 rec-product.
+    02 rec-slot occurs 64.
+        03 rec-kind pic x.
+        03 rec-minimum pic x(11).
+        03 rec-maximum pic x(11).
+01 rec-slot-index binary-long.
