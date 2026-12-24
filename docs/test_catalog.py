@@ -1540,8 +1540,16 @@ class CatalogTest(unittest.TestCase):
             pages[file] = body
 
         with patch.object(build, 'page', capture):
-            build.home(data, self.items)
-            build.guide(self.items, catalog(self.items, self.source, []), self.source, data)
+            counts = build.guide(self.items, catalog(self.items, self.source, []), self.source, data)
+            build.home(data, self.items, counts)
+            guide = pages['properties.html']
+            entries = guide.count(' data-group="')
+            self.assertEqual(entries,len(self.items)+sum(counts.values()))
+            self.assertIn(f'Explore {entries} property guide entries',pages['index.html'])
+            self.assertIn(f'{entries} of {entries}',guide)
+            for slug in ('list-copy-budget','list-late-health','public-database','public-origins'):
+                self.assertEqual(guide.count(f'data-section="{slug}"'),1)
+            self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
 

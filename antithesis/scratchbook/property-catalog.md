@@ -94,3 +94,19 @@ valid examples have run. Require a second rejected edit of the donor.
 Changing the gate or abandoning the donor changes coverage and the
 case budget. The [six subsets](../../properties/README.md#list-health-boundary)
 isolate those faults. No open questions for this boundary.
+
+### database-reuse — Displaced failures survive a passing primary
+
+High priority, safety. Require secondary retrieval after narrowing and
+reopening an interval. With only the primary the failure disappears.
+[Evidence](properties/database-reuse.md) and [F354 reports](../../properties/reports/public-database.json)
+separate the absent native retrieval from direct replay. Isolation and
+deletion need a working retrieval control.
+
+### generated-origins — Shrink discovers another failure
+
+High priority, reachability and safety. A one-case budget can still expose
+a second exception during shrinking. Require ordered reports and saved
+choices from both sites. Merging sites eliminates the second origin.
+[Evidence](properties/generated-origins.md) and [F355 reports](../../properties/reports/public-origins.json)
+show why checking calls alone can miss a reporting difference.

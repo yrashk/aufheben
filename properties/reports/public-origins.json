@@ -1,0 +1,1601 @@
+{
+  "law": "origins",
+  "seed": 1530101,
+  "examples": [
+    {
+      "k": 2
+    },
+    {
+      "k": 2726
+    },
+    {
+      "k": 135
+    },
+    {
+      "k": 1437
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "1ee1871a493d4af3b65876824d99f65df20eb9645188156e290c5312ccd2e0ab",
+  "subsets": {
+    "positive-upper-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "positive-upper-single": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "positive-upper-multiple": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB",
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "1"
+              ]
+            ],
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "positive-upper-collapse": {
+      "exact": 4,
+      "total": 4
+    },
+    "positive-lower-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "positive-lower-single": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "positive-lower-multiple": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB",
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "1"
+              ]
+            ],
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "positive-lower-collapse": {
+      "exact": 4,
+      "total": 4
+    },
+    "negative-upper-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "negative-upper-single": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -1
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "negative-upper-multiple": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -2,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD+",
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "-2"
+              ]
+            ],
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -1
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "negative-upper-collapse": {
+      "exact": 4,
+      "total": 4
+    },
+    "negative-lower-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "negative-lower-single": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD+"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "-2"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "negative-lower-multiple": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[7]",
+        "original": {
+          "calls": [
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": -1,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD+",
+            "AAEAAAAACgEAAAD/"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "-2"
+              ]
+            ],
+            [
+              "IndexError",
+              [
+                "-1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -2,
+            -1,
+            -2
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": -1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": -2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": -2,
+                    "max_value": -1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAD+"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "-2"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "negative-lower-collapse": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

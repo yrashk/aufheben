@@ -22,3 +22,7 @@ rejected copy followed by another edit of that same fresh donor.
 The conformance matrix leaves discovery of multiple failures in generation,
 database replay and richer settings open. Verify proposed experiments
 against existing reports and pinned tests, independent of live port support.
+
+The health boundary pass stops at ordinary generation. A distinct stream
+of final failure observations can differ in order from callback execution.
+Existing stacked replay starts from recordings and cannot exercise this.

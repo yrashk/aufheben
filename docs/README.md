@@ -120,3 +120,12 @@ lists each question once in its chapter menu. Run
 `python docs/examples.py --json` to see current topics and the unconverted
 sections in each guide. Only the registered examples satisfy the new
 structural check. A passing check does not establish runtime behavior.
+
+### Guide entries and ranking
+
+The home page and search counter use the same index. Each matrix family,
+top-level law section and follow-up appears once. Nested evidence, repeated
+seeds, controls and individual subsets add no entries. Section IDs and
+table headings are searchable. The worker breakdown uses matrix families
+only. A section may test behavior shared by several families. Its own
+subset results remain separate from the worker rank.

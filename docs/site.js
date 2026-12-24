@@ -2,7 +2,13 @@ const rows = [...document.querySelectorAll('[data-group]')];
 const search = document.querySelector('#q');
 const group = document.querySelector('#group');
 const empty = document.querySelector('#empty');
-const labels = rows.map(row => (row.closest('.findings') ? row.textContent : (row.querySelector('summary') || row).innerText).toLowerCase());
+const labels = rows.map(row => {
+  if (row.closest('.findings')) return row.textContent.toLowerCase();
+  const text = (row.querySelector('summary') || row).textContent;
+  if (!row.dataset.section) return text.toLowerCase();
+  const headings = [...row.querySelectorAll('th')].map(th => th.textContent);
+  return [row.dataset.section, text, ...headings].join(' ').toLowerCase();
+});
 function filter() {
   const term = search.value.trim().toLowerCase();
   let visible = 0;
@@ -72,7 +78,7 @@ results?.addEventListener('click', event => {
   cell.append(title);
   for (const property of rows) {
     const target = document.getElementById('result-' + worker.dataset.worker + '--' + property.id);
-    if (target.dataset.outcome !== button.dataset.outcome) continue;
+    if (!target || target.dataset.outcome !== button.dataset.outcome) continue;
     const link = document.createElement('a');
     link.href = '#' + target.id;
     link.textContent = property.id;

@@ -279,3 +279,8 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .profile .supplement>summary{position:relative;padding:18px 30px 18px 0;font:500 26px var(--serif)}
 .profile .supplement>summary:after{top:18px}
 .profile .receipt{max-width:100%;margin:0}
+.guide-counts{font:13px/1.6 var(--mono);margin-top:12px;color:var(--dim)}
+.law-sections>details{border-bottom:1px solid var(--line);max-width:none;padding:0}
+.law-sections>details>summary{position:relative;padding:18px 48px 18px 6px;font:600 18px/1.4 var(--sans)}
+.law-sections>details[open]{padding-bottom:20px}
+.law-sections>details[open]>summary{color:var(--red)}

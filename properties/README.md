@@ -10722,3 +10722,33 @@ batches share ten requests. [Python callbacks](reports/list-late-health-public.j
 and [fresh callbacks](reports/list-late-health-public-fresh.json) check reach independently.
 Closing at nine or eleven loses five steps each. Stopping on a rejected
 proposal loses fifteen. The controls change temporary C builds only.
+
+## Public history laws
+
+The [driver](../baselines/python_history.py) uses isolated Python 0.6.1
+with libhegel 0.53.8 and a separate native process without site packages.
+Each history gets a fresh temporary directory. The [model](public_history.py)
+predicts callback order, observation arguments, exact choice nodes, phases,
+outcomes, ordered exception types and values, and reproduction hints. It
+ignores exception prose, timing, database filenames and tracebacks.
+Run one subset with its prerequisites, or omit --subset for every step.
+
+```sh
+python public_history.py database --seed 1530101 --subset revive
+python public_history.py origins --seed 1530259 --subset negative-lower-multiple
+python -m unittest test_public_history
+```
+
+* F354, [database-reuse](../antithesis/scratchbook/properties/database-reuse.md).
+  Store k at a singleton, replay aligned, replace at a narrower bound,
+  isolate another key, revive k, repeat, clear and check empty. Primary and
+  no-secondary omit the displaced entry. Recorded and repaired replay the
+  saved hint after deletion. See [upstream reuse](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L420-L553).
+  Hegel draws k from 2 to 4095, inner seeds and budgets 1–20.
+* F355, [generated-origins](../antithesis/scratchbook/properties/generated-origins.md).
+  Cross positive and negative adjacent endpoints, upper and lower first
+  draws at seeds 0 and 3, and generate, single, multiple and collapse.
+  Collapse uses one shared raise site. The [shrink loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L835-L867)
+  can discover an additional origin. Compare [report ordering](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1079-L1086)
+  separately from callbacks. Budget one and continued generation avoid
+  the time cutoff in stop-on-first multiple mode.

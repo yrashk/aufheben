@@ -1,0 +1,478 @@
+{
+  "law": "database",
+  "seed": 1530101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2726,
+      "seed": 1073741825,
+      "budget": 12
+    },
+    {
+      "k": 135,
+      "seed": 7390,
+      "budget": 13
+    },
+    {
+      "k": 1437,
+      "seed": 603,
+      "budget": 6
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "d5b1e85d3778d220326919210bb3fe6bab420b0ca9f3d2435c80d2e1372ad5d6",
+  "subsets": {
+    "store": {
+      "exact": 4,
+      "total": 4
+    },
+    "aligned": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            2,
+            2
+          ],
+          "events": [
+            [
+              "reuse",
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "failures": [
+            [
+              "AssertionError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "replace": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "events": [
+            [
+              "reuse",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "AssertionError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "isolate": {
+      "exact": 0,
+      "total": 4,
+      "unreached": 4
+    },
+    "revive": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            1,
+            2,
+            2
+          ],
+          "events": [
+            [
+              "reuse",
+              "passed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "reuse",
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "failures": [
+            [
+              "AssertionError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "repeat": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            2,
+            2
+          ],
+          "events": [
+            [
+              "reuse",
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "failures": [
+            [
+              "AssertionError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "clear": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            2
+          ],
+          "events": [
+            [
+              "reuse",
+              "passed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "empty": {
+      "exact": 0,
+      "total": 4,
+      "unreached": 4
+    },
+    "primary": {
+      "exact": 4,
+      "total": 4
+    },
+    "no-secondary": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            1
+          ],
+          "events": [
+            [
+              "reuse",
+              "passed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": []
+        }
+      }
+    },
+    "recorded": {
+      "exact": 4,
+      "total": 4
+    },
+    "repaired": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

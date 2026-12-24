@@ -6648,3 +6648,15 @@ COBOL and Fortran refused every request. Both Python callback paths
 matched all six [subsets](properties/README.md#list-health-boundary).
 There are 50 distinct inputs, outside the ranked matrix. The traces test
 observable edits. They do not reveal each worker's internal provenance.
+
+### Public failure histories (F354–F355)
+
+| Public Python law | Native matches, seed 1530101 | Seed 1530259 | Remaining gap |
+|---|---|---|---|
+| Database reuse | [16/48](properties/reports/public-database.json) | [16/48](properties/reports/public-database-fresh.json) | Per batch 24 differing histories and eight unreached key isolation or deletion checks |
+| Generated origins | [32/64](properties/reports/public-origins.json) | [32/64](properties/reports/public-origins-fresh.json) | Single and multiple reporting after a second origin appears in shrink |
+
+These [independent models](properties/README.md#public-history-laws)
+check the original before native scoring. Each pair of batches shares
+one boundary history. These are public observations outside the matrix.
+Explicit replay, persistence and failure discovery have distinct scores.

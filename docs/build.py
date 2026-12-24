@@ -353,7 +353,7 @@ def completion(data, report):
     return {key: (ranks[score], score) for key, score in scores.items()}
 
 
-def home(data, items):
+def home(data, items, counts):
     _, report = matrix_data(data, {item['id'] for item in items})
     scores = completion(data, report)
     rows = []
@@ -377,7 +377,8 @@ def home(data, items):
     <section class="hero"><div><div class="kicker">Property-based testing</div>
     <h1>Aufheben<span>.</span></h1>
     <p>One executable specification for <a href="https://hegel.dev/">Hegel</a>.<br>Independent engines in {n} languages.</p>
-    <a class="cta" href="properties.html">Explore {len(items)} properties <b>→</b></a></div>
+    <a class="cta" href="properties.html">Explore {len(items)+sum(counts.values())} property guide entries <b>→</b></a>
+    <div class="guide-counts">{len(items)} matrix families · {counts["Laws"]} law sections · {counts["Follow-ups"]} follow-ups</div></div>
     <figure>{plate()}<figcaption>Fig. 01 &nbsp; / &nbsp; Preserve, abolish, elevate</figcaption></figure></section>
     <div class="principles">
     <article><i>01</i><h3>Preserve</h3><p>Record how Hegel draws values, rejects cases and shrinks failures for a given seed.</p></article>
@@ -386,7 +387,7 @@ def home(data, items):
     <section id="implementations"><div class="kicker">01 / Native engines</div><h2>Implementations</h2>
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
     Both run without Hegel’s Rust core.</p>
-    <p class="intro">Rank counts properties that matched all {report["count"]} sampled inputs.
+    <p class="intro">Rank covers the {len(items)} matrix families. It counts families that matched all {report["count"]} sampled inputs.
     Ties share a rank, and the next score gets the next rank. Select a score to inspect the results.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
     <table><thead><tr>
@@ -1742,6 +1743,48 @@ def replay_divergence_law():
     · <a href="{BLOB}/properties/replay_divergence.py">Executable law</a></p></details>'''
 
 
+def public_history_laws():
+    source = (ROOT / 'properties/public_history.py').read_text()
+    blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
+    sections = []
+    for name,title,detail in [
+        ('database','Can a displaced counterexample come back?',
+         'Save a failure, change the bounds and then let the new primary pass. The original '
+         'recovers the displaced value. Native reuse made no calls. Silence cannot establish '
+         'key isolation or deletion. Recorded and repaired replay the actual saved hint.'),
+        ('origins','Can shrinking find a larger failure?',
+         'Raise a different exception at each endpoint of an adjacent pair. Compare both '
+         'signs and both initial endpoints. A single raise site merges the origins. The '
+         'order of final reports can differ from callback order.'),
+    ]:
+        groups,links = [],[]
+        for suffix in ('','-fresh'):
+            filename = f'public-{name}{suffix}.json'
+            report = json.loads((ROOT/'properties/reports'/filename).read_text())
+            require(report['law']==name and report['libhegel']=='0.53.8' and report['hegeltest']=='0.6.1',
+                    f'Wrong public history for {name}')
+            groups.append(report['subsets'])
+            links.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{report["seed"]}</a></th>')
+        require(groups[0].keys()==groups[1].keys(),f'Changed subsets for {name}')
+        rows = []
+        for step in groups[0]:
+            cells = []
+            for batch in groups:
+                r = batch[step]
+                label = f'{r["exact"]}/{r["total"]}'
+                if r.get('unreached'):
+                    label += f' ({r["unreached"]} unreached)'
+                cells.append(f'<td>{label}</td>')
+            rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
+        code = excerpt(source.splitlines(keepends=True),blocks[name],name,'public_history.py')
+        sections.append(f'''<details class="prose" id="public-{name}"><summary>{title} · {len(rows)} subsets</summary>
+        <p>{detail}</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
+        The seeds share a boundary example.</p>
+        <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
+    return ''.join(sections)
+
+
 def stacked_replay_law():
     return f'''<details class="prose" id="python-stacked-replay">
     <summary>Which exceptions survive Python blob replay?</summary>
@@ -1968,7 +2011,7 @@ def list_filter_laws(data):
             links += ' · ' + ' · '.join(f'<a href="{BLOB}/properties/reports/pascal-list-{name}.json">{name}</a>'
                                         for name in ('total-budget','total-budget-fresh','random'))
         sections.append(f'''<details class="prose" id="{slug}">
-        <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
+        <summary>{title} · {len(steps)} subsets · {matched} of {len(rows)} paths matched every step</summary>
         <p>{description}</p><p>Exact native results out of {2*count} per step, outside the ranking.</p>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>{links}</p><p>Original and native Python callback matches out of {count} per seed.</p>
@@ -5075,6 +5118,33 @@ def interval_law(ranked):
     {code}</details>"""
 
 
+def index_sections(html, families):
+    """Index each top-level section once. Nested reports and controls stay with their parent."""
+    followups = {'cobol-dependent','c-dependent','lua-dependent','modulus-controls'}
+    depth = 0
+    entries = {}
+    def tag(match):
+        nonlocal depth
+        markup = match.group()
+        if markup == '</details>':
+            depth -= 1
+            require(depth >= 0, 'Unmatched guide section')
+            return markup
+        depth += 1
+        if depth != 1:
+            return markup
+        anchor = re.search(r'\bid="([a-z0-9-]+)"', markup)
+        require(anchor, f'Missing guide ID in {markup}')
+        slug = anchor[1]
+        require(slug not in entries and slug not in families,f'Duplicate property ID {slug}')
+        group = 'Follow-ups' if slug in followups else 'Laws'
+        entries[slug] = group
+        return markup.replace('<details ',f'<details data-group="{group}" data-section="{slug}" ',1)
+    indexed = re.sub(r'<details\b[^>]*>|</details>',tag,html)
+    require(depth==0,'Unclosed guide section')
+    return indexed,Counter(entries.values())
+
+
 def guide(items, branches, source, data):
     labels,report = matrix_data(data,{i['id'] for i in items})
     links = profile_links(data)
@@ -5101,20 +5171,7 @@ def guide(items, branches, source, data):
         {excerpt(lines,block,'Program generator')}
         {f'<details class="helpers"><summary>Shared helpers</summary>{extra}</details>' if helpers else ''}
         </div></details>''')
-    page('properties.html','Property guide',f'''<section class="sub"><div class="kicker">02 / Executable specification</div>
-    <h1>Property guide<span>.</span></h1>
-    <p class="intro">Open a property to read the Python that generates its test programs.
-    Each ID is also a <code>--family</code> argument. The suite has {len(differential.FAMILIES)} default families and {len(differential.EXPERIMENTAL)} opt-in families.</p>
-    <dl class="sample" aria-label="Results across the full sample">
-    <div><dt>Exact matches</dt><dd class="s2">{matched:,}</dd></div>
-    <div><dt>Trace differences</dt><dd>{different:,}</dd></div>
-    <div><dt>Unsupported or errors</dt><dd class="s1">{errors:,}</dd></div>
-    </dl>
-    <p class="note"><b>{complete} of {len(items)} properties matched on every input across all {len(labels)} worker paths.</b>
-    For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
-    The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
-    An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
-    <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
+    sections,counts = index_sections(f'''
     {boolean_law()}
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
@@ -5126,6 +5183,7 @@ def guide(items, branches, source, data):
     {pair_windows_law(data)}
     {affine_history_law(data)}
     {replay_divergence_law()}
+    {public_history_laws()}
     {stacked_replay_law()}
     {list_filter_laws(data)}
     {list_schedule_law(data)}
@@ -5206,9 +5264,30 @@ def guide(items, branches, source, data):
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}
+    ''',{item['id'] for item in items})
+    total = len(items)+sum(counts.values())
+    page('properties.html','Property guide',f'''<section class="sub"><div class="kicker">02 / Executable specification</div>
+    <h1>Property guide<span>.</span></h1>
+    <p class="intro">Search {total} entries across {counts["Laws"]} law sections, {counts["Follow-ups"]} follow-ups and {len(items)} matrix families.
+    Laws can exercise the same families under different schedules and settings. These counts describe the guide and can overlap in behavior.</p>
+    <p class="note">Only the matrix determines rank and the totals below. Use <code>--family</code> with one of its
+    {len(differential.FAMILIES)} default or {len(differential.EXPERIMENTAL)} opt-in IDs. Each law has its own evidence and scope.</p>
+    <dl class="sample" aria-label="Results across the full sample">
+    <div><dt>Exact matches</dt><dd class="s2">{matched:,}</dd></div>
+    <div><dt>Trace differences</dt><dd>{different:,}</dd></div>
+    <div><dt>Unsupported or errors</dt><dd class="s1">{errors:,}</dd></div>
+    </dl>
+    <p class="note"><b>{complete} of {len(items)} matrix families matched on every input across all {len(labels)} worker paths.</b>
+    For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
+    The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
+    An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
+    <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {cumulative(items, labels, report)}
-    {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
+    {toolbar('properties', list(counts)+sorted({i['group'] for i in items}), total)}
+    <div class="law-sections">{sections}</div>
     <div class="cards">{''.join(cards)}</div></section>''')
+
+    return counts
 
 
 def supplemental_data(report, directory):
@@ -5656,11 +5735,11 @@ def main():
     shutil.copytree(DOCS/"fonts", SITE/"fonts", dirs_exist_ok=True)
     for asset in ('site.js','style.css','favicon.svg'):
         shutil.copyfile(DOCS/asset, SITE/asset)
-    home(data,items)
-    guide(items,branches,source,data)
+    counts = guide(items,branches,source,data)
+    home(data,items,counts)
     baselines(data)
     findings()
-    print(f"Published locally to {SITE}: {len(data)} APIs, {len(items)} properties, {sum('report' in p for p in data)} baselines")
+    print(f"Published locally to {SITE}: {len(data)} APIs, {len(items)} matrix families, {dict(counts)} guide sections, {sum('report' in p for p in data)} baselines")
 
 
 if __name__ == '__main__':

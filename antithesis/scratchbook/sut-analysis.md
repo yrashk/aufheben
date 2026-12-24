@@ -33,3 +33,10 @@ Before any more port work, examine the pinned Python original and core
 for uncovered interactions across settings, database reuse, failure
 origins, observation and search. Focus on deterministic local experiments
 with a separate score for each supported capability. No port edits.
+
+## Public streams at 38177546
+
+The original Python API exposes callbacks, observation phases, ordered
+exceptions and reproducer blobs. Probe integer histories across adjacent
+signed domains and reuse keys. Next inspect stateful generation, target
+search and observation reach with time-dependent metrics excluded.

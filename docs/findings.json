@@ -2961,6 +2961,20 @@
       "title": "Rejection fifty can arrive after the health check ends",
       "case": "Draw three integers from −127 to 127 and require a sum divisible by six. With seed 7 callback 59 is rejection fifty after nine passes. With seed 82 it is pass ten after 49 rejections.",
       "body": "Seed 82 continues after rejecting a copy on callback 60. The next edit uses the same donor. [Closing the check too early](properties/reports/list-late-health-control-early.json) misses the seed 7 stop. [Closing too late](properties/reports/list-late-health-control-late.json) stops seed 82. [Abandoning copies](properties/reports/list-late-health-control-abort.json) changes the choices even with suppression. Nine paths matched the [fresh comparison](properties/reports/list-late-health-fresh.json)."
+    },
+    {
+      "id": "F354",
+      "category": "Replay",
+      "title": "A displaced failure can survive a passing primary",
+      "case": "Store 2, narrow the domain to 0…1 and fail at 1. Restore the domain and fail at 2. The primary 1 passes. A secondary value 2 fails and is confirmed.",
+      "body": "The [original Python history](properties/reports/public-database.json) calls the predicate on 1, 2 and 2. The [native API](implementations/python/hegel/_native.py) accepts a key but makes no reuse calls. Both paths can replay the saved blob directly. Isolation and deletion remain unverified on a path that never retrieves a value."
+    },
+    {
+      "id": "F355",
+      "category": "Generation",
+      "title": "A second exception can first appear during shrinking",
+      "case": "Draw zero or one with seed 3 and budget one. Raise ValueError for zero and IndexError for one. Enable shrinking, multiple reports and continued generation after failure.",
+      "body": "The [original Python run](properties/reports/public-origins.json) starts at zero, visits one in shrink and reports IndexError then ValueError. Native Python visits one but reports only ValueError. Collapsing the two sites to one ValueError removes the difference. With [negative bounds](properties/reports/public-origins-fresh.json), final observation order can differ from the order of the last callbacks."
     }
   ]
 }
