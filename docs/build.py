@@ -973,12 +973,65 @@ def translated_law(data):
     {code}</details>"""
 
 
-def update_dependent(batch, slug, suffix):
-    path = ROOT / f'properties/reports/health-{slug}{suffix}.json'
+def update_dependent(batch, slug, suffix, prefix='health'):
+    paths = {'ada','pascal'} if prefix=='health' else {'fortran'}
+    path = ROOT / f'properties/reports/{prefix}-{slug}{suffix}.json'
     updated = json.loads(path.read_text())
     require(all(batch[k] == updated[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
-            and set(updated['workers']) == {'ada','pascal'}, f'Changed dependent inputs in {path}')
+            and set(updated['workers']) == paths, f'Changed dependent inputs in {path}')
     batch['workers'].update(updated['workers'])
+
+
+def dependent_failure_law(data):
+    steps = 'filtered search replay repair suffix below'.split()
+    matched, rows, code = history_results(data,'dependent-failure',4,steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    directory = ROOT / 'properties/reports'
+    edge = json.loads((directory/'dependent-failure-edge.json').read_text())
+    small = []
+    for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
+        require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
+                f'Incomplete dependent failure for {key}')
+        cells = ''.join(f'<td>{groups[s]["counts"].get("exact",0)}</td>' for s in steps)
+        small.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    links = []
+    for slug in ('dependent-history','dependent-switch','dependent-health'):
+        for suffix in (['','-fresh'] if slug=='dependent-history' else ['','-fresh','-edge']):
+            name = slug + suffix
+            links.append(f'<a href="{BLOB}/properties/reports/fortran-{name}.json">{name}</a>')
+    return f"""<details class="prose" id="dependent-failure">
+    <summary>Can the worker shrink a failure between two changing endpoints?</summary>
+    <p>Filter the third value, then make one accepted value fail. Search checks
+    the entire callback history including five confirmations, shortened probes
+    and the final choice tape. Replay uses the minimum. Repair and Below move
+    the failing point up and down one unit. Suffix adds two unused choices.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Each column scores
+    eight generated cases. Unsupported requests count as misses.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('dependent-failure','Workers')} ·
+    <a href="{BLOB}/properties/reports/dependent-failure-history.json">Nine saved failures</a> ·
+    <a href="{BLOB}/properties/reports/dependent-failure-control.json">Endpoint and suffix mutations</a></p>
+    <h3>Two adjacent values</h3>
+    <p>Seed 7 rejects [0, −1, −1] and fails on [−1, 0, 0].
+    The pinned runner makes 806 shrink attempts to reach [0, 0, 0].
+    Each cell scores one request.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(small)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/dependent-failure-before-edge.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-failure-edge.json">Same inputs</a></p>
+    <h3>Original and native Python</h3>
+    <p>Each seed covers four generated cases. On the separate
+    <a href="{BLOB}/properties/reports/dependent-failure-public-edge.json">adjacent case</a>
+    the original made 814 calls and native Python made seven.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('dependent-failure',steps,4)}</tbody></table>
+    <h3>Fortran rechecks</h3>
+    <p>The preceding scores include these runs. {' · '.join(links)}</p>
+    <p><a href="{BLOB}/properties/reports/dependent-failure-replay.json">Strict replay</a>
+    checked nine recordings and nine edits. The separate generation
+    comparison covers 1,046 distinct inputs in 1,053 rows.</p>
+    {supplemental_table('dependent-failure-same','dependent-failure-same.json',data)}
+    <details><summary>Read the executable law</summary>{code}</details></details>"""
 
 
 def dependent_health_law(data):
@@ -988,6 +1041,7 @@ def dependent_health_law(data):
     directory = ROOT / 'properties/reports'
     labels, profiles = worker_labels(data), profile_links(data)
     edge = json.loads((directory/'dependent-health-edge.json').read_text())
+    update_dependent(edge,'dependent-health','-edge','fortran')
     boundary = []
     for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
         require(set(groups) == set(steps[:2]) and all(sum(g['counts'].values()) == 2
@@ -1044,6 +1098,7 @@ def dependent_switch_law(data):
     reduced = ['filtered','original','repair']
     edge = json.loads((directory/'dependent-switch-edge.json').read_text())
     update_dependent(edge,'dependent-switch','-edge')
+    update_dependent(edge,'dependent-switch','-edge','fortran')
     small = []
     for key, groups in sorted(edge['workers'].items(), key=lambda item: labels[item[0]]):
         require(set(groups) == set(reduced) and all(sum(g['counts'].values()) == 3
@@ -1367,6 +1422,9 @@ def history_results(data, slug, count, steps):
     if slug in ('dependent-history','dependent-switch'):
         update_dependent(current,slug,'')
         update_dependent(fresh,slug,'-fresh')
+    if slug in ('dependent-history','dependent-switch','dependent-health'):
+        update_dependent(current,slug,'','fortran')
+        update_dependent(fresh,slug,'-fresh','fortran')
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -4870,6 +4928,7 @@ def guide(items, branches, source, data):
     {dependent_history_law(data)}
     {dependent_switch_law(data)}
     {dependent_health_law(data)}
+    {dependent_failure_law(data)}
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}

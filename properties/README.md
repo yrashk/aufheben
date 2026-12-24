@@ -10266,3 +10266,52 @@ sh check_dependent_health.sh
 python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1514423 --out /tmp/streams.json --worker "$ADA_WORKER"
 python report_matrix.py reports/dependent-health-streams.json reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker ada "$ADA_WORKER" --worker pascal "$PASCAL_WORKER" --out /tmp/same.json
 ```
+
+## Dependent failure search
+
+[dependent-failure](dependent_failure.py) adds point failures to
+[dependent intervals](dependent_history.py). It keeps all earlier
+generation, copy, health and stale recording checks. The original Python
+comparison uses hegeltest 0.6.1 with libhegel 0.53.8. The seed selects
+four Hegel-generated histories around zero, −2^63, 2^63 and 2^127.
+Vary width, divisor, inner seed and budget. Select a previously unseen
+accepted third draw after rejection. Seed 0 selects F342, the adjacent
+interval [−1, 0] with inner seed 7 and budget one.
+
+| Stable subset of dependent-failure | Constraint and observation |
+|---|---|
+| filtered | Use the [accepted budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L653-L667). Check every verdict and the sorted dynamic bounds. |
+| search | Preserve generation up to the point failure. Check five silent confirmations, [shrink callbacks](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1845-L1918), interrupted prefixes and strict descent on adoption. Expect the nearest endpoint to zero, then the failing value twice. |
+| replay | [Replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/replay.rs#L44-L56) the canonical triple. Check the failure and exact tagged choices. |
+| repair | Move both inclusive thresholds up one from the third draw. The callback passes. |
+| suffix | Append the high and low bounds. Return the exact consumed prefix. |
+| below | Move both thresholds down one. A missing upper check would still fail. |
+
+| Seed | Earlier workers | Rerun | Isolated original and native Python |
+|---|---|---|---|
+| 1515101 | [before](reports/dependent-failure-before.json) | [after](reports/dependent-failure.json) | [callbacks](reports/dependent-failure-public.json) |
+| 1515257 | [before](reports/dependent-failure-before-fresh.json) | [after](reports/dependent-failure-fresh.json) | [callbacks](reports/dependent-failure-public-fresh.json) |
+| 0 | [before](reports/dependent-failure-before-edge.json) | [after](reports/dependent-failure-edge.json) | [callbacks](reports/dependent-failure-public-edge.json) |
+
+The [saved inputs](reports/dependent-failure-history.json) include
+adoptions, attempt counts and full trace digests. These 54 requests are
+distinct within this law. The [strict recheck](reports/dependent-failure-replay.json)
+uses the same nine recordings. Public API reports count callback sequences
+separately. The public reproducer tries an edited nonfailure four times.
+The [endpoint mutation](reports/dependent-failure-control.json) misses
+every failing replay. Returning the entire input tape loses all four
+suffix checks while ordinary replay stays exact.
+
+Run from properties after building the Fortran worker. Omit
+`--subset search` to score all six steps.
+
+```sh
+export FORTRAN_WORKER=../implementations/fortran/build/worker
+python dependent_failure.py --seed 1515101 --subset search --worker fortran "$FORTRAN_WORKER" --out /tmp/search.json
+python dependent_public.py --failure --seed 0 --subset repair
+python dependent_failure_evidence.py > /tmp/histories.json
+python recheck.py reports/dependent-failure-history.json --worker "$FORTRAN_WORKER" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids fortran
+python -m unittest test_dependent_failure
+sh check_dependent_failure.sh
+python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1515423 --out /tmp/streams.json --worker "$FORTRAN_WORKER"
+```

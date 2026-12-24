@@ -1,0 +1,39 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 2,
+      "divisor": 3,
+      "budget": 11,
+      "mode": "none"
+    },
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 10000,
+      "divisor": 10000,
+      "budget": 11,
+      "mode": "partial"
+    }
+  ],
+  "sha256": "339cea21fb586253adfc95ad7ab33138e615eedb29e72a9663dfb8d86eb8f651",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    }
+  },
+  "revision": "772356774df7a1ab8925304663768c970d474669"
+}

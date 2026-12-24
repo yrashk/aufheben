@@ -1,0 +1,81 @@
+{
+  "seed": 1514257,
+  "examples": [
+    {
+      "seed": 1512686,
+      "lo": -99,
+      "hi": 156,
+      "divisor": 6,
+      "budget": 19,
+      "mode": "early"
+    },
+    {
+      "seed": 4293453038,
+      "lo": -186,
+      "hi": 71,
+      "divisor": 5,
+      "budget": 16,
+      "mode": "late"
+    },
+    {
+      "seed": 1514331,
+      "lo": -9007199254741043,
+      "hi": -9007199254740916,
+      "divisor": 11,
+      "budget": 17,
+      "mode": "early"
+    },
+    {
+      "seed": 1538135,
+      "lo": -9007199254741008,
+      "hi": -9007199254740751,
+      "divisor": 5,
+      "budget": 17,
+      "mode": "late"
+    },
+    {
+      "seed": 41043013,
+      "lo": 9223372036854775769,
+      "hi": 9223372036854776025,
+      "divisor": 11,
+      "budget": 15,
+      "mode": "early"
+    },
+    {
+      "seed": 1509146,
+      "lo": 9223372036854775735,
+      "hi": 9223372036854775862,
+      "divisor": 4,
+      "budget": 17,
+      "mode": "late"
+    }
+  ],
+  "sha256": "3fb97e8b241ed0fa2a3f3af8db4c257009d45f761a5d0118b7062eda32f09b4f",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "772356774df7a1ab8925304663768c970d474669"
+}

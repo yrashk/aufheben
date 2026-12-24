@@ -1,0 +1,612 @@
+{
+  "seed": 1515257,
+  "examples": [
+    {
+      "lo": -2,
+      "hi": 2,
+      "target": -2,
+      "divisor": 2,
+      "seed": 1196338,
+      "budget": 3
+    },
+    {
+      "lo": -9223372036854775811,
+      "hi": -9223372036854775807,
+      "target": -9223372036854775809,
+      "divisor": 3,
+      "seed": 425167687,
+      "budget": 7
+    },
+    {
+      "lo": 9223372036854775805,
+      "hi": 9223372036854775809,
+      "target": 9223372036854775806,
+      "divisor": 2,
+      "seed": 1514233,
+      "budget": 7
+    },
+    {
+      "lo": 170141183460469231731687303715884105727,
+      "hi": 170141183460469231731687303715884105730,
+      "target": 170141183460469231731687303715884105730,
+      "divisor": 2,
+      "seed": 22740693,
+      "budget": 5
+    }
+  ],
+  "sha256": "5fb5e9d7d3ac8add027450b908d33d6f998fbc21b031576591dbd9c1fae3dbc8",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "filtered": {
+        "counts": {
+          "exact": 3,
+          "worker": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "pascal": {
+      "filtered": {
+        "counts": {
+          "exact": 3,
+          "worker": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "fortran": {
+      "filtered": {
+        "counts": {
+          "exact": 3,
+          "worker": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "list index out of range"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python-frontend": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "changed dependent confirmation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "c": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "length": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length",
+            "rust": 1631,
+            "candidate": 3
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp-adapted": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "missing final case"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "racket": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "length": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length",
+            "rust": 1631,
+            "candidate": 3
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "kotlin": {
+      "filtered": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "worker shrink schedule unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "lua": {
+      "filtered": {
+        "counts": {
+          "exact": 1,
+          "worker": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:179: shrink trace unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "filtered": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "suffix": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "772356774df7a1ab8925304663768c970d474669"
+}

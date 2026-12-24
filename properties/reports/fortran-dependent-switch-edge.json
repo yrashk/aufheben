@@ -1,0 +1,48 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "end": 0,
+      "seed": 7
+    },
+    {
+      "end": 9223372036854775808,
+      "seed": 7
+    },
+    {
+      "end": 170141183460469231731687303715884105728,
+      "seed": 64
+    }
+  ],
+  "sha256": "ba147d6cbd84b06b37e5abcf38565c99d6bea7437ad53a71dcbc138c9579d226",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "filtered": {
+        "counts": {
+          "exact": 2,
+          "worker": 1
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    }
+  },
+  "revision": "772356774df7a1ab8925304663768c970d474669"
+}

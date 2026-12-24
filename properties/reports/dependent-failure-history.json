@@ -1,0 +1,369 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": -1,
+          "hi": 0,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 0,
+          "fail_through": 0
+        },
+        "seed": 7,
+        "budget": 1
+      },
+      "callbacks": 814,
+      "first": [
+        -1,
+        0,
+        0
+      ],
+      "adopted": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "attempts": 806,
+      "interrupted": 0,
+      "final": {
+        "status": "fail",
+        "draws": [
+          0,
+          0,
+          0
+        ],
+        "blob": "AXicY2YAAi5GBgwKAAIOACU="
+      },
+      "sha256": "35016bfd38dccf05569cd221c66794ab74357fbf4b81ce07910c4672aea9d3cf"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": -2,
+          "hi": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 2,
+          "fail_through": 2
+        },
+        "seed": 1515074,
+        "budget": 7
+      },
+      "callbacks": 1634,
+      "first": [
+        0,
+        2,
+        2
+      ],
+      "adopted": [],
+      "attempts": 1622,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          0,
+          2,
+          2
+        ],
+        "blob": "AXicY2YAAi5GBjjFBKUAAiAAKQ=="
+      },
+      "sha256": "d0f27dda1d2c60ae8654035d30c0b1ccab69ee5b79b5d73791a2b764447ee78e"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": -9223372036854775811,
+          "hi": -9223372036854775807,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": -9223372036854775808,
+          "fail_through": -9223372036854775808
+        },
+        "seed": 1512909,
+        "budget": 6
+      },
+      "callbacks": 3238,
+      "first": [
+        -9223372036854775811,
+        -9223372036854775807,
+        -9223372036854775808
+      ],
+      "adopted": [
+        [
+          -9223372036854775807,
+          -9223372036854775808,
+          -9223372036854775808
+        ]
+      ],
+      "attempts": 3230,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          -9223372036854775807,
+          -9223372036854775808,
+          -9223372036854775808
+        ],
+        "blob": "AXicY2YAAi4OIMHIAAYNEB4DVh4AHPYBuw=="
+      },
+      "sha256": "9202c11554ed0613572f293cdb7b967b37b9064368dd9f4bbb3ed911a5ed9906"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": 9223372036854775807,
+          "hi": 9223372036854775809,
+          "multiple_of": 3,
+          "suppress_filter": true,
+          "fail_at": 9223372036854775809,
+          "fail_through": 9223372036854775809
+        },
+        "seed": 1515103,
+        "budget": 8
+      },
+      "callbacks": 1630,
+      "first": [
+        9223372036854775808,
+        9223372036854775809,
+        9223372036854775809
+      ],
+      "adopted": [
+        [
+          9223372036854775807,
+          9223372036854775809,
+          9223372036854775809
+        ]
+      ],
+      "attempts": 1619,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          9223372036854775807,
+          9223372036854775809,
+          9223372036854775809
+        ],
+        "blob": "AXicXccxDgAABATBEw0+zc+50Jlik1VQGNMnEc4TrMLbARP5CLY="
+      },
+      "sha256": "2fcfbdd3adcef50e7ac2bfa5e53f85b640efa640d60946838f1fe2fa43baa5c6"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": 170141183460469231731687303715884105727,
+          "hi": 170141183460469231731687303715884105730,
+          "multiple_of": 3,
+          "suppress_filter": true,
+          "fail_at": 170141183460469231731687303715884105729,
+          "fail_through": 170141183460469231731687303715884105729
+        },
+        "seed": 1515426,
+        "budget": 6
+      },
+      "callbacks": 2441,
+      "first": [
+        170141183460469231731687303715884105728,
+        170141183460469231731687303715884105730,
+        170141183460469231731687303715884105729
+      ],
+      "adopted": [
+        [
+          170141183460469231731687303715884105727,
+          170141183460469231731687303715884105730,
+          170141183460469231731687303715884105729
+        ],
+        [
+          170141183460469231731687303715884105727,
+          170141183460469231731687303715884105729,
+          170141183460469231731687303715884105729
+        ]
+      ],
+      "attempts": 2427,
+      "interrupted": 4,
+      "final": {
+        "status": "fail",
+        "draws": [
+          170141183460469231731687303715884105727,
+          170141183460469231731687303715884105729,
+          170141183460469231731687303715884105729
+        ],
+        "blob": "AXicdcghFgAABATR9TSJE3Nztm7ww4RxUCSzqhHFaxCDZx9pyxDG"
+      },
+      "sha256": "d5761fe6649c666e9bae05ddc0edcab767a24e4ca52b1fc3632bc82d303a4ba7"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": -2,
+          "hi": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": -2,
+          "fail_through": -2
+        },
+        "seed": 1196338,
+        "budget": 3
+      },
+      "callbacks": 1631,
+      "first": [
+        0,
+        -2,
+        -2
+      ],
+      "adopted": [],
+      "attempts": 1622,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          0,
+          -2,
+          -2
+        ],
+        "blob": "AXicY2YAAi5GBjj1D0oBAAr8AiE="
+      },
+      "sha256": "f75dfba1558883ef600dbe5cb07a477a9b1ea9e4a215944b85d368b2d04e41b6"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": -9223372036854775811,
+          "hi": -9223372036854775807,
+          "multiple_of": 3,
+          "suppress_filter": true,
+          "fail_at": -9223372036854775809,
+          "fail_through": -9223372036854775809
+        },
+        "seed": 425167687,
+        "budget": 7
+      },
+      "callbacks": 3246,
+      "first": [
+        -9223372036854775810,
+        -9223372036854775808,
+        -9223372036854775809
+      ],
+      "adopted": [
+        [
+          -9223372036854775810,
+          -9223372036854775807,
+          -9223372036854775809
+        ],
+        [
+          -9223372036854775807,
+          -9223372036854775810,
+          -9223372036854775809
+        ],
+        [
+          -9223372036854775807,
+          -9223372036854775809,
+          -9223372036854775809
+        ]
+      ],
+      "attempts": 3235,
+      "interrupted": 4,
+      "final": {
+        "status": "fail",
+        "draws": [
+          -9223372036854775807,
+          -9223372036854775809,
+          -9223372036854775809
+        ],
+        "blob": "AXicXccxDgAABEPRigWX5uY0bN7Q5isojCNYhXBen+yXA+0iEas="
+      },
+      "sha256": "f1dc80507be9f141a57bc2582224f97c28572166039021246c46d9a86b06affc"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": 9223372036854775805,
+          "hi": 9223372036854775809,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 9223372036854775806,
+          "fail_through": 9223372036854775806
+        },
+        "seed": 1514233,
+        "budget": 7
+      },
+      "callbacks": 3238,
+      "first": [
+        9223372036854775805,
+        9223372036854775809,
+        9223372036854775806
+      ],
+      "adopted": [
+        [
+          9223372036854775805,
+          9223372036854775806,
+          9223372036854775806
+        ]
+      ],
+      "attempts": 3229,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          9223372036854775805,
+          9223372036854775806,
+          9223372036854775806
+        ],
+        "blob": "AXicY2YAAi4OIPH3PxjUQ3j/sPIAqb8Wng=="
+      },
+      "sha256": "ad07097c2f3ee9ac52e7a8c8dc196e3f8d48567a8866d64ec12283f2db9d759d"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "dependent",
+          "lo": 170141183460469231731687303715884105727,
+          "hi": 170141183460469231731687303715884105730,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 170141183460469231731687303715884105730,
+          "fail_through": 170141183460469231731687303715884105730
+        },
+        "seed": 22740693,
+        "budget": 5
+      },
+      "callbacks": 2439,
+      "first": [
+        170141183460469231731687303715884105729,
+        170141183460469231731687303715884105730,
+        170141183460469231731687303715884105730
+      ],
+      "adopted": [
+        [
+          170141183460469231731687303715884105727,
+          170141183460469231731687303715884105730,
+          170141183460469231731687303715884105730
+        ]
+      ],
+      "attempts": 2428,
+      "interrupted": 3,
+      "final": {
+        "status": "fail",
+        "draws": [
+          170141183460469231731687303715884105727,
+          170141183460469231731687303715884105730,
+          170141183460469231731687303715884105730
+        ],
+        "blob": "AXicdcghFgAABATRfTSJE3Nztm7ww4RxUCSzqhHFaxCDZx9qBBDI"
+      },
+      "sha256": "3cb0c43958ff599081b2aa18c4cc4189234624c6d84bd28487d2332e2e05523a"
+    }
+  ]
+}

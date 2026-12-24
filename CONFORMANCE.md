@@ -6454,3 +6454,25 @@ The [generation campaign](properties/reports/dependent-health-same.json)
 matched all 192 new and 669 earlier rows on both workers. There were
 854 distinct requests. The general matrix stayed at 398/1,020 for
 Ada and 395/1,020 for Pascal. Dependent shrink traces remain open.
+
+### Filtered dependent failures
+
+[The search law](properties/README.md#dependent-failure-search) scores
+nine failures independently of replay. Across twelve paths, C++ from
+scratch and Racket differed in trace length. Ten workers returned errors
+on search. Eleven paths nevertheless reproduced the [adjacent recording](properties/reports/dependent-failure-edge.json).
+[Original and native Python](properties/reports/dependent-failure-public-edge.json)
+first disagree on callback three. The oracle previously tried to read
+missing choice nodes during confirmation. F342 preserves that regression.
+
+| Fortran subset | First seed | Fresh seed | Boundary |
+|---|---|---|---|
+| Filtered search law, all steps | [19/24](properties/reports/dependent-failure.json) | [19/24](properties/reports/dependent-failure-fresh.json) | [5/6](properties/reports/dependent-failure-edge.json) |
+| Health and exhaustion | [24/24](properties/reports/fortran-dependent-health.json) | [24/24](properties/reports/fortran-dependent-health-fresh.json) | [4/4](properties/reports/fortran-dependent-health-edge.json) |
+| Switching widths | [44/56](properties/reports/fortran-dependent-switch.json) | [44/56](properties/reports/fortran-dependent-switch-fresh.json) | [8/9](properties/reports/fortran-dependent-switch-edge.json) |
+| Earlier intervals | [70/70](properties/reports/fortran-dependent-history.json) | [70/70](properties/reports/fortran-dependent-history-fresh.json) | No boundary batch |
+
+Fortran matched all 36 replay steps in the search law. Generation beyond
+signed 128-bit bounds and dependent shrinking remain open. The general
+matrix stayed at 393/1,020. A [separate comparison](properties/reports/dependent-failure-same.json)
+matched 192 new and 861 earlier generation requests, 1,046 distinct.

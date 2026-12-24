@@ -1,0 +1,180 @@
+{
+  "seed": 1515101,
+  "examples": [
+    {
+      "lo": -2,
+      "hi": 2,
+      "target": 2,
+      "divisor": 2,
+      "seed": 1515074,
+      "budget": 7
+    },
+    {
+      "lo": -9223372036854775811,
+      "hi": -9223372036854775807,
+      "target": -9223372036854775808,
+      "divisor": 2,
+      "seed": 1512909,
+      "budget": 6
+    },
+    {
+      "lo": 9223372036854775807,
+      "hi": 9223372036854775809,
+      "target": 9223372036854775809,
+      "divisor": 3,
+      "seed": 1515103,
+      "budget": 8
+    },
+    {
+      "lo": 170141183460469231731687303715884105727,
+      "hi": 170141183460469231731687303715884105730,
+      "target": 170141183460469231731687303715884105729,
+      "divisor": 3,
+      "seed": 1515426,
+      "budget": 6
+    }
+  ],
+  "sha256": "0ebc0df73ef60a44a6286e8ca3d1b077f2adecf485ea84ebfd0646741b2fc98c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "endpoint": {
+      "filtered": {
+        "counts": {
+          "exact": 3,
+          "worker": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:event": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported dependent replay"
+          }
+        }
+      },
+      "suffix": {
+        "counts": {
+          "replay:event": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported dependent replay"
+          }
+        }
+      }
+    },
+    "suffix": {
+      "filtered": {
+        "counts": {
+          "exact": 3,
+          "worker": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "replay:tape": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:tape",
+            "candidate": "AXicY2UAAi5GBjjFhI36BwAGiQFB"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "772356774df7a1ab8925304663768c970d474669"
+}

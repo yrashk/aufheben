@@ -2877,6 +2877,13 @@
       "title": "Rejected dependent triples consumed the valid budget",
       "case": "Seed 7, budget one. An even filter on the third draw in [−1, 0] rejects [0, −1, −1]. The first pass is [−1, 0, 0]. At seed zero, switch to [1, 2] and require a multiple of three. No triple qualifies.",
       "body": "The [earlier Ada and Pascal workers](properties/reports/dependent-switch-edge.json) returned pass on the first rejection. They now [filter the last value](properties/reports/health-dependent-switch-edge.json). With no valid value, [enabling the health check](properties/reports/dependent-health-edge.json) stops at 50 rejections. Suppression permits 459. Both [off-by-one mutations](properties/reports/dependent-health-control-edge.json) change the callback count even when the final status agrees."
+    },
+    {
+      "id": "F342",
+      "category": "Shrinking",
+      "title": "A passing replay check hid missing dependent shrink attempts",
+      "case": "Seed 7, budget one. Apply F340’s even filter and fail at zero. After rejecting [0, −1, −1] the runner fails on [−1, 0, 0], confirms it five times and makes 806 shrink attempts. The final triple [0, 0, 0] has recording AXicY2YAAi5GBgwKAAIOACU=.",
+      "body": "The [oracle](properties/oracle.py) tried to read choice nodes on unreported confirmations. It now checks confirmations and shortened probes separately. [Original Python](properties/reports/dependent-failure-public-edge.json) made 814 calls. Native Python made seven and diverged at call three. [Eleven workers](properties/reports/dependent-failure-edge.json) reproduced the final recording but none matched search. [Fortran](properties/reports/dependent-failure-replay.json) also passed nine independent replays and nine predicate edits."
     }
   ]
 }
