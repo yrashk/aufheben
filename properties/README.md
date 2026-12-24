@@ -8849,3 +8849,62 @@ cobc -free -x -o /tmp/raw-parity /tmp/raw-parity.cob -lz
 cd ../../properties
 python filtered_precision_history.py --worker raw-parity /tmp/raw-parity --out /tmp/control.json
 ```
+
+## First diffuse integer and following tuple draw
+
+The pinned [large constants](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L287-L318)
+start at 65535 on the positive side. The
+[wide sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1030-L1101)
+passes the probability of an empty category to the next category.
+Use a lower bound above 32767 to exclude the curated values. Keep
+the span at least 256 even when the maximum drops from 65535 to
+65534. An endpoint selection would track the maximum. Instead require
+the peer's corresponding raw draw to land below 65531. The
+[scalar law](diffuse_history.py) uses the count of all generation
+callbacks, including rejected readings, to identify that draw.
+
+At seed 300891, bounds 57344 through 65535, the tenth callback reaches
+65535. With maximum 65534 it gives 63262. With the constant present
+and offset one, discard odd readings and fail at 64519 through 65536.
+Five valid cases reach the failure. The minimum raw choice 64519
+uses a third byte to preserve its sign in `AAEAAAAACgMAAAAH/AA=`.
+The law checks the bytes directly as well as replay and the independently
+enumerated minimum.
+
+| Parent | Stable subset IDs | Constraints and observations |
+| --- | --- | --- |
+| diffuse-history | absent | Remove the constant, accept every raw draw and stop at the same callback index. |
+| diffuse-history | positive_short, negative_short, positive, negative | Apply the [precision law](#filter-parity-beyond-binary64-precision) to the same shifted and reversed intervals. Only full runs must hit 65535, accept a reduction and reject a shrink probe. |
+| diffuse-history | positive_replay, negative_replay, positive_reject, negative_reject, positive_repair, negative_repair | Preserve the three-byte integer through failure, parity rejection inside the window and a repaired predicate. |
+| diffuse-tuple | following, nested | Draw another integer after selecting 65535. Nest and map the first leaf while preserving both choice nodes and the second draw. |
+
+The [tuple law](diffuse_tuple.py) includes seed four, budget one,
+bounds 65000 through 65535 followed by 0 through 123. Expect
+[65535, 71]. The [two controls](reports/diffuse-tuple-control.json)
+distinguish a truncated first value (−1) from skipping the index draw
+and changing only the second value (47). The minimal storage
+regression is a singleton tuple fixed at 32768, seed zero and
+budget one. See the [native checks](../implementations/cobol/Makefile).
+The [scalar control](reports/diffuse-history-control.json) instead
+omits the diffuse category entirely. In a temporary copy of the COBOL
+sources, change `ah-max = 65535` to `ah-max > 65535` in the diffuse
+branch for this control. For the skip control remove only the
+`perform ah-random-index` inside that branch. For the truncation
+control use the tuple-data.cpy from 36e1624b. Rebuild each variant
+separately and supply its executable as the worker.
+
+Run from properties with the worker built. Omit `--subset` for all
+steps and repeat with seeds 1495123 and 1495537 respectively.
+
+```sh
+python diffuse_history.py --seed 1495001 --subset positive_reject --worker cobol ../implementations/cobol/build/worker --out /tmp/rejection.json
+python diffuse_tuple.py --seed 1495501 --subset nested --worker cobol ../implementations/cobol/build/worker --out /tmp/nested.json
+python filtered_precision_public.py --diffuse --seed 1495001
+python -m unittest test_filtered_history.DiffuseHistory
+```
+
+| Comparison | Earlier | Same inputs | Fresh seed |
+| --- | --- | --- | --- |
+| Native scalar | [Before](reports/diffuse-history-before.json) | [Recheck](reports/diffuse-history.json) | [Fresh](reports/diffuse-history-fresh.json) |
+| Native tuple | [Before](reports/diffuse-tuple-before.json) | [Recheck](reports/diffuse-tuple.json) | [Fresh](reports/diffuse-tuple-fresh.json) |
+| Original and native Python scalar calls | — | [Callbacks](reports/diffuse-public.json) | [Fresh](reports/diffuse-public-fresh.json) |

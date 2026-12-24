@@ -2695,6 +2695,13 @@
       "title": "One unit changes rejection inside the same raw interval",
       "case": "Seed 2135, budget five, raw interval −38 through 38. Add 36028797018963975, keep even readings and fail from 36028797018963977 through 36028797018964013.",
       "body": "The recording AAEAAAAACgEAAAAD holds 3. Increase the offset and both limits by one. The reading 36028797018963979 is still inside the failure window but the filter must reject it. The [earlier COBOL worker](properties/reports/filtered-precision-history-before.json) returned errors on 48 searches and 24 rejected replays. The [rerun](properties/reports/filtered-precision-history.json) and [fresh batch](properties/reports/filtered-precision-history-fresh.json) each matched 120 requests on eight native paths. A [raw parity mutation](properties/reports/filtered-precision-history-control.json) changed 24 generation verdicts while retaining the replay results. The [original and native Python APIs](properties/reports/filtered-precision-public.json) both tried the rejected recording four times before reporting a missed reproduction."
+    },
+    {
+      "id": "F316",
+      "category": "Generation",
+      "title": "Two tuple failures at the first large integer constant",
+      "case": "Seed 4, budget one. Draw from 65000 through 65535, then from 0 through 123. The pinned Python oracle returns [65535, 71].",
+      "body": "The initial COBOL extension returned [−1, 71]. A single tuple field fixed at 32768 with seed zero reduces the storage failure to −32768 instead of 32768. Widening both working tapes and the saved tuple history repairs it. A separate mutation skips the singleton index draw and returns [65535, 47]. The [controls](properties/reports/diffuse-tuple-control.json) identify different choice nodes in every first-batch program. The [recheck](properties/reports/diffuse-tuple.json) and [fresh seed](properties/reports/diffuse-tuple-fresh.json) match on seven paths. C returned errors. [Omitting the large constant](properties/reports/diffuse-history-control.json) also changes the ten scalar searches in each direction while preserving replay."
     }
   ]
 }

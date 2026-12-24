@@ -144,3 +144,66 @@ class PrecisionHistory(unittest.TestCase):
                 matches = (64 if prior else 478) if name == 'java-scalar.json' else (0 if prior else total)
                 self.assertEqual((result['matched'], result['errors'], result['differences']),
                                  (matches, total - matches, 0))
+
+
+class DiffuseHistory(unittest.TestCase):
+    def test_diffuse_reports(self):
+        import json
+        from diffuse_history import campaign
+        from diffuse_tuple import campaign as tuples
+        from filtered_precision_public import run
+
+        workers = {'cobol', 'c', 'lua', 'java', 'kotlin', 'racket', 'python', 'python-frontend'}
+        scalar = {'absent'} | {side + suffix for side in ('positive', 'negative')
+                               for suffix in ('_short', '', '_replay', '_reject', '_repair')}
+        for slug, generate, seeds, names, controls, total in [
+                ('diffuse-history', campaign, (1495001, 1495123), scalar, {'omit'}, 220),
+                ('diffuse-tuple', tuples, (1495501, 1495537), {'following', 'nested'},
+                 {'skip', 'truncated'}, 38)]:
+            distinct = set()
+            for seed, suffix in zip(seeds, ('', '-fresh'), strict=True):
+                rows, histories, digest = generate(seed)
+                self.assertEqual(len(histories), 10)
+                for history in histories:
+                    self.assertEqual({step for step, *_ in history}, names)
+                    distinct.update(json.dumps(req, sort_keys=True) for _, req, _ in history)
+                for tag in ([suffix] if suffix else ['-before', '', '-control']):
+                    data = report(slug+tag)
+                    self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, rows, digest))
+                    self.assertEqual(set(data['workers']), controls if tag == '-control' else workers)
+                    for worker, groups in data['workers'].items():
+                        self.assertEqual(set(groups), names)
+                        for step, group in groups.items():
+                            outcome = 'exact'
+                            if worker == 'c' and generate is tuples:
+                                outcome = 'worker'
+                            if worker == 'cobol' and tag == '-before' and not step.endswith(
+                                    ('_replay', '_reject', '_repair')):
+                                outcome = 'worker'
+                            if tag == '-control' and (generate is tuples or step in ('positive', 'negative')):
+                                outcome = 'generate:.choice_nodes'
+                                diff = group['first']['difference']
+                                index = 1 if worker == 'skip' else 0
+                                self.assertEqual(diff['field'], f'.choice_nodes[{index}].value')
+                                expected = {'skip': (71, 47), 'truncated': (65535, -1), 'omit': (65535, 63262)}
+                                self.assertEqual((diff['rust'], diff['candidate']), expected[worker])
+                            self.assertEqual(group['counts'], {outcome: 10}, (slug, tag, worker, step))
+                if generate is campaign:
+                    public = run(seed, diffuse=True)
+                    self.assertEqual(public, report('diffuse-public'+suffix))
+                    self.assertEqual(public['subsets'], {s: dict(exact=10, total=10) for s in names})
+            self.assertEqual(len(distinct), total)
+
+    def test_cobol_recheck(self):
+        saved = report('cobol-diffuse-recheck')
+        self.assertEqual(saved['sources'], report('cobol-scalar-recheck')['sources'])
+        self.assertEqual(saved['workers']['cobol'], {
+            name: dict(matched=meta['count'], errors=0, differences=0)
+            for name, meta in saved['sources'].items()})
+        for seed, count in [(1495187, 3), (1495397, 4)]:
+            data = report(f'cobol-diffuse-{seed}')
+            self.assertEqual(data['seed'], seed)
+            self.assertEqual(len({b['family'] for b in data['batches']}), count)
+            for b in data['batches']:
+                self.assertEqual((len(b['inputs']), b['failures'], b['findings']), (24, 0, []))
+                self.assertGreater(len({x['budget'] for x in b['inputs']}), 1)

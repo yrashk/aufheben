@@ -20144,7 +20144,7 @@
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "1a91eb926587e817c208fe7ed4848c82959d874b",
+  "cobol": "c8ca3a57d75c3eccb1cc7872b0c8f7600df9761e",
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -27265,11 +27265,11 @@
    "shifted-divisible": {
     "differences": 0,
     "error": {
-     "index": 564,
+     "index": 565,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "shifted-window": {
     "differences": 0,
@@ -27277,8 +27277,8 @@
      "index": 541,
      "message": "unsupported scalar request"
     },
-    "errors": 3,
-    "matched": 3
+    "errors": 2,
+    "matched": 4
    },
    "signed-cardinality": {
     "differences": 0,
@@ -27550,12 +27550,8 @@
    },
    "unsigned-threshold": {
     "differences": 0,
-    "error": {
-     "index": 267,
-     "message": "unsupported scalar request"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "unsigned64": {
     "differences": 0,

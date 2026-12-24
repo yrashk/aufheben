@@ -1,0 +1,191 @@
+{
+  "seed": 1495501,
+  "examples": [
+    {
+      "lo": 65000,
+      "end": 123,
+      "seed": 4,
+      "scale": 1,
+      "offset": 0
+    },
+    {
+      "lo": 55652,
+      "end": 221,
+      "seed": 32767,
+      "scale": -7,
+      "offset": 2
+    },
+    {
+      "lo": 32853,
+      "end": 52,
+      "seed": 7945523,
+      "scale": 5,
+      "offset": -39
+    },
+    {
+      "lo": 62103,
+      "end": 74,
+      "seed": 34413,
+      "scale": -1,
+      "offset": -32
+    },
+    {
+      "lo": 54608,
+      "end": 116,
+      "seed": 18114646,
+      "scale": -7,
+      "offset": -23
+    },
+    {
+      "lo": 39846,
+      "end": 70,
+      "seed": 222,
+      "scale": -7,
+      "offset": -72
+    },
+    {
+      "lo": 40596,
+      "end": 124,
+      "seed": 715,
+      "scale": 3,
+      "offset": 75
+    },
+    {
+      "lo": 60299,
+      "end": 31,
+      "seed": 1591548,
+      "scale": -7,
+      "offset": -15
+    },
+    {
+      "lo": 48953,
+      "end": 111,
+      "seed": 8869,
+      "scale": 5,
+      "offset": 7
+    },
+    {
+      "lo": 42477,
+      "end": 230,
+      "seed": 8192,
+      "scale": 3,
+      "offset": 95
+    }
+  ],
+  "sha256": "ecbe5e54aaab7965fcc84dc8ce24bf11f0cef1bb2d4a2b06ddc22684edb24d7d",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "lua": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "following": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "nested": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      }
+    }
+  },
+  "revision": "c8ca3a57d75c3eccb1cc7872b0c8f7600df9761e"
+}

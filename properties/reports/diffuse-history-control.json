@@ -1,0 +1,260 @@
+{
+  "seed": 1495001,
+  "examples": [
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 57344,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 64519,
+        "fail_through": 65536
+      },
+      "seed": 300891,
+      "budget": 5,
+      "scale": 3,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 61440,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 64773,
+        "fail_through": 65536
+      },
+      "seed": 258659,
+      "budget": 3,
+      "scale": 3,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 64511,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 65529,
+        "fail_through": 65536
+      },
+      "seed": 50658958,
+      "budget": 3,
+      "scale": 3,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 65277,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 65476,
+        "fail_through": 65536
+      },
+      "seed": 5727,
+      "budget": 3,
+      "scale": 5,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 64511,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 65415,
+        "fail_through": 65536
+      },
+      "seed": 2,
+      "budget": 5,
+      "scale": 3,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 65277,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 65481,
+        "fail_through": 65536
+      },
+      "seed": 0,
+      "budget": 3,
+      "scale": 1,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 57344,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 63900,
+        "fail_through": 65536
+      },
+      "seed": 813,
+      "budget": 3,
+      "scale": 5,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 32768,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 64381,
+        "fail_through": 65536
+      },
+      "seed": 256,
+      "budget": 3,
+      "scale": 3,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 61440,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 64513,
+        "fail_through": 65536
+      },
+      "seed": 21700121,
+      "budget": 3,
+      "scale": 1,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 65277,
+        "hi": 65535,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 65521,
+        "fail_through": 65536
+      },
+      "seed": 119178,
+      "budget": 3,
+      "scale": 1,
+      "shift": 36028797018963974
+    }
+  ],
+  "sha256": "f48966439edcf93663eed8b7a0ed9bd7ad753b1e993530cba6f36be8670a81a5",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "omit": {
+      "absent": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "positive": {
+        "counts": {
+          "generate:.choice_nodes": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 9,
+            "field": ".choice_nodes[0].value",
+            "rust": 65535,
+            "candidate": 63262,
+            "rust_draws": [
+              36028797019160582
+            ],
+            "candidate_draws": [
+              36028797019153763
+            ]
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.choice_nodes": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 9,
+            "field": ".choice_nodes[0].value",
+            "rust": 65535,
+            "candidate": 63262,
+            "rust_draws": [
+              36028797018767366
+            ],
+            "candidate_draws": [
+              36028797018774185
+            ]
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "c8ca3a57d75c3eccb1cc7872b0c8f7600df9761e"
+}

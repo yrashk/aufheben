@@ -5823,3 +5823,38 @@ python report_matrix.py reports/java-scalar.json reports/crossing-window-before.
   --worker cobol ../implementations/cobol/build/worker --worker previous /tmp/previous \
   --out /tmp/cobol-recheck.json
 ```
+
+## COBOL unsigned 16-bit endpoints and tuple storage
+
+At c8ca3a57 the [historical scalar recheck](properties/reports/cobol-diffuse-recheck.json)
+matches all 771 inputs from the previous section. The remaining two
+cases used 0 through 65535. Seed 11517001229338985366 shrinks to 238,
+while seed 6929742844370566168 returns without reaching 65535 within
+31 valid cases. Reuse the preceding report_matrix.py command with only
+the current worker. The [ranked sample](properties/reports/matrix.json)
+moves from 274 to 277 exact matches with 43 complete families,
+743 errors and no trace differences. Generation still excludes values
+below −32768 and above 65535.
+
+The [diffuse laws and controls](properties/README.md#first-diffuse-integer-and-following-tuple-draw)
+use hegeltest 0.6.1 and libhegel 0.53.8. All eight workers matched
+220 distinct scalar requests each. The Python public comparison uses
+the same requests. The tuple checks covered 38 distinct programs
+because both seeds retain the same two regression steps. Seven paths
+matched every step. C returned errors on both tuple subsets. F316
+records the independent storage and stream failures. None of these
+supplementary scores change the ranking.
+
+The [first campaign](properties/reports/cobol-diffuse-1495187.json)
+matched 72/72 and the [fresh campaign](properties/reports/cobol-diffuse-1495397.json)
+matched 96/96. From properties run
+
+```sh
+for seed in 1495187 1495397; do
+  set --
+  if [ "$seed" = 1495397 ]; then set -- --family crossing-window; fi
+  python differential.py --seed "$seed" --cases 24 --vary-budget \
+    --family unsigned-threshold --family divisible-window --family mapped-window "$@" \
+    --out "/tmp/cobol-diffuse-$seed.json" --worker ../implementations/cobol/build/worker
+done
+```

@@ -1693,6 +1693,55 @@ def anchored_history_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def diffuse_law(data):
+    steps = ['absent'] + [side + suffix for side in ('positive', 'negative')
+                          for suffix in ('_short', '', '_replay', '_reject', '_repair')]
+    matched, rows, code = history_results(data, 'diffuse-history', 10, steps)
+    tuples, paths, source = history_results(data, 'diffuse-tuple', 10, ['following', 'nested'])
+    def headers(label):
+        return (f'<tr><th rowspan="2">{label}</th><th rowspan="2">Absent</th>'
+                '<th colspan="5">Positive scale</th><th colspan="5">Negative scale</th></tr><tr>' +
+                '<th>Short</th><th>Full</th><th>Replay</th><th>Reject</th><th>Repair</th>' * 2 + '</tr>')
+    calls = []
+    for suffix in ('', '-fresh'):
+        name = f'diffuse-public{suffix}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == 10 for g in groups.values()),
+                'Incomplete diffuse callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return f'''<details class="prose" id="diffuse-history">
+    <summary>Why does lowering the limit by one change a draw by 2,273? · {matched} of {len(rows)} paths matched</summary>
+    <p>Draw from 57,344 through 65,535 with seed 300891. At the tenth call the
+    sampler selects 65,535 from its pool of large constants. Lower the maximum
+    to 65,534 and the pool is empty. The same decision now gives 63,262.
+    The absent column counts every call so rejected draws keep their positions.</p>
+    <p>With the pool present, run the <a href="#filtered-precision-history">precision law</a>
+    in both directions. The minimum needs a third byte to keep the sign positive.
+    Each cell counts exact matches out of 20. The 220 distinct native requests
+    carry no ranking credit. COBOL previously returned errors on all generation steps.</p>
+    <table><thead>{headers('Path')}</thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('diffuse-history', 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/diffuse-history-control.json">Omitting the pool</a>
+    changed all 20 full searches on the first seed.</p>
+    <h3>Original and native Python public calls</h3>
+    <p>Each cell counts matching callbacks and outcomes out of ten on the same requests.</p>
+    <table><thead>{headers('Seed')}</thead><tbody>{''.join(calls)}</tbody></table>
+    <details><summary>Read the scalar law</summary>{code}</details>
+    <h3 id="diffuse-tuple">What comes after 65,535? · {tuples} of {len(paths)} paths matched</h3>
+    <p>Seed four gives [65535, 71]. A signed 16-bit slot stores −1 instead.
+    Skipping the index draw for the single constant changes 71 to 47.
+    Nesting the first choice and changing its units must preserve both raw choices.
+    Each cell counts matches out of 20. The two batches share the regression,
+    leaving 38 distinct requests. C returned errors on both subsets.</p>
+    <table><thead><tr><th>Path</th><th>Following</th><th>Nested</th></tr></thead>
+    <tbody>{''.join(paths)}</tbody></table>
+    <p>{history_links('diffuse-tuple', 'Tuple reports')} ·
+    <a href="{BLOB}/properties/reports/diffuse-tuple-control.json">Two controls</a></p>
+    <details><summary>Read the tuple law</summary>{source}</details></details>'''
+
+
 def filtered_precision_law(data):
     slug = 'filtered-precision-history'
     steps = [side + suffix for side in ('positive', 'negative')
@@ -3633,6 +3682,7 @@ def guide(items, branches, source, data):
     {distant_history_law(data)}
     {filtered_history_law(data)}
     {filtered_precision_law(data)}
+    {diffuse_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.
