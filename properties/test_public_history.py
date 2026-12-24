@@ -1747,3 +1747,33 @@ class Histories(unittest.TestCase):
                 self.assertEqual(row.count(probe),1)
                 self.assertEqual(row.index(probe)<row.index('ready'),eager)
                 self.assertEqual(row[-2:],rows['eager-bytes'][-2:])
+
+    def test_sequence_histories(self):
+        for seed,suffix in [(1576101,''),(1576259,'-fresh')]:
+            actual = law.run(law.sequences,seed)
+            self.assertEqual(actual,report('public-sequences'+suffix))
+            self.assertEqual(len(actual['subsets']),22)
+            for name,result in actual['subsets'].items():
+                broken = name in ('inner','inner-changed','comment','comment-changed','wide')
+                self.assertEqual((result['exact'],result['total']),(0 if broken else 4,4),name)
+
+    def test_sequence_mutations(self):
+        steps = list(law.sequences(2,0,1))
+        for flag in ('-I','-S'):
+            results,(layout,) = law.execute([steps,[next(law.layout(2,0,1))]],flag)
+            digit, = results[0]['hints']
+            bits, = layout['hints']
+            replay = [(n,dict(p,blob=bits if 'wrapped' in p else digit),None) for n,p,_ in steps[1:]]
+            actual, = law.execute([replay],flag)
+            self.assertEqual(actual,results[1:])
+            rows = {n:r['calls'][0] for (n,_,_),r in zip(replay,actual,strict=True)}
+            self.assertEqual(rows['noop-bare'][-3:],['NotPrintable','',True])
+            self.assertEqual(rows['silent-bare'][-3:],[['draw',True],'',False])
+            self.assertEqual(rows['noop-wrapped'],rows['silent-bare'])
+            self.assertEqual(rows['live-bare'][-2:],['[False, ]',True])
+            self.assertEqual(rows['live-wrapped'][-2:],['[False,\n True]',False])
+            self.assertEqual(rows['inner'][:-1],rows['prefix'][:-1])
+            self.assertEqual(rows['inner']==rows['prefix'],flag=='-S')
+            self.assertEqual(rows['wide'],rows['comment'])
+            self.assertEqual('7,  # note' in rows['comment'][-1],flag=='-I')
+            self.assertNotIn('note',rows['fit'][-1])

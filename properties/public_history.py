@@ -3878,7 +3878,58 @@ def loading(k,seed,budget):
             yield step('eager-'+kind,'eager',data=kind)
 
 
+def sequences(k,seed,budget):
+    inner,first = [(0,7),(1,5),(3,4),(4,8)][seed%4]
+    x = first if budget==1 else 0
+    suffix = 'z'*(1+(k-2)%5)
+    indent = 1+k%4
+    flat = f'([{x}, {x+1}], {suffix})'
+    outer = f'([{x}, {x+1}],\n {suffix}?)'
+    pad = ' '*(indent+2)
+    both = f'([{x},\n{pad}{x+1}!],\n {suffix}?)'
+    comment = f'([{x},  # note\n{pad}{x+1}!\n ],\n {suffix}?\n)'
+    base = dict(sequences='live',seed=inner,budget=budget,quiet=True,width=len(flat),
+                suffix=suffix,indent=indent,keep=False,goal=flat)
+    callbacks = [['write',x,True],['item',x,True],['item',x+1,True]]
+    events = [[phase,'failed',{},[alternative_node(x,9)],''] for phase in ('generate',None)]
+    def failures(value,hit):
+        return [['ValueError',[str(value)]]] if hit else [['DidNotReproduce',[]]]
+    yield 'generate',base,dict(calls=[callbacks+[x,flat]]*6,events=events,hints=[canonical((x,))],
+                               failures=failures(x,True),trailers=['saved'])
+    def replay(name,p,row,hit):
+        return name,p,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],trailers=[],
+                           failures=failures(row[-1] if 'wrapped' in p else x,hit))
+    for name,width,keep,text in [('fit',len(flat),False,flat),('outer',len(flat)-1,False,outer),
+                                 ('prefix',8,False,outer),('inner',7,False,both),('tight',6,False,both),
+                                 ('comment',len(flat),True,comment),('wide',80,True,comment)]:
+        p = dict(base,blob=canonical((x,)),width=width,keep=keep,goal=text)
+        yield replay(name,p,callbacks+[x,text],True)
+        if name in ('inner','comment'):
+            yield replay(name+'-changed',dict(p,goal=flat),callbacks+[x,text],False)
+    # False, True, False. Failing to print item two leaves the middle bit for the suffix.
+    for sink in ('live','noop','silent'):
+        live = sink=='live'
+        for wrapped in (False,True):
+            missing = not wrapped and sink!='silent'
+            row = [['item',0,live],['draw',False]]
+            if live:
+                row.append(['show',False])
+            row.append(['item',1,live])
+            if missing:
+                row.append('NotPrintable')
+            else:
+                row.append(['draw',True])
+                if live:
+                    row.append(['show',True])
+            row.extend([('[False, ]' if missing else '[False,\n True]') if live else '',missing])
+            name = sink+('-wrapped' if wrapped else '-bare')
+            q = dict(base,sequences=sink,blob='AAMAAAABAAEBAQA=',width=11,wrapped=wrapped,goal=True)
+            yield replay(name,q,row,missing)
+            yield replay(name+'-inverse',dict(q,goal=False),row,not missing)
+
+
 seeds = {
+    1576101:(sequences,),
     1575101:(loading,),
     1574101:(annual,),
     1573101:(partitions,),

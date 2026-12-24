@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'sequences': ('F479','F480','F481'),
     'loading': ('F476','F477','F478'),
     'annual': ('F473','F474','F475'),
     'partitions': ('F470','F471','F472'),
@@ -1847,6 +1848,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('sequences','Which parts of a nested sequence break onto new lines?',
+         'Commit or discard a comment, vary width and indentation, then compare '
+         'printing to a disabled sink with drawing silently. Native Python differs '
+         'at the inner width boundary and when closing groups around comments.'),
         ('loading','When will a zone source retry a missing name?',
          'Replace a loader after a successful lookup, a miss or a raised error. '
          'Compare aliases, declared names and direct installations. Native Python '

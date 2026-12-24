@@ -277,3 +277,10 @@ test_zone_sources.py checks lazy entries, a missing name twice, drop of a
 loader and failures. Annual uses eager structured zones. Probe positive
 and negative answers across replacement and replay, including retries
 after a failed lookup through an alias.
+
+### Conditional sequence output
+
+test_pretty.py exercises simple sequences and final comments. F461–463
+check deferred slots, filter rejection and post-finish writes. No earlier
+history combines nested sequence comments with conditional text, indent
+changes or a disabled sink.

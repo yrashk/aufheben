@@ -302,3 +302,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   signed clock changes, gap and fold edges and failed zone updates.
 * [F476–478 zone loading](properties/loading.md) compare cached
   outcomes, alias retries and eager and lazy source preparation.
+* [F479–481 sequence output](properties/sequences.md) compare nested
+  width thresholds, speculative comments and disabled printer dispatch.

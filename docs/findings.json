@@ -3836,6 +3836,27 @@
       "title": "Zone data and version information load at different times",
       "case": "Install a fixed offset through a time-zone file or a callback, either directly or through a loader. Separately update a temporary version file before and after reading a source\u2019s version.",
       "body": "The original probes a directly installed callback immediately. A lazy callback waits for the first lookup. Both hold the offset outside the sampled year. Both Python paths retain the first version read while a new source sees the update. The [timing checks](properties/reports/public-loading.json) report missing native installation and lookup methods."
+    },
+    {
+      "id": "F479",
+      "category": "Reports",
+      "title": "A separator changes where a nested sequence breaks",
+      "case": "Render ([7, 8], z) at widths eight, seven and six. Add an exclamation mark only if the inner group breaks and a question mark only if the outer group breaks.",
+      "body": "At width seven the original breaks both groups. Native Python still fits the inner sequence on one line. Both agree at the adjacent widths. The [primary histories](properties/reports/public-sequences.json) compare the same callbacks and recording at each width."
+    },
+    {
+      "id": "F480",
+      "category": "Reports",
+      "title": "A committed comment moves closing delimiters to separate lines",
+      "case": "Attach a speculative comment to the first item of a nested sequence. Commit it at full width, then discard it and repeat. Shift indentation for just the second item.",
+      "body": "In the original the separator precedes the comment and both closing delimiters move to their own lines. Native Python places the separator after the comment and leaves the closing delimiters beside the last items. The [fresh histories](properties/reports/public-sequences-fresh.json) check both predicates."
+    },
+    {
+      "id": "F481",
+      "category": "Reports",
+      "title": "A disabled printer and a silent draw consume different choices",
+      "case": "Replay false, true, false. Give only the first of two generators a printer. Draw both through deferred printers and catch NotPrintable before drawing a suffix.",
+      "body": "A disabled printer still requires printable values. The second item fails before drawing, leaving true for the suffix. A silent draw consumes both items and leaves false. Adding a printer to the second item also leaves false. Both Python paths match the [dispatch checks](properties/reports/public-sequences.json)."
     }
   ]
 }

@@ -341,3 +341,10 @@ ZoneSource.declare and set_loader have no primary entries through annual.
 Separate positive and negative caching, alias traversal, loader replacement,
 retry after a raised error and direct installation. Check the same names
 and instants across equivalent zone data representations.
+
+### Conditional sequence output
+
+Five unentered PrettyPrinter bodies through loading concern sequences,
+comments, break-only text, indentation changes and noop. Check which
+groups break, callback traversal and choice consumption after changing
+the sink or retracting a comment inside a group.

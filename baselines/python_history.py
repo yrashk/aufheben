@@ -636,7 +636,7 @@ def run(p, db):
             return profiles(p)
     if 'command' in p:
         return command(p,db)
-    if 'loading' in p or 'annual' in p or 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'sequences' in p or 'loading' in p or 'annual' in p or 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1220,6 +1220,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'sequences' in p:
+            return sequences(tc,p,row)
         if 'loading' in p:
             return loading(tc,p,row)
         if 'annual' in p:
@@ -1951,6 +1953,67 @@ def loading(tc,p,row):
             result = read(2050)
     if result==p['goal']:
         raise ValueError(x)
+
+
+def sequences(tc,p,row):
+    doc = h.Document(max_width=p['width'])
+    sink = h.PrettyPrinter.noop() if p['sequences']=='noop' else doc.printer
+    if 'wrapped' in p:
+        class Bare(h.Generator):
+            def do_draw(self,tc):
+                bit = tc.draw_silent(g.booleans())
+                row.append(['draw',bit])
+                return bit
+        class Pair(h.Generator):
+            def do_draw_and_print(self,tc,out):
+                def show(bit,q):
+                    row.append(['show',bit])
+                    q.repr(bit)
+                def item(q,i):
+                    row.append(['item',i,q.should_print])
+                    gen = Bare()
+                    if i==0 or p['wrapped']:
+                        gen = gen.print_with(show)
+                    tc.draw_and_print(gen,q.deferred())
+                out.seq('[',']',range(2),item)
+        try:
+            if p['sequences']=='silent':
+                tc.draw_silent(Pair())
+            else:
+                tc.draw_and_print(Pair(),sink)
+        except h.NotPrintable:
+            row.append('NotPrintable')
+        row.append(doc.finish())
+        tail = tc.draw_silent(g.booleans())
+        row.append(tail)
+        if tail==p['goal']:
+            raise ValueError(tail)
+        return
+    def write(value,out):
+        row.append(['write',value,out.should_print])
+        def item(q,i):
+            row.append(['item',i,q.should_print])
+            q.text(str(i))
+            if i==value:
+                q.shift_indent(p['indent'])
+                with q.speculate() as spec:
+                    q.comment('note')
+                    if p['keep']:
+                        spec.commit()
+            else:
+                q.shift_indent(-p['indent'])
+                q.if_break('!')
+        with out.group('(',')'):
+            out.seq('[',']',iter([value,value+1]),item)
+            out.separator()
+            out.text(p['suffix'])
+            out.if_break('?')
+    gen = g.integers(0,9).print_with(write)
+    value = tc.draw_silent(gen) if p['sequences']=='silent' else tc.draw_and_print(gen,sink)
+    text = doc.finish()
+    row.extend([value,text])
+    if text==p['goal']:
+        raise ValueError(value)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

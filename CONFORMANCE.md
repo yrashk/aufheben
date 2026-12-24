@@ -7058,3 +7058,10 @@ The native engine lacks add_zone. Its downstream queries remain untested.
 declaration, missing and cached values, aliases, cause identity and
 when versions and offsets are read. Native Python matches version
 capture. Its engine lacks timezone_offset_at, add_tzif and add_oracle.
+
+### Conditional sequence output
+
+[F479–F481](properties/README.md#conditional-sequence-output-f479f481)
+track nested break boundaries, indentation and retained comments.
+Native Python matches the sampled silent and disabled draws but
+differs on comment placement and the width-seven boundary.

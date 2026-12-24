@@ -1,0 +1,864 @@
+{
+  "law": "sequences",
+  "seed": 1576259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 64,
+      "seed": 209,
+      "budget": 8
+    },
+    {
+      "k": 2938,
+      "seed": 1528,
+      "budget": 16
+    },
+    {
+      "k": 266,
+      "seed": 1344,
+      "budget": 14
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9ca658d4e13c1309d1c5a4788021a0c83d9c79718ef513955df84556c9cc8bc0",
+  "subsets": {
+    "generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "fit": {
+      "exact": 4,
+      "total": 4
+    },
+    "outer": {
+      "exact": 4,
+      "total": 4
+    },
+    "prefix": {
+      "exact": 4,
+      "total": 4
+    },
+    "inner": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,\n     8!],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "inner-changed": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,\n     8!],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7, 8],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "tight": {
+      "exact": 4,
+      "total": 4
+    },
+    "comment": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "comment-changed": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "wide": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7,  # note\n     8!\n ],\n z?\n)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ],
+            [
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "item",
+                7,
+                true
+              ],
+              [
+                "item",
+                8,
+                true
+              ],
+              7,
+              "([7  # note,\n     8!],\n z?)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "live-bare": {
+      "exact": 4,
+      "total": 4
+    },
+    "live-bare-inverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "live-wrapped": {
+      "exact": 4,
+      "total": 4
+    },
+    "live-wrapped-inverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "noop-bare": {
+      "exact": 4,
+      "total": 4
+    },
+    "noop-bare-inverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "noop-wrapped": {
+      "exact": 4,
+      "total": 4
+    },
+    "noop-wrapped-inverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-bare": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-bare-inverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-wrapped": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-wrapped-inverse": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

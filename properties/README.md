@@ -11820,3 +11820,37 @@ The primary inventory reaches 140/147 original and 131/147 native
 Python bodies. All 8,040 earlier per-path entry sets through 02117166
 remain unchanged. Reaching the offset_at wrapper does not establish
 that an offset was returned.
+
+### Conditional sequence output (F479–F481)
+
+Run in the pinned Python environment from this directory.
+
+    python public_history.py sequences
+    python public_history.py sequences --seed 1576259
+    python public_history.py sequences --subset noop-bare
+    python -m unittest test_public_history.Histories.test_sequence_mutations
+
+The [driver](../baselines/python_history.py#L1958-L2016) records item
+callbacks and output in order. The [model](public_history.py#L3881-L3928)
+predicts group layout separately from the child draw and suffix.
+The mutation test replays real recordings from generate and F461.
+
+* F479 covers generate, fit, outer, prefix, inner, inner-changed and
+  tight. At width seven the original breaks the inner sequence.
+  Native Python keeps it inline. At six and eight the layouts agree.
+* F480 covers comment, comment-changed and wide. Committing the
+  comment forces both groups to break even at width 80. Native output
+  puts the comma after the comment and retains inline closing delimiters.
+  The fit control discards the speculative comment.
+* F481 covers {live,noop,silent}-{bare,wrapped} and each inverse
+  predicate. On false, true, false a disabled printer still rejects
+  a non-printable second item, leaving true for the suffix. Drawing
+  silently consumes that bit and leaves false. Check both callbacks
+  and suffix to distinguish the paths with empty output.
+
+Both [primary](reports/public-sequences.json) and
+[fresh](reports/public-sequences-fresh.json) batches match 68/88.
+Seeds 0 through 9 repeated this ratio in exploratory runs. All five
+divergent subsets retain their own scores and first witness.
+The primary inventory reaches 145/147 original and 136/147 native
+bodies. All 8,176 earlier per-path entry sets through 67805370 remain.

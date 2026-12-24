@@ -2002,3 +2002,17 @@ class HistoryEntriesTest(unittest.TestCase):
                     query = not version and (path=='original' or not step.startswith('eager-'))
                     self.assertEqual(prefix+'offset_at' in calls,query)
                     self.assertEqual(prefix+'set_loader' in calls,query)
+
+    def test_sequence_printer_entries(self):
+        law = self.data['laws']['sequences']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    prefix = 'hegel.PrettyPrinter.'
+                    pair = step.startswith(('live-','noop-','silent-'))
+                    self.assertIn(prefix+'seq',calls)
+                    self.assertEqual(prefix+'noop' in calls,step.startswith('noop-'))
+                    self.assertEqual(prefix+'deferred' in calls,pair)
+                    for operation in ('comment','if_break','shift_indent'):
+                        self.assertEqual(prefix+operation in calls,not pair)
