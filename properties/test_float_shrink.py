@@ -129,3 +129,39 @@ class ScalarFloat(unittest.TestCase):
             with self.assertRaises(h.DidNotReproduce if blob.endswith('AIA=') else ValueError):
                 h.run(body, seed=0, database=None, test_cases=2, reproduce_blob=blob)
             self.assertEqual(len(seen), 4 if blob.endswith('AIA=') else 1)
+
+
+class SignedCeiling(unittest.TestCase):
+    def test_signed_schedules(self):
+        import float_zero_search as law
+        from test_float_shape import SUPPORTED, ERRORS
+        for suffix,seed in [('',1594101),('-fresh',1594259)]:
+            saved = json.loads(Path(f'reports/float-zero-search{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(saved['seed'],saved['examples'],saved['sha256']))
+            self.assertEqual(set(saved['workers']),SUPPORTED | ERRORS)
+            self.assertEqual({r['width'] for r in rows},{32,64})
+            self.assertEqual({r['eighths'] >= 12 for r in rows},{False,True})
+            for name,groups in saved['workers'].items():
+                self.assertEqual(list(groups),[k for k,_,_ in cases[0]])
+                for step,group in groups.items():
+                    if '-' in step:
+                        category = 'exact' if name in SUPPORTED | {'kotlin'} else 'replay:error'
+                    elif name in {'lua','python','python-frontend'}:
+                        category = 'exact'
+                    elif name in {'cpp-adapted','typescript','racket'}:
+                        category = 'generate:.verdict'
+                    else:
+                        category = 'worker'
+                    self.assertEqual(group['counts'],{category:12},(name,step))
+
+    def test_cache_identity(self):
+        import float_zero_search as law
+        steps = {name:e for name,_,e in law.probes(32,1,12,2,0)}
+        self.assertEqual(steps['positive']['result'],steps['negative']['result'])
+        self.assertEqual(steps['positive']['result']['blob'],'AAEAAAACAAAAAAAA4L8=')
+        for name,count in [('positive',5),('negative',4)]:
+            attempts = [e for e in steps[name]['trace'] if e['phase']=='shrink']
+            self.assertEqual(len(attempts),count)
+            self.assertEqual([i for i,e in enumerate(attempts) if e['accepted']],[1])
+            self.assertEqual(steps[name+'-exclude']['trace'][0]['verdict'],'pass')

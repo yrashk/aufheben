@@ -349,3 +349,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   compares adjacent fractions after opposite edits to a finite endpoint.
 * [F519 float span copies](properties/float-copy.md) (high priority)
   checks donor order, incompatible domains and raw cache identity.
+* [F520 signed ceilings](properties/float-zero-search.md) (high priority)
+  checks which raw zero is revisited while shrinking a negative fraction.

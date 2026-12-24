@@ -7206,3 +7206,7 @@ matches both seeds for F505–506 and F519 and 1,404 distinct generated
 requests. The midpoint and shrink campaigns still have 224 Kotlin
 errors on failing searches. The 16 passing requests match. No new
 matrix run or credit is implied by these campaigns.
+
+[F520](antithesis/scratchbook/properties/float-zero-search.md) requires
+both zero signs to retain their own search cache entries. Compare each
+attempt and its acceptance before comparing the shared failure blob.

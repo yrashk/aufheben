@@ -3033,6 +3033,26 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_zero_search_law(data):
+    steps = 'positive positive-retain positive-exclude negative negative-retain negative-exclude fresh'.split()
+    matched, rows, code = history_results(data, 'float-zero-search', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-zero-search">
+    <summary>F520 · Can the same failure hide a missing zero probe?</summary>
+    <p>Fail on negative fractions. Change the sign of the zero ceiling.
+    The winner stays the same but <a href="findings.html#F520">the probe order changes</a>.
+    Replay the winner inside and outside the failure window, then vary the seed.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes
+    in 24 trials. Ten paths matched replay. Three diverged during generation and
+    nine returned search errors. These scores do not affect rank.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-zero-search.json">Seed 1594101</a> ·
+    <a href="{BLOB}/properties/reports/float-zero-search-fresh.json">Seed 1594259</a> ·
+    <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_copy_law(data):
     steps = 'copy split fresh second-hidden second-visible second-changed first-hidden first-visible first-changed'.split()
     matched, rows, code = history_results(data, 'float-copy-repaired', 12, steps, has_before=False)
@@ -6087,6 +6107,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_zero_search_law(data)}
     {float_copy_law(data)}
     {float_thirds_law(data)}
     {float_overflow_law(data)}
@@ -6576,6 +6597,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F520':
+            extra += '<p><a href="properties.html#float-zero-search">See signed ceilings and subset scores</a></p>'
         if e['id'] == 'F519':
             extra += '<p><a href="properties.html#float-copy">See the donor law and subset scores</a></p>'
         if e['id'] == 'F518':

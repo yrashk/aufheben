@@ -8,6 +8,7 @@ import float_shape
 import float_overflow
 import float_thirds
 import float_copy
+import float_zero_search
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -56,6 +57,7 @@ def main():
             if rows != saved['examples'] or digest != saved['sha256']:
                 raise ValueError((slug, suffix, 'changed inputs'))
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
+    signed = []
     copies = []
     for suffix in ('','-fresh'):
         saved = json.loads(Path(f'reports/float-copy{suffix}.json').read_text())
@@ -63,7 +65,16 @@ def main():
         if (rows,digest) != (saved['examples'],saved['sha256']):
             raise ValueError('float copy input drift')
         copies.extend(cases)
+        saved = json.loads(Path(f'reports/float-zero-search{suffix}.json').read_text())
+        rows,cases,digest = float_zero_search.campaign(saved['seed'])
+        if (rows,digest) != (saved['examples'],saved['sha256']):
+            raise ValueError('float zero search drift')
+        signed.append((cases,saved['workers']))
     for name, command in args.worker:
+        for cases,workers in signed:
+            actual = measure(command,cases)
+            if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:
+                raise ValueError('signed ceiling drift',name,actual)
         generated = measure(command,copies)
         if len(generated) != 9 or any(g['counts'] != {'exact':24} for g in generated.values()):
             raise ValueError(name,generated)

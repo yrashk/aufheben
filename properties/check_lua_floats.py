@@ -14,6 +14,7 @@ import float_shape
 import float_overflow
 import float_thirds
 import float_copy
+import float_zero_search
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -94,3 +95,7 @@ if __name__ == '__main__':
     check(float_copy, copies, 'split', 'hegel.lua',
           'or x.smallest_nonzero_magnitude ~= y.smallest_nonzero_magnitude',
           '', 'generate:.choice_nodes', '.choice_nodes[0].value')
+    signed = dict(width=32, power=1, eighths=12, budget=2, seed=0)
+    check(float_zero_search, signed, 'positive', 'float_shrink.lua',
+          'if not floats.valid(x,c) then', 'if x == 0 and bits(x) < 0 then return false end\n        if not floats.valid(x,c) then',
+          'shrink:.choice_nodes', '.choice_nodes[0].value')

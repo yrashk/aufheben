@@ -360,3 +360,7 @@ a finite bound while keeping an overflowing choice valid.
 
 F518 supplies tapes. The earlier stream law generates one float per
 tuple. Neither makes the runner select donors among hidden raw collisions.
+
+F507–508 check negative winners and zero-only intervals separately.
+They leave the order of both zero probes around an accepted nonzero
+fraction untested.

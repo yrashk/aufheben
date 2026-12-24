@@ -1582,6 +1582,8 @@ class CatalogTest(unittest.TestCase):
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-sampling{suffix}.json',guide)
             self.assertIn('properties/reports/kotlin-floats-generated.json',guide)
+            self.assertIn('findings.html#F520"',guide)
+            self.assertIn('properties.html#float-zero-search"',pages['findings.html'].split('id="F520"')[1].split('</details>')[0])
             self.assertIn('findings.html#F519"',guide)
             self.assertIn('properties.html#float-copy"',pages['findings.html'].split('id="F519"')[1].split('</details>')[0])
             self.assertIn('findings.html#F518"',guide)

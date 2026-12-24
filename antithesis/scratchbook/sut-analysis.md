@@ -439,3 +439,7 @@ before addition, so reflecting the domain need not reflect the residual.
 
 F519 follows repeated float spans at the tenth valid callback. The cache
 uses serialized choices. Equal projected tuples can consume separate slots.
+
+F520 follows the simplest and nonzero passes into rank bisection.
+A positive zero ceiling allows both signed zeros. Starting with a
+negative zero ceiling removes the later negative zero probe from the cache.

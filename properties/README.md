@@ -12484,3 +12484,23 @@ report after checking the old replay scores.
   [1585683](reports/kotlin-sampling-expanded.json) reuse Lua's 1,116 inputs.
   [1593433](reports/kotlin-sampling-extra.json) adds 288. No cross-campaign
   totals or ranking credit are inferred.
+
+### Signed float ceilings
+
+[F520](../antithesis/scratchbook/properties/float-zero-search.md) compares
+positive and negative zero ceilings. Each sign also has -retain and
+-exclude replay subsets. The fresh subset changes the search seed.
+
+```sh
+python float_zero_search.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --seed 1594101 --subset positive --out /tmp/ceiling.json
+python -m unittest test_float_shrink
+python check_lua_floats.py
+```
+
+Omit --subset to run all seven. At 9e595013 the [first](reports/float-zero-search.json)
+and [fresh](reports/float-zero-search-fresh.json) runs with hegeltest 0.6.1
+and libhegel 0.53.8 compare 15 native paths. Lua and both Python paths
+matched every step. Three paths diverged during generation. Nine returned
+search errors. Ten matched all replay subsets. These unranked subsets
+overlap earlier scalar searches.

@@ -4123,6 +4123,13 @@
       "title": "Three equal callbacks conceal three distinct float tapes",
       "case": "At seed zero and budget 12, draw two width-32 floats between 1 and 1+2⁻²³ followed by a Boolean.",
       "body": "Callbacks 10 through 12 display (1, 1, false). The first contains two distinct raw values. Hegel copies the second into both slots, then copies the first into both. Widening both slots on replay makes the difference visible. See the [law](properties/float_copy.py) and [reduced witnesses](antithesis/scratchbook/properties/float-copy.md)."
+    },
+    {
+      "id": "F520",
+      "category": "Reports",
+      "title": "The sign of a zero ceiling changes the shrink trace",
+      "case": "At seed 0 and budget 2, draw binary32 floats from −0.75 up to zero. Fail on every negative draw. Change the ceiling from +0 to −0.",
+      "body": "Both searches produce AAEAAAACAAAAAAAA4L8= for −0.5. The positive ceiling tests +0 before accepting −0.5 and −0 afterwards. The negative ceiling tests −0 only once. The last two attempts fail without improving the result. See the [law](properties/float_zero_search.py) and [regression](properties/test_float_shrink.py)."
     }
   ]
 }
