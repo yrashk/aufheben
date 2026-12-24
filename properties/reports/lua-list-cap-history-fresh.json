@@ -1,0 +1,92 @@
+{
+  "seed": 1485289,
+  "examples": [
+    {
+      "hi": 3,
+      "maximum": 2,
+      "minimum": 0,
+      "seed": 6018027440425668119,
+      "budget": 8,
+      "limit": 3
+    },
+    {
+      "hi": 10,
+      "maximum": 4,
+      "minimum": 2,
+      "seed": 146350900,
+      "budget": 7,
+      "limit": 12
+    },
+    {
+      "hi": 8,
+      "maximum": 2,
+      "minimum": 0,
+      "seed": 325,
+      "budget": 9,
+      "limit": 9
+    },
+    {
+      "hi": 5,
+      "maximum": 2,
+      "minimum": 1,
+      "seed": 38801,
+      "budget": 13,
+      "limit": 4
+    },
+    {
+      "hi": 8,
+      "maximum": 2,
+      "minimum": 0,
+      "seed": 17266,
+      "budget": 13,
+      "limit": 9
+    },
+    {
+      "hi": 4,
+      "maximum": 4,
+      "minimum": 3,
+      "seed": 75995973,
+      "budget": 11,
+      "limit": 12
+    },
+    {
+      "hi": 7,
+      "maximum": 3,
+      "minimum": 0,
+      "seed": 2984311246,
+      "budget": 15,
+      "limit": 10
+    },
+    {
+      "hi": 9,
+      "maximum": 2,
+      "minimum": 1,
+      "seed": 54,
+      "budget": 14,
+      "limit": 15
+    }
+  ],
+  "sha256": "962a27f4aa6c49519b7ea811a44130fea94cf589f46623a62d70f38d6465795a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919"
+}

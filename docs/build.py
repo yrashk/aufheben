@@ -1205,7 +1205,8 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    extras = {'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
+    extras = {'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
+              'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
               'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
@@ -1368,6 +1369,12 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('filtered', ['exact','widen','replay','repair'], 58,
+         'Which comes first, the sum filter or the failure window?',
+         'Keep multiples of three and fail at nine. Widen the window to seven through eleven. '
+         'The search still rejects [4, 3, 0, 0]. It shrinks [4, 3, 0, 2] to [2, 7] in both runs. '
+         'Checking the window first changed all eight widened searches and left each exact '
+         'window unchanged.'),
         ('transfer', ['pair','pair_replay','pair_repair','grow','grow_replay','grow_repair'], 88,
          'Can equal minima hide different interruptions?',
          'Seed 1 starts with [4, 6]. For sums from 9 through 12, both a fixed pair and a list '
@@ -1381,7 +1388,12 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        slug = f'list-{name}-history'
+        slug = 'filtered-transfer-history' if name == 'filtered' else f'list-{name}-history'
+        earlier = ('Java and Lua previously returned errors on both searches.' if name == 'filtered'
+                   else 'Kotlin and Lua previously returned errors on the searches.')
+        rerun = '' if name == 'filtered' else (
+            f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
+            f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
         matched, rows, code = history_results(data, slug, 8, steps)
         headers = ''.join(f'<th>{esc(s.replace("_", " "))}</th>' for s in steps)
         public = []
@@ -1397,9 +1409,8 @@ def list_shrink_laws(data):
         <p>{description}</p><h3>Native worker traces</h3>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>Each column counts 16 executions. The two batches contain {size} distinct requests per
-        path outside the ranking. Lua reports unsupported searches. Kotlin previously returned
-        errors on the searches too. The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
-        preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}</p>
+        path outside the ranking. {earlier} The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
+        preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}{rerun}</p>
         <h3>Original and native Python public calls</h3>
         <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(public)}</tbody></table>
         <p>Compare callback entries, delivered values and exception outcomes on the same inputs.

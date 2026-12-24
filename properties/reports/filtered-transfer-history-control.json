@@ -1,0 +1,173 @@
+{
+  "seed": 1486001,
+  "examples": [
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 3,
+        "fail_at": 9,
+        "fail_through": 9
+      },
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 4,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 4018,
+      "budget": 9
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 8,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 3,
+        "fail_at": 9,
+        "fail_through": 9
+      },
+      "seed": 77015162,
+      "budget": 15
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 2,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 1,
+      "budget": 20
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 4,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 2,
+        "fail_at": 6,
+        "fail_through": 6
+      },
+      "seed": 1,
+      "budget": 12
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 12,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 2,
+        "fail_at": 14,
+        "fail_through": 14
+      },
+      "seed": 149,
+      "budget": 12
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 12,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 3,
+        "fail_at": 15,
+        "fail_through": 15
+      },
+      "seed": 731,
+      "budget": 8
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 9,
+        "minimum": 2,
+        "maximum": 3,
+        "multiple_of": 2,
+        "fail_at": 10,
+        "fail_through": 10
+      },
+      "seed": 255,
+      "budget": 20
+    }
+  ],
+  "sha256": "3f1cd25c4599a1f7ec5e845174002a885a3f6a96179b69b829c30c4026aef4e5",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua-first": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "shrink:.verdict": 3,
+          "shrink:.accepted": 1,
+          "generate:.verdict": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.verdict",
+            "call": 17,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "fail",
+            "rust_draws": [
+              [
+                4,
+                3,
+                0,
+                0
+              ]
+            ],
+            "candidate_draws": [
+              [
+                4,
+                3,
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919"
+}

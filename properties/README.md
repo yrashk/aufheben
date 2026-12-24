@@ -8437,3 +8437,53 @@ python list_transfer_history.py --out /tmp/partial.json \
 python list_cap_history.py --out /tmp/early.json \
   --worker kotlin-early "java -cp ../implementations/kotlin/build/early.jar:$GSON_JAR aufheben.WorkerKt"
 ```
+
+### Filtering during list transfer
+
+[filtered-transfer-history](filtered_transfer_history.py) extends the
+[list transfer law](#list-transfers-and-exhausted-shrink-prefixes).
+Check rejection against the pinned [generation loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L633-L665)
+and [bounded shrink probes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374).
+Choose a maximum length of 3–5, an element bound h from 4, 5, 7, 8,
+9 and 12, a divisor d from 2–4, a seed and a valid-case budget of
+4–20. Require at least two elements. Let t be the first multiple of d
+above h. Keep only totals divisible by d.
+
+| Subset | Required observation |
+| --- | --- |
+| exact | Fail at t. The first failure has more than two elements. Observe a rejected generated list and an accepted shortening |
+| widen | Fail from t − d + 1 through t + d − 1. Reject an attempted sum inside that interval. Preserve the complete trace and recording |
+| replay | Decode the minimum under the wider predicate and reproduce the failure |
+| repair | Raise the lower limit to t + 1 and pass on the same bytes |
+
+Only t can survive the filter inside either window. Enumerate all pairs
+in choice order to check the minimum independently. Validate the marker
+flags and interrupted prefixes, the rejection order and each accepted
+improvement. Seed zero, budget ten, h = 7, d = 3 and maximum four
+start with a failure on [4, 3, 0, 2]. Callback index 17 rejects
+[4, 3, 0, 0]. The minimum is [2, 7]. The [control](reports/filtered-transfer-history-control.json)
+puts the window before the filter. It changes four generation verdicts,
+three shrink verdicts and one acceptance flag as the first differences.
+The narrow window and both replay subsets still match.
+
+From properties after worker setup, run both commands with seed
+1486001 and then 1486127. Select one step with `--subset widen` or
+any other ID above. The public comparison counts repeated inputs once
+within each batch. It uses isolated original and native Python imports.
+
+```sh
+python filtered_transfer_history.py --seed 1486001 --out /tmp/filtered-transfer.json \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker java 'sh ../implementations/java/worker.sh'
+python list_shrink_public.py filtered --seed 1486001
+python -m unittest test_filtered_transfer_history
+dir=$(mktemp -d)
+cp ../implementations/lua/*.lua "$dir/"
+sed '/^    if residue ~= 0/i\    if p.fail_at and p.fail_through and sum >= p.fail_at and sum <= p.fail_through then return false end' \
+  ../implementations/lua/protocol.lua >"$dir/protocol.lua"
+python filtered_transfer_history.py --worker lua-first "lua $dir/worker.lua" --out /tmp/first.json
+```

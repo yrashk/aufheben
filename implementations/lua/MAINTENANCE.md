@@ -20,14 +20,14 @@ PYTHONPATH=../../properties python compare.py
 All three programs pass. The changes produce failures at position one,
 one row and the pair (1, 1). By default the public runner stops at the first failure.
 It replays raw and compressed integer and Boolean choices and drops unused
-suffixes. Callback exceptions propagate. Compound shrinking remains open. The runner tries
+suffixes. Callback exceptions propagate. General nested shrinking remains open. The runner tries
 five equal-domain copy mutations after ten passing cases. The span groups
 include nested generators and empty ranges. The protocol handles tagged
 unsigned seeds and signed 64-bit integer bounds. Affine arithmetic uses
 Lua's fixed-width integer operations.
 
 Run `lua implementations/lua/worker.lua` from the root. Errors identify
-unsupported requests, including compound shrink traces.
+unsupported requests, including nested shrink traces.
 The comparison checks 15 programs at budgets 1, 2, 9 and 10 against the
 pinned engine. All 60 traces matched. Two further regression searches check a probability
 near one at budget one and a dependent draw on the eleventh trial. Both
@@ -40,8 +40,9 @@ and counted packets. They leave longer compound searches and other
 program families unverified.
 
 The standalone checker reads `fixtures.json` and `extra.json`. It compares
-464 integer, Boolean, dependent and list traces, including 116 integer failure searches.
-It replays those 116 final blobs and 58 list failures separately. The 58 list shrink traces remain skipped.
+522 integer, Boolean, dependent and list traces, including 116 integer
+and 58 list failure searches. It replays those 174 final blobs separately.
+See [filtered list search](#filtered-list-search) for the current limits.
 The copy pass follows the order of [Julia's generation loop](../julia/src/generation.jl).
 The wide-tail calculation uses [SunPro's polynomial](LICENSE.expm1)
 to preserve low bits when rounding large choices.
@@ -104,7 +105,7 @@ and ordinary stops, rejection counts and compressed compound round trips.
 The 65th search in the comparison tests empty element spans at budget 11.
 The worker groups nested generators by structure. Public list callbacks
 use function identity. Independently created closures can group differently.
-List shrinking, arbitrary precision sums and exact compression beyond
+Nested list shrinking, arbitrary precision sums and exact compression beyond
 one short block remain open. See the [list campaigns](../../properties/README.md#list-schedules).
 
 ## Wide list sums

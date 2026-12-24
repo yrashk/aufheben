@@ -1,0 +1,255 @@
+{
+  "seed": 1486127,
+  "examples": [
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 3,
+        "fail_at": 9,
+        "fail_through": 9
+      },
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 3,
+        "fail_at": 9,
+        "fail_through": 9
+      },
+      "seed": 2047,
+      "budget": 18
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 8,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 2,
+        "fail_at": 10,
+        "fail_through": 10
+      },
+      "seed": 9,
+      "budget": 7
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 5,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 4,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 8192,
+      "budget": 19
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 4,
+        "minimum": 2,
+        "maximum": 3,
+        "multiple_of": 4,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 41444,
+      "budget": 5
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 5,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 4,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 109,
+      "budget": 12
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 4,
+        "minimum": 2,
+        "maximum": 4,
+        "multiple_of": 4,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 4095,
+      "budget": 17
+    },
+    {
+      "program": {
+        "kind": "list",
+        "lo": 0,
+        "hi": 7,
+        "minimum": 2,
+        "maximum": 5,
+        "multiple_of": 2,
+        "fail_at": 8,
+        "fail_through": 8
+      },
+      "seed": 1869,
+      "budget": 13
+    }
+  ],
+  "sha256": "91bf9c2111a7fdf7d3fe08184955edda73cff7c15c0ae61817143f0553ecc2ef",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "java": {
+      "exact": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919"
+}

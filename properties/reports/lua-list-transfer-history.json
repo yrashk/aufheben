@@ -1,0 +1,107 @@
+{
+  "seed": 1485001,
+  "examples": [
+    {
+      "hi": 7,
+      "threshold": 9,
+      "ceiling": 12,
+      "maximum": 3,
+      "seed": 1,
+      "budget": 16
+    },
+    {
+      "hi": 8,
+      "threshold": 13,
+      "ceiling": 16,
+      "maximum": 3,
+      "seed": 58573,
+      "budget": 15
+    },
+    {
+      "hi": 16,
+      "threshold": 22,
+      "ceiling": 27,
+      "maximum": 5,
+      "seed": 2,
+      "budget": 18
+    },
+    {
+      "hi": 3,
+      "threshold": 4,
+      "ceiling": 5,
+      "maximum": 5,
+      "seed": 1,
+      "budget": 17
+    },
+    {
+      "hi": 8,
+      "threshold": 9,
+      "ceiling": 10,
+      "maximum": 3,
+      "seed": 1023,
+      "budget": 20
+    },
+    {
+      "hi": 16,
+      "threshold": 17,
+      "ceiling": 28,
+      "maximum": 5,
+      "seed": 2374131,
+      "budget": 17
+    },
+    {
+      "hi": 7,
+      "threshold": 9,
+      "ceiling": 14,
+      "maximum": 5,
+      "seed": 56745,
+      "budget": 12
+    },
+    {
+      "hi": 5,
+      "threshold": 6,
+      "ceiling": 8,
+      "maximum": 5,
+      "seed": 1612962,
+      "budget": 5
+    }
+  ],
+  "sha256": "ff0ee03be0359da5f1682a889471f4d76022d9f3df91cee00dbc1684691b794a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "pair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "pair_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "pair_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "grow": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919"
+}

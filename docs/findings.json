@@ -2632,6 +2632,13 @@
       "title": "A forced stop can finish blob replay but interrupt a shrink attempt",
       "case": "Seed 6018027440425668119, budget 8. Draw zero to two integers in [0, 3] and fail at a total of three. The first failure is [2, 2].",
       "body": "At zero-based callback index 16 the [intermediate Kotlin worker](properties/reports/kotlin-list-shrink-1485187-intermediate.json) supplied a fifth choice. The pinned search interrupted after true, 1, true, 0. Replaying those four choices explicitly does supply the forced stop and returns [1, 0]. The [cap law](properties/reports/list-cap-history.json) checks that distinction and a changed threshold. Kotlin matched the [four reductions and all 192 original inputs](properties/reports/kotlin-list-shrink-reductions.json)."
+    },
+    {
+      "id": "F307",
+      "category": "Replay",
+      "title": "A sum inside a widened failure window can still be rejected",
+      "case": "Seed 0, budget 10. Draw two to four integers in [0, 7], keep multiples of three and fail at nine. Widen the failure window to seven through eleven.",
+      "body": "At zero-based callback index 17, [4, 3, 0, 0] sums to seven and must be rejected. A [window-first mutation](properties/reports/filtered-transfer-history-control.json) reported failure instead. Java and Lua previously [replayed the minima but rejected the searches](properties/reports/filtered-transfer-history-before.json). The Java adapter now accepts both settings together. Lua now runs the list passes. All six paths matched the [same histories](properties/reports/filtered-transfer-history.json) and [fresh batch](properties/reports/filtered-transfer-history-fresh.json)."
     }
   ]
 }

@@ -5440,9 +5440,10 @@ done
 
 The [transfer and cap laws](properties/README.md#list-transfers-and-exhausted-shrink-prefixes)
 compare hegeltest 0.6.1 with libhegel 0.53.8 against six native paths.
-Java, Racket and both Python workers matched every step. Lua still
-reports errors on all searches and matches the explicit replays. Kotlin
-now matches all steps. These supplemental checks carry no ranking points.
+Java, Racket and both Python workers matched every step. At this
+revision Lua reported errors on the searches and matched the explicit
+replays. Kotlin matched all steps. See the [Lua reruns](#filtered-list-transfer)
+for later results. These supplemental checks carry no ranking points.
 
 | Law | Kotlin before | Same inputs | Fresh seed | Distinct requests over both seeds |
 | --- | --- | --- | --- | --- |
@@ -5494,3 +5495,42 @@ for seed in 1485187 1485397; do
     --worker sh ../implementations/kotlin/worker.sh
 done
 ```
+
+### Filtered list transfer
+
+The [filtered transfer law](properties/README.md#filtering-during-list-transfer)
+checks that a window widened only over rejected sums preserves every
+attempt. With hegeltest 0.6.1 and libhegel 0.53.8, Java and Lua each
+[matched 16 of 32](properties/reports/filtered-transfer-history-before.json)
+before the changes. Java's protocol adapter rejected the combination
+of filter and threshold. Lua lacked list searches. All six native
+paths matched [32/32](properties/reports/filtered-transfer-history.json)
+and [32/32 fresh](properties/reports/filtered-transfer-history-fresh.json).
+The batches cover 58 distinct requests. The original Python API and
+native Python matched [32 public comparisons](properties/reports/list-filtered-public.json)
+and [30 fresh](properties/reports/list-filtered-public-fresh.json) on the same
+inputs. Other original bindings remain unmeasured for this law.
+
+[Java](implementations/java/MAINTENANCE.md#filtered-list-search) retained
+1,020 matches. [Lua](implementations/lua/MAINTENANCE.md#filtered-list-search)
+moved from 411 to 474 of 1,020 [matrix inputs](properties/reports/matrix.json),
+leaving 546 errors. Lua matched all 522 standalone traces and 174 final
+replays. Its exact list search targets nonnegative zero-based integers
+through 2⁶² − 1 in variable lists or a fixed pair. The following reruns
+are supplemental and leave matrix scores unchanged.
+
+| Lua law | Earlier | Same inputs | Fresh |
+| --- | --- | --- | --- |
+| Transfer | [32/48](properties/reports/list-transfer-history.json) | [48/48](properties/reports/lua-list-transfer-history.json) | [48/48](properties/reports/lua-list-transfer-history-fresh.json) |
+| Cap | [16/24](properties/reports/list-cap-history.json) | [24/24](properties/reports/lua-list-cap-history.json) | [24/24](properties/reports/lua-list-cap-history-fresh.json) |
+
+Reusing the [six historical reports](#kotlin-list-shrinking-and-interrupted-callbacks)
+moved Lua from [121 matches and 532 errors](properties/reports/lua-list-shrink-recheck-before.json)
+to [653 matches on 573 distinct requests](properties/reports/lua-list-shrink-recheck.json).
+Lua also matched [192 inputs and four reductions](properties/reports/lua-list-shrink-reductions.json)
+from Kotlin's earlier forced-stop discrepancy. The two varied-budget
+campaigns matched [192/192](properties/reports/lua-list-shrink-1486187.json)
+and [192/192](properties/reports/lua-list-shrink-1486397.json). Reuse
+the Kotlin commands above with worker name `lua`, command
+`lua ../implementations/lua/worker.lua` and campaign seeds 1486187 and
+1486397. For differential.py pass the worker command as separate words.

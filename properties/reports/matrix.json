@@ -20153,13 +20153,13 @@
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
-  "java": "fefccc27b79b372548934a2a519bfbc52656a956",
+  "java": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "kotlin": "b16994a703899d9b5d18e7e8e42878d5bbdab59f",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
-  "lua": "fefccc27b79b372548934a2a519bfbc52656a956",
+  "lua": "20952ae4cd7fa4af59cdb3e2f0489a21afb8a919",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "nim": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
@@ -44526,7 +44526,7 @@
     "differences": 0,
     "error": {
      "index": 996,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -44985,7 +44985,7 @@
     "differences": 0,
     "error": {
      "index": 985,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 2,
     "matched": 4
@@ -44994,7 +44994,7 @@
     "differences": 0,
     "error": {
      "index": 398,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 2,
     "matched": 4
@@ -45003,7 +45003,7 @@
     "differences": 0,
     "error": {
      "index": 330,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45080,21 +45080,13 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
@@ -45103,12 +45095,8 @@
    },
    "fixed-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 1008,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -45214,7 +45202,7 @@
     "differences": 0,
     "error": {
      "index": 660,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45243,7 +45231,7 @@
     "differences": 0,
     "error": {
      "index": 654,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45262,7 +45250,7 @@
     "differences": 0,
     "error": {
      "index": 1002,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45281,7 +45269,7 @@
     "differences": 0,
     "error": {
      "index": 474,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45435,7 +45423,7 @@
     "differences": 0,
     "error": {
      "index": 888,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45444,7 +45432,7 @@
     "differences": 0,
     "error": {
      "index": 882,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45472,7 +45460,7 @@
     "differences": 0,
     "error": {
      "index": 990,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45486,7 +45474,7 @@
     "differences": 0,
     "error": {
      "index": 642,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45526,111 +45514,63 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 43,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 495,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 409,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 593,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 422,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "sum-window": {
     "differences": 0,
-    "error": {
-     "index": 1014,
-     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -45741,7 +45681,7 @@
     "differences": 0,
     "error": {
      "index": 240,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45769,7 +45709,7 @@
     "differences": 0,
     "error": {
      "index": 876,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
@@ -45778,7 +45718,7 @@
     "differences": 0,
     "error": {
      "index": 894,
-     "message": "implementations/lua/hegel.lua:67: expected ordered integer bounds"
+     "message": "implementations/lua/hegel.lua:71: expected ordered integer bounds"
     },
     "errors": 6,
     "matched": 0
