@@ -56,6 +56,8 @@ class Histories(unittest.TestCase):
                 self.assertEqual(len(actual['subsets']),subsets)
                 for row in actual['examples']:
                     distinct.update(json.dumps(p,sort_keys=True) for _,p,_ in campaign(**row))
+                if campaign==law.search:
+                    actual = report('before-search-search'+suffix)
                 for r in actual['subsets'].values():
                     self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
                     failure, = r['first']['native']['failures']
@@ -137,6 +139,8 @@ class Histories(unittest.TestCase):
                 self.assertEqual(len(batch['subsets']),count)
                 for row in batch['examples']:
                     distinct.add(row['k'])
+                if campaign==law.rounding:
+                    batch = report('before-search-rounding'+suffix)
                 for name,r in batch['subsets'].items():
                     replay = name.endswith(('-exact','-miss','-rounded'))
                     self.assertEqual(r['total'],4)
@@ -280,6 +284,8 @@ class Histories(unittest.TestCase):
                 batch = law.run(campaign,seed)
                 self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
                 self.assertEqual(len(batch['subsets']),count)
+                if campaign==law.scores:
+                    batch = report('before-search-scores'+suffix)
                 for name,r in batch['subsets'].items():
                     scored = campaign==law.scores and name not in (
                         'tied-replay','changed','remote-replay','reject','without-score','plain-reject')
@@ -317,6 +323,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1538211,''),(1538517,'-fresh')]:
             actual = law.run(law.frontier,seed)
             self.assertEqual(actual,report('public-frontier'+suffix))
+            actual = report('before-search-frontier'+suffix)
             self.assertEqual(len(actual['subsets']),8)
             for r in actual['subsets'].values():
                 self.assertEqual((r['total'],r['errors'],r['exact']),(4,4,0))
@@ -332,6 +339,8 @@ class Histories(unittest.TestCase):
             self.assertIn(seed,[p['seed'] for _,p,_ in history])
             results, = law.execute([history],'-I')
             law.verify_frontier(history,results)
+            native, = law.execute([history],'-S')
+            self.assertIsNone(law.difference(results,native))
             self.assertEqual(results[5]['calls'][4]-history[5][1]['lo'],1)
             # Treat the last repeated proposal as fresh generation.
             results[3]['events'][14][0] = 'generate'
@@ -341,6 +350,7 @@ class Histories(unittest.TestCase):
                 histories = [list(campaign(**r)) for r in law.examples(outer,campaign)]
                 self.assertEqual(len(histories),4)
                 outputs = law.execute(histories,'-I')
+                self.assertIsNone(law.difference(outputs,law.execute(histories,'-S')))
                 verify = law.verify_search if campaign==law.search else law.verify_scores
                 for h,r in zip(histories,outputs,strict=True):
                     verify(h,r)
@@ -563,10 +573,25 @@ class Histories(unittest.TestCase):
         edited = dict(same,hints=list(reversed(same['hints'])))
         self.assertIsNotNone(law.difference(same,edited))
 
+    def test_target_generation_repair(self):
+        names = ('masking','search','competition','cadence','octets','suffix','scores','frontier','rounding')
+        for suffix in ('','-fresh'):
+            for name in names:
+                before = report('before-search-'+name+suffix)
+                after = report('public-'+name+suffix)
+                for key in ('seed','examples','law','hegeltest','libhegel'):
+                    self.assertEqual(before[key],after[key])
+                self.assertEqual(before['subsets'].keys(),after['subsets'].keys())
+                for step,old in before['subsets'].items():
+                    with self.subTest(name=name,subset=step,seed=after['seed']):
+                        self.assertEqual(old['total'],4)
+                        self.assertEqual(after['subsets'][step],dict(total=4,exact=4))
+
     def test_masking(self):
         for seed,suffix in [(1598101,''),(1598259,'-fresh')]:
             batch = law.run(law.masking,seed)
             self.assertEqual(batch,report('public-masking'+suffix))
+            batch = report('before-search-masking'+suffix)
             self.assertEqual(len(batch['subsets']),16)
             for name,r in batch['subsets'].items():
                 replay = name.endswith(('-replay','-repair'))
@@ -608,7 +633,7 @@ class Histories(unittest.TestCase):
         for name,gained in [('reservations',12),('competition',4),('scores',4)]:
             for suffix in ('','-fresh','-extra') if name=='reservations' else ('','-fresh'):
                 before = report('before-target-'+name+suffix)
-                after = report('public-'+name+suffix)
+                after = report(('public-' if name=='reservations' else 'before-search-')+name+suffix)
                 for k in ('examples','seed','law','hegeltest','libhegel'):
                     self.assertEqual(before[k],after[k])
                 self.assertEqual(before['subsets'].keys(),after['subsets'].keys())
@@ -641,6 +666,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1545101,''),(1545259,'-fresh')]:
             batch = law.run(law.competition,seed)
             self.assertEqual(batch,report('public-competition'+suffix))
+            batch = report('before-search-competition'+suffix)
             self.assertEqual(len(batch['subsets']),22)
             for name,r in batch['subsets'].items():
                 replay = name.startswith(('hit-','handoff-'))
@@ -680,6 +706,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1546101,''),(1546259,'-fresh')]:
             batch = law.run(law.cadence,seed)
             self.assertEqual(batch,report('public-cadence'+suffix))
+            batch = report('before-search-cadence'+suffix)
             self.assertEqual(len(batch['subsets']),8)
             for name,r in batch['subsets'].items():
                 plain = name in ('replay','repair')
@@ -717,6 +744,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1547101,''),(1547259,'-fresh')]:
             batch = law.run(law.octets,seed)
             self.assertEqual(batch,report('public-octets'+suffix))
+            batch = report('before-search-octets'+suffix)
             self.assertEqual(len(batch['subsets']),16)
             for name,r in batch['subsets'].items():
                 replay = '-' in name
@@ -753,6 +781,7 @@ class Histories(unittest.TestCase):
         for seed,tail in [(1548101,''),(1548261,'-fresh')]:
             batch = law.run(law.suffix,seed)
             self.assertEqual(batch,report('public-suffix'+tail))
+            batch = report('before-search-suffix'+tail)
             self.assertEqual(len(batch['subsets']),12)
             for name,r in batch['subsets'].items():
                 replay = name in ('replay','repair','ban','extend','retype')

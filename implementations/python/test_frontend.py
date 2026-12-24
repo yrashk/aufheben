@@ -6,6 +6,79 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_boolean_target_plateau(self):
+        events = []
+
+        def prop(tc):
+            x = tc.draw(g.booleans())
+            tc.target(int(x))
+            with self.assertRaises(hegel.InvalidArgument) as invalid:
+                tc.event_value("caught", float("-inf"))
+            self.assertEqual(str(invalid.exception),
+                             'tc.event_value("caught", -inf) requires a finite value; got non-finite value')
+
+        def collect(obs):
+            if isinstance(obs, hegel.TestCaseObservation):
+                events.append((obs.metadata.phase, obs.features))
+
+        with hegel.observe(collect):
+            hegel.run(prop, database=None, seed=0, test_cases=18,
+                      phases=[hegel.Phase.generate, hegel.Phase.target])
+        self.assertEqual([phase for phase,_ in events],
+                         ["generate"]*10 + ["target"]*3 + ["generate"]*5)
+        self.assertEqual([data for _,data in events[10:13]],
+                         [{"target": 1.}, {"target": 1.}, {"target": 0.}])
+
+    def test_masked_target_search(self):
+        seen, observations = [], []
+
+        def prop(tc):
+            x = tc.draw(g.integers(0, 1_000_000))
+            seen.append(x)
+            tc.event_value("target:size", -x)
+            tc.target(x if x else 1e10, "size")
+            tc.assume(x != 0)
+
+        def collect(obs):
+            if isinstance(obs, hegel.TestCaseObservation):
+                observations.append((obs.metadata.phase, obs.status, obs.features))
+
+        with hegel.observe(collect):
+            hegel.run(prop, database=None, seed=0, test_cases=13,
+                      phases=[hegel.Phase.generate, hegel.Phase.target])
+        self.assertEqual(observations[0], ("generate", "gave_up", {"target:size": 0.}))
+        self.assertEqual(len(seen), 14)
+        best = max(seen[:11])
+        self.assertEqual(seen[11:], [best, best+1, best+3])
+        self.assertEqual(observations[11:], [
+            ("target", "passed", {"target:size": -x}) for x in seen[11:]])
+
+    def test_target_suffix_restart(self):
+        rows = []
+        repair = False
+
+        def prop(tc):
+            x = tc.draw(g.integers(0, 1_000_000))
+            y = tc.draw(g.integers(0, 9)) if x > 220065 else None
+            rows.append((x, y))
+            tc.target(x)
+            tc.assume(x != 220068)
+            if (x, y) == (220066, 6) and not repair:
+                raise ValueError(x, y)
+
+        with self.assertRaises(ValueError) as failed:
+            hegel.run(prop, database=None, seed=0, test_cases=14,
+                      phases=[hegel.Phase.generate, hegel.Phase.target])
+        self.assertEqual(rows[10:15], [(220065, None), (220066, 5), (220068, 5),
+                                       (220066, 5), (220066, 6)])
+        self.assertEqual(rows[15:], [(220066, 6)] * 5)
+        saved = failed.exception.__notes__[-1].split('"')[1]
+        repair = True
+        rows.clear()
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=saved)
+        self.assertEqual(rows, [(220066, 6)] * 4)
+
     def test_nan_suffix_recording(self):
         import math
         import struct

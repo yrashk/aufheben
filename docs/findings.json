@@ -2988,7 +2988,7 @@
       "category": "Generation",
       "title": "The highest recorded score may be ineligible for search",
       "case": "At seed zero and budget 13, target an integer from 0 through one million before applying an assumption. Reject the warm-up maximum 220065 or its first improvement 220066.",
-      "body": "The [original Python target trace](properties/reports/public-search.json) still records the rejected score. Rejecting the maximum makes 129978 the winner. Rejecting the first improvement sends the next probe down to 220064. The native Python handle raises AttributeError at target before any search."
+      "body": "The [original Python target trace](properties/reports/public-search.json) still records the rejected score. Rejecting the maximum makes 129978 the winner. Rejecting the first improvement sends the next probe down to 220064. Native Python now matches these probes, including the rejected score."
     },
     {
       "id": "F358",
@@ -3030,7 +3030,7 @@
       "category": "Replay",
       "title": "A target step can change the score when rounded to binary32",
       "case": "Start at 16777216 or 16777218. The twelfth callback records a unit increment at both widths.",
-      "body": "Binary32 delivers the lower or upper neighbor respectively. Binary64 delivers the recorded integer and fails. Native Python lacks target. Both paths [replay the binary64 recording](properties/reports/public-rounding.json) without scoring and agree after changing the predicate to the rounded value."
+      "body": "Binary32 delivers the lower or upper neighbor respectively. Binary64 delivers the recorded integer and fails. Native Python matches the targeting phase. Both paths [replay the binary64 recording](properties/reports/public-rounding.json) without scoring and agree after changing the predicate to the rounded value."
     },
     {
       "id": "F364",
@@ -3086,7 +3086,7 @@
       "category": "Generation",
       "title": "An integer score can lose a one-point lead",
       "case": "Give 220065 a one-point lead over the other nine warm-up values. Add 2\u2075\u00b3 to every score and fail on 220066.",
-      "body": "Binary64 conversion leaves a tie. The original probes 0 and 1. Doubling the lead restores 220065 and 220066. The [recording](properties/reports/public-scores.json) still fails under tied scores. Native Python now matches scored replay. Score-guided generation remains open."
+      "body": "Binary64 conversion leaves a tie. The original probes 0 and 1. Doubling the lead restores 220065 and 220066. The [recording](properties/reports/public-scores.json) still fails under tied scores. Native Python now matches scored replay. The tested generation schedules also match."
     },
     {
       "id": "F372",
@@ -3226,7 +3226,7 @@
       "category": "Generation",
       "title": "A rejected upward step leaves room for the opposite target",
       "case": "At seed zero maximize the integer first and minimize it second. Reject 220066 after scoring and fail at one.",
-      "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches replay with and without scores. Generation still lacks scoring."
+      "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches replay with and without scores. The competing target probes now match as well."
     },
     {
       "id": "F392",

@@ -12770,3 +12770,39 @@ python -m unittest test_public_history.Histories.test_masking test_public_histor
 four programs. The boundary is shared. No ranking change. At seed zero
 the original records AAIAAAAACgEAAABPBQAAAAA=, containing 79 and the
 empty clone. Replaying after repair reaches four callbacks.
+
+### Python target search reruns
+
+The [native Python frontend](../implementations/python/NATIVE.md#target-search-and-observations)
+now matches the pinned Python 0.6.1 and libhegel 0.53.8 observations
+in both batches. These 122 subsets produce 976 step observations from
+854 distinct serialized requests. Each seed includes four generated
+examples. The boundary example overlaps. No worker scores change.
+
+| Law | Earlier primary | Earlier fresh | Current primary | Current fresh |
+|---|---|---|---|---|
+| masking | [16/64](reports/before-search-masking.json) | [16/64](reports/before-search-masking-fresh.json) | [64/64](reports/public-masking.json) | [64/64](reports/public-masking-fresh.json) |
+| search | [0/24](reports/before-search-search.json) | [0/24](reports/before-search-search-fresh.json) | [24/24](reports/public-search.json) | [24/24](reports/public-search-fresh.json) |
+| scores | [24/64](reports/before-search-scores.json) | [24/64](reports/before-search-scores-fresh.json) | [64/64](reports/public-scores.json) | [64/64](reports/public-scores-fresh.json) |
+| competition | [32/88](reports/before-search-competition.json) | [32/88](reports/before-search-competition-fresh.json) | [88/88](reports/public-competition.json) | [88/88](reports/public-competition-fresh.json) |
+| frontier | [0/32](reports/before-search-frontier.json) | [0/32](reports/before-search-frontier-fresh.json) | [32/32](reports/public-frontier.json) | [32/32](reports/public-frontier-fresh.json) |
+| rounding | [24/72](reports/before-search-rounding.json) | [24/72](reports/before-search-rounding-fresh.json) | [72/72](reports/public-rounding.json) | [72/72](reports/public-rounding-fresh.json) |
+| cadence | [8/32](reports/before-search-cadence.json) | [8/32](reports/before-search-cadence-fresh.json) | [32/32](reports/public-cadence.json) | [32/32](reports/public-cadence-fresh.json) |
+| octets | [48/64](reports/before-search-octets.json) | [48/64](reports/before-search-octets-fresh.json) | [64/64](reports/public-octets.json) | [64/64](reports/public-octets-fresh.json) |
+| suffix | [20/48](reports/before-search-suffix.json) | [20/48](reports/before-search-suffix-fresh.json) | [48/48](reports/public-suffix.json) | [48/48](reports/public-suffix-fresh.json) |
+
+```sh
+python public_history.py suffix --subset reject --seed 1548101
+python -m unittest test_public_history.Histories.test_target_generation_repair test_public_history.Histories.test_discovery_seeds
+python history_surface.py
+```
+
+The original and native drivers run in separate interpreters. A
+feature collision changes the displayed value while the unmasked
+score still determines the next target. The [public regression](../implementations/python/test_frontend.py)
+checks both effects with the same callback. At seed zero reject the
+initial score of 10¹⁰. The first three target values are 220065,
+220066 and 220068 even when the visible score has the opposite sign.
+For an expanding tape, rejecting 220068 must revisit (220066, 5)
+before advancing to (220066, 6). A premature restart removed a callback
+in three historical trials. The final recording alone missed this error.

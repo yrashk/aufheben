@@ -6665,12 +6665,12 @@ Explicit replay, persistence and failure discovery have distinct scores.
 
 The [public API probes](properties/README.md#stateful-pool-retries-and-target-search)
 pass the independent assertions on original Python 0.6.1 with core 0.53.8.
-Native Python raises AttributeError at new_pool or target. These are
-errors and remain outside the ranked matrix.
+Native Python still raises AttributeError at new_pool. The target
+search now matches both batches. Both laws stay outside the ranking.
 
-| Law | Native errors at 1531101 | Native errors at 1531259 | Distinct requests |
+| Law | Exact at 1531101 | Exact at 1531259 | Distinct requests |
 |---|---|---|---|
-| Pool retry | [12/12](properties/reports/public-pool.json) | [12/12](properties/reports/public-pool-fresh.json) | 21 |
+| Pool retry | [0/12](properties/reports/public-pool.json) | [0/12](properties/reports/public-pool-fresh.json) | 21 |
 | Target search | [24/24](properties/reports/public-search.json) | [24/24](properties/reports/public-search-fresh.json) | 42 |
 
 ### Public recording edits (F358–F360)
@@ -6694,7 +6694,7 @@ batch of four histories per law. They share the k=2 boundary.
 | --- | --- | --- | --- |
 | F361 visibility | [44/44](properties/reports/public-visibility.json) | [44/44](properties/reports/public-visibility-fresh.json) | Includes replay of the emitted hint after an explicit failure. |
 | F362 persistence | [0/84](properties/reports/public-persistence.json) | [0/84](properties/reports/public-persistence-fresh.json) | 12 store traces differ, 60 reuse steps miss callbacks, 12 deletion controls unreached. |
-| F363 rounding | [24/72](properties/reports/public-rounding.json) | [24/72](properties/reports/public-rounding-fresh.json) | All 48 scoring calls error on missing target. The 24 matches exercise replay without scoring. |
+| F363 rounding | [72/72](properties/reports/public-rounding.json) | [72/72](properties/reports/public-rounding-fresh.json) | Binary32 and binary64 match in generation, targeting and replay. |
 
 ### Rejection and accounting
 
@@ -6730,13 +6730,13 @@ requests and 112 score requests including settings.
 | Law | 1536101 | 1536259 | Limits per batch |
 | --- | --- | --- | --- |
 | F370 omitted | [148/148](properties/reports/public-omitted.json) | [148/148](properties/reports/public-omitted-fresh.json) | Dependent filter replay with signed and converted bounds. |
-| F371–372 scores | [24/64](properties/reports/public-scores.json) | [24/64](properties/reports/public-scores-fresh.json) | All six replay subsets agree, including rejection. Generation still errors in 40 steps. |
+| F371–372 scores | [64/64](properties/reports/public-scores.json) | [64/64](properties/reports/public-scores-fresh.json) | Converted scores, probes and changed replay predicates agree. |
 
 ### Target search at the upper bound
 
 F373 compares two and five target probes, a rejected upward step and
 a failure found before targeting. All 32 native Python steps in each
-batch error at the missing target method. [1538211](properties/reports/public-frontier.json)
+batch match. [1538211](properties/reports/public-frontier.json)
 and [1538517](properties/reports/public-frontier-fresh.json) share a
 boundary example. The regression also checks the original schedules
 from seeds 1538863, 1539101 and 1539803. Correcting the input constraints
@@ -6805,7 +6805,7 @@ phases, unraisable exception and both repaired replays separately.
 
 | Law | 1545101 | 1545259 | Native limitation |
 | --- | --- | --- | --- |
-| F389–391 competition | [32/88](properties/reports/public-competition.json) | [32/88](properties/reports/public-competition-fresh.json) | All eight replay subsets agree. Generation still errors in 56 steps per batch. |
+| F389–391 competition | [88/88](properties/reports/public-competition.json) | [88/88](properties/reports/public-competition-fresh.json) | All 22 subsets agree, including cross-label updates. |
 
 The [label checks](antithesis/scratchbook/properties/competition.md) add
 cross-label best updates, lexical ordering and shared budget boundaries to
@@ -6813,7 +6813,7 @@ the single-label search checks. Both remain outside the worker ranking.
 
 | Law | 1546101 | 1546259 | Native limitation |
 | --- | --- | --- | --- |
-| F392–393 cadence | [8/32](properties/reports/public-cadence.json) | [8/32](properties/reports/public-cadence-fresh.json) | 24 target errors per batch. Both unscored replay controls agree. |
+| F392–393 cadence | [32/32](properties/reports/public-cadence.json) | [32/32](properties/reports/public-cadence-fresh.json) | Both schedules and replay controls agree. |
 
 [Large-budget schedules](antithesis/scratchbook/properties/cadence.md)
 include early restarts on strict records. They do not cover nondeterministic
@@ -6823,7 +6823,7 @@ objectives or every path through a local maximum.
 
 | Law | 1547101 | 1547259 | Native limitation |
 | --- | --- | --- | --- |
-| F394–395 octets | [48/64](properties/reports/public-octets.json) | [48/64](properties/reports/public-octets-fresh.json) | 16 target errors per batch. Replay, predicate repair and shorter bounds agree. |
+| F394–395 octets | [64/64](properties/reports/public-octets.json) | [64/64](properties/reports/public-octets-fresh.json) | Carries, leading zeros and shortened replay agree. |
 
 The [byte law](antithesis/scratchbook/properties/octets.md) checks width
 changes at equal numeric scores. Counts measure histories, including
@@ -6833,7 +6833,7 @@ repeated replay controls, outside the worker ranking.
 
 | Law | 1548101 | 1548261 | Native limitation |
 | --- | --- | --- | --- |
-| F396–398 suffix | [20/48](properties/reports/public-suffix.json) | [20/48](properties/reports/public-suffix-fresh.json) | 28 target errors per batch. Five unscored replay subsets agree. |
+| F396–398 suffix | [48/48](properties/reports/public-suffix.json) | [48/48](properties/reports/public-suffix-fresh.json) | Changes of length and choice type agree. |
 
 [These histories](antithesis/scratchbook/properties/suffix.md) distinguish
 interrupted draws from completed rejections and changes in sequence length
@@ -7256,7 +7256,7 @@ Search coverage here is limited to unforced NaN and Boolean programs.
 [F525 target reservations](properties/README.md#target-reservations-f525)
 separates rejected and successful target calls across clone handles on
 blob replay. Initially the Python adaptation stopped at the first score
-on every history. Generation and target optimization are separate gaps.
+on every history. Generation is measured separately below.
 After adding replay validation, each of the three F525 batches matches
 48/48 histories. [Prior and current results](properties/README.md#target-reservations-f525)
 also cover the scored replays in F371–372 and F389–391. These checks
@@ -7266,3 +7266,8 @@ do not run the optimizer.
 checks target reservations and displayed events on passed, rejected
 and failed callbacks. The initial adaptation matched 16/64 steps per
 batch, all from replay. The 48 generation steps errored on target.
+
+[Python target search reruns](properties/README.md#python-target-search-reruns)
+match all 16 F526 subsets and eight older laws in both batches. The
+original failures, intermediate replay results and current reports are
+separate. The measurements cover deterministic Python callbacks.

@@ -133,11 +133,11 @@ class ObservationListener:
         return [x for x in cls.listeners if x.thread in (None, threading.get_ident())]
 
 
-class _ExactReplay:
-    """One attempt shares the first missed position across sibling streams."""
+class _Observations:
+    """One family per callback, including nested clone streams."""
 
     def __init__(self):
-        self.first = None
+        self.features = {}
         self.targets = {}
         self.lock = threading.Lock()
 
@@ -158,6 +158,11 @@ class _ExactReplay:
                     "most once per test case")
             self.targets[label] = score
 
+class _ExactReplay:
+    def __init__(self):
+        self.first = None
+        self.lock = threading.Lock()
+
     def miss(self, stream, position):
         with self.lock:
             if self.first is None:
@@ -173,7 +178,7 @@ class TestCase(Case):
         self.notes = []
         self.document = None
         self.listeners = []
-        self.features = {}
+        self.scores = _Observations()
         self.phase = "generate"
         self.collections = []
         self.strict_prefix = False
@@ -188,10 +193,8 @@ class TestCase(Case):
             self.exact.miss(self.stream_path, len(self.nodes))
         raise StopTest
 
-    def attach_replay(self, family):
-        # Exact reproduction validates scores without a generation optimizer.
-        self.exact = family
-        self.target = family.target
+    def target(self, score, label):
+        self.scores.target(score, label)
 
     def clone(self):
         i = len(self.nodes)
@@ -207,9 +210,10 @@ class TestCase(Case):
         else:
             child = super().clone()
         if self.exact is not None:
-            child.attach_replay(self.exact)
+            child.exact = self.exact
             child.stream_path = self.stream_path + (self.clone_count,)
             self.clone_count += 1
+        child.scores = self.scores
         child.strict_prefix = self.strict_prefix
         child.replaying = self.replaying
         return child
@@ -259,10 +263,17 @@ class TestCase(Case):
         self.metadata = json.loads(metadata)
 
     def event(self, label):
-        self.features[label] = ""
+        with self.scores.lock:
+            self.scores.features[label] = ""
 
     def event_value(self, value, label):
-        self.features[label] = value
+        if not math.isfinite(value):
+            number = "NaN" if math.isnan(value) else str(value)
+            raise InvalidArgument(
+                f"tc.event_value({_target_label(label)}, {number}) requires a finite value; "
+                "got non-finite value")
+        with self.scores.lock:
+            self.scores.features[label] = value
 
     def emit_observation(self, accepted=None):
         from .wire import blob
@@ -283,11 +294,14 @@ class TestCase(Case):
                         choice_nodes=encode(nodes), choice_spans=None)
         metadata.setdefault("status_reason_location", None)
         output = self.document.value().decode().strip() if self.document else ""
+        with self.scores.lock:
+            features = {("target:" + k if k else "target"): v for k, v in self.scores.targets.items()}
+            features.update(self.scores.features)
         line = json.dumps(dict(type="test_case", property=self.property, run_start=self.start,
                                status=status, status_reason=reason, representation=output,
                                arguments={k.removeprefix("generate:"): v for k,v in self.arguments.items()},
                                how_generated=(f"during {self.phase} phase" if self.phase else "minimal failing test case"),
-                               features=self.features,
+                               features=features,
                                coverage=None, timing=timing, metadata=metadata))
         for listener in self.listeners:
             listener.sink(line)
@@ -468,7 +482,7 @@ class Run:
             first = None
             for _ in range(4):
                 case = TestCase(None, prefix)
-                case.attach_replay(_ExactReplay())
+                case.exact = _ExactReplay()
                 case.strict_prefix = True
                 case.replaying = True
                 outcome = callback(case)
@@ -494,6 +508,28 @@ class Run:
         valid = invalid = 0
         proposals = iter(())
         seen = set()
+        from .targeting import Targets
+        targets = Targets(budget)
+        failure = None
+
+        def trial(values):
+            nonlocal valid, invalid, failure
+            probe = TestCase(rng.spawn(), values)
+            probe.phase = "target"
+            if options["observability_phases"] & PHASE_TARGET:
+                probe.listeners = ObservationListener.current()
+                probe.start = start
+                probe.property = getattr(self.settings, "database_key", None) or "<unknown>"
+            result = callback(probe)
+            if result.exception is not None:
+                failure = probe, result
+                return None, True
+            if result.status == STATUS_VALID:
+                valid += 1
+                return probe, False
+            invalid += 1
+            return None, False
+
         while valid < budget:
             prefix = next(proposals, None)
             case = TestCase(None if valid + invalid == 0 and budget > 1 else rng.spawn(),
@@ -503,6 +539,14 @@ class Run:
                 case.start = start
                 case.property = getattr(self.settings, "database_key", None) or "<unknown>"
             outcome = callback(case)
+            if outcome.status == STATUS_VALID:
+                valid += 1
+                if options["phases"] & PHASE_TARGET:
+                    targets.record(case)
+                    if targets.due(valid):
+                        targets.optimise(valid, valid + invalid, trial)
+                        if failure is not None:
+                            case, outcome = failure
             tape = [n["value"] for n in case.nodes]
             supported = all(type(x) in (int, bool) for x in tape)
             cloned = any(n["type"] == "clone" for n in case.nodes)
@@ -515,7 +559,8 @@ class Run:
                 from .shrink import integer_pair
                 from .float_shrink import nan_prefix
                 conditional_float = floating and nan_prefix(case.nodes)
-                if cloned or ((supported or conditional_float) and not options["phases"] & PHASE_SHRINK):
+                if cloned or ((supported or conditional_float or case.scores.targets)
+                              and not options["phases"] & PHASE_SHRINK):
                     from .shrink import chain, sibling_integers
                     depth, leaf = chain(case.nodes)
                     if options["phases"] & PHASE_SHRINK and (
@@ -571,7 +616,6 @@ class Run:
                     return self.reduce_tape(callback, case, outcome)
                 return outcome.exception, blob(node_values(case.nodes))
             if outcome.status == STATUS_VALID:
-                valid += 1
                 if (cloned or supported or floating) and prefix is None and valid >= 10:
                     proposals = mutate(case, rng, seen)
             else:

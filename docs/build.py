@@ -2081,15 +2081,14 @@ def public_history_laws():
         ('suffix','When can search keep a changed sequence of draws?',
          'Insert, remove or replace a choice while crossing a score plateau. Reject '
          'an improving proposal and watch which draw the next probe changes. Native '
-         'Python matches the unscored replay controls but lacks target scoring.'),
+         'Python matches the changed schedules and replay controls.'),
         ('octets','Does a byte search remember its widest step?',
          'Cross the one-byte boundary and step back. Compare an empty value with a '
-         'zero byte and change the replay length. Native Python matches the unscored '
-         'replays, including the interrupted draws.'),
+         'zero byte and change the replay length. Native Python matches both search and replay.'),
         ('cadence','When does a larger budget change the search schedule?',
          'Predict each fresh draw from its position in a plain run. Alternate generation '
          'and integer climbs, restarting early when a new record appears. Native Python '
-         'replays and repairs the saved failure without scoring.'),
+         'matches the schedule on both sides of the 1,000-case boundary.'),
         ('masking','Which observation wins when a target and an event share a key?',
          'Record a score from a clone. Write two events on the same key before or after it. '
          'Reject zero, fail on the next value and check that the last event wins only within '
@@ -2101,7 +2100,7 @@ def public_history_laws():
         ('competition','Can a losing probe win for another target?',
          'Give two labels adjacent peaks. Reverse registration, exchange the peaks, '
          'omit a score or reject the whole case. Then put the peaks at opposite bounds '
-         'and vary the shared budget. Native Python matches all eight replay subsets. Generation still lacks scoring.'),
+         'and vary the shared budget. Native Python matches all 22 subsets.'),
         ('reentrant','Can an observer save and replay its own failure?',
          'Start another test during generation, final reporting or statistics delivery. '
          'Repair each saved failure before leaving its scope. The second count omits '
@@ -2135,7 +2134,7 @@ def public_history_laws():
         ('frontier','When does target search return to generation?',
          'Start on or immediately below the upper bound. Reject the upward probe or let '
          'generation find the failure first. Five saved seeds exercise paths outside the '
-         'interior search law. Native Python errors at the first target call.'),
+         'interior search law. Native Python matches the boundary histories.'),
         ('omitted','Which draw consumes an integer at the signed boundary?',
          'Reject the first child of a dependent draw or accept it early. The next choice '
          'becomes a retry or the suffix. Compare derived endpoints with explicit bounds, '
@@ -2143,7 +2142,7 @@ def public_history_laws():
         ('scores','Can a one-point lead disappear before target search?',
          'Keep the draws fixed. Change an integer score across a binary64 midpoint, then '
          'reject the earliest tie. Check raw integers separately from displayed arguments. '
-         'All six replay subsets match. Native generation still lacks target scoring.'),
+         'All 16 generation and replay subsets match.'),
         ('projections','When does a duplicate consume the next choice?',
          'Reject a collision on either component of a key. Check whether the next candidate '
          'can use both components. Compare the value calls and suffix after editing a dictionary '
@@ -2169,7 +2168,7 @@ def public_history_laws():
          'rule and let the first recording pass. Empty reuse needs a preceding deletion witness.'),
         ('rounding','Where does a unit target step land at binary32 precision?',
          'Test both directions of ties to even. Compare the recorded choice, delivered argument '
-         'and score. Native Python lacks target. Replay omits scoring and changes the predicate.'),
+         'and score. Native Python matches the target probes. Replay omits scoring and changes the predicate.'),
         ('edits','What changed when the same failure shrank?',
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
@@ -2179,7 +2178,7 @@ def public_history_laws():
          'Compare the retry drain and intermediate pool sizes. The native handle lacks new_pool.'),
         ('search','Can a rejected score lead the target search?',
          'Disallow the warm-up winner or the first improvement. Check the winner, search direction, '
-         'observed scores and budget. Native Python raises an error on the target call.'),
+         'observed scores and budget. Native Python matches all six subsets.'),
         ('database','Can a displaced counterexample come back?',
          'Save a failure, change the bounds and then let the new primary pass. The original '
          'recovers the displaced value. Native reuse made no calls. Silence cannot establish '
@@ -2197,13 +2196,18 @@ def public_history_laws():
                     f'Wrong public history for {name}')
             groups.append(report['subsets'])
             previous = ''
+            versions = []
             if name in ('reservations','scores','competition'):
-                prior = f'before-target-{name}{suffix}.json'
+                versions.append(('target','before replay'))
+            if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):
+                versions.append(('search','before search'))
+            for version, caption in versions:
+                prior = f'before-{version}-{name}{suffix}.json'
                 before = json.loads((ROOT/'properties/reports'/prior).read_text())
-                require(all(report[k]==before[k] for k in ('seed','examples','law','libhegel','hegeltest'))
+                require(all(report[k]==before[k] for k in ('seed','examples','law','hegeltest','libhegel'))
                         and before['subsets'].keys()==report['subsets'].keys(),
-                        f'Unmatched target replay histories for {name}')
-                previous = f' · <a href="{BLOB}/properties/reports/{prior}">before</a>'
+                        f'Unmatched target histories for {name}')
+                previous += f' · <a href="{BLOB}/properties/reports/{prior}">{caption}</a>'
             links.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{report["seed"]}</a>{previous}</th>')
         require(groups[0].keys()==groups[1].keys(),f'Changed subsets for {name}')
         rows = []

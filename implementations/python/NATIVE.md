@@ -181,4 +181,21 @@ family and resets it before each retry. Nonfinite scores fail before
 duplicate detection. [F525](../../properties/README.md#target-reservations-f525)
 matches all 12 subsets across three batches. Scored replay and rejection
 also match in the score conversion and competing label histories.
-Target-guided generation and score features during search remain open.
+
+## Target search and observations
+
+The adapted Python runner uses [targeting.py](hegel/targeting.py).
+It schedules deterministic climbs after warm-up, shares winners between
+labels, and separates visible event values from the scores driving
+proposals. This is a Python adaptation of
+[the pinned optimizer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/targeting.rs)
+under the [MIT notice](LICENSE.hegel). It reuses the native Python
+integer search and typed tape decoder. No Rust engine runs in this path.
+
+[Two batches](../../properties/README.md#python-target-search-reruns)
+cover 854 distinct requests across nine laws. They exercise rejection,
+large integers, float precision, byte widths, changing schedules and
+interleaved budgets. Nondeterministic races, statistics, multiple
+simultaneous failure origins and exhaustive combinations of growth,
+rejection and shrink phases remain open. The direct worker has no
+public target callback.

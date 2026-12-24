@@ -474,3 +474,37 @@ From properties/, `python -m unittest test_public_history` passed
 `python public_history.py reservations --seed N` checks at 1597401,
 1597579, 1597721 and 1597835 matched all 48 steps per seed. These
 overlap the stored reports and do not enter the score.
+
+### F526 target search and event precedence
+
+Python 3.12.14. Ran both edition 2 programs and their mistakes.
+Strict picker bounds failed at (0,0,0). Adding one dollar failed at
+zero cents. AAEAAAAACgEAAAAA reproduced the defect and produced
+DidNotReproduce after repair. From this directory run
+`python -S -m unittest -q test_engine test_frontend` (89 tests) and
+`python -m pytest -q tests/test_labels.py tests/test_generators_{numeric,collections,combinators,composite,recursive}.py tests/test_test_case.py::test_target_event_and_event_value tests/test_explicit_and_errors.py::test_explicit_target_and_events_are_ignored`
+in the development environment (110 upstream tests).
+
+The optimizer adapts MIT-licensed d5c3c738 libhegel/src/native/targeting.rs
+62–79, 154–231 and 243–493. See LICENSE.hegel. In _native.py, events
+and targets share a callback lifetime but use separate maps, following
+data_source.rs 557–590 and test_runner.rs 3155–3157 and 3284–3314.
+[Results and saved failures](../../properties/README.md#python-target-search-reruns)
+include the generation paths that were open in F525.
+
+Three in-memory mutations failed public regressions. At seed zero,
+budget 13, targeting the displayed event selected 64 instead of 220065.
+Starting after nine valid cases changed the phase boundary. At budget
+14, restarting a reverse scan after extending slot zero skipped the
+second (220066, 5) and reached (220066, 6) early. Both callbacks were
+also checked on the original Python package. With the Boolean plateau,
+both paths emitted the same three target observations at budget 18.
+The five saved discovery seeds now compare both paths in
+`python -m unittest test_public_history.Histories.test_discovery_seeds`
+from properties/. Full statistics, nondeterministic optimization,
+simultaneous failures and arbitrary shrink/target interactions remain
+outside this evidence. Event ordering under thread contention is untested.
+
+From properties/, `python -m unittest test_public_history` passed 117
+tests. Both Python workers matched all 739 frozen runs. The direct
+worker checks portable tapes and does not expose this public optimizer.

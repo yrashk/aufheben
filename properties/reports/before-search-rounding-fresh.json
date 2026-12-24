@@ -1,0 +1,4307 @@
+{
+  "law": "rounding",
+  "seed": 1533259,
+  "examples": [
+    {
+      "k": 2
+    },
+    {
+      "k": 513
+    },
+    {
+      "k": 236
+    },
+    {
+      "k": 354
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "3eefa3b0893ba9b5d3480f05ea0867b61d5c6909e252be479128ce876b74c479",
+  "subsets": {
+    "down-32-plain": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777224.0,
+            16777228.0,
+            16777220.0,
+            16777216.0,
+            16777222.0,
+            16777230.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777222.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777222.074377008,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -6.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777229.150949635,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-32-short": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777224.0,
+            16777228.0,
+            16777220.0,
+            16777216.0,
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-32-probe": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777230.0,
+            16777218.0,
+            16777224.0,
+            16777228.0,
+            16777220.0,
+            16777216.0,
+            16777216.0,
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777217.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-64-plain": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.52565222,
+            16777229.91192811,
+            16777217.199273437,
+            16777230.473433804,
+            16777217.700644262,
+            16777224.245447747,
+            16777228.82798212,
+            16777219.3746204,
+            16777216.50825921,
+            16777222.074377008,
+            16777229.150949635
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777229.91192811
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928109824657
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777222.074377008
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777222.074377008,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -6.074377007782459
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777229.150949635
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777229.150949635,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.150949634611607
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-64-short": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.52565222,
+            16777229.91192811,
+            16777217.199273437,
+            16777230.473433804,
+            16777217.700644262,
+            16777224.245447747,
+            16777228.82798212,
+            16777219.3746204,
+            16777216.50825921,
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777229.91192811
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928109824657
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-64-probe": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777216.0,
+            16777218.52565222,
+            16777229.91192811,
+            16777217.199273437,
+            16777230.473433804,
+            16777217.700644262,
+            16777224.245447747,
+            16777228.82798212,
+            16777219.3746204,
+            16777216.50825921,
+            16777216.0,
+            16777217.0,
+            16777217.0,
+            16777217.0,
+            16777217.0,
+            16777217.0,
+            16777217.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777229.91192811
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777229.91192811,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928109824657
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777217.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777224.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777228.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777228.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777216.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777216.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "failed",
+              {
+                "x_1": 16777217.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 16777217.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777232.0,
+                    "min_value": 16777216.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777217.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAEAAAcEE="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "16777217.0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            16777216.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777216.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777216.0,
+                  "constraints": {
+                    "min_value": 16777216.0,
+                    "max_value": 16777232.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAAAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "down-exact": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-rounded": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-32-plain": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777226.0,
+            16777230.0,
+            16777222.0,
+            16777218.0,
+            16777224.0,
+            16777232.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777222.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777224.074377008,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -6.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777231.150949635,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-32-short": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777226.0,
+            16777230.0,
+            16777222.0,
+            16777218.0,
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777222.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-32-probe": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777232.0,
+            16777220.0,
+            16777226.0,
+            16777230.0,
+            16777222.0,
+            16777218.0,
+            16777218.0,
+            16777220.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777222.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -4.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777220.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "type": "float",
+                  "value": 16777219.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-64-plain": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.52565222,
+            16777231.911928106,
+            16777219.199273437,
+            16777232.473433804,
+            16777219.700644262,
+            16777226.245447747,
+            16777230.82798212,
+            16777221.3746204,
+            16777218.50825921,
+            16777224.074377008,
+            16777231.150949635
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777231.911928106
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928106099367
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777221.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777224.074377008
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777224.074377008,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -6.074377007782459
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777231.150949635
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777231.150949635,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.150949634611607
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-64-short": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.52565222,
+            16777231.911928106,
+            16777219.199273437,
+            16777232.473433804,
+            16777219.700644262,
+            16777226.245447747,
+            16777230.82798212,
+            16777221.3746204,
+            16777218.50825921,
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777231.911928106
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928106099367
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777221.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-64-probe": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            16777218.0,
+            16777220.52565222,
+            16777231.911928106,
+            16777219.199273437,
+            16777232.473433804,
+            16777219.700644262,
+            16777226.245447747,
+            16777230.82798212,
+            16777221.3746204,
+            16777218.50825921,
+            16777218.0,
+            16777219.0,
+            16777219.0,
+            16777219.0,
+            16777219.0,
+            16777219.0,
+            16777219.0
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777220.52565222
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777220.52565222,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -2.5256522186100483
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777231.911928106
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777231.911928106,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -13.911928106099367
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.199273437
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.199273437,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.1992734372615814
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777232.473433804
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777232.473433804,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -14.473433803766966
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777219.700644262
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.700644262,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.7006442621350288
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777226.245447747
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777226.245447747,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -8.245447747409344
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777230.82798212
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777230.82798212,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -12.827982120215893
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777221.3746204
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777221.3746204,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -3.3746204003691673
+              }
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "x_1": 16777218.50825921
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.50825921,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -0.5082592107355595
+              }
+            ],
+            [
+              "target",
+              "passed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777218.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": 0.0
+              }
+            ],
+            [
+              "target",
+              "failed",
+              {
+                "x_1": 16777219.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.0
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 16777219.0
+              },
+              [
+                {
+                  "constraints": {
+                    "allow_infinity": false,
+                    "allow_nan": false,
+                    "max_value": 16777234.0,
+                    "min_value": 16777218.0,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "type": "float",
+                  "value": 16777219.0,
+                  "was_forced": false
+                }
+              ],
+              {
+                "target:gap": -1.0
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAMAAAcEE="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "16777219.0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            16777218.0
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 16777218.0
+              },
+              [
+                {
+                  "type": "float",
+                  "value": 16777218.0,
+                  "constraints": {
+                    "min_value": 16777218.0,
+                    "max_value": 16777234.0,
+                    "allow_nan": false,
+                    "allow_infinity": false,
+                    "smallest_nonzero_magnitude": 2.2250738585072014e-308
+                  },
+                  "was_forced": false
+                }
+              ],
+              {}
+            ]
+          ],
+          "hints": [
+            "AAEAAAACAAAAIAAAcEE="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "up-exact": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-rounded": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

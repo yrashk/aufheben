@@ -1592,6 +1592,10 @@ class CatalogTest(unittest.TestCase):
             section = guide.split('id="public-masking"')[1].split('</details>')[0]
             self.assertIn('16 subsets',section)
             self.assertIn('named-reset',section)
+            self.assertEqual(section.count('<td>4/4</td>'),32)
+            self.assertIn('before-search-masking-fresh.json',section)
+            self.assertIn('before-search-competition.json',guide)
+            self.assertIn('before-target-competition.json',guide)
             self.assertIn('findings.html#F526"',section)
             self.assertIn('properties.html#public-masking"',pages['findings.html'].split('id="F526"')[1].split('</details>')[0])
             section = guide.split('id="public-reservations"')[1].split('</details>')[0]
