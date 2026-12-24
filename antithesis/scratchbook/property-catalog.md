@@ -318,7 +318,7 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   lost native ceiling. Other bindings and host float modes remain open.
 * [F494–496 float floors](properties/floors.md) (high priority)
   separate raw admission, subnormal rerouting and constructor errors.
-  Both native Python paths need repairs. Other languages remain open.
+  Both Python paths now match. Other languages remain open.
 * [F497–498 independent float flags](properties/specials.md) (high
   priority) separate payload preservation and width-dependent clipping.
   Other ports and non-default host float modes remain open.

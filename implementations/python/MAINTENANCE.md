@@ -288,3 +288,23 @@ DidNotReproduce. The native command above passed 70 tests. Both worker
 paths matched all 80 requests in forced_product.py at seed 1497001.
 Forced Booleans replace their replay positions. A later ordinary choice
 must still exist. The tests do not establish arbitrary graph replay.
+
+## Binary32 overflow and replay
+
+CPython 3.12.14, manual edition 2. Ran both README snippets from this
+directory using Python with `-S` and the exact blocks passed via `-c`.
+Both passed 100 cases. Strict picker bounds failed at (0, 0, 0).
+Adding a dollar failed at zero cents. Recording AAEAAAAACgEAAAAA
+failed again before repair and raised DidNotReproduce after repair.
+The three new float tests failed on the earlier engine. Removing the
+clamp, changing its endpoint order, omitting subnormal rerouting or
+disabling clipping each triggered a test when applied in memory.
+
+Run `python -S -m unittest -q test_engine test_frontend` here (73 tests).
+The five selected upstream files above passed 96 tests. Reproduce the
+[worker campaigns](../../properties/README.md#python-float-repair-and-retained-evidence)
+from the properties directory. The [prior results](../../properties/reports/python-float-before/)
+retain the public and direct failures. The frontend and worker share
+the float implementation. Pinned replay can still return a subnormal
+when disabled after cancellation at a negative ceiling (F491). Matching
+this observable behavior leaves the upstream semantic issue open.

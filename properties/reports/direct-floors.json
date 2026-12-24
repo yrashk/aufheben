@@ -29,68 +29,12 @@
     "python": {
       "disabled": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][0][1]",
-            "rust": "3810000000000000",
-            "candidate": "36a0000000000000"
-          }
+          "exact": 4
         }
       },
       "finite-only": {
         "counts": {
-          "accepted-stale": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-stale",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "36a0000000000000"
-                    ],
-                    true
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 3.402823669209385e+38,
-                    "constraints": {
-                      "min_value": 1.401298464324817e-45,
-                      "max_value": [
-                        "float",
-                        9218868437227405312
-                      ],
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "was_forced": false
-                  },
-                  {
-                    "type": "boolean",
-                    "value": true,
-                    "was_forced": false,
-                    "constraints": {
-                      "p": 0.5
-                    }
-                  }
-                ]
-              },
-              "blob": "AAIAAAACAAAAAAAA8EcBAQ=="
-            }
-          }
+          "exact": 4
         }
       },
       "enabled": {
@@ -100,47 +44,17 @@
       },
       "direct": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 3.4028234663852886e+38,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "inside": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][0][1]",
-            "rust": "3810000000000000",
-            "candidate": "36b8000000000000"
-          }
+          "exact": 4
         }
       },
       "across": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][0][1]",
-            "rust": "3810000000000000",
-            "candidate": "b80fffffc0000000"
-          }
+          "exact": 4
         }
       },
       "signed": {
@@ -150,16 +64,7 @@
       },
       "minus-zero": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][0][1]",
-            "rust": "8000000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 4
         }
       },
       "infinite": {
@@ -184,54 +89,7 @@
       },
       "clipped": {
         "counts": {
-          "accepted-stale": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-stale",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "47efffffe0000000"
-                    ],
-                    true
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 3.402823466385289e+38,
-                    "constraints": {
-                      "min_value": 3.4028234663852886e+38,
-                      "max_value": [
-                        "float",
-                        9218868437227405312
-                      ],
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "was_forced": false
-                  },
-                  {
-                    "type": "boolean",
-                    "value": true,
-                    "was_forced": false,
-                    "constraints": {
-                      "p": 0.5
-                    }
-                  }
-                ]
-              },
-              "blob": "AAIAAAACAQAA4P//70cBAQ=="
-            }
-          }
+          "exact": 4
         }
       },
       "excluded": {
@@ -246,36 +104,12 @@
       },
       "widen": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 1.7976931348623157e+308,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "wide-power": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 1.7976931348623157e+308,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "wide-infinity": {
@@ -285,5 +119,5 @@
       }
     }
   },
-  "revision": "ff98d43b9abb6b398cbde10626ec2a9ede01c615"
+  "revision": "4eb909a92dbde743d9fda7dd06beead48979cb32"
 }

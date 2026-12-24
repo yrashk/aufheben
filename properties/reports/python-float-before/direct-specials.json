@@ -1,0 +1,250 @@
+{
+  "seed": 1581103,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 3357,
+      "seed": 8,
+      "budget": 4
+    },
+    {
+      "k": 223,
+      "seed": 928,
+      "budget": 13
+    },
+    {
+      "k": 236,
+      "seed": 5105,
+      "budget": 18
+    }
+  ],
+  "sha256": "469bbf14acfc5f0dea8e9080125e56147909520141333ecadbc6ad59c9a616ed",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "payload": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 3.4028234663852886e+38,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "neither": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "infinity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "edge": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 3.4028234663852886e+38,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "outside": {
+        "counts": {
+          "accepted-stale": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "accepted-stale",
+            "response": {
+              "event": {
+                "phase": "final",
+                "draws": [
+                  [
+                    [
+                      "f64",
+                      "47efffffe0000000"
+                    ],
+                    true
+                  ]
+                ],
+                "verdict": "fail",
+                "choice_nodes": [
+                  {
+                    "type": "float",
+                    "value": 3.402823466385289e+38,
+                    "constraints": {
+                      "min_value": [
+                        "float",
+                        [
+                          "integer",
+                          "18442240474082181120"
+                        ]
+                      ],
+                      "max_value": [
+                        "float",
+                        9218868437227405312
+                      ],
+                      "allow_nan": true,
+                      "allow_infinity": false,
+                      "smallest_nonzero_magnitude": 1.401298464324817e-45
+                    },
+                    "was_forced": false
+                  },
+                  {
+                    "type": "boolean",
+                    "value": true,
+                    "was_forced": false,
+                    "constraints": {
+                      "p": 0.5
+                    }
+                  }
+                ]
+              },
+              "blob": "AAIAAAACAQAA4P//70cBAQ=="
+            }
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "clipped": {
+        "counts": {
+          "accepted-stale": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "accepted-stale",
+            "response": {
+              "event": {
+                "phase": "final",
+                "draws": [
+                  [
+                    [
+                      "f64",
+                      "c7efffffe0000000"
+                    ],
+                    true
+                  ]
+                ],
+                "verdict": "fail",
+                "choice_nodes": [
+                  {
+                    "type": "float",
+                    "value": 3.402823669209385e+38,
+                    "constraints": {
+                      "min_value": [
+                        "float",
+                        [
+                          "integer",
+                          "18442240474082181120"
+                        ]
+                      ],
+                      "max_value": [
+                        "float",
+                        9218868437227405312
+                      ],
+                      "allow_nan": true,
+                      "allow_infinity": false,
+                      "smallest_nonzero_magnitude": 1.401298464324817e-45
+                    },
+                    "was_forced": false
+                  },
+                  {
+                    "type": "boolean",
+                    "value": true,
+                    "was_forced": false,
+                    "constraints": {
+                      "p": 0.5
+                    }
+                  }
+                ]
+              },
+              "blob": "AAIAAAACAAAAAAAA8EcBAQ=="
+            }
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "finite": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 1.7976931348623157e+308,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "wide-payload": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "wide-neither": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "wide-blocked": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "9af1ebe53354dad6285b6902c6a4ac79edd76c99"
+}

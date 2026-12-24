@@ -26,6 +26,7 @@ jobs:
           (cd properties && python check_projection.py --worker ../implementations/c/build/worker)
           python docs/manuals.py
           python docs/examples.py
+          (cd implementations/python && python -S -m unittest test_engine.Conformance.test_float_overflow_clamp test_engine.Conformance.test_independent_float_flags test_frontend.NativeProperties.test_open_float_replay_and_predicate)
           (cd properties && python check_wide_flags.py --worker c ../implementations/c/build/worker --worker python "python -S ../implementations/python/worker.py" --worker python-frontend "python -S ../implementations/python/frontend_worker.py")
           python -m unittest discover -s docs
           (cd properties && python history_surface.py)

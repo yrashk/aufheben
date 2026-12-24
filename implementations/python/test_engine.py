@@ -11,6 +11,26 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_float_overflow_clamp(self):
+        for high, bits in [(-1., "bff0000000000000"), (-0., "8000000000000000"),
+                           (0., "0000000000000000")]:
+            with self.subTest(high=high):
+                program = dict(kind="float", width=32, hi=high)
+                event = replay(program, "AAEAAAAC/////////8c=", fail_always=True)
+                self.assertEqual(event["draws"], [["f64", bits]])
+                self.assertEqual(event["choice_nodes"][0]["value"], -float.fromhex("0x1.fffffffffffffp128"))
+
+    def test_independent_float_flags(self):
+        spec = dict(kind="float", width=32, allow_infinity=False, allow_nan=True)
+        with self.assertRaises(ValueError):
+            replay(spec, blob([2.0**128]), fail_always=True)
+        event = replay(spec, "AAEAAAACAQAAAAAA8H8=", fail_always=True)
+        self.assertEqual(event["draws"], [["f64", "7ff0000000000001"]])
+        node = event["choice_nodes"][0]
+        self.assertEqual(node["constraints"]["max_value"], float.fromhex("0x1.fffffep127"))
+        with self.assertRaises(ValueError):
+            replay(dict(spec, allow_nan=False), "AAEAAAACAQAAAAAA8H8=", fail_always=True)
+
     def test_forced_product_consumes_one_slot(self):
         flag = dict(kind="weighted", p=1.0)
         number = dict(kind="integer", lo=1, hi=9)

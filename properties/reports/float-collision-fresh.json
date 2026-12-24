@@ -387,44 +387,17 @@
       },
       "clamp": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1][1]",
-            "rust": "bff0000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "scalar": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1]",
-            "rust": "bff0000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "minus_zero": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1]",
-            "rust": "8000000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "plus_zero": {
@@ -471,44 +444,17 @@
       },
       "clamp": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1][1]",
-            "rust": "bff0000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "scalar": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1]",
-            "rust": "bff0000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "minus_zero": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".draws[0][1]",
-            "rust": "8000000000000000",
-            "candidate": "0000000000000000"
-          }
+          "exact": 12
         }
       },
       "plus_zero": {
@@ -1704,5 +1650,5 @@
       }
     }
   },
-  "revision": "3a25ec5dc396edce6db3476c7084844bcd8f3dfd"
+  "revision": "4eb909a92dbde743d9fda7dd06beead48979cb32"
 }

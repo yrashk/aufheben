@@ -45,6 +45,12 @@ def draw_float(case, p):
         high = -next_up(-high, narrow)
     allow_nan = p.get("allow_nan", low == -inf and high == inf)
     allow_infinity = p.get("allow_infinity", low == -inf or high == inf)
+    # Resolve NaN permission before clipping. At width 64 a NaN-enabled
+    # domain keeps infinite endpoints even when infinity itself is excluded.
+    if not allow_infinity and (narrow or not allow_nan):
+        low, high = max(low, -largest), min(high, largest)
+    if low > high:
+        raise ValueError("empty float interval")
     snm = p.get("snm", tiny if low < normal and high > -normal else normal)
 
     def simplest_positive(a, b):
@@ -223,6 +229,11 @@ def draw_float(case, p):
         if not isfinite(x):
             # Map overflow back into the finite interval using the raw mantissa.
             a, b = max(low, -MAX32), min(high, MAX32)
-            x = real(bits(a + (b-a)*((bits(raw) & MASK)/MASK), True), True)
+            mapped = a + (b-a)*((bits(raw) & MASK)/MASK)
+            if 0 < abs(mapped) < snm:
+                mapped = -snm if snm > b else snm
+            # Cancellation can discard a small endpoint. Put endpoints
+            # first on equality so their zero signs survive the clamp.
+            x = real(bits(min(b, max(a, mapped)), True), True)
         return x
     return raw

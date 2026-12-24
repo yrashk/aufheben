@@ -1821,7 +1821,11 @@ class Histories(unittest.TestCase):
             result = law.run(law.ceilings,seed)
             self.assertEqual(result,report('public-ceilings'+suffix))
             self.assertEqual(len(result['subsets']),16)
-            for name,group in result['subsets'].items():
+            self.assertTrue(all(g==dict(exact=4,total=4) for g in result['subsets'].values()))
+            before = report('python-float-before/public-'+result['law']+suffix)
+            self.assertEqual(before['examples'],result['examples'])
+            self.assertEqual(before['subsets'].keys(),result['subsets'].keys())
+            for name,group in before['subsets'].items():
                 self.assertEqual(group['exact'],4 if name in matched else 0,name)
                 self.assertEqual(group['total'],4)
                 if name not in matched:
@@ -1845,8 +1849,8 @@ class Histories(unittest.TestCase):
             self.assertEqual(actual['enabled']['calls'],[['b6a0000000000000',True]])
             self.assertEqual(actual['cross'],actual['closed'])
             self.assertEqual(actual['retry']['calls'],[['b810000000000000',True]])
-            self.assertEqual(len(actual['opposite']['calls']),4 if flag=='-I' else 1)
-            self.assertEqual(len(actual['open-zero']['calls']),1 if flag=='-I' else 4)
+            self.assertEqual(len(actual['opposite']['calls']),4)
+            self.assertEqual(len(actual['open-zero']['calls']),1)
 
     def test_floor_reports(self):
         import direct_floors as direct
@@ -1856,7 +1860,11 @@ class Histories(unittest.TestCase):
             result = law.run(law.floors,seed)
             self.assertEqual(result,report('public-floors'+suffix))
             self.assertEqual(len(result['subsets']),21)
-            for name,group in result['subsets'].items():
+            self.assertTrue(all(g==dict(exact=4,total=4) for g in result['subsets'].values()))
+            before = report('python-float-before/public-'+result['law']+suffix)
+            self.assertEqual(before['examples'],result['examples'])
+            self.assertEqual(before['subsets'].keys(),result['subsets'].keys())
+            for name,group in before['subsets'].items():
                 self.assertEqual(group['exact'],0 if name in different else 4,name)
                 self.assertEqual(group['total'],4)
             rows,cases,digest = direct.campaign(seed)
@@ -1866,7 +1874,11 @@ class Histories(unittest.TestCase):
             groups = measure('python -S ../implementations/python/worker.py',cases)
             self.assertEqual({'python':groups},data['workers'])
             self.assertEqual(set(groups),set(result['subsets'])-{'empty','retry','opposite'})
-            for name,g in groups.items():
+            self.assertTrue(all(g['counts']==dict(exact=4) for g in groups.values()))
+            before = report('python-float-before/direct-floors'+suffix)
+            self.assertEqual(before['sha256'],digest)
+            self.assertEqual(before['workers']['python'].keys(),groups.keys())
+            for name,g in before['workers']['python'].items():
                 category = 'exact'
                 if name in ('finite-only','clipped'):
                     category = 'accepted-stale'
@@ -1898,8 +1910,8 @@ class Histories(unittest.TestCase):
             self.assertEqual(results['only-infinity']['calls'],[['7ff0000000000000',True]])
             self.assertEqual(results['neighbor']['calls'],[['47efffffe0000000',True]])
             self.assertEqual(results['widen']['calls'],[['47efffffe0000001',True]])
-            self.assertEqual(len(results['opposite']['calls']),4 if flag=='-I' else 1)
-            self.assertEqual(len(results['disabled']['calls']),1 if flag=='-I' else 4)
+            self.assertEqual(len(results['opposite']['calls']),4)
+            self.assertEqual(len(results['disabled']['calls']),1)
 
     def test_special_reports(self):
         from affine_history import measure
@@ -1919,7 +1931,11 @@ class Histories(unittest.TestCase):
             groups = measure('python -S ../implementations/python/worker.py',cases)
             self.assertEqual({'python':groups},data['workers'])
             self.assertEqual(set(groups),set(result['subsets'])-{'opposite'})
-            for name,g in groups.items():
+            self.assertTrue(all(g['counts']==dict(exact=4) for g in groups.values()))
+            before = report('python-float-before/direct-specials'+suffix)
+            self.assertEqual(before['sha256'],digest)
+            self.assertEqual(before['workers']['python'].keys(),groups.keys())
+            for name,g in before['workers']['python'].items():
                 category = 'exact'
                 if name in ('outside','clipped'):
                     category = 'accepted-stale'

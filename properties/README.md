@@ -11970,10 +11970,9 @@ digests and worker evidence remain unchanged.
 compare Python 0.6.1 with libhegel 0.53.8 under isolated imports against
 the adapted native Python package under Python 3.12 without site packages.
 [Primary](reports/public-ceilings.json) and [fresh](reports/public-ceilings-fresh.json)
-seeds share one of four input rows. Eight subsets match throughout.
+seeds share one of four input rows. All 16 subsets now match.
 Direct recordings reject disabled subnormals before returning a tuple.
-The overflow tape instead returns a subnormal upstream and positive zero
-locally. Compare callback bits, suffix, attempts and exception class.
+The overflow tape instead returns a subnormal on both paths. Compare callback bits, suffix, attempts and exception class.
 These histories use supplied recordings and add no worker ranking points.
 
 ### Float floors and infinity admission (F494–496)
@@ -11989,10 +11988,10 @@ From this directory using Python 3.12, hegeltest 0.6.1 and libhegel 0.53.8
 [Subset map and witnesses](../antithesis/scratchbook/properties/floors.md).
 The [primary](reports/public-floors.json) and [fresh](reports/public-floors-fresh.json)
 public runs each compare four rows with one shared boundary. Adapted
-Python matches 15 of 21 steps per seed. Retry repeats disabled after
+Python now matches 21 of 21 steps per seed. Retry repeats disabled after
 finite-only. The [direct](reports/direct-floors.json) and
-[fresh direct](reports/direct-floors-fresh.json) comparisons match nine
-of 18 steps. They omit construction failure, repeated call and predicate
+[fresh direct](reports/direct-floors-fresh.json) comparisons now match all
+18 steps. They omit construction failure, repeated call and predicate
 inversion. They include raw nodes and exact packet bytes. These paths
 share an engine and overlap in inputs. Keep the columns separate.
 
@@ -12006,4 +12005,29 @@ share an engine and overlap in inputs. Keep the columns separate.
 [Subset map and both seeds](../antithesis/scratchbook/properties/specials.md).
 Python 0.6.1 with libhegel 0.53.8 and the native adaptation agree on
 16 public subsets. The same seeds initially matched ten of 15 direct
-subsets. The direct protocol omits the changed predicate.
+subsets and now match all 15. The direct protocol omits the changed predicate.
+
+### Python float repair and retained evidence
+
+[Before](reports/python-float-before/) records F488–498 discrepancies.
+Tests check the old categories against the same programs and require
+the repaired Python results. Both Python paths now match all 11
+collision subsets. Thirteen other paths retained their previous results.
+The revision in rerun reports identifies the checkout before applying
+the Python changes shipped with those reports.
+
+[Varied budgets](reports/python-float-varied.json) cover 108 programs
+at seed 1581397 with budgets from 1 to 64. Both paths produced identical
+reports, stored once. The [open-bound rerun](reports/python-float-open.json)
+adds 72 replay and changed-bound pairs per path. These input sets overlap
+existing checks and have no separate score.
+
+    for worker in worker frontend_worker; do
+      python differential.py --seed 1581397 --cases 12 --vary-budget \
+        --family float32 --family float64 --family float-adjacent \
+        --family float-bounds --family float-extremes --family float-fraction \
+        --family float-normal-seam --family float-subnormal --family float-zero \
+        --out /tmp/float-$worker.json --worker python -S ../implementations/python/$worker.py
+    done
+    python float_open_replay.py --worker python 'python -S ../implementations/python/worker.py' \
+      --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' --out /tmp/open.json

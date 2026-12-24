@@ -1,0 +1,355 @@
+{
+  "law": "floors",
+  "seed": 1580101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 31,
+      "seed": 127,
+      "budget": 4
+    },
+    {
+      "k": 2778,
+      "seed": 9771,
+      "budget": 10
+    },
+    {
+      "k": 64,
+      "seed": 63,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "0f1fb0cde55bb313b7c9a2d75b5724842114b69c4c60a71e56d535f350ff2182",
+  "subsets": {
+    "disabled": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "3810000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "DidNotReproduce"
+            ]
+          ]
+        }
+      }
+    },
+    "finite-only": {
+      "exact": 4,
+      "total": 4
+    },
+    "retry": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "3810000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ],
+            [
+              "36a0000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "DidNotReproduce"
+            ]
+          ]
+        }
+      }
+    },
+    "opposite": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "3810000000000000",
+              true
+            ],
+            [
+              "3810000000000000",
+              true
+            ],
+            [
+              "3810000000000000",
+              true
+            ],
+            [
+              "3810000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "DidNotReproduce"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "36a0000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        }
+      }
+    },
+    "enabled": {
+      "exact": 4,
+      "total": 4
+    },
+    "direct": {
+      "exact": 4,
+      "total": 4
+    },
+    "inside": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "3810000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "36b8000000000000",
+              true
+            ],
+            [
+              "36b8000000000000",
+              true
+            ],
+            [
+              "36b8000000000000",
+              true
+            ],
+            [
+              "36b8000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "DidNotReproduce"
+            ]
+          ]
+        }
+      }
+    },
+    "across": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "3810000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "b80fffffc0000000",
+              true
+            ],
+            [
+              "b80fffffc0000000",
+              true
+            ],
+            [
+              "b80fffffc0000000",
+              true
+            ],
+            [
+              "b80fffffc0000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "DidNotReproduce"
+            ]
+          ]
+        }
+      }
+    },
+    "signed": {
+      "exact": 4,
+      "total": 4
+    },
+    "minus-zero": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              "8000000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "0000000000000000",
+              true
+            ]
+          ],
+          "failures": [
+            [
+              "Matched"
+            ]
+          ]
+        }
+      }
+    },
+    "infinite": {
+      "exact": 4,
+      "total": 4
+    },
+    "no-infinity": {
+      "exact": 4,
+      "total": 4
+    },
+    "closed": {
+      "exact": 4,
+      "total": 4
+    },
+    "neighbor": {
+      "exact": 4,
+      "total": 4
+    },
+    "clipped": {
+      "exact": 4,
+      "total": 4
+    },
+    "excluded": {
+      "exact": 4,
+      "total": 4
+    },
+    "only-infinity": {
+      "exact": 4,
+      "total": 4
+    },
+    "empty": {
+      "exact": 4,
+      "total": 4
+    },
+    "widen": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-power": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-infinity": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

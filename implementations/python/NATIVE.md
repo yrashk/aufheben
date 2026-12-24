@@ -131,3 +131,9 @@ Boolean generators and collection markers. The public frontend checks
 for a missing ordinary slot before the call returns. The direct worker
 checks the consumed tape after the callback. A shrink probe still has
 a strict prefix budget. See [forced product replay](../../properties/forced_product.py).
+
+The direct and adapted Python paths share the width conversion in
+[`hegel/floats.py`](hegel/floats.py). Its overflow adjustment follows
+the pinned [finite remapping rule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1323-L1338).
+The frontend still resolves generator defaults. See the
+[finite replay evidence and limitations](MAINTENANCE.md#binary32-overflow-and-replay).

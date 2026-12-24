@@ -6,6 +6,23 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_open_float_replay_and_predicate(self):
+        recording = "AAIAAAACAAAAAAAA8EcBAQ=="
+        gen = g.tuples(g.floats(width=32, min_value_exclusive=0., allow_subnormal=False),
+                       g.booleans())
+        for below, error, count in [(False, KeyError, 1), (True, hegel.DidNotReproduce, 4)]:
+            calls = []
+
+            def prop(tc):
+                value, bit = tc.draw(gen)
+                calls.append((value, bit))
+                if (value < 2.0**-126) == below:
+                    raise KeyError(value)
+
+            with self.assertRaises(error):
+                hegel.run(prop, database=None, reproduce_blob=recording)
+            self.assertEqual(calls, [(2.0**-126, True)]*count)
+
     def test_replay_forced_flag_occupies_one_slot(self):
         calls = []
 

@@ -25,7 +25,15 @@ class Collision(unittest.TestCase):
             self.assertEqual(set(report['workers']), paths | errors)
             for field in ('reverse', 'tail'):
                 self.assertEqual({row[field] for row in rows}, {False, True})
-            for worker, groups in report['workers'].items():
+            before = json.loads(Path(f'reports/python-float-before/float-collision{suffix}.json').read_text())
+            self.assertEqual(before['sha256'],digest)
+            self.assertEqual(before['workers'].keys(),report['workers'].keys())
+            for worker, groups in before['workers'].items():
+                current = report['workers'][worker]
+                if worker in ('python','python-frontend'):
+                    self.assertEqual(current,{step:{'counts':{'exact':12}} for step in STEPS})
+                else:
+                    self.assertEqual(current,groups)
                 self.assertEqual(list(groups), STEPS)
                 for name, group in groups.items():
                     if worker in errors:

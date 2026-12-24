@@ -29,19 +29,7 @@
     "python": {
       "payload": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 3.4028234663852886e+38,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "neither": {
@@ -66,19 +54,7 @@
       },
       "edge": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 3.4028234663852886e+38,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "rounded": {
@@ -88,60 +64,7 @@
       },
       "outside": {
         "counts": {
-          "accepted-stale": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-stale",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "47efffffe0000000"
-                    ],
-                    true
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 3.402823466385289e+38,
-                    "constraints": {
-                      "min_value": [
-                        "float",
-                        [
-                          "integer",
-                          "18442240474082181120"
-                        ]
-                      ],
-                      "max_value": [
-                        "float",
-                        9218868437227405312
-                      ],
-                      "allow_nan": true,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.401298464324817e-45
-                    },
-                    "was_forced": false
-                  },
-                  {
-                    "type": "boolean",
-                    "value": true,
-                    "was_forced": false,
-                    "constraints": {
-                      "p": 0.5
-                    }
-                  }
-                ]
-              },
-              "blob": "AAIAAAACAQAA4P//70cBAQ=="
-            }
-          }
+          "exact": 4
         }
       },
       "overflow": {
@@ -151,60 +74,7 @@
       },
       "clipped": {
         "counts": {
-          "accepted-stale": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-stale",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "c7efffffe0000000"
-                    ],
-                    true
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 3.402823669209385e+38,
-                    "constraints": {
-                      "min_value": [
-                        "float",
-                        [
-                          "integer",
-                          "18442240474082181120"
-                        ]
-                      ],
-                      "max_value": [
-                        "float",
-                        9218868437227405312
-                      ],
-                      "allow_nan": true,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.401298464324817e-45
-                    },
-                    "was_forced": false
-                  },
-                  {
-                    "type": "boolean",
-                    "value": true,
-                    "was_forced": false,
-                    "constraints": {
-                      "p": 0.5
-                    }
-                  }
-                ]
-              },
-              "blob": "AAIAAAACAAAAAAAA8EcBAQ=="
-            }
-          }
+          "exact": 4
         }
       },
       "wide": {
@@ -214,19 +84,7 @@
       },
       "finite": {
         "counts": {
-          "replay:event": 4
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".choice_nodes[0].constraints.max_value",
-            "rust": 1.7976931348623157e+308,
-            "candidate": [
-              "float",
-              9218868437227405312
-            ]
-          }
+          "exact": 4
         }
       },
       "wide-payload": {
@@ -246,5 +104,5 @@
       }
     }
   },
-  "revision": "9af1ebe53354dad6285b6902c6a4ac79edd76c99"
+  "revision": "4eb909a92dbde743d9fda7dd06beead48979cb32"
 }

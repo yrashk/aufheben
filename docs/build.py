@@ -1847,6 +1847,21 @@ def history_entries(data):
     <tbody>{''.join(rows)}</tbody></table></details>'''
 
 
+def earlier_float_results(slug):
+    links = []
+    for suffix in ('','-fresh'):
+        filename = f'{slug}{suffix}.json'
+        directory = ROOT/'properties/reports'
+        before = json.loads((directory/'python-float-before'/filename).read_text())
+        current = json.loads((directory/filename).read_text())
+        require(all(current[k]==before[k] for k in ('seed','examples','hegeltest','libhegel')),
+                f'Different float inputs for {filename}')
+        if 'workers' in current:
+            require(current['sha256']==before['sha256'],f'Different replay programs in {filename}')
+        links.append(f'<a href="{BLOB}/properties/reports/python-float-before/{filename}">{before["seed"]}</a>')
+    return '<p>Before the Python repair · '+' · '.join(links)+'</p>'
+
+
 def direct_floor_results(name='floors'):
     groups,links = [],[]
     for suffix in ('','-fresh'):
@@ -1868,6 +1883,7 @@ def direct_floor_results(name='floors'):
             cells.append('<td>'+esc(', '.join(f'{v} {k}' for k,v in counts.items()))+'</td>')
         rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
     return f"""<h4>Direct Python worker on the same tapes</h4>
+    {earlier_float_results('direct-'+name)}
     <p>The <a href="{BLOB}/properties/direct_floors.py">worker comparison</a> checks
     callback bits, choice metadata and recording bytes. A replay:event difference
     can concern just one bound. Accepted-stale means a forbidden tape
@@ -1887,15 +1903,15 @@ def public_history_laws():
          'recorded bounds with NaN admission on and off.'),
         ('floors','Can disabling infinity reject a finite recording?',
          'Open a lower bound and disable subnormals. Pinned Python can move a '
-         'negative floor to the smallest positive normal during replay. The adapted '
-         'frontend can return a subnormal instead. Compare the same finite and infinite '
+         'negative floor to the smallest positive normal during replay. The repaired '
+         'frontend agrees. Compare the same finite and infinite '
          'recordings with infinity disabled, then widen the generator to 64 bits. '
          'Retry repeats the opening call after a rejection.'),
         ('ceilings','Can replay return a float that the same generator rejects?',
          'Disable subnormals and exclude zero. Pinned Python can still return the '
          'smallest negative subnormal after overflow. Recording that value directly '
-         'causes four rejected draws. Native Python instead returns positive zero '
-         'on the overflow tape, reversing the outcomes of the two predicates.'),
+         'causes four rejected draws. Native Python now reproduces this upstream '
+         'inconsistency and both predicate outcomes.'),
         ('gates','What happens when a failing input needs one more draw?',
          'Move the first accepted input from attempt 50 to 51. Change just one '
          'health check or phase, retry the wrapper and inspect which failure is '
@@ -2156,6 +2172,7 @@ def public_history_laws():
         <p>{detail} See {findings}.</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
         The seeds share a boundary example.</p>
         <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        {earlier_float_results('public-'+name) if name in ('floors','ceilings') else ''}
         {direct_floor_results(name) if name in ('floors','specials') else ''}
         <details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
@@ -3009,8 +3026,10 @@ def float_collision_law(data):
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Seven paths errored on valid replays. The other eight returned positive
-    zero for a negative zero ceiling. Only Racket restored the negative integer ceiling.</p>
+    <p>Both Python paths now match. Six other paths return positive zero for a
+    negative zero ceiling. Of those six, only Racket restores a negative integer
+    ceiling. Seven paths errored on valid replays.</p>
+    {earlier_float_results('float-collision')}
     <p><a href="{BLOB}/properties/reports/float-collision.json">Seed 1578293</a> ·
     <a href="{BLOB}/properties/reports/float-collision-fresh.json">Seed 1578467</a> ·
     <a href="{BLOB}/properties/test_float_collision.py">Predicate and mutation tests</a></p>

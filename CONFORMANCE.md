@@ -7081,26 +7081,18 @@ Racket. Seven errored on controls. Other paths remain unmeasured here.
 The 11 overlapping subsets stay outside the ranked family totals.
 
 [Float collision F488–490](antithesis/scratchbook/properties/float-collision.md)
-finds +0 instead of a negative integer ceiling on both Python and C++
-paths, Java, Go and TypeScript. Racket preserves that ceiling. All eight
-return +0 for a −0 ceiling on the minimized replay. Ada, C, COBOL,
-Fortran, Kotlin, Lua and Pascal error on valid controls. These native
-discrepancies remain open after repairing the independent oracle.
+now matches all 11 subsets on both Python paths. Both C++ paths, Java,
+Go and TypeScript still return +0 for negative integer and −0 ceilings.
+Racket preserves negative integers but loses −0. Ada, C, COBOL, Fortran,
+Kotlin, Lua and Pascal error on valid controls.
 
 [Public float ceilings F491–493](antithesis/scratchbook/properties/ceilings.md)
 show an upstream inconsistency between raw admission and the final
-projected value with subnormals disabled. Native Python returns +0
-outside the open domain. Eight of 16 public subsets match on both seeds.
-The implementation repair and cross-binding comparison remain open.
+projected value with subnormals disabled. Python now matches the pinned
+behavior on all 16 subsets, including that inconsistency.
 
 [Float floors F494–496](antithesis/scratchbook/properties/floors.md)
-expose a missing minimum-magnitude adjustment and loss of negative
-zero on both Python paths. Direct replay also accepts finite overflow
-with infinity disabled and reports an infinite upper bound even when
-the callback matches. The adapted frontend clips correctly. These
-discrepancies remain open and add no ranking points.
-
-[F497–498](antithesis/scratchbook/properties/specials.md) compare
-independent NaN and infinity settings. Initial direct Python replay
-admits two stale finite tapes and differs on three constraint checks.
-All 16 public subsets agree on both seeds.
+and [independent permissions F497–498](antithesis/scratchbook/properties/specials.md)
+match on 21 and 16 public steps and 18 and 15 direct steps respectively.
+[Earlier discrepancies](properties/reports/python-float-before/) remain
+available. The two paths share an engine. No ranking points were added.

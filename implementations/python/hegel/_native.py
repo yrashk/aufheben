@@ -10,7 +10,7 @@ from .engine import Case
 from .wire import node_values
 from .characters import intervals
 from .render import Printer
-from .floats import next_up, real, draw_float, MAX32
+from .floats import next_up, real, draw_float
 from .randomness import MASK
 
 
@@ -306,8 +306,6 @@ class TestCase(Case):
             min_value = next_up(min_value, narrow)
         if exclude_max:
             max_value = -next_up(-max_value, narrow)
-        if narrow and not allow_infinity:
-            min_value, max_value = max(min_value, -MAX32), min(max_value, MAX32)
         return draw_float(self, dict(width=width, lo=min_value, hi=max_value, allow_nan=allow_nan,
                                      allow_infinity=allow_infinity, snm=smallest_nonzero_magnitude))
 

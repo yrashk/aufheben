@@ -2065,5 +2065,6 @@ class HistoryEntriesTest(unittest.TestCase):
                         self.assertIn(name,calls)
                     self.assertEqual('hegel.TestCase.stop_span' in calls,step not in stale)
         table = build.direct_floor_results()
-        self.assertIn('accepted-stale',table)
+        self.assertIn('python-float-before/direct-floors.json',table)
+        self.assertIn('4 exact',table)
         self.assertIn('direct-floors-fresh.json',table)
