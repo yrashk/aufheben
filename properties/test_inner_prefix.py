@@ -28,6 +28,21 @@ class InnerPrefix(unittest.TestCase):
             if cmd := os.getenv(var):
                 self.assertEqual(run(cmd,histories),data['workers'][path],(path,data['seed']))
 
+    def check_pascal(self, slug, suffix, parent, histories, run=measure):
+        data = report('pascal-'+slug+suffix)
+        for key in ('examples','seed','sha256','hegeltest','libhegel'):
+            self.assertEqual(data[key],parent[key])
+        self.assertEqual(set(data['workers']),{'pascal'})
+        groups = data['workers']['pascal']
+        expected = parent['workers']['ada']
+        self.assertEqual(set(groups),set(expected))
+        for name, group in groups.items():
+            self.assertEqual(group['counts'],expected[name]['counts'])
+            if 'first' in expected[name]:
+                self.assertEqual(group['first']['index'],expected[name]['first']['index'])
+        if cmd := os.getenv('RESIDUE_PASCAL'):
+            self.assertEqual(run(cmd,histories),groups,(slug,suffix))
+
     def test_law(self):
         requests = set()
         for seed,tag in [(1509101,''),(1509257,'-fresh'),(0,'')]:
@@ -66,6 +81,7 @@ class InnerPrefix(unittest.TestCase):
                                   (path == 'ada' or name != 'aligned'))
                         self.assertEqual(group['counts'],{'replay:error' if refused else 'exact':size})
             self.check_live(data,histories)
+            self.check_pascal(slug,tag,data,histories)
             if seed == 1509101:
                 control = report('inner-prefix-control')
                 self.assertEqual(control['sha256'],digest)
@@ -105,6 +121,7 @@ class InnerPrefix(unittest.TestCase):
                             expected = {'exact':6,error:10}
                         self.assertEqual(group['counts'],expected,(path,slug,name,seed))
                 self.check_live(data,histories,run)
+                self.check_pascal(slug,suffix,data,histories,run)
         self.assertEqual(len(unique),877)
 
     def test_fresh(self):

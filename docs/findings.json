@@ -2842,6 +2842,13 @@
       "title": "A forced false needed no saved choice",
       "case": "Seed zero. Replay one weighted Boolean at probability zero from AAAAAAA=, an empty tape. The callback must see false and record that choice. Replace the empty tape with true and raise the failure threshold to true. The same forced draw now passes.",
       "body": "The [earlier C++ workers](properties/reports/inner-prefix-edge-before.json) required an existing matching Boolean outside collections. Ada refused the tuple and checked the old slot in its callback API. The [singleton cases](properties/reports/inner-prefix-edge.json) separate missing, wrong-type, opposite and aligned choices. The [nested law](properties/reports/inner-prefix.json) checks that ordinary draws after the overwritten slots still read the correct positions. Pascal and Fortran still refuse these programs. The [Python callback comparison](properties/reports/inner-prefix-public.json) checks original and native behavior on the same requests."
+    },
+    {
+      "id": "F337",
+      "category": "Replay",
+      "title": "Releasing a forced flag reads the rewritten choice",
+      "case": "Seed zero. Replay a one-field tuple containing false from AAEAAAABAA==. Set the probability to one, save the returned recording and restore probability one half. The new tape must give true. The old tape must still give false.",
+      "body": "The [earlier Pascal worker](properties/reports/flag-release-edge-before.json) refused even the aligned tuple. ReplayPrefix now returns the consumed recording, while Replay retains strict layout checks. The [one-flag chain](properties/reports/flag-chain-edge.json) feeds the returned bytes back into the same worker. The [generated cases](properties/reports/flag-release.json) also preserve an ordinary mapped integer and a second Boolean. Echoing the old bytes fails 24 checks even when the callback values are correct. Fortran still refuses the tuple."
     }
   ]
 }

@@ -10004,3 +10004,54 @@ sh check_inner_mutations.sh
 python differential.py --seed 1509423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/inner.json --worker "$ADA_WORKER"
 python recheck.py reports/inner-streams.json --worker "$ADA_WORKER" --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED" --replay-only --exact-blob --check-fixed --record /tmp/inner-replay.json --ids ada cpp cpp-adapted
 ```
+
+## Forcing and releasing a Boolean
+
+[flag-release](flag_release.py) follows the pinned
+[forced Boolean path](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3452)
+and [replay indexing](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3489-L3538).
+Start with a run of forced flags. Generate one ordinary Boolean, an
+affine integer, another ordinary Boolean and a final forced flag. Vary
+the run length, nesting, weights, integer bounds, slope, seed and budget.
+A change to the first ordinary flag must preserve the positions and raw
+values of all other fields. Both directions occur on each seed.
+
+| Stable subset | Required observation |
+|---|---|
+| generate | Check every callback and the last raw tape at budget 3 plus the run length. The slope is near 2¹²⁹. |
+| original | Replay with both bounds equal to the generated tuple. |
+| force | Set the probability to the endpoint opposite the saved Boolean. Require a forced node and rewritten recording. |
+| short | Remove the final forced slot too. Restore it and produce the same bytes as force. |
+| release | Restore the ordinary probability. The rewritten Boolean persists and loses its forced status. |
+| stale | Keep the release predicate but supply the original tape. Require a passing event. |
+| repair | Keep the rewritten tape but move the failure window back to the original value. Require a passing event. |
+
+F337 reduces the transition to a one-field tuple at seed zero.
+The [chain driver](flag_chain.py) takes the bytes actually returned by
+force or short and supplies them to release and repair. It checks both
+events and exact bytes. A parent refusal scores as a failed chain.
+These chains reuse existing requests and do not enlarge the denominator.
+
+| Seed | Earlier workers | Current workers | Returned bytes | Python original and native |
+|---|---|---|---|---|
+| 1510101 | [before](reports/flag-release-before.json) | [current](reports/flag-release.json) | [chains](reports/flag-chain.json) | [public](reports/flag-release-public.json) |
+| 1510257 | [before](reports/flag-release-before-fresh.json) | [current](reports/flag-release-fresh.json) | [chains](reports/flag-chain-fresh.json) | [public](reports/flag-release-public-fresh.json) |
+| 0 | [before](reports/flag-release-edge-before.json) | [current](reports/flag-release-edge.json) | [chain](reports/flag-chain-edge.json) | [public](reports/flag-release-edge-public.json) |
+
+The [Pascal controls](reports/flag-release-control.json) echo the old
+recording or drop the upper endpoint. The former breaks every force
+and short recording. The latter changes six stale and six repair
+verdicts, depending on which direction the flag moved. Run from properties
+with hegeltest 0.6.1, libhegel 0.53.8 and Free Pascal 3.2.2 after building
+the Pascal worker.
+
+```sh
+export RESIDUE_PASCAL=../implementations/pascal/build/worker
+python flag_release.py --seed 0 --subset stale --worker pascal "$RESIDUE_PASCAL" --out /tmp/stale.json
+python flag_chain.py --seed 1510257 --subset short --worker pascal "$RESIDUE_PASCAL" --out /tmp/chain.json
+python diffuse_copy_public.py --flag-release --seed 1510101
+python -m unittest test_flag_release test_inner_prefix
+sh check_flag_release.sh
+python differential.py --seed 1510423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/streams.json --worker "$RESIDUE_PASCAL"
+python recheck.py reports/flag-release-streams.json reports/inner-streams.json --worker "$RESIDUE_PASCAL" --replay-only --exact-blob --check-fixed --record /tmp/replays.json --ids pascal
+```

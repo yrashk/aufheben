@@ -1,0 +1,41 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "sha256": "5c1b9143d651d9ff05d11b4b20c06f3075bf82748ca441c8101533842d02dc6b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "0b854a870b5039917ec348afef603fc08fd52601"
+}

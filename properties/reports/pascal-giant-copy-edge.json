@@ -1,0 +1,49 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "raw_value": -9223372036854775809
+    },
+    {
+      "raw_value": -9223372036854775808
+    },
+    {
+      "raw_value": 0
+    },
+    {
+      "raw_value": 9223372036854775807
+    },
+    {
+      "raw_value": 9223372036854775808
+    },
+    {
+      "raw_value": 18446744073709551615
+    },
+    {
+      "raw_value": 18446744073709551616
+    }
+  ],
+  "sha256": "36cf39862563a3dbd77aa44e89fcd57997507fee6321cb34afa2f0522e19d433",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "cancel": {
+        "counts": {
+          "exact": 7
+        }
+      },
+      "inclusive": {
+        "counts": {
+          "exact": 7
+        }
+      },
+      "excluded": {
+        "counts": {
+          "exact": 7
+        }
+      }
+    }
+  },
+  "revision": "0b854a870b5039917ec348afef603fc08fd52601"
+}

@@ -1,0 +1,373 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "sha256": "9f39defabe00ae02d68b91164702155b0fe6d13e3ea880e6bdc31df782c10aa0",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "original": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "force": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "release": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "stale": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol": {
+      "original": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "0b854a870b5039917ec348afef603fc08fd52601"
+}

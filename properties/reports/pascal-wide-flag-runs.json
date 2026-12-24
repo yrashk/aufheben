@@ -1,0 +1,170 @@
+{
+  "seed": 1499001,
+  "examples": [
+    {
+      "offset": 1499001,
+      "size": 2,
+      "x": 112,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false,
+      "bits": 53
+    },
+    {
+      "offset": 1499001,
+      "size": 5,
+      "x": 175,
+      "width": 15,
+      "p": 0.25,
+      "scale": 3,
+      "flag": true,
+      "nested": true,
+      "bits": 63
+    },
+    {
+      "offset": 1499001,
+      "size": 3,
+      "x": -255,
+      "width": 166,
+      "p": 0.5,
+      "scale": 3,
+      "flag": false,
+      "nested": false,
+      "bits": 64
+    },
+    {
+      "offset": 1499001,
+      "size": 5,
+      "x": -256,
+      "width": 5,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": true,
+      "bits": 127
+    },
+    {
+      "offset": 1499001,
+      "size": 8,
+      "x": 7793,
+      "width": 31,
+      "p": 0.25,
+      "scale": 0,
+      "flag": false,
+      "nested": true,
+      "bits": 200
+    },
+    {
+      "offset": 1499001,
+      "size": 2,
+      "x": -149,
+      "width": 127,
+      "p": 0.75,
+      "scale": 0,
+      "flag": true,
+      "nested": true,
+      "bits": 63
+    },
+    {
+      "offset": 1499001,
+      "size": 2,
+      "x": 512,
+      "width": 107,
+      "p": 0.5,
+      "scale": -7,
+      "flag": false,
+      "nested": true,
+      "bits": 53
+    },
+    {
+      "offset": 1499001,
+      "size": 6,
+      "x": 1251,
+      "width": 141,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": false,
+      "bits": 63
+    },
+    {
+      "offset": 1499001,
+      "size": 2,
+      "x": -64,
+      "width": 88,
+      "p": 0.75,
+      "scale": 3,
+      "flag": false,
+      "nested": false,
+      "bits": 64
+    },
+    {
+      "offset": 1499001,
+      "size": 7,
+      "x": -217,
+      "width": 32,
+      "p": 0.5,
+      "scale": 0,
+      "flag": false,
+      "nested": true,
+      "bits": 127
+    },
+    {
+      "offset": 1499001,
+      "size": 7,
+      "x": -217,
+      "width": 32,
+      "p": 0.5,
+      "scale": 0,
+      "flag": false,
+      "nested": false,
+      "bits": 200
+    },
+    {
+      "offset": 1499001,
+      "size": 7,
+      "x": -217,
+      "width": 32,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": true,
+      "bits": 63
+    }
+  ],
+  "sha256": "c42c6e9c44b3503db9850ea7f23c706db9aa9fedf0af43503d88aa8079db8d55",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "0b854a870b5039917ec348afef603fc08fd52601"
+}

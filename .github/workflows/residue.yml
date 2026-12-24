@@ -50,7 +50,8 @@ jobs:
           export RESIDUE_CPP_ADAPTED=../implementations/cpp/build/adapted-worker
           export CANCEL_CPP="$RESIDUE_CPP" CANCEL_CPP_ADAPTED="$RESIDUE_CPP_ADAPTED"
           export CANCEL_C=../implementations/c/build/worker
-          python -m unittest test_residue_filter test_cancel_filter test_projected_health
+          python -m unittest test_residue_filter test_cancel_filter test_projected_health test_flag_release test_inner_prefix
           CC=gcc-14 sh check_cancel_width.sh
           sh check_residue_mutations.sh
+          sh check_flag_release.sh
           sh check_projected_mutations.sh

@@ -1716,18 +1716,19 @@ def product_reports(slug):
 
 
 def extend_products(batch, slug, suffix):
-    if slug in ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
-                'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge'):
-        path = ROOT / f'properties/reports/inner-{slug}{suffix}.json'
+    retained = ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
+                'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge')
+    for prefix, paths, laws in [('inner', {'ada','cpp','cpp-adapted'}, retained),
+                                ('pascal', {'pascal'}, retained+('inner-prefix','inner-prefix-edge'))]:
+        if slug not in laws:
+            continue
+        path = ROOT / f'properties/reports/{prefix}-{slug}{suffix}.json'
         update = json.loads(path.read_text())
         require(all(batch[k] == update[k] for k in ('sha256','examples','seed','hegeltest','libhegel'))
-                and set(update['workers']) == {'ada','cpp','cpp-adapted'},
-                f'Changed transfer inputs in {path}')
-        # Only giant-copy has existing rows for these paths. Replace the
-        # observations on identical inputs without increasing the cohort.
-        overlap = batch['workers'].keys() & update['workers'].keys()
-        require(overlap == (set(update['workers']) if slug.startswith('giant-copy') else set()),
-                f'Unexpected overlapping paths for {slug}')
+                and set(update['workers']) == paths, f'Changed transfer inputs in {path}')
+        overlap = batch['workers'].keys() & paths
+        replace = slug.startswith(('giant-copy','inner-prefix'))
+        require(overlap == (paths if replace else set()), f'Unexpected overlapping paths for {slug}')
         batch['workers'].update(update['workers'])
     if slug not in ('flag-runs', 'flag-errors', 'forced-product'):
         return
@@ -2408,12 +2409,71 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def flag_release_law(data):
+    steps = 'generate original force short release stale repair'.split()
+    matched, rows, code = history_results(data, 'flag-release', 12, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    root = ROOT / 'properties/reports'
+    edge = json.loads((root/'flag-release-edge.json').read_text())
+    chains = []
+    for suffix in ('','-fresh','-edge'):
+        parent = json.loads((root/f'flag-release{suffix}.json').read_text())
+        run = json.loads((root/f'flag-chain{suffix}.json').read_text())
+        require(run['parent_sha256'] == parent['sha256'] and
+                run['workers'].keys() == parent['workers'].keys() == edge['workers'].keys(),
+                'Changed flag release cohort')
+        chains.append(run['workers'])
+    boundary = []
+    names = ['original','force','release','stale','repair']
+    for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
+        require(set(groups) == set(names) and all(sum(groups[n]['counts'].values()) == 1
+                for n in names), f'Incomplete flag release boundary for {key}')
+        scores = [groups[n]['counts'].get('exact',0) for n in names]
+        for step in ('force','short'):
+            scores.append(sum(c[key][step]['counts'].get('exact',0) for c in chains[:2]))
+        scores.append(chains[2][key]['force']['counts'].get('exact',0))
+        cells = ''.join(f'<td>{n}</td>' for n in scores)
+        boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    return f"""<details class="prose" id="flag-release">
+    <summary>Which Boolean survives when a forced choice becomes ordinary again?</summary>
+    <p>Generate a tuple and save its raw choices. Force one flag to its
+    opposite and replay from both a full and a short tape. Release the
+    flag and read the rewritten recording. Stale uses the old recording.
+    Repair keeps the rewritten one and changes the predicate.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each column scores
+    24 requests across two seeds, including refusals.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('flag-release','Native results')} ·
+    <a href="{BLOB}/properties/reports/flag-release-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/flag-release-control.json">Tape and predicate mutations</a></p>
+    <p>Original and native Python callback matches out of twelve per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('flag-release',steps,12)}</tbody></table>
+    <h3 id="flag-release-edge">One flag and two recordings</h3>
+    <p>The first five columns score one request each. The last three
+    check that the worker can replay its own returned bytes through both
+    predicates. These chains reuse the requests above and add no points.</p>
+    <table><thead><tr><th>Native path</th>{''.join(f'<th>{s.title()}</th>' for s in names)}
+    <th>Full / 24</th><th>Short / 24</th><th>One flag / 1</th></tr></thead>
+    <tbody>{''.join(boundary)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/flag-release-edge-before.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/flag-release-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/flag-release-edge-public.json">Python comparison</a> ·
+    <a href="{BLOB}/properties/flag_chain.py">Replay driver</a> ·
+    <a href="{BLOB}/properties/reports/flag-chain.json">First seed</a> ·
+    <a href="{BLOB}/properties/reports/flag-chain-fresh.json">Second seed</a> ·
+    <a href="{BLOB}/properties/reports/flag-chain-edge.json">One flag</a></p>
+    {code}</details>"""
+
+
 def inner_prefix_law(data):
     steps = 'overwrite extend discard inside below above'.split()
     matched, rows, code = history_results(data, 'inner-prefix', 12, steps)
     headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
     labels, profiles = worker_labels(data), profile_links(data)
     edge = json.loads((ROOT/'properties/reports/inner-prefix-edge.json').read_text())
+    extend_products(edge, 'inner-prefix-edge', '')
     boundary = []
     names = 'opposite integer empty aligned repair'.split()
     for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
@@ -2425,6 +2485,11 @@ def inner_prefix_law(data):
         f'<a href="{BLOB}/properties/reports/inner-{slug}{suffix}.json">{slug}{suffix}</a>'
         for slug in ('forced-product','flag-runs','flag-errors','wide-flag-runs',
                      'projection-edges','projection-release','giant-copy','giant-copy-edge')
+        for suffix in ([''] if slug.endswith('-edge') else ['', '-fresh']))
+    links += ' · ' + ' · '.join(
+        f'<a href="{BLOB}/properties/reports/pascal-{slug}{suffix}.json">Pascal {slug}{suffix}</a>'
+        for slug in ('forced-product','flag-runs','flag-errors','wide-flag-runs','projection-edges',
+                     'projection-release','giant-copy','giant-copy-edge','inner-prefix','inner-prefix-edge')
         for suffix in ([''] if slug.endswith('-edge') else ['', '-fresh']))
     return f"""<details class="prose" id="inner-prefix">
     <summary>Can an outer field overturn an earlier tuple prefix?</summary>
@@ -2450,7 +2515,7 @@ def inner_prefix_law(data):
     <p><a href="{BLOB}/properties/reports/inner-prefix-edge-before.json">Earlier workers</a> ·
     <a href="{BLOB}/properties/reports/inner-prefix-edge.json">Current workers</a> ·
     <a href="{BLOB}/properties/reports/inner-prefix-edge-public.json">Python comparison</a></p>
-    <p>Ada and both C++ paths also reran 877 distinct requests from earlier
+    <p>Ada, Pascal and both C++ paths also reran 877 distinct requests from earlier
     laws. Their scores appear under each original law. {links}</p>
     {code}</details>"""
 
@@ -4538,6 +4603,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {flag_release_law(data)}
     {inner_prefix_law(data)}
     {giant_copy_law(data)}
     {giant_translation_law(data)}

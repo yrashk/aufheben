@@ -1,0 +1,106 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "parent_sha256": "9f39defabe00ae02d68b91164702155b0fe6d13e3ea880e6bdc31df782c10aa0",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "0b854a870b5039917ec348afef603fc08fd52601",
+  "workers": {
+    "ada": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "force": {
+        "counts": {
+          "force:replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "stage": "force",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol": {
+      "force": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  }
+}

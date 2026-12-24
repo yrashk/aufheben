@@ -6310,8 +6310,8 @@ Tuple failure search and heterogeneous ordering remain open.
 
 ### Replacing forced choices and comparing nested prefixes
 
-Ten of twelve paths matched all 149 [inner-prefix requests](properties/README.md#nested-prefix-replay).
-Pascal and Fortran returned replay errors on all of them. F336 reduces
+Initially ten of twelve paths matched all 149 [inner-prefix requests](properties/README.md#nested-prefix-replay).
+The earlier Pascal and Fortran workers returned replay errors on all of them. F336 reduces
 the issue to an empty tape and one forced Boolean. Original and native
 Python callbacks agreed on the same 149 inputs. The two C++ frontends
 share one replay engine. Ada now replays through its recording callback.
@@ -6330,3 +6330,30 @@ distinct requests per path. [Exact replay](properties/reports/inner-replay.json)
 matched 84 failure recordings and their changed predicates per worker.
 The 116 nonfailures supplied no replay blob. The separate 1,020-program
 matrix remains at 398 for Ada and 1,020 per C++ path.
+
+### Releasing a forced Boolean
+
+Eleven of twelve native paths matched all 173 distinct [flag-release
+requests](properties/README.md#forcing-and-releasing-a-boolean).
+Fortran returned errors throughout. F337 records the single-flag case.
+The [first](properties/reports/flag-chain.json) and
+[second](properties/reports/flag-chain-fresh.json) seeds each include
+twelve full and twelve shortened recordings. Together with the
+[singleton](properties/reports/flag-chain-edge.json), these give 49
+chains per path using each worker's own returned bytes. Chains and Python
+callback comparisons reuse the same requests.
+
+Free Pascal's ReplayPrefix consumes the current draw sequence. Replay
+retains strict layout checking. Pascal now matches all 149 earlier
+[nested prefix requests](properties/reports/pascal-inner-prefix.json)
+and all 21 [singleton cancellation checks](properties/reports/pascal-giant-copy-edge.json).
+On both [wide transfer](properties/reports/pascal-giant-copy.json)
+[seeds](properties/reports/pascal-giant-copy-fresh.json), it matches 36 of 96.
+Raw callback integers outside signed 128 bits remain unsupported.
+The 1,020-program matrix remains at 395 matches.
+
+[Same-input comparison](properties/reports/flag-release-same.json)
+matched 200 fresh and 200 earlier requests, all distinct. Pascal matched
+[179 failure recordings](properties/reports/flag-release-replay.json)
+with exact bytes and changed predicates. The other 221 runs supplied
+no failure recording.
