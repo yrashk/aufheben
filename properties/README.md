@@ -10545,3 +10545,63 @@ python -m unittest test_dependent_sign
 sh check_dependent_sign.sh
 python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$SIGN_C" --ids c --record /tmp/replay.json
 ```
+
+## Wide divisors on dependent replay
+
+[dependent-modulus](dependent_modulus.py) is a profile of the
+[dependent filter law](dependent_gate.py#L30-L90). It keeps all seven
+[original subset IDs](#dependent-filter-replay) and adds **retune**.
+Replay the odd multiple x with exactly the same parents, failure window
+and blob as **odd**, changing only the divisor d to d + 2. Reject before
+the assertion. Compare the entire consumed prefix and the three tagged
+nodes even on rejection. The public Python comparison checks the
+[retry loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L274)
+and [assertion reachability](../baselines/python_replay.py#L215-L249).
+
+Choose odd d with bit lengths 64, 65, 128, 192, 1087, 1088, 1536 and 2048.
+Hegel varies the low digits, odd quotient, outer padding, order and tail.
+The second seed switches signs. Since d and d + 2 are coprime and the
+quotient has magnitude at most 127, retuning always changes the verdict.
+F348 uses d = 2^1087 + 1, x = −d, reversed endpoints and no padding or
+tail. Joint and repair then test zero. Parity and outside can reject
+without division. Even sets the divisor to one. Only the remaining
+subsets require the wide remainder. All 136 requests are distinct.
+
+| Seed | Earlier workers | Same inputs | Public Python | COBOL after parser change |
+|---|---|---|---|---|
+| 1523101 | [before](reports/dependent-modulus-before.json) | [after](reports/dependent-modulus.json) | [callbacks](reports/dependent-modulus-public.json) | [rerun](reports/cobol-dependent-modulus.json) |
+| 1523259 | [before](reports/dependent-modulus-before-fresh.json) | [after](reports/dependent-modulus-fresh.json) | [callbacks](reports/dependent-modulus-public-fresh.json) | [rerun](reports/cobol-dependent-modulus-fresh.json) |
+| 0, F348 | [before](reports/dependent-modulus-before-edge.json) | [after](reports/dependent-modulus-edge.json) | [callbacks](reports/dependent-modulus-public-edge.json) | [rerun](reports/cobol-dependent-modulus-edge.json) |
+
+[Ignoring oversized divisors in C](reports/dependent-modulus-control-c.json)
+turns six rejections into failures. [Refusing zero in Lua](reports/dependent-modulus-control-lua.json)
+turns a failure and a pass into rejections. [Stopping subtraction at equality in COBOL](reports/dependent-modulus-control-cobol.json)
+rejects 24 valid multiples. The [strict replay](reports/dependent-modulus-replay.json)
+checks all nine F342 blobs and their changed predicates on each of those
+three workers. Keep the earlier small-divisor checks independently scored.
+
+F349 extends the [affine boundary](divisor_edge.py) to twelve paths.
+The [first rerun](reports/modulus-divisor-edge.json) exposed 24 COBOL
+generation refusals alongside 24 exact replays. The [parser change](reports/cobol-divisor-edge.json)
+also covers generation. On [projected release](projected_release.py)
+four more workers ran both [original](reports/modulus-projected-release-before.json)
+and [fresh](reports/modulus-projected-release-before-fresh.json) inputs.
+COBOL initially refused all 56. The [first](reports/cobol-projected-release.json)
+and [fresh](reports/cobol-projected-release-fresh.json) reruns include
+health checks at 50 rejections and exhaustion at 459. These results
+extend the earlier tables and count each path once.
+
+From properties after building the C and COBOL workers and setting up Lua,
+omit `--subset` for the full profile. The live tests also repeat the earlier
+filter histories, the affine boundary and both projected release batches.
+
+```sh
+export MODULUS_C=../implementations/c/build/worker
+export MODULUS_COBOL=../implementations/cobol/build/worker
+export MODULUS_LUA='lua5.4 ../implementations/lua/worker.lua'
+python dependent_modulus.py --seed 1523101 --subset retune --worker c "$MODULUS_C" --out /tmp/retune.json
+python dependent_public.py --modulus --seed 0 --subset joint
+python -m unittest test_dependent_modulus
+for lang in c lua cobol; do LUA=lua5.4 sh check_dependent_modulus.sh "$lang"; done
+python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$MODULUS_C" --worker "$MODULUS_LUA" --worker "$MODULUS_COBOL" --ids c lua cobol --record /tmp/recheck.json
+```

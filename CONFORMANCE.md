@@ -6572,3 +6572,26 @@ compatibility controls. The [negative carry and sign byte mutations](properties/
 lose different checks. All [nine historical recordings and changed predicates](properties/reports/dependent-sign-replay.json)
 matched on strict replay. These overlapping checks do not increase the
 general matrix score. Dependent failure search in C remains unsupported.
+
+### Large divisors across replay and generation
+
+All twelve workers matched the 136 distinct [dependent filter requests](properties/README.md#wide-divisors-on-dependent-replay)
+after three repairs. C improved from 87, Lua from 51 and COBOL from 17.
+Parity alone can reject an odd value without evaluating the divisor.
+The retune subset changes only that divisor and requires rejection after
+the same three draws. Original and native Python agreed on all 136
+callback histories, including which retries reached the assertion.
+
+| Evidence | First seed | Fresh seed | Boundary |
+|---|---|---|---|
+| Wide divisors, per worker | [64/64](properties/reports/dependent-modulus.json) | [64/64](properties/reports/dependent-modulus-fresh.json) | [8/8](properties/reports/dependent-modulus-edge.json) |
+| COBOL after sharing the parser | [64/64](properties/reports/cobol-dependent-modulus.json) | [64/64](properties/reports/cobol-dependent-modulus-fresh.json) | [8/8](properties/reports/cobol-dependent-modulus-edge.json) |
+| COBOL projected generation | [0 → 28/28](properties/reports/cobol-projected-release.json) | [0 → 28/28](properties/reports/cobol-projected-release-fresh.json) | [24 → 48/48](properties/reports/cobol-divisor-edge.json) on the separate affine boundary |
+
+The [affine comparison](properties/reports/modulus-divisor-edge.json)
+separates replay from generation. COBOL accepts up to 4,096 divisor
+digits for scalar and affine programs and dependent replay, subject to
+request size. Counted programs retain an 18-digit limit. Lua list
+filters still require machine integers. C dependent generation still
+refuses oversized divisors. The reruns and [nine historical failures](properties/reports/dependent-modulus-replay.json)
+overlap previous evidence and stay outside the general matrix.

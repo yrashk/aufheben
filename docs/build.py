@@ -992,6 +992,13 @@ def dependent_numeric_laws(data):
             links.append(f'<a href="{BLOB}/properties/reports/lua-{name}.json">{name}</a>')
     sections = []
     for slug,steps,n,m,title,description in [
+        ('dependent-modulus','odd parity even divisor joint repair outside retune',8,1,
+         'Does changing only the divisor reject a saved dependent choice?',
+         'Replay x, x + 1 and x + d with x an odd multiple of an odd divisor d. '
+         'Odd accepts x and fails. Retune raises d by two and must reject x. '
+         'Parity and Outside can reject before division. Joint accepts x + d, '
+         'then Repair moves the failure down one. Seed zero makes x + d zero. '
+         'All 136 requests are distinct. See the <a href="#dependent-gate">shared filter law</a>.'),
         ('dependent-sign','interior repair collapse below above singleton',8,1,
          'Can a dependent interval cross the sampler’s signed limit?',
          'Place the child at the signed minimum or maximum for 128, 192, 1088 and 2048 bits. '
@@ -1070,6 +1077,18 @@ def dependent_numeric_laws(data):
     The signed limit checks include
     <a href="{BLOB}/properties/reports/dependent-sign-control.json">two C mutations</a> and
     <a href="{BLOB}/properties/reports/dependent-sign-replay.json">nine changed predicates</a>.</p>
+    </details><details class="prose" id="modulus-controls">
+    <summary>Which changes break wide divisibility?</summary>
+    <p>Ignoring oversized divisors in <a href="{BLOB}/properties/reports/dependent-modulus-control-c.json">C</a>
+    changes six rejections to failures. Refusing zero in
+    <a href="{BLOB}/properties/reports/dependent-modulus-control-lua.json">Lua</a> breaks Joint and Repair.
+    Leaving one divisor in the remainder in
+    <a href="{BLOB}/properties/reports/dependent-modulus-control-cobol.json">COBOL</a> breaks Odd, Joint and Repair.
+    All three matched <a href="{BLOB}/properties/reports/dependent-modulus-replay.json">nine archived failures and predicate changes</a>.</p>
+    <p>COBOL after the generation change ·
+    <a href="{BLOB}/properties/reports/cobol-dependent-modulus.json">first</a> ·
+    <a href="{BLOB}/properties/reports/cobol-dependent-modulus-fresh.json">fresh</a> ·
+    <a href="{BLOB}/properties/reports/cobol-dependent-modulus-edge.json">zero</a></p>
     </details><details class="prose" id="lua-dependent">
     <summary>Which Lua results changed?</summary>
     <p>The previous tables include these rechecks. {' · '.join(links)}</p>
@@ -1583,6 +1602,9 @@ def history_results(data, slug, count, steps):
     if slug == 'dependent-decimal':
         update_dependent(current,slug,'','c')
         update_dependent(fresh,slug,'-fresh','c')
+    if slug == 'projected-release':
+        for batch,suffix in [(current,''),(fresh,'-fresh')]:
+            extend_modulus(batch,slug,suffix)
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -2513,12 +2535,27 @@ def masked_distance_law(data):
     comparison</a> matched all nineteen public calls.</p></details>"""
 
 
+def extend_modulus(batch,slug,suffix):
+    release = slug == 'projected-release'
+    stem = slug+'-before' if release else slug
+    extra = json.loads((ROOT / f'properties/reports/modulus-{stem}{suffix}.json').read_text())
+    new = {'cobol','lua','kotlin','racket'}
+    expected = new if release else new | set(batch['workers'])
+    require(all(batch[k]==extra[k] for k in ('sha256','examples','seed','hegeltest','libhegel'))
+            and set(extra['workers']) == expected and new.isdisjoint(batch['workers']),
+            f'Changed divisor inputs for {slug}')
+    for path in new:
+        batch['workers'][path] = extra['workers'][path]
+    update_dependent(batch,slug,suffix,'cobol')
+
+
 def projected_release_law(data):
     slug = 'projected-release'
     steps = 'generate parity divisor odd_strict odd_empty residue_strict residue_empty'.split()
     matched, rows, code = history_results(data, slug, 4, steps)
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
     edge = json.loads((ROOT / 'properties/reports/divisor-edge.json').read_text())
+    extend_modulus(edge,'divisor-edge','')
     labels, profiles = worker_labels(data), profile_links(data)
     edge_rows = []
     for key, groups in sorted(edge['workers'].items(), key=lambda item: labels[item[0]]):
@@ -2548,6 +2585,12 @@ def projected_release_law(data):
     <p>The Python rows compare four original and native calls per subset on each seed.</p>
     <table><thead><tr><th>Public calls by seed</th>{headers}</tr></thead>
     <tbody>{public_product_rows(slug, steps, 4)}</tbody></table>
+    <p>Lua, Kotlin, Racket and COBOL ·
+    <a href="{BLOB}/properties/reports/modulus-projected-release-before.json">first seed</a> ·
+    <a href="{BLOB}/properties/reports/modulus-projected-release-before-fresh.json">fresh seed</a>.
+    COBOL after extending generation ·
+    <a href="{BLOB}/properties/reports/cobol-projected-release.json">first</a> ·
+    <a href="{BLOB}/properties/reports/cobol-projected-release-fresh.json">fresh</a>.</p>
     <h3 id="divisor-edge">Can zero be a multiple of a divisor wider than the sampler?</h3>
     <p>Each cell covers twelve requests. For zero and both signs, generate,
     replay, move the predicate and add one to force rejection. The zero case
@@ -2556,7 +2599,9 @@ def projected_release_law(data):
     <th>2¹⁹¹ − 1</th><th>2¹⁹¹</th></tr></thead><tbody>{''.join(edge_rows)}</tbody></table>
     <p><a href="{BLOB}/properties/divisor_edge.py">Boundary law</a> ·
     <a href="{BLOB}/properties/reports/divisor-edge-before.json">Before</a> ·
-    <a href="{BLOB}/properties/reports/divisor-edge.json">Current</a> ·
+    <a href="{BLOB}/properties/reports/divisor-edge.json">First eight paths</a> ·
+    <a href="{BLOB}/properties/reports/modulus-divisor-edge.json">Twelve paths</a> ·
+    <a href="{BLOB}/properties/reports/cobol-divisor-edge.json">COBOL rerun</a> ·
     <a href="{BLOB}/properties/reports/divisor-edge-public.json">Python calls</a> ·
     <a href="findings.html#F331">Divisor regression</a></p>
     <p>Fortran and C matched <a href="{BLOB}/properties/reports/release-history.json">1,362 distinct

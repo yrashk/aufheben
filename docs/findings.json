@@ -2919,6 +2919,20 @@
       "title": "A valid child can fit the sampler while its parent interval does not",
       "case": "Set x = 2¹⁰⁸⁷ − 1. Record x + 1, x − 1, x in that order under [x − 1, x + 1]. Fail at x. Moving the failure point to x + 1 must pass on the same recording.",
       "body": "The [earlier C worker](properties/reports/dependent-sign-before-edge.json) refused even the collapsed triple of three x values because the outer upper bound exceeded the sampler width. The [new reader](implementations/c/dependent.inc) checks decimal values and returns the [canonical prefix](properties/reports/dependent-sign-edge.json). [Removing the sign byte](properties/reports/dependent-sign-control.json) loses tape equality even when all three draws agree. Callback generation remains width limited."
+    },
+    {
+      "id": "F348",
+      "category": "Replay",
+      "title": "Parity can hide an unsupported divisor",
+      "case": "Set d = 2¹⁰⁸⁷ + 1. Record parents 0 and −d, then −d. Requiring even parity rejects immediately. Without parity, −d must reach the assertion for divisor d and reject for d + 2. A third choice of zero must satisfy both filters.",
+      "body": "On [seed zero](properties/reports/dependent-modulus-before-edge.json) Lua rejected the odd value before reading the divisor. C and COBOL refused the large divisor during parsing. The [new checks](properties/reports/dependent-modulus-edge.json) compare the verdict, all three choices and the consumed blob. [Python callbacks](properties/reports/dependent-modulus-public-edge.json) distinguish reaching the assertion from rejection across retries. A [zero mutation](properties/reports/dependent-modulus-control-lua.json) loses both the failure and its repair."
+    },
+    {
+      "id": "F349",
+      "category": "Replay",
+      "title": "A wide filter may work on a recording but fail during generation",
+      "case": "Generate the singleton zero, require divisibility by 2¹²⁷ and fail at zero. Replay the same raw choice after shifting the failure to one. Shifting the image to one instead must trigger the filter health check after 50 rejections.",
+      "body": "After the replay fix, [COBOL matched 24 of 48](properties/reports/modulus-divisor-edge.json). It refused all generation requests. The [shared divisor parser](implementations/cobol/worker.cob) now passes [all 48](properties/reports/cobol-divisor-edge.json). With the health check suppressed, [longer runs](properties/reports/cobol-projected-release-fresh.json) reach 459 rejections. Counted programs retain the 18-digit limit."
     }
   ]
 }

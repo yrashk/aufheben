@@ -48,3 +48,5 @@ jobs:
           CC=gcc-14 sh check_giant_mutations.sh
           SIGN_C=../implementations/c/build/worker python -m unittest test_dependent_sign
           CC=gcc-14 sh check_dependent_sign.sh
+          MODULUS_C=../implementations/c/build/worker python -m unittest test_dependent_modulus
+          CC=gcc-14 sh check_dependent_modulus.sh c

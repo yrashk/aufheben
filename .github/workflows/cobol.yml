@@ -42,6 +42,8 @@ jobs:
           python -m unittest check_cobol_products
           COBOL_WORKER=../implementations/cobol/build/worker python -m unittest test_dependent_decimal
           sh check_dependent_decimal.sh
+          MODULUS_COBOL=../implementations/cobol/build/worker python -m unittest test_dependent_modulus
+          sh check_dependent_modulus.sh cobol
           python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker
           python check_projection.py --worker ../implementations/cobol/build/worker
           sudo apt-get install -y racket

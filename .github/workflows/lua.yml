@@ -45,3 +45,5 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest test_dependent_round test_dependent_width
           sh check_dependent_width.sh
+          MODULUS_LUA="$LUA_WORKER" python -m unittest test_dependent_modulus
+          sh check_dependent_modulus.sh lua
