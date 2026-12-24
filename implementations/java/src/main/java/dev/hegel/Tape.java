@@ -91,11 +91,13 @@ final class Tape {
     }
 
     boolean next(double p) {
+        if (p == 0 || p == 1) {
+            forcedSlot();
+            return p == 1;
+        }
         if (count-- <= 0 || data.remaining() < 2 || data.get() != 1)
             throw new DidNotReproduceException("Expected Boolean");
         int bit = data.get() == 0 ? 0 : 1;
-        if ((p == 1 && bit == 0) || (p == 0 && bit == 1))
-            throw new DidNotReproduceException("Incompatible Boolean");
         return bit == 1;
     }
 

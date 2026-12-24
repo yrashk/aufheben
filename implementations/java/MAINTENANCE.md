@@ -436,3 +436,9 @@ The worker can expose a rejected callback on explicit replay with
 rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
 covers fixed homogeneous signed pairs. Nested pairs and changes in the
 number of draws during an inspection remain outside this evidence.
+
+## Forced Boolean replay
+
+OpenJDK 21 and ECJ 3.40.0. `sh test.sh` passed 91 tests, 739 runs, 25,261 callbacks and 198 replays with zero skips. Booking and Overlap passed. Rounding down to hours lost minute 1 and inclusive overlap reported a collision at 30.
+
+Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.

@@ -1,5 +1,20 @@
 #lang racket/base
 (require json "wire.rkt" "hegel.rkt" "blob.rkt")
+;; Tuple replay compares mapped values, including proper prefixes.
+(define (numeric x) (if (boolean? x) (if x 1 0) x))
+(define (product<? x y)
+  (cond [(not (list? x)) (< (numeric x) (numeric y))]
+        [(null? x) (pair? y)]
+        [(null? y) #f]
+        [(product<? (car x) (car y)) #t]
+        [(product<? (car y) (car x)) #f]
+        [else (product<? (cdr x) (cdr y))]))
+(define (outside? p x)
+  (and (hash-has-key? p 'fail_at)
+       (or (product<? x (hash-ref p 'fail_at))
+           (and (hash-has-key? p 'fail_through)
+                (product<? (hash-ref p 'fail_through) x)))))
+
 ;; One request per line. The oracle, fixtures and comparison live outside
 ;; this process. Each request constructs an entirely new engine state.
 (for ([line (in-lines)])
@@ -15,12 +30,13 @@
         [("replay")
          (define spec
            (case (hash-ref p 'kind)
-             [("tuple" "tree" "ipv4" "ipv6" "uuid" "binary" "text" "characters" "float") (hash-set p 'predicate (lambda (_) #f))]
+             [("tuple") (hash-set p 'predicate (lambda (x) (outside? p x)))]
+             [("tree" "ipv4" "ipv6" "uuid" "binary" "text" "characters" "float") (hash-set p 'predicate (lambda (_) #f))]
              [("list" "integer" "affine" "dependent" "streams" "counted" "counted-sum") p]
              [else (error 'replay "unsupported replay program")]))
          (define event (replay spec (hash-ref input 'blob)))
          (define passing-replay?
-           (and (member (hash-ref p 'kind) '("list" "integer" "affine" "dependent" "streams" "counted" "counted-sum")) (hash-has-key? p 'fail_at)
+           (and (member (hash-ref p 'kind) '("tuple" "list" "integer" "affine" "dependent" "streams" "counted" "counted-sum")) (hash-has-key? p 'fail_at)
                 (equal? (hash-ref event 'verdict) "pass")))
          (define observed-rejection?
            (and (eq? #t (hash-ref input 'observe_rejection #f))

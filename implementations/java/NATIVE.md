@@ -130,3 +130,5 @@ For signed lists of length two, a [successful sign change](https://github.com/he
 can immediately lower both distances. After bisection stabilizes, the
 [individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211)
 records the trial one step closer to zero without adopting it.
+
+Forced Boolean replay consumes one source slot when present. A missing forced tail can be reconstructed. Ordinary draws still require a compatible record. The worker checks inclusive bounds on nested integer and Boolean tuples during replay. See [maintenance](MAINTENANCE.md#forced-boolean-replay).

@@ -40,6 +40,20 @@ draw = function(tc, p)
     return tc:_span(label(p), generate, p)
 end
 
+local function compare(a, b)
+    if type(a) == "table" then
+        for i = 1, math.min(#a, #b) do
+            local order = compare(a[i], b[i])
+            if order ~= 0 then return order end
+        end
+        return #a - #b
+    end
+    if type(a) == "boolean" then a = a and 1 or 0 end
+    if type(b) == "boolean" then b = b and 1 or 0 end
+    if a == b then return 0 end
+    return a < b and -1 or 1
+end
+
 local function parse_seed(seed)
     if math.type(seed) == "integer" and seed >= 0 then return seed end
     assert(type(seed) == "table" and seed[1] == "integer", "invalid seed")
@@ -110,7 +124,11 @@ local function run(request)
             x = draw(tc,p)
             tc.draws = {x}
         end
-        if replay and p.kind == "tuple" then return false end
+        if replay and p.kind == "tuple" then
+            if not p.fail_at then return false end
+            return compare(x, p.fail_at) < 0 or
+                (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
+        end
         if type(x) == "boolean" then x = x and 1 or 0 end
         if (p.even_only and x%2 ~= 0) or (p.multiple_of and x%p.multiple_of ~= 0) then
             return "reject"

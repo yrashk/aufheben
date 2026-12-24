@@ -225,3 +225,13 @@ local completed, reason = pcall(h.check,{seed=1,cases=16,shrink=true},function(t
 end)
 assert(not completed and reason == deliberate)
 print("Lua checks passed")
+
+local function replace_first(tc)
+    assert(tc:boolean(1))
+    return tc:integer(1, 9) ~= 6
+end
+assert(h.replay(codec.encode({5, 6}), replace_first).blob == codec.encode({true, 6}))
+assert(not pcall(h.replay, codec.encode({5}), replace_first))
+assert(h.replay(codec.encode({5}), function(tc)
+    return tc:integer(1, 9) ~= 5 or tc:boolean(0)
+end).blob == codec.encode({5, false}))

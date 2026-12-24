@@ -166,3 +166,9 @@ failed again on AAEAAAAACgEAAAAB and the repair passed. test.lua checks
 all three replay verdicts and the separate sign and individual inspection
 regressions at trace indices 13 and 119. See the
 [filter experiment](../../properties/signed_pair_relax.py).
+
+## Forced Boolean replay
+
+Lua 5.4.7 and dkjson 2.8. `lua test.lua` and `lua verify.lua` passed with 522 generation traces and 174 replays, zero skipped. Slot and pages passed. Dropping the final increment failed at position 1 and rounding down failed at one row. Replaying AAEAAAAACgEAAAAB failed then passed after repair.
+
+Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.

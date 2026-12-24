@@ -280,3 +280,9 @@ The worker can expose a rejected callback on explicit replay with
 rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
 covers fixed homogeneous signed pairs. Nested pairs and changes in the
 number of draws during an inspection remain outside this evidence.
+
+## Forced Boolean replay
+
+Racket CS 8.16. `sh test.sh` passed including worker tests, fixture comparisons and self-hosted properties. Both 64-case examples passed. Signed subtraction failed on (12 −2 0) and remainder on −1. Replaying AAEAAAAACgEAAAD/ failed then passed with modulo.
+
+Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.

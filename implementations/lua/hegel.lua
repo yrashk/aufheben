@@ -87,15 +87,15 @@ end
 function Case:_boolean_choice(p)
     if p == nil then p = 0.5 end
     assert(p >= 0 and p <= 1, "invalid probability")
+    local forced
+    if p == 0 or p == 1 then forced = p == 1 end
     local x = choice(self, "boolean", {p=p}, function()
-        if p == 0 or p == 1 then return p == 1 end
         if not self.rng then return false end
         local w = stream.word(self.rng)
         if p < 0.5 then return w >= 0 and w < math.floor(p * 2^64) end
         return w >= 0 or w < math.floor((p-1) * 2^64)
-    end)
-    assert(type(x) == "boolean" and (p ~= 0 or not x) and (p ~= 1 or x), "invalid boolean replay")
-    self.nodes[#self.nodes].was_forced = p == 0 or p == 1
+    end, forced)
+    assert(type(x) == "boolean", "invalid boolean replay")
     return x
 end
 

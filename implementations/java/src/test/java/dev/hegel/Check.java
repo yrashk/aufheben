@@ -409,6 +409,21 @@ public final class Check {
         return replayProgram(p,blob,false);
     }
 
+    private static int compareProduct(Object value, JsonElement bound) {
+        if (value instanceof List<?> items) {
+            var limits = bound.getAsJsonArray();
+            for (int i=0; i<Math.min(items.size(), limits.size()); ++i) {
+                int diff = compareProduct(items.get(i), limits.get(i));
+                if (diff!=0) return diff;
+            }
+            return Integer.compare(items.size(), limits.size());
+        }
+        BigInteger x = value instanceof Boolean b ? BigInteger.valueOf(b ? 1 : 0) : (BigInteger)value;
+        BigInteger y = bound.isJsonPrimitive() && bound.getAsJsonPrimitive().isBoolean()
+            ? BigInteger.valueOf(bound.getAsBoolean() ? 1 : 0) : number(bound);
+        return x.compareTo(y);
+    }
+
     static JsonObject replayProgram(JsonObject p, String blob, boolean observeRejection) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
@@ -435,6 +450,12 @@ public final class Check {
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
+                if (p.get("kind").getAsString().equals("tuple") && p.has("fail_at") &&
+                    (compareProduct(draw,p.get("fail_at"))<0 ||
+                     p.has("fail_through") && compareProduct(draw,p.get("fail_through"))>0)) {
+                    output.getAsJsonObject("event").addProperty("verdict","pass");
+                    return;
+                }
                 if (multi || scalar || list) {
                     BigInteger value = multi || scalar ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);

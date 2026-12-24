@@ -8,6 +8,17 @@ import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
 class MixedReplayTest {
+    @Test void forcedBooleanConsumesAtMostOneSourceRecord() {
+        var one = new Tape("AAEAAAAACgEAAAAF");
+        assertTrue(one.next(1));
+        assertFalse(one.next(0));
+        assertThrows(DidNotReproduceException.class, () -> one.next(.5));
+        var two = new Tape("AAIAAAAACgEAAAAFAAoBAAAABg==");
+        assertTrue(two.next(1));
+        assertEquals(6, two.integer(java.math.BigInteger.ONE, java.math.BigInteger.TEN).intValueExact());
+        two.finish();
+    }
+
     @Test void unusedTextChecksLengthButOnlyDrawnTextNeedsUnicodeScalars() {
         for (int word : new int[]{0xd800, 0xdfff, 0x110000, 0xffffffff}) {
             var data = ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN)

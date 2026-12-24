@@ -20,8 +20,17 @@
    (hash 'op "replay" 'blob tape
          'program (hash 'kind "dependent" 'lo 0 'hi 4 'multiple_of 2 'fail_at threshold))))
 (define interval-blob "AXicY2YAAi5GIMEMoRghFBMAAkUAKw==")
+(define forced (hash 'kind "weighted" 'p 1.0))
+(define ordinary (hash 'kind "integer" 'lo 1 'hi 9))
+(define (forced-request parts blob)
+  (jsexpr->string (hash 'op "replay" 'blob blob 'program (hash 'kind "tuple" 'parts parts))))
+(define short "AAEAAAAACgEAAAAF")
+(define edits
+  (string-append (forced-request (list forced ordinary) "AAIAAAAACgEAAAAFAAoBAAAABg==") "\n"
+                 (forced-request (list ordinary (hash-set forced 'p 0.0)) short) "\n"
+                 (forced-request (list forced ordinary) short) "\n"))
 (define input
-  (string-append (request 9 "int") "\n" (request 10 "int") "\n" (request 10 "boolean") "\n"
+  (string-append edits (request 9 "int") "\n" (request 10 "int") "\n" (request 10 "boolean") "\n"
                  (total-request 7) "\n" (total-request 2) "\n"
                  (interval-request 2 interval-blob) "\n"
                  (interval-request 3 interval-blob) "\n"
@@ -30,6 +39,10 @@
   (with-output-to-string
     (lambda () (with-input-from-string input (lambda () (dynamic-require worker #f))))))
 (define in (open-input-string output))
+(unless (and (equal? (hash-ref (read-json in) 'blob) "AAIAAAABAQAKAQAAAAY=")
+             (equal? (hash-ref (read-json in) 'blob) "AAIAAAAACgEAAAAFAQA=")
+             (hash-has-key? (read-json in) 'error))
+  (error 'worker "forced slot displaced an ordinary choice"))
 (for ([verdict '("fail" "pass")])
   (define result (read-json in))
   (define event (hash-ref result 'event))

@@ -161,7 +161,8 @@
                                      (and r (not forced?)
                                           (< (r) (floor (* (inexact->exact q) (expt 2 64)))))))
                                (lambda (v) (bool-node v q forced?))
-                               (lambda (v) (if forced? (= q 1) (not (eq? v #f)))))))]
+                               (lambda (v) (if forced? (= q 1) (not (eq? v #f))))
+                               #:forced? forced?)))]
               [("integer") (integer spec)]
               [("affine")
                (+ (hash-ref spec 'offset)
