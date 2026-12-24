@@ -6501,7 +6501,7 @@ Those rechecks reuse F342 inputs. Dependent shrinking remains open.
 The [mixed-width replay law](properties/README.md#mixed-width-dependent-replay)
 and [rounding law](properties/README.md#rounding-dependent-integers)
 cover F344 and F345. Eleven paths matched all steps in each law.
-COBOL returned errors throughout. Lua now preserves signed and unsigned
+The earlier COBOL worker returned errors throughout. Lua now preserves signed and unsigned
 choice bytes on replay and rounds the fractional part of inverse CDF
 samples. Its generation limits still apply.
 
@@ -6529,3 +6529,28 @@ matched 52, including the original rounding discrepancy and its reduction.
 Across eight campaigns the rerun matched 741 of 1,129 rows covering
 1,121 distinct inputs. All 388 misses were errors. Wide generation
 and exact dependent shrink traces remain open.
+
+### Decimal dependent replay in COBOL
+
+Eleven of twelve workers matched all 102 scored requests for
+[decimal dependent intervals](properties/README.md#decimal-dependent-intervals).
+C matched 90. Two programs exceeded its 1,088-bit limit at exponent 329.
+The 51 compatibility calls include 17 repeats of the collapse input,
+giving 136 distinct requests overall. The [bound mutations](properties/reports/dependent-decimal-control.json)
+exposed eight stale values below the interval and sixteen above it,
+including eight singleton cases.
+
+| COBOL evidence | First seed | Fresh seed | Boundary |
+|---|---|---|---|
+| Decimal intervals | [48/48](properties/reports/dependent-decimal.json) | [48/48](properties/reports/dependent-decimal-fresh.json) | [6/6](properties/reports/dependent-decimal-edge.json) |
+| Earlier intervals | [40/70](properties/reports/cobol-dependent-history.json) | [40/70](properties/reports/cobol-dependent-history-fresh.json) | No boundary batch |
+| Width switching | [32/56](properties/reports/cobol-dependent-switch.json) | [32/56](properties/reports/cobol-dependent-switch-fresh.json) | [6/9](properties/reports/cobol-dependent-switch-edge.json) |
+| Filter recordings | [42/42](properties/reports/cobol-dependent-gate.json) | [42/42](properties/reports/cobol-dependent-gate-fresh.json) | [7/7](properties/reports/cobol-dependent-gate-edge.json) |
+| Mixed-width recordings | [42/42](properties/reports/cobol-dependent-width.json) | [42/42](properties/reports/cobol-dependent-width-fresh.json) | [7/7](properties/reports/cobol-dependent-width-edge.json) |
+| Odd integer rounding | [8/20](properties/reports/cobol-dependent-round.json) | [8/20](properties/reports/cobol-dependent-round-fresh.json) | [4/10](properties/reports/cobol-dependent-round-edge.json) |
+| Filtered failure histories | [16/24](properties/reports/cobol-dependent-failure.json) | [16/24](properties/reports/cobol-dependent-failure-fresh.json) | [4/6](properties/reports/cobol-dependent-failure-edge.json) |
+
+The [strict recheck](properties/reports/dependent-decimal-replay.json)
+matched all nine F342 blobs and all nine changed predicates. These checks
+overlap the histories and stay separate from the general matrix.
+COBOL remains at 320/1,020. Dependent generation and shrink search remain open.

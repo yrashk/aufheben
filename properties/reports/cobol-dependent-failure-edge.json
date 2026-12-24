@@ -1,0 +1,65 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "lo": -1,
+      "hi": 0,
+      "target": 0,
+      "divisor": 2,
+      "seed": 7,
+      "budget": 1
+    }
+  ],
+  "sha256": "b688eb1d86fa850b76f786df9e406ea3138b4d0a4da6a77844de423994b9dcf9",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "filtered": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}

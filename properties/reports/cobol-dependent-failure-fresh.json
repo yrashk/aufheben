@@ -1,0 +1,89 @@
+{
+  "seed": 1515257,
+  "examples": [
+    {
+      "lo": -2,
+      "hi": 2,
+      "target": -2,
+      "divisor": 2,
+      "seed": 1196338,
+      "budget": 3
+    },
+    {
+      "lo": -9223372036854775811,
+      "hi": -9223372036854775807,
+      "target": -9223372036854775809,
+      "divisor": 3,
+      "seed": 425167687,
+      "budget": 7
+    },
+    {
+      "lo": 9223372036854775805,
+      "hi": 9223372036854775809,
+      "target": 9223372036854775806,
+      "divisor": 2,
+      "seed": 1514233,
+      "budget": 7
+    },
+    {
+      "lo": 170141183460469231731687303715884105727,
+      "hi": 170141183460469231731687303715884105730,
+      "target": 170141183460469231731687303715884105730,
+      "divisor": 2,
+      "seed": 22740693,
+      "budget": 5
+    }
+  ],
+  "sha256": "5fb5e9d7d3ac8add027450b908d33d6f998fbc21b031576591dbd9c1fae3dbc8",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "filtered": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}

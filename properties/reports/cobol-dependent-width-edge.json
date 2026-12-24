@@ -1,0 +1,57 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "a": -9223372036854775808,
+      "b": 9223372036854775808,
+      "inner": 0,
+      "width": 8,
+      "extra": 1,
+      "tail": [],
+      "compressed": false
+    }
+  ],
+  "sha256": "745b714aaaceeee4c34efca92c01a092dc4be00c4e1d233cd7d0ec3d4f7467ea",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}

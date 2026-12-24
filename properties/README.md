@@ -10452,3 +10452,58 @@ sh check_dependent_width.sh
 python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 12 --vary-budget --seed 1517423 --out /tmp/streams.json --worker lua5.4 ../implementations/lua/worker.lua
 python report_matrix.py reports/dependent-width-streams.json reports/dependent-failure-streams.json reports/dependent-health-streams.json reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker lua "$LUA_WORKER" --out /tmp/recheck.json
 ```
+
+## Decimal dependent intervals
+
+[dependent-decimal](dependent_decimal.py) exercises
+[exact replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/replay.rs#L350-L358)
+when only the third choice violates its constraints. The two parent
+draws use a shared outer interval. Their values set the inclusive bounds
+of the third draw. Hegel varies the left and right distances, parent
+order and trailing choices around signed powers of ten with exponents
+18, 19, 38, 39, 64, 128, 256 and 329. The second seed reverses the signs.
+Seed zero keeps only −1, 0 and 1, without a suffix.
+
+| Stable subset | Required observation |
+|---|---|
+| interior | Fail at the central value. Retain draw order, exact tagged integers, sorted bounds and canonical prefix. |
+| repair | Raise the point failure one unit and pass on the identical recording. |
+| collapse | Set both parent choices to the central value. Still consume the third integer. |
+| below | Raise the lower parent to the center and move the third value down one. |
+| above | Lower the upper parent to the center and move the third value up one. |
+| singleton | Collapse both parents to the center and move the third choice up one. |
+
+For each of the last three subsets the [worker check](affine_history.py)
+first replays the same parents with a valid third choice. Require an
+exact failing event and recording before crediting a stale replay error.
+The stale response must contain an error and no event. A failed control
+has a separate category. Each independently selected subset includes
+its own controls. The [Python comparison](dependent_public.py) checks
+one callback on failure. The [four V1 attempts](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L274)
+each return all three values after repair and only the two parents for
+a stale recording.
+
+| Seed | Earlier workers | Rerun | Original and native Python |
+|---|---|---|---|
+| 1519101 | [before](reports/dependent-decimal-before.json) | [after](reports/dependent-decimal.json) | [callbacks](reports/dependent-decimal-public.json) |
+| 1519259 | [before](reports/dependent-decimal-before-fresh.json) | [after](reports/dependent-decimal-fresh.json) | [callbacks](reports/dependent-decimal-public-fresh.json) |
+| 0, F346 | [before](reports/dependent-decimal-before-edge.json) | [after](reports/dependent-decimal-edge.json) | [callbacks](reports/dependent-decimal-public-edge.json) |
+
+The [controls](reports/dependent-decimal-control.json) replace one
+inner bound at a time with the original outer bound. Losing the lower
+check accepts eight stale values. Losing the upper check accepts 16.
+The 102 scored requests use 51 additional calls to check compatibility.
+Seventeen repeat the collapse input. There are 136 distinct requests
+including controls.
+
+Run from properties after `make -B -C implementations/cobol test` at
+the checkout root. Omit `--subset` to score all six steps.
+
+```sh
+export COBOL_WORKER=../implementations/cobol/build/worker
+python dependent_decimal.py --seed 1519101 --subset above --worker cobol "$COBOL_WORKER" --out /tmp/above.json
+python dependent_public.py --decimal --seed 0 --subset singleton
+python -m unittest test_dependent_decimal
+sh check_dependent_decimal.sh
+python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$COBOL_WORKER" --ids cobol --record /tmp/replay.json
+```

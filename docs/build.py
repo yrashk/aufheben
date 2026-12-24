@@ -992,6 +992,13 @@ def dependent_numeric_laws(data):
             links.append(f'<a href="{BLOB}/properties/reports/lua-{name}.json">{name}</a>')
     sections = []
     for slug,steps,n,m,title,description in [
+        ('dependent-decimal','interior repair collapse below above singleton',8,1,
+         'Does a stale choice fit the outer bounds but miss the inner interval?',
+         'Replay an interior value, move the failure up one and collapse both parents. '
+         'Below and Above move the third choice one unit outside a derived bound. '
+         'Singleton keeps both parents equal and moves only the third choice. '
+         'Each stale check requires an exact replay of a valid control first. '
+         'The 102 scores use 51 control calls, of which 34 add distinct inputs.'),
         ('dependent-width','canonical legacy extended reverse high repair low',6,1,
          'Can an unsigned endpoint survive a signed replay?',
          'Read a negative signed integer and a positive unsigned integer with its high bit set. '
@@ -1009,6 +1016,8 @@ def dependent_numeric_laws(data):
         matched,rows,code = history_results(data,slug,n,steps)
         headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
         edge = json.loads((directory/f'{slug}-edge.json').read_text())
+        if slug in ('dependent-width','dependent-round'):
+            update_dependent(edge,slug,'-edge','cobol')
         small = []
         for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
             require(set(groups)==set(steps) and all(sum(g['counts'].values())==m for g in groups.values()),
@@ -1018,7 +1027,7 @@ def dependent_numeric_laws(data):
         sections.append(f"""<details class="prose" id="{slug}"><summary>{title}</summary>
         <p>{description}</p>
         <p>{matched} of {len(rows)} paths matched every generated step. Each cell scores
-        {2*n} histories across two seeds. Errors count as misses.</p>
+        {2*n} histories across two seeds. A failed control counts as a miss.</p>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>{history_links(slug,'Workers')} ·
         <a href="{BLOB}/properties/reports/{slug}-before-fresh.json">Earlier second seed</a></p>
@@ -1031,7 +1040,21 @@ def dependent_numeric_laws(data):
         <table><thead><tr><th>Seed</th>{headers}</tr></thead>
         <tbody>{public_product_rows(slug,steps,n)}</tbody></table>
         <details><summary>Read the executable law</summary>{code}</details></details>""")
-    return ''.join(sections)+f"""<details class="prose" id="lua-dependent">
+    cobol_links = []
+    for law in ('history','switch','failure','gate','width','round'):
+        for suffix in (['','-fresh'] if law=='history' else ['','-fresh','-edge']):
+            name = 'dependent-'+law+suffix
+            cobol_links.append(f'<a href="{BLOB}/properties/reports/cobol-{name}.json">{name}</a>')
+    return ''.join(sections)+f"""<details class="prose" id="cobol-dependent">
+    <summary>Which dependent recordings can COBOL replay?</summary>
+    <p>The tables include these rechecks. COBOL now replays the three choices
+    as decimal integers. Dependent generation and shrinking still return errors.</p>
+    <p>{' · '.join(cobol_links)}</p>
+    <p><a href="{BLOB}/properties/reports/dependent-decimal-control.json">Disabled lower and upper checks</a> ·
+    <a href="{BLOB}/properties/reports/dependent-decimal-replay.json">Nine original and edited recordings</a></p>
+    <p>C returned errors on both 330-digit histories. An error on a valid
+    control also counts as a miss for the paired stale check.</p>
+    </details><details class="prose" id="lua-dependent">
     <summary>Which Lua results changed?</summary>
     <p>The previous tables include these rechecks. {' · '.join(links)}</p>
     <p><a href="{BLOB}/properties/reports/dependent-width-control.json">Reader and writer mutations</a> ·
@@ -1051,6 +1074,7 @@ def dependent_gate_law(data):
     directory = ROOT / 'properties/reports'
     edge = json.loads((directory/'dependent-gate-edge.json').read_text())
     update_dependent(edge,'dependent-gate','-edge','lua')
+    update_dependent(edge,'dependent-gate','-edge','cobol')
     small = []
     for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
         require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
@@ -1094,6 +1118,7 @@ def dependent_failure_law(data):
     directory = ROOT / 'properties/reports'
     edge = json.loads((directory/'dependent-failure-edge.json').read_text())
     update_dependent(edge,'dependent-failure','-edge','lua')
+    update_dependent(edge,'dependent-failure','-edge','cobol')
     small = []
     for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
         require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
@@ -1203,6 +1228,7 @@ def dependent_switch_law(data):
     reduced = ['filtered','original','repair']
     edge = json.loads((directory/'dependent-switch-edge.json').read_text())
     update_dependent(edge,'dependent-switch','-edge','lua')
+    update_dependent(edge,'dependent-switch','-edge','cobol')
     update_dependent(edge,'dependent-switch','-edge')
     update_dependent(edge,'dependent-switch','-edge','fortran')
     small = []
@@ -1534,6 +1560,10 @@ def history_results(data, slug, count, steps):
     if slug in ('dependent-history','dependent-switch','dependent-failure','dependent-gate'):
         update_dependent(current,slug,'','lua')
         update_dependent(fresh,slug,'-fresh','lua')
+    if slug in ('dependent-history','dependent-switch','dependent-failure','dependent-gate',
+                'dependent-width','dependent-round'):
+        update_dependent(current,slug,'','cobol')
+        update_dependent(fresh,slug,'-fresh','cobol')
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()

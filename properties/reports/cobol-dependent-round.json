@@ -1,0 +1,87 @@
+{
+  "seed": 1518101,
+  "examples": [
+    {
+      "sign": 1,
+      "left": 5620,
+      "right": 101,
+      "seed": 1534612,
+      "budget": 16
+    },
+    {
+      "sign": -1,
+      "left": 4095,
+      "right": 8,
+      "seed": 1518165,
+      "budget": 14
+    },
+    {
+      "sign": 1,
+      "left": 220205583,
+      "right": 1023,
+      "seed": 35748487,
+      "budget": 11
+    },
+    {
+      "sign": -1,
+      "left": 298969,
+      "right": 3218,
+      "seed": 6242876,
+      "budget": 16
+    }
+  ],
+  "sha256": "946116e21a419e0a35c8674cddc83f7b9cba960e1de30efe1c8f0e8045065b41",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "single": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}

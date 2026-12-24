@@ -1,0 +1,149 @@
+{
+  "seed": 1513257,
+  "examples": [
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9223372036854775825,
+        "hi": -9223372036854775698
+      },
+      "seed": 1513261,
+      "budget": 15,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9223372036854775779,
+        "hi": 9223372036854775810
+      },
+      "seed": 1513273,
+      "budget": 15,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9223372036854775907,
+        "hi": -9223372036854775650
+      },
+      "seed": 458408243,
+      "budget": 15,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9223372036854772230,
+        "hi": 9223372036854776327
+      },
+      "seed": 1513686,
+      "budget": 11,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -170141183460469231731687303715884105735,
+        "hi": -170141183460469231731687303715884105704
+      },
+      "seed": 613933966,
+      "budget": 18,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 170141183460469231731687303715884105642,
+        "hi": 170141183460469231731687303715884105769
+      },
+      "seed": 3657185,
+      "budget": 19,
+      "divisor": 5
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -170141183460469231731687303715884105756,
+        "hi": -170141183460469231731687303715884105500
+      },
+      "seed": 1565707,
+      "budget": 17,
+      "divisor": 5
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 170141183460469231731687303715884105572,
+        "hi": 170141183460469231731687303715884105829
+      },
+      "seed": 1515120,
+      "budget": 13,
+      "divisor": 5
+    }
+  ],
+  "sha256": "c05374617ece3575793b0e500915efc1d74569c78959841a0ba5424999e402da",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "before_copy": {
+        "counts": {
+          "worker": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "copy": {
+        "counts": {
+          "worker": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "worker": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}

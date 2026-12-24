@@ -1,0 +1,532 @@
+{
+  "seed": 1519259,
+  "examples": [
+    {
+      "center": 1000000000000000000,
+      "left": 1,
+      "right": 1,
+      "reverse": false,
+      "tail": [
+        0
+      ]
+    },
+    {
+      "center": -10000000000000000000,
+      "left": 73,
+      "right": 128,
+      "reverse": true,
+      "tail": [
+        -61
+      ]
+    },
+    {
+      "center": 100000000000000000000000000000000000000,
+      "left": 5,
+      "right": 6,
+      "reverse": true,
+      "tail": [
+        -175
+      ]
+    },
+    {
+      "center": -1000000000000000000000000000000000000000,
+      "left": 127,
+      "right": 235,
+      "reverse": false,
+      "tail": [
+        -55,
+        -4,
+        -2,
+        0
+      ]
+    },
+    {
+      "center": 10000000000000000000000000000000000000000000000000000000000000000,
+      "left": 150,
+      "right": 155,
+      "reverse": false,
+      "tail": [
+        228
+      ]
+    },
+    {
+      "center": -100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "left": 202,
+      "right": 158,
+      "reverse": true,
+      "tail": [
+        -219,
+        56,
+        147,
+        224
+      ]
+    },
+    {
+      "center": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "left": 14,
+      "right": 165,
+      "reverse": true,
+      "tail": [
+        -75,
+        -190,
+        -31
+      ]
+    },
+    {
+      "center": -100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "left": 150,
+      "right": 198,
+      "reverse": false,
+      "tail": [
+        7
+      ]
+    }
+  ],
+  "sha256": "c5ca7c0dadfe913be197e64b7ca4a8a91548b9e48f3f5217f3967117398210f2",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "pascal": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "fortran": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "c": {
+      "interior": {
+        "counts": {
+          "exact": 7,
+          "replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 7,
+          "replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 7,
+          "replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 7,
+          "control:replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 7,
+          "control:replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 7,
+          "control:replay:error": 1
+        },
+        "first": {
+          "index": 7,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      }
+    },
+    "cpp": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "cpp-adapted": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "lua": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "cobol": {
+      "interior": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "singleton": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "5997bfbe3764a2aa1fcd13c8991e81298cd8fdb3"
+}
