@@ -862,3 +862,32 @@ class Histories(unittest.TestCase):
         self.assertEqual(missing['calls'],[[]]*4)
         self.assertNotEqual(other['calls'][0][0][2],new[0][2])
         self.assertEqual(other['calls'][0][1],new[1])
+
+    def test_registry_histories(self):
+        for seed,tail in [(1553101,''),(1553259,'-fresh')]:
+            batch = law.run(law.registry,seed)
+            self.assertEqual(batch,report('public-registry'+tail))
+            self.assertEqual(len(batch['subsets']),17)
+            for row in batch['subsets'].values():
+                self.assertEqual(row,dict(exact=4,total=4))
+
+    def test_registry_mutations(self):
+        rows = {name:(p,r) for name,p,r in law.registry(2,0,1)}
+        self.assertEqual(rows['outer-repeat'][0]['blob'],'AAIAAAAACgEAAAADAAoBAAAABw==')
+        self.assertEqual(rows['pair-fresh'][0]['blob'],'AXicY2EAAi5GIMEIoZhRKCYAA88AOg==')
+        mutations = [
+            ('repair',dict(invalid=1),'calls'),
+            ('outer-repeat',dict(registry='inner'),'calls'),
+            ('lazy',dict(registry='infer'),'failures'),
+            ('pair-replace',dict(registry='pair-fresh'),'failures'),
+            ('pair-selector',dict(registry='pair-build'),'calls'),
+        ]
+        steps = [(name,dict(rows[name][0],**changes),None) for name,changes,_ in mutations]
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            for (name,_,field),actual in zip(mutations,results,strict=True):
+                self.assertNotEqual(rows[name][1][field],actual[field],name)
+            self.assertEqual(results[0]['calls'][0][1],[3,3,7])
+            self.assertEqual(results[1]['calls'],[[['old'],[3]]]*4)
+            self.assertEqual(results[3]['calls'],[[['new','new'],[[3,3],3]]]*4)
+            self.assertEqual(results[4]['calls'],[[['old'],[]]]*4)

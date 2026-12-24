@@ -1943,7 +1943,74 @@ def run(law,seed,subset=None):
                 libhegel=ref.h._native.version(),sha256=digest,subsets=groups)
 
 
+def registry(k,seed,budget):
+    def node(lo,hi,value):
+        limits = dict(min_value=lo,max_value=hi,shrink_towards=0,weights=None)
+        return dict(type='integer',value=value,constraints=limits,was_forced=False)
+
+    def source(name,q,log,values,args,nodes):
+        tape = canonical(tuple(n['value'] for n in nodes))
+        events = [[phase,'failed',args,nodes] for phase in ('generate',None)]
+        return name,q,dict(calls=[[log,values]]*6,events=events,hints=[tape],
+                          failures=[['ValueError',[str(q['goal'])]]])
+
+    def replay(name,q,log,values,hit):
+        error = ['ValueError',[str(q['goal'])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[[log,values]]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    # A singleton consumes a choice without advancing the suffix RNG.
+    hi = k+7
+    tail = ref.record(dict(kind='integer',lo=0,hi=hi),seed,budget=budget)['trace'][0]['draws'][0]
+    x = k+1 if tail!=k+1 else k
+    p = dict(registry='outer',layers=1+(k-2)%5,value=x,hi=hi,goal=tail,
+             seed=seed,budget=budget,phases=['generate'])
+    full = [x,x,tail]
+    old = ['old','new']
+    new = ['new','new']
+    step = source('outer',p,old,full,dict(outer_1=x,inner_1=x,tail_1=tail),
+                   [node(x,x,x),node(0,hi,tail)])
+    yield step
+    q = dict(p,blob=step[2]['hints'][0])
+    yield replay('outer-repeat',q,old,full,True)
+    yield replay('inner-cache',dict(q,registry='inner'),['old'],[x],False)
+    retries = 1+(budget%3)
+    repair = dict(q,invalid=retries)
+    failed = ['invalid']*retries
+    yield replay('repair',repair,failed+old,full,True)
+    yield replay('repair-inner',dict(repair,registry='inner'),failed+['old'],[x],False)
+    yield replay('infer',dict(q,registry='infer'),old,full,True)
+    for mode in ('cold','lazy'):
+        fresh = dict(q,registry=mode)
+        yield replay(mode,fresh,new,[x,x,x],False)
+        yield replay(mode+'-shift',dict(fresh,goal=x),new,[x,x,x],True)
+
+    # First choose the generated optional parameter. Its selector is outside
+    # the required singleton domain. Both values differ from the suffix.
+    inner,tail = [(0,2),(1,7),(4,5)][seed%3]
+    x = 3+(k-2)%2
+    p = dict(p,registry='pair-source',value=x,hi=9,seed=inner,goal=tail)
+    parts = [x,x]
+    nodes = [node(0,1,1),node(x,x,x),node(x,x,x),node(0,9,tail)]
+    step = source('pair',p,['old','old'],[parts,tail],dict(pair_1=f'Pair{parts}',tail_1=tail),nodes)
+    if budget>1:
+        # The initial simplest example uses the default, yet resolves both factories.
+        step[2]['calls'].insert(0,[['old','old'],[[x,-1],0]])
+        step[2]['events'].insert(0,['generate','passed',dict(pair_1=f'Pair{[x,-1]}',tail_1=0),
+                                    [node(0,1,0),node(x,x,x),node(0,9,0)]])
+    yield step
+    q = dict(p,blob=step[2]['hints'][0])
+    yield replay('pair-replace',dict(q,registry='pair-replace'),['old','old'],[parts,tail],True)
+    fresh = dict(q,registry='pair-fresh')
+    yield replay('pair-fresh',fresh,new,[parts,x],False)
+    yield replay('pair-shift',dict(fresh,goal=x),new,[parts,x],True)
+    yield replay('pair-build',dict(q,registry='pair-build'),['old'],[],False)
+    built = dict(q,registry='pair-build-fresh')
+    yield replay('pair-default',built,['new'],[[x,-1],1],False)
+    yield replay('pair-selector',dict(built,goal=1),['new'],[[x,-1],1],True)
+
+
 seeds = {
+    1553101:(registry,),
     1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
     1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
     1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),

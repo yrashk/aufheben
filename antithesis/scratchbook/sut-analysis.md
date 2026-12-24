@@ -152,3 +152,13 @@ and replay. No parallel callers or filesystem imports.
 Pinned Python temporal.py:1151–1176,1274–1318,1408–1508 distinguishes
 wall times from moments. Probe fold, gap, precision and an adjacent choice
 under deterministic zone rules. Exclude host database drift and timing.
+
+### Registered types and deferred replay
+
+Pinned Python generators/from_type.py:57–84,252–304,436–443 and
+composite.py:177–184 resolve registrations and inferred arguments.
+recursive.py:148–213 can force the generator on label access, follow
+a deferred chain and retry failed resolution. Examine registration order,
+aliasing, invalid definitions, callback counts and recording ownership.
+Scope one process, fresh local classes per step, no shared threads,
+external services, security boundary or version variation.

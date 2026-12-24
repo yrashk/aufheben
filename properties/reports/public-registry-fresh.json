@@ -1,0 +1,99 @@
+{
+  "law": "registry",
+  "seed": 1553259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 670,
+      "seed": 10779,
+      "budget": 15
+    },
+    {
+      "k": 1192,
+      "seed": 4194304,
+      "budget": 13
+    },
+    {
+      "k": 1423,
+      "seed": 20237,
+      "budget": 11
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "78f69dff4ae8a633ba21d6050367009270b4f824065808620d63cfde93082f62",
+  "subsets": {
+    "outer": {
+      "exact": 4,
+      "total": 4
+    },
+    "outer-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "inner-cache": {
+      "exact": 4,
+      "total": 4
+    },
+    "repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "repair-inner": {
+      "exact": 4,
+      "total": 4
+    },
+    "infer": {
+      "exact": 4,
+      "total": 4
+    },
+    "cold": {
+      "exact": 4,
+      "total": 4
+    },
+    "cold-shift": {
+      "exact": 4,
+      "total": 4
+    },
+    "lazy": {
+      "exact": 4,
+      "total": 4
+    },
+    "lazy-shift": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-replace": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-fresh": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-shift": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-build": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-default": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-selector": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

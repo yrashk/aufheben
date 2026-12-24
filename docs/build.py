@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'registry': ('F410','F411','F412'),
     'clocks': ('F407','F408','F409'),
     'grammar': ('F404','F405','F406'),
     'spines': ('F401','F402','F403'),
@@ -1823,6 +1824,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('registry','When does a deferred draw remember a registered type?',
+         'Replace a singleton integer generator with a constant of the same type and value. '
+         'Change which label resolves first, repair an invalid factory and compare optional '
+         'constructor arguments. Watch the factory calls, the returned values and the next integer.'),
         ('clocks','Which choice follows a repeated or skipped wall time?',
          'Change a synthetic clock transition and replay with a different fold policy. '
          'Then hold the interval fixed in UTC and vary the offset. Native Python lacks '

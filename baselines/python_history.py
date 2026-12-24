@@ -634,6 +634,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'registry' in p:
+            return registry(tc,p,calls)
         if 'clock' in p:
             return clock(tc,p,calls)
         if 'grammar' in p:
@@ -815,6 +817,64 @@ def trace_entries():
     monitoring.register_callback(tool,monitoring.events.PY_START,entered)
     monitoring.set_events(tool,monitoring.events.PY_START)
     return active
+
+
+def registry(tc,p,calls):
+    class Token(int):
+        pass
+
+    def unwrap(value: Token):
+        return value
+
+    log,values = [],[]
+    calls.append([log,values])
+    def register(tag,gen):
+        def factory(request):
+            log.append(tag if request is Token else 'wrong type')
+            return gen
+        g.register_type_generator(Token,factory)
+
+    x = p['value']
+    inner = g.deferred(lambda:g.from_type(Token))
+    outer = inner
+    for _ in range(p['layers']):
+        outer = g.deferred(lambda child=outer:child)
+    if p.get('invalid'):
+        register('invalid',None)
+        for _ in range(p['invalid']):
+            _ = outer.label
+    register('old',g.integers(x,x).map(Token))
+    mode = p['registry']
+    if mode.startswith('pair-'):
+        class Pair:
+            def __init__(self, required:Token, optional:Token=Token(-1)):
+                self.parts = [required,optional]
+            def __repr__(self):
+                return f"Pair{self.parts}"
+        make = g.builds if 'build' in mode else g.from_type
+        if 'fresh' in mode:
+            register('new',g.just(Token(x)))
+        pair = make(Pair)
+        if 'replace' in mode:
+            register('new',g.just(Token(x)))
+        values.append(tc.draw(pair,name='pair').parts)
+        values.append(tc.draw(g.integers(0,p['hi']),name='tail'))
+        if values[-1]==p['goal']:
+            raise ValueError(values[-1])
+        return
+    if mode=='outer':
+        _ = outer.label
+    elif mode=='inner':
+        _ = inner.label
+    elif mode=='infer':
+        outer = g.builds(unwrap)
+    elif mode=='lazy':
+        outer = g.deferred(lambda:g.builds(unwrap))
+    register('new',g.just(Token(x)))
+    for key,gen in [('outer',outer),('inner',inner),('tail',g.integers(0,p['hi']))]:
+        values.append(tc.draw(gen,name=key))
+    if values[-1]==p['goal']:
+        raise ValueError(values[-1])
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

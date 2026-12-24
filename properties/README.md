@@ -11196,3 +11196,24 @@ An entry includes indirect calls, joined threads and calls that raise. A step
 without a usable recording can have no entries. The index measures neither
 arguments, multiplicity, nor success. Refresh seeds and other suites stay
 separate. The Pages workflow reruns the comparison without writing.
+
+### Registered types, deferred aliases and inference (F410–F412)
+
+Run from this directory with the pinned Python environment.
+
+```sh
+python public_history.py registry --subset inner-cache
+python public_history.py registry --subset repair
+python public_history.py registry --seed 1553259 --subset pair-selector
+python -m unittest test_public_history
+```
+
+The [law](public_history.py#L1946-L2009) replaces a singleton with a
+constant of the same type and value. It varies the label access schedule,
+failed factory calls, wrapper depth, integer bounds, predicate, seed and
+budget. Check exact logs and recordings, then replay with changed inference.
+The [primary](reports/public-registry.json) and [fresh](reports/public-registry-fresh.json)
+reports each have 17 subsets and four examples. Native Python matches all
+68 comparisons per batch. Both include the same smallest input. The
+[entry index](reports/python-history-surface.json) covers the primary batch.
+These are sequential Python frontend comparisons outside worker rankings.

@@ -120,3 +120,8 @@ Neither path entered from_type, register_type_generator, builds, deferred,
 one_of or from_regex here. Check registry resolution against deferred draws
 and changed replay next. Other suites may exercise these independently.
 See properties/history_surface.py and properties/reports/python-history-surface.json.
+
+tests/test_generators_from_type.py:159–193,234–250,292–353 checks inferred
+arguments, registered generics, invalid results, subclasses and forward
+references. Look for changes across deferred first use, registry updates
+and replay that leave the final value or continuation ambiguous.

@@ -1791,3 +1791,13 @@ class HistoryEntriesTest(unittest.TestCase):
         law['subsets']['fit'][0] = -1
         with self.assertRaisesRegex(ValueError,'invalid profile'):
             build.history_entries(self.data)
+
+    def test_constructor_selector_reach(self):
+        law = self.data['laws']['registry']
+        for path in ('original','native'):
+            for step in ('pair','pair-default'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    for fn in ('from_type','register_type_generator','builds'):
+                        self.assertIn('hegel.generators.'+fn,calls)
+                    self.assertEqual('hegel.generators.one_of' in calls,step=='pair')

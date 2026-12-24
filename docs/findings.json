@@ -3353,6 +3353,27 @@
       "title": "A thirty-second offset change can remove every valid local hour",
       "case": "Allow UTC instants from 00:31 through 01:30. Require whole hours on the local clock. Reduce a positive thirty-minute offset in two steps of thirty seconds.",
       "body": "The first offset reaches 02:00 local at the upper UTC bound. The intermediate offset leaves no whole local hour in the window. The last reaches 01:00 local at the lower bound. The [same recording](properties/reports/public-clocks.json) reproduces there once the predicate changes to the earlier instant."
+    },
+    {
+      "id": "F410",
+      "category": "Generation",
+      "title": "Reading the outer label leaves the inner generator free to change",
+      "case": "Wrap a deferred type lookup in another deferred generator. Read the outer label, then replace a singleton integer generator with a constant three. Draw both wrappers and an integer from zero to nine.",
+      "body": "Seed zero gives 3, 3, 7. Reading the inner label first makes [the recording](properties/reports/public-registry.json) stop after the first three because seven cannot satisfy the next singleton. Skipping both label reads gives 3, 3, 3. The constant consumes no choice."
+    },
+    {
+      "id": "F411",
+      "category": "Generation",
+      "title": "An invalid factory is retried on every deferred label lookup",
+      "case": "Register a factory returning None. Read the outer label twice, repair the registration and read it again. Replace the registration once more before drawing.",
+      "body": "Both failed lookups invoke the factory. The successful lookup retains its generator. The inner alias uses the final registration. Removing one failed lookup preserves every value and the failure but changes the [factory log](properties/reports/public-registry.json)."
+    },
+    {
+      "id": "F412",
+      "category": "Generation",
+      "title": "Constructor inference can move an optional argument selector into the next draw",
+      "case": "Infer a pair with required and optional fields of the same registered type. Seed zero and budget one save the optional selector one, two threes and the suffix two.",
+      "body": "Replacing the registration after inference preserves both fields and the suffix. Inferring again with a constant three preserves the fields but gives suffix three. Fresh builds uses the declared default, minus one, and gives suffix one. The [replay checks](properties/reports/public-registry.json) change the predicate to distinguish these outcomes."
     }
   ]
 }
