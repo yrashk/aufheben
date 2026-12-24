@@ -536,6 +536,25 @@ def suffix(tc,p,calls,completed):
         raise ValueError(x)
 
 
+def spine(tc,p,calls,branches):
+    row = []
+    calls.append(row)
+    def branch(child):
+        branches[-1] += 1
+        return g.tuples(child,child)
+    branches.append(0)
+    tree = tc.draw(g.recursive(g.integers(0,p['hi']),branch,
+                               max_leaves=p['leaves'],max_depth=p['levels']),name='tree')
+    row.append(tree)
+    after = g.integers(0,p['hi'])
+    if p.get('filtered'):
+        after = after.filter(lambda v:v>=p['threshold'])
+    x = tc.draw(after,name='after')
+    row.append(x)
+    if isinstance(tree,tuple) and isinstance(tree[p['side']],tuple) and x>=p['threshold']:
+        raise ValueError(x)
+
+
 def run(p, db):
     if 'outer' in p:
         return reentrant(p)
@@ -543,8 +562,10 @@ def run(p, db):
         return listeners(p)
     calls, events, hints, failures = [], [], [], []
 
-    completed = []
+    completed, branches = [], []
     def prop(tc):
+        if 'side' in p:
+            return spine(tc,p,calls,branches)
         if 'suffix' in p:
             return suffix(tc,p,calls,completed)
         if 'steps' in p:
@@ -676,6 +697,8 @@ def run(p, db):
                     args = []
             failures.append([type(exc).__name__,args])
     result = dict(calls=calls,events=events,hints=hints,failures=failures)
+    if 'side' in p:
+        result['branches'] = branches
     if 'suffix' in p:
         result['completed'] = completed
     return result

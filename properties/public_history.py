@@ -1591,6 +1591,83 @@ def minima(k,seed,budget):
             yield prefix+'-'+edit,q,dict(calls=calls,events=[],hints=[],failures=[failure])
 
 
+def spines(k,seed,budget):
+    # Warm-up seeds reaching both orientations with an integer of at least three.
+    inner = [0,2,3,5,6,7,8,9,12,14,17,18,21,24,32,34][(seed+k-2)%16]
+    cutoff = 2+(k-2)%2
+    for side,name in enumerate(('left','right')):
+        p = dict(seed=inner,budget=45+budget,levels=3,leaves=3,hi=9,threshold=cutoff,
+                 side=side,phases=['generate','shrink'])
+        tree = [0,0]
+        tree[side] = [0,0]
+        row = [tree,cutoff]
+        yield name,p,row
+        if side:
+            yield 'forced',dict(p,levels=2),row
+        for edit,options in [('repeat',{}),('deeper',dict(levels=4,leaves=5)),
+                              ('shallow',dict(levels=1)),('two',dict(leaves=2)),
+                              ('one',dict(leaves=1)),('mirror',dict(side=1-side)),
+                              ('raise',dict(threshold=cutoff+1)),
+                              ('filter',dict(threshold=cutoff+1,filtered=True))]:
+            q = dict(p,blob=spine_blob(tree,cutoff),**options)
+            hit = edit in ('repeat','deeper')
+            count = 1 if hit else 4
+            draws = [] if edit in ('shallow','one','two') else [tree] if edit=='filter' else row
+            error = ['ValueError',[str(cutoff)]] if hit else ['DidNotReproduce',[]]
+            yield name+'-'+edit,q,dict(calls=[draws]*count,events=[],hints=[],failures=[error],
+                                       branches=[dict(shallow=1,one=0).get(edit,2)]*count)
+
+
+def spine_blob(tree,cutoff):
+    from tree_markers import FALSE, TRUE, number
+    from wide_replay import envelope
+    def visit(t):
+        if type(t) is int:
+            return [FALSE,number(t)]
+        return [TRUE]+visit(t[0])+visit(t[1])
+    records = [FALSE]+visit(tree)+[FALSE,number(cutoff)]
+    return envelope(len(records).to_bytes(4,'little')+b''.join(records),compressed=True)
+
+
+def verify_spines(history,results):
+    from oracle import validate_tree
+    for (name,p,expected),r in zip(history,results,strict=True):
+        if 'blob' in p:
+            if difference(expected,r):
+                raise ValueError((name,difference(expected,r)))
+            continue
+        tree,cutoff = expected
+        if (r['hints']!=[spine_blob(tree,cutoff)] or r['calls'][-1]!=expected
+                or r['branches'][-1]!=2 or r['failures']!=[['ValueError',[str(cutoff)]]]):
+            raise ValueError((name,'wrong tree minimum',r['calls'][-1],r['hints']))
+        if (not any(not row for row in r['calls'])
+                or not any(e[:2]==['shrink','failed'] for e in r['events'])
+                or r['events'][-1][:2]!=[None,'failed']):
+            raise ValueError((name,'did not exercise recursive shrinking'))
+        program = dict(kind='tree',lo=0,hi=p['hi'],leaves=p['leaves'],depth=p['levels'])
+        for phase,status,args,nodes in r['events']:
+            if 'after_1' not in args:
+                if status!='gave_up':
+                    raise ValueError((name,'missing continuation',phase,status))
+                continue
+            t,x = args['tree_1'],args['after_1']
+            validate_tree(program,dict(choice_nodes=nodes[:-1],verdict='pass',draws=[t]))
+            fails = type(t) is list and type(t[p['side']]) is list and x>=cutoff
+            if status!=('failed' if fails else 'passed') or nodes[-1]['value']!=x:
+                raise ValueError((name,'wrong continuation verdict',phase,status,t,x))
+        forced = sum(n['was_forced'] for n in r['events'][-1][3])
+        if forced!=(2 if p['levels']==2 else 0):
+            raise ValueError((name,'wrong forced count',forced))
+
+
+def spine_witness(r):
+    if not r['events']:
+        return r
+    return dict(calls=len(r['calls']),events=len(r['events']),last=r['calls'][-1],
+                interrupted=[sum(len(row)==n for row in r['calls']) for n in (0,1)],
+                final_nodes=r['events'][-1][3],failures=r['failures'],hints=r['hints'])
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1626,11 +1703,11 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
-    summarize = {minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
+    summarize = {spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
         pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
-        frontier:verify_frontier,cadence:verify_cadence,
+        frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
     }.get(law)
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
         if verifier:
@@ -1644,6 +1721,10 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
+            if law==spines and 'blob' not in p:
+                same = a['failures']==b['failures'] and a['calls'][-1:]==b['calls'][-1:]
+                group['same_minimum'] = group.get('same_minimum',0)+int(same)
+                group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
             if law in (listeners,reentrant):
                 group['without_statistics'] = group.get('without_statistics',0)+int(
                     without_statistics(a)==without_statistics(b))
@@ -1681,7 +1762,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

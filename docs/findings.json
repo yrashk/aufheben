@@ -3290,6 +3290,27 @@
       "title": "A lower bound on the second path can change the first failure",
       "case": "Keep thresholds three and seven but require at least nine on the second path. Replay each path alone and then alternate with thresholds four and eight.",
       "body": "The shared recording now returns nine even on the first path. Separate spans give three and nine. Under the new thresholds the first path passes and the second fails. Native Python [rejects the graph before either path runs](properties/reports/public-minima-fresh.json). The flat control reproduces and repairs on both Python paths."
+    },
+    {
+      "id": "F401",
+      "category": "Shrinking",
+      "title": "The same smallest tree can carry different size choices",
+      "case": "At seed zero allow three leaves and depth three. Require a left branch and a following integer of at least two. Shrink both.",
+      "body": "Both Python paths report ((0, 0), 0) followed by two. The original skips the optional size draw. Native Python saves a size of two. Both recordings reproduce, but lowering the leaf cap to one [exposes the difference](properties/reports/public-spines.json). The native recording enters a branch once per attempt, the original never does."
+    },
+    {
+      "id": "F402",
+      "category": "Shrinking",
+      "title": "A shallower tree forces two decisions without changing the recording",
+      "case": "Require a branch on the right. Reduce the maximum depth from three to two, keeping the three-leaf cap.",
+      "body": "The original shrinks to (0, (0, 0)) followed by two in both runs. Two decisions that were optional become forced. The [same saved bytes](properties/reports/public-spines-fresh.json) do not reveal that change. Reducing depth again stops replay after one branch call."
+    },
+    {
+      "id": "F403",
+      "category": "Replay",
+      "title": "Moving a predicate into a filter changes where tree replay stops",
+      "case": "Replay the smallest tree and its following integer two. Raise the threshold to three. Apply that check after drawing the integer or as a filter on its generator.",
+      "body": "Both repairs report DidNotReproduce. The plain draw returns two on all four attempts. The filter [returns only the tree](properties/reports/public-spines.json) on each attempt. Cutting the leaf budget to two interrupts the tree itself after two branch calls."
     }
   ]
 }

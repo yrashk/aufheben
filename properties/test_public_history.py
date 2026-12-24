@@ -746,3 +746,44 @@ class Histories(unittest.TestCase):
             changed, = law.execute([[('mutant',dict(q,cutoffs=p['cutoffs']),None)]],'-I')[0]
             self.assertNotEqual(changed['failures'],expected['failures'])
         self.assertEqual(len(rows['flat-repair'][1]['calls']),4)
+
+    def test_spine_histories(self):
+        for seed,tail in [(1550101,''),(1550259,'-fresh')]:
+            batch = law.run(law.spines,seed)
+            self.assertEqual(batch,report('public-spines'+tail))
+            self.assertEqual(len(batch['subsets']),19)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['total'],r['exact']),(4,4 if '-' in name else 0))
+
+    def test_spine_replay_progress(self):
+        steps = list(law.spines(2,0,1))
+        results, = law.execute([steps],'-I')
+        law.verify_spines(steps,results)
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,results,strict=True)}
+        self.assertEqual(rows['right'][1]['hints'],rows['forced'][1]['hints'])
+        self.assertNotEqual(rows['right'][1]['events'][-1],rows['forced'][1]['events'][-1])
+        for name,n in [('one',0),('shallow',1),('two',2)]:
+            r = rows['left-'+name][1]
+            self.assertEqual(r['branches'],[n]*4)
+            self.assertEqual(r['calls'],[[]]*4)
+        for name,n in [('raise',2),('filter',1)]:
+            self.assertEqual([len(c) for c in rows['left-'+name][1]['calls']],[n]*4)
+        # Identical displayed trees hide different size decisions. Replay
+        # the actual native witness in both engines before reducing its cap.
+        p,original = rows['left']
+        native, = law.execute([[steps[0]]],'-S')[0]
+        self.assertEqual(original['calls'][-1],native['calls'][-1])
+        self.assertNotEqual(original['hints'],native['hints'])
+        edited = [('edit',dict(p,blob=r['hints'][0],leaves=n),None)
+                  for r in (original,native) for n in (3,1)]
+        for flag in ('-I','-S'):
+            a,b,c,d = law.execute([edited],flag)[0]
+            self.assertEqual(a,c)
+            self.assertEqual(a['calls'],[original['calls'][-1]])
+            self.assertEqual(b['branches'],[0]*4)
+            self.assertEqual(d['branches'],[1]*4)
+            self.assertEqual(b['failures'],d['failures'])
+        # A change to forced metadata alone leaves the bytes intact.
+        next(n for n in rows['forced'][1]['events'][-1][3] if n['was_forced'])['was_forced'] = False
+        with self.assertRaises(ValueError):
+            law.verify_spines(steps,results)

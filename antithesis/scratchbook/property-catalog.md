@@ -249,3 +249,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   acceptance, rejected probes and strict replay after replacing a choice.
 * [F399–400 alternating minima](properties/minima.md) shrink real
   graphs and distinguish shared constraints from path-local predicates.
+* [F401–403 recursive minima](properties/spines.md) distinguish printed
+  values, recording contents, forced decisions and progress on repair.

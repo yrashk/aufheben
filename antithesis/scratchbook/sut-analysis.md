@@ -135,3 +135,8 @@ Pinned graph_shrink.rs:1–37 reduces values through repeated graph
 judgments. Contrast a shared integer draw with distinct local draws in
 two alternating paths that need different minima. Control flat replay
 and compare callback phases, graph identity and per-path repairs.
+
+### Recursive shrink and continuation
+Pinned Python generators/recursive.py:41–126 constructs trees and retries
+over-budget branches. Check matching visible minima with different raw
+choices, dropped attempts, leaf budget changes and continuation replay.

@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'spines': ('F401','F402','F403'),
     'minima': ('F399','F400'),
     'suffix': ('F396','F397','F398'),
     'cadence': ('F392','F393'), 'octets': ('F394','F395'),
@@ -1765,6 +1766,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('spines','What can a printed minimum hide about a recursive failure?',
+         'Require a branch on one side of a binary tree, then draw an integer. '
+         'Change the depth, leaf cap, side or continuation on replay. Minimum and '
+         'recording matches describe the same runs as the exact trace count.'),
         ('minima','Can one failure recording hold two different minima?',
          'Alternate two paths. Share a draw or separate its spans, then raise just '
          'the second lower bound. Replay both paths and change their thresholds. '
@@ -1887,6 +1892,8 @@ def public_history_laws():
             for batch in groups:
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
+                if 'same_minimum' in r:
+                    label += f' ({r["same_minimum"]} minima, {r["same_blob"]} recordings match)'
                 if name in ('listeners','reentrant'):
                     label += f' ({r["without_statistics"]}/{r["total"]} without statistics)'
                 if r.get('unreached'):
@@ -1896,7 +1903,7 @@ def public_history_laws():
                 cells.append(f'<td>{label}</td>')
             rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
         code = ''.join(excerpt(source.splitlines(keepends=True),blocks[key],key,'public_history.py')
-                       for key in (name,'climb' if name=='cadence' else None,'verify_'+name) if key in blocks)
+                       for key in (name,{'cadence':'climb','spines':'spine_blob'}.get(name),'verify_'+name) if key in blocks)
         ids = PUBLIC_FINDINGS[name]
         findings = ' · '.join(f'<a href="findings.html#{key}">{key}</a>' for key in ids)
         sections.append(f'''<details class="prose" id="public-{name}"><summary>{" / ".join(ids)} · {title} · {len(rows)} subsets</summary>

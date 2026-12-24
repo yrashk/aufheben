@@ -1,0 +1,922 @@
+{
+  "law": "spines",
+  "seed": 1550259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 16,
+      "seed": 7072260,
+      "budget": 12
+    },
+    {
+      "k": 3174,
+      "seed": 64,
+      "budget": 19
+    },
+    {
+      "k": 1023,
+      "seed": 8192,
+      "budget": 7
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "2d8e471e714323b9dcd218dbe74580965f86333ef6a817e4c7be8a4cfcd8732a",
+  "subsets": {
+    "left": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 0,
+      "first": {
+        "index": 0,
+        "field": ".branches[30]",
+        "original": {
+          "calls": 535,
+          "events": 530,
+          "last": [
+            [
+              [
+                0,
+                0
+              ],
+              0
+            ],
+            2
+          ],
+          "interrupted": [
+            429,
+            0
+          ],
+          "final_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42ZgYGBkYAQBBgYuIAZxcTGYAAaeAEM="
+          ]
+        },
+        "native": {
+          "calls": 305,
+          "events": 31,
+          "last": [
+            [
+              [
+                0,
+                0
+              ],
+              0
+            ],
+            2
+          ],
+          "interrupted": [
+            0,
+            0
+          ],
+          "final_nodes": [
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.75
+              }
+            },
+            {
+              "type": "integer",
+              "value": 2,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 2,
+                "max_value": 3,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.5
+              }
+            },
+            {
+              "type": "integer",
+              "value": 2,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicdYcxEgAABIDK6Pz/vTizlqoAJR2HCzf8EQ0JqQBS"
+          ]
+        }
+      }
+    },
+    "left-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-deeper": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-shallow": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-two": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-one": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-mirror": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-raise": {
+      "exact": 4,
+      "total": 4
+    },
+    "left-filter": {
+      "exact": 4,
+      "total": 4
+    },
+    "right": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 1,
+      "first": {
+        "index": 0,
+        "field": ".branches[12]",
+        "original": {
+          "calls": 590,
+          "events": 585,
+          "last": [
+            [
+              0,
+              [
+                0,
+                0
+              ]
+            ],
+            2
+          ],
+          "interrupted": [
+            458,
+            1
+          ],
+          "final_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42ZgYGBkYGRkZGDgAmIGFCY6gwkABqQAQw=="
+          ]
+        },
+        "native": {
+          "calls": 257,
+          "events": 13,
+          "last": [
+            [
+              0,
+              [
+                0,
+                0
+              ]
+            ],
+            2
+          ],
+          "interrupted": [
+            0,
+            0
+          ],
+          "final_nodes": [
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.75
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.5
+              }
+            },
+            {
+              "type": "integer",
+              "value": 2,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42ZgYGBkYGRkZGDgAmIGFCY6gwkABqQAQw=="
+          ]
+        }
+      }
+    },
+    "forced": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 1,
+      "first": {
+        "index": 0,
+        "field": ".branches[12]",
+        "original": {
+          "calls": 694,
+          "events": 689,
+          "last": [
+            [
+              0,
+              [
+                0,
+                0
+              ]
+            ],
+            2
+          ],
+          "interrupted": [
+            293,
+            0
+          ],
+          "final_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 9,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42ZgYGBkYGRkZGDgAmIGFCY6gwkABqQAQw=="
+          ]
+        },
+        "native": {
+          "calls": 257,
+          "events": 13,
+          "last": [
+            [
+              0,
+              [
+                0,
+                0
+              ]
+            ],
+            2
+          ],
+          "interrupted": [
+            0,
+            0
+          ],
+          "final_nodes": [
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.75
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": true,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.3333333333333333
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": true,
+              "constraints": {
+                "p": 0.0
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": true,
+              "constraints": {
+                "p": 0.0
+              }
+            },
+            {
+              "type": "integer",
+              "value": 0,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            },
+            {
+              "type": "boolean",
+              "value": false,
+              "was_forced": false,
+              "constraints": {
+                "p": 0.5
+              }
+            },
+            {
+              "type": "integer",
+              "value": 2,
+              "was_forced": false,
+              "constraints": {
+                "min_value": 0,
+                "max_value": 9,
+                "weights": null,
+                "shrink_towards": 0
+              }
+            }
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42ZgYGBkYGRkZGDgAmIGFCY6gwkABqQAQw=="
+          ]
+        }
+      }
+    },
+    "right-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-deeper": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-shallow": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-two": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-one": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-mirror": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-raise": {
+      "exact": 4,
+      "total": 4
+    },
+    "right-filter": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

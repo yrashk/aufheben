@@ -97,3 +97,8 @@ the number or kinds of nodes.
 
 Walks F378–381 train exclusively on generation. Their shared spans and
 recombination probes do not require a nontrivial value reduction.
+
+F359 checks a discarded branch moving a Boolean. Retained
+test_generators_recursive.py:66–90 checks minimum examples and retries,
+without comparing minimum recordings after shrinking a nested tree with
+an independently constrained continuation.

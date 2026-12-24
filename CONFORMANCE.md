@@ -6849,3 +6849,15 @@ The [alternating path model](antithesis/scratchbook/properties/minima.md)
 checks the saved minimum on each path. Native Python saves flat recordings
 and rejects the original graphs before entering the test. These histories
 remain outside the worker ranking.
+
+### Recursive shrink and continuation
+
+| Law | 1550101 | 1550259 | Native limitation |
+| --- | --- | --- | --- |
+| F401–403 spines | [64/76](properties/reports/public-spines.json) | [64/76](properties/reports/public-spines-fresh.json) | In each batch all 12 shrink traces differed. All 64 replay histories agreed. |
+
+Within the same 12 shrink histories per batch, all visible minima and
+two saved recordings matched. These overlapping diagnostics add no
+points. The [regression](antithesis/scratchbook/properties/spines.md)
+also replays a native recording in both engines after changing the leaf
+cap. It does not change the recursive worker ranking.

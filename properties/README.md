@@ -11122,3 +11122,20 @@ python public_history.py minima --subset graph-apart-shift
 python public_history.py minima --seed 1549259 --subset graph-shared-bound-left
 python -m unittest test_public_history
 ```
+
+### Recursive shrink and continuation
+
+[F401–403](../antithesis/scratchbook/properties/spines.md) generate three
+shrink histories, left, right and forced. The inner seed and k select a
+seed from a screened set. The threshold is two or three and the case
+budget is 45 plus the generated budget. Each orientation has eight
+unscored replay edits. Branch counts include attempts that did not
+return a value. The [first](reports/public-spines.json) and
+[fresh](reports/public-spines-fresh.json) reports compare visible minima
+and exact recordings within each shrink subset.
+
+```sh
+python public_history.py spines --subset forced
+python public_history.py spines --seed 1550259 --subset left-filter
+python -m unittest test_public_history
+```
