@@ -86,3 +86,12 @@ exception groups for origin identity. Lines 257–295 handle groups of
 control signals. Probe replay, shrinking and confirmation with changed
 failure identity. Focus on single-process deterministic callback schedules.
 Exclude timing, thread interleavings and platform-dependent traceback text.
+
+## Exact graph addressing at 8df6cf15
+
+Pinned native/graph.rs lines 1–26 and 89–167 describe edge addresses,
+sibling ordinals and recombination. Native/test_runner.rs 277–313
+walks a graph on exact replay. Produce a real graph by switching
+exception class after callback one under quiet confirmation. Compare
+with ordinary hints and use edited predicates to expose interrupted
+versus passing callbacks. No port repairs in this pass.

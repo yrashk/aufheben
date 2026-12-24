@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'walks': ('F378','F379','F380','F381'),
     'identity': ('F374',), 'confirmation': ('F375','F376'), 'signals': ('F377',),
     'frontier': ('F373',), 'omitted': ('F370',), 'scores': ('F371','F372'),
     'projections': ('F367','F368'), 'iterator': ('F369',),
@@ -1758,6 +1759,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('walks','Which paths can a failure graph replay?',
+         'Record alternating paths. Cross their suffixes at a shared span, insert empty or '
+         'forced draws and change clone order. Every graph edit has an ordinary tape control. '
+         'Native Python matches the ordinary controls and errors on graph creation and replay.'),
         ('identity','What makes two failures distinct?',
          'Change a hidden context, override it with a cause or edit the structure of a group. '
          'Compare origin grouping during search with repeated failures in recording order. '

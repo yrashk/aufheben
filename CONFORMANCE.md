@@ -6755,3 +6755,16 @@ about real thread interleavings or asynchronous failures.
 | F374 identity | [52/96](properties/reports/public-identity.json) | [52/96](properties/reports/public-identity-fresh.json) | 40 distinct-origin traces differ. Four captured pairs are unreached. All supplied pairs and duplicate replays match. |
 | F375–376 confirmation | [20/100](properties/reports/public-confirmation.json) | [20/100](properties/reports/public-confirmation-fresh.json) | 60 changed-origin checks hit NameError for Flaky. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
 | F377 signals | [20/24](properties/reports/public-signals.json) | [20/24](properties/reports/public-signals-fresh.json) | Four nested shrinks report two instead of one. The four mixed-hint replay subsets match. |
+
+### Graph replay paths
+
+F378–F381 share one law. The two batches
+[1542101](properties/reports/public-walks.json) and
+[1542259](properties/reports/public-walks-fresh.json) each contain
+264 distinct requests with one shared boundary history. In each batch
+native Python matched all 132 ordinary recording steps. The 28 graph
+creation attempts hit NameError during confirmation. All 104 supplied
+graph replays errored before a callback. Scores include all 264 steps.
+Branch checks use two specific path shapes, with integer translation
+and nested spans. Concurrent clone execution and general graph
+minimization remain open.

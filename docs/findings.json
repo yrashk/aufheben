@@ -3129,6 +3129,34 @@
       "title": "A nested user failure keeps the whole control group intact",
       "case": "Group a stop signal with an assumption failure, an invalid argument and a user error. Wrap only the user error at one in another group.",
       "body": "The original still saves one after two extra callbacks. Native Python saves two. Both [replay the ordinary hint](properties/reports/public-signals.json). Removing the user error gives four rejected attempts or an immediate InvalidArgument depending on leaf order."
+    },
+    {
+      "id": "F378",
+      "category": "Replay",
+      "title": "A graph can replay a route never executed during discovery",
+      "case": "Alternate spans 1245 and 1346. Inside each span draw its label. Widen the draws to zero through nine and ask for spans 1246.",
+      "body": "The graph serves 1246. The ordinary recording serves 1245. With training paths 125 and 136 there is no common span after the fork. Route 126 stops after 12 on all 29 attempts. Native Python [rejects the graph](properties/reports/public-walks.json)."
+    },
+    {
+      "id": "F379",
+      "category": "Replay",
+      "title": "An empty span can change the next draw address",
+      "case": "Put two integer draws in separate sibling spans with the same label. Insert an empty sibling before the second.",
+      "body": "The graph stops after the first integer. Moving the empty sibling before both draws interrupts the first draw even when the empty span is discarded. A different label leaves both draws intact. The [ordinary controls](properties/reports/public-walks.json) still reach the predicate."
+    },
+    {
+      "id": "F380",
+      "category": "Replay",
+      "title": "A forced Boolean can move a later sibling without consuming a graph edge",
+      "case": "Between two integers, draw a fair Boolean. Insert a forced true immediately before or after it.",
+      "body": "Inserting true before the fair draw changes its ordinal, so graph replay stops there. Inserting true after it preserves the fair draw and the final integer. Removing a previously forced draw works on the graph but interrupts the [ordinary tape](properties/reports/public-walks-fresh.json)."
+    },
+    {
+      "id": "F381",
+      "category": "Replay",
+      "title": "An extra clone can interrupt the parent while both children still work",
+      "case": "Record integers one and two on distinct clones and three on their parent. Create an extra clone, read the earlier children in reverse order and then read the parent.",
+      "body": "All three clones return. The graph serves two then one but stops at the parent. The [ordinary tape](properties/reports/public-walks-fresh.json) stops before either child returns a value. Omitting the final parent draw lets the graph reproduce."
     }
   ]
 }

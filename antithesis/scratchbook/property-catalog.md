@@ -208,3 +208,17 @@ High priority safety and reachability. [Evidence](../../CONFORMANCE.md#failure-i
   deterministic schedules distinct from uncontrolled flakiness.
 * [Control groups](properties/group-control.md) require actual control
   order and nested user exceptions to survive replay.
+
+### Graph replay, F378–F381
+
+High priority safety and reachability. The walks law pairs a graph and
+an ordinary recording for each source. [Results](../../CONFORMANCE.md#graph-replay-paths).
+
+* [Branches](properties/graph-branches.md) require a common span to
+  recombine suffixes after a fork.
+* [Ordinals](properties/graph-ordinal.md) separate empty, discarded,
+  different-label and nested span edits.
+* [Forced choices](properties/graph-forced.md) affect addresses even
+  when omitted from the graph edges.
+* [Clones](properties/graph-wildcard.md) expose the remaining child
+  draws after an extra clone diverges from the parent's recording.

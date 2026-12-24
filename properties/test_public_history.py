@@ -406,3 +406,46 @@ class Histories(unittest.TestCase):
         self.assertEqual(reject['calls'],[1]*4)
         self.assertEqual(invalid['calls'],[1])
         self.assertEqual(invalid['failures'],[['InvalidArgument',['bad']]])
+
+    def test_graph_edits(self):
+        for seed,suffix in [(1542101,''),(1542259,'-fresh')]:
+            batch = law.run(law.walks,seed)
+            self.assertEqual(batch,report('public-walks'+suffix))
+            self.assertEqual(len(batch['subsets']),66)
+            for name,r in batch['subsets'].items():
+                self.assertEqual(r['total'],4)
+                if name.startswith('flat-'):
+                    self.assertEqual(r['exact'],4)
+                else:
+                    self.assertEqual((r['exact'],r['errors']),(0,4))
+                    actual = r['first']['native']
+                    if name.startswith('graph-save-'):
+                        self.assertEqual(actual['failures'][0][0],'NameError')
+                    else:
+                        self.assertEqual(actual['calls'],[])
+                        self.assertEqual(actual['failures'],[['ValueError',['expected raw blob']]])
+
+    def test_graph_controls(self):
+        history = list(law.walks(2,0,1))
+        results, = law.execute([history],'-I')
+        runs = {name:r['calls'] for (name,_,_),r in zip(history,results,strict=True)}
+        self.assertNotIn([1,2,4,6,'end'],runs['graph-save-bridge'])
+        self.assertEqual(runs['graph-bridge-1246'],[[1,2,4,6,'end']])
+        self.assertEqual(runs['flat-bridge-1246'],[[1,2,4,5,'end']])
+        self.assertEqual(runs['graph-apart-126'],[[1,2]]*29)
+        self.assertEqual(runs['graph-discard'],[[]]*29)
+        self.assertEqual(runs['graph-earlier'],[[3,True]]*29)
+        self.assertEqual(runs['graph-later'],[[3,False,True,7,'end']])
+        self.assertEqual(runs['graph-parent'],[['clone']*3+[2,1]]*29)
+        self.assertEqual(runs['flat-parent'],[['clone']*3]*4)
+        # Substitute ordinary hints, retaining the edited program.
+        by_name = {name:p for name,p,_ in history}
+        changes = []
+        for name,p,expected in history:
+            if name in ('graph-bridge-1246','graph-between','graph-omit','graph-unused'):
+                flat = by_name[name.replace('graph-','flat-')]
+                changes.append((name,dict(p,blob=flat['blob']),expected))
+        self.assertEqual(len(changes),4)
+        outputs, = law.execute([changes],'-I')
+        for (name,_,expected),actual in zip(changes,outputs,strict=True):
+            self.assertIsNotNone(law.difference(expected,actual),name)

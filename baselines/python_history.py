@@ -212,6 +212,33 @@ def boundary(tc,p,calls):
         raise ValueError(z)
 
 
+def walk(tc,p,calls):
+    row = []
+    calls.append(row)
+    streams = [tc]
+    def visit(program):
+        for op in program:
+            if 'clone' in op:
+                streams.append(tc.clone())
+                row.append("clone")
+            elif 'span' in op:
+                tc.start_span(op['span'])
+                visit(op['body'])
+                tc.stop_span(op.get('discard',False))
+            elif 'probability' in op:
+                row.append(tc.draw(g.weighted_booleans(op['probability'])))
+            else:
+                stream = streams[op.get('stream',0)]
+                row.append(stream.draw(g.integers(op['low'],op['high'])))
+    i = len(calls)-1
+    visit(p['paths'][i%len(p['paths'])])
+    row.append('end')
+    if p.get('change') and i==0:
+        raise KeyError('first')
+    if i+1>=p.get('until',1):
+        raise ValueError('hit')
+
+
 def structure(tc,p,calls):
     x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
     calls.append(x)
@@ -281,6 +308,8 @@ def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'paths' in p:
+            return walk(tc,p,calls)
         if 'structure' in p:
             return structure(tc,p,calls)
         if 'cutoff' in p:

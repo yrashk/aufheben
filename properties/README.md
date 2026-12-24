@@ -10954,3 +10954,28 @@ python public_history.py confirmation --subset graph-diverge --seed 1541259
 python public_history.py signals --subset nested
 python -m unittest test_public_history
 ```
+
+### Graph replay paths
+
+[Walks reports](../CONFORMANCE.md#graph-replay-paths) compare original
+and native Python with the same edited requests. Use seeds 1542101 and
+1542259. Prefix each subset with graph- or flat-. The save steps generate
+seven sources in each format and check callback reach, format, observations
+and repeated bytes. The original supplies the actual recordings for both
+paths independently of native generation. Each attempt logs returned
+clones, values in draw order and an end marker when the predicate runs.
+
+| Finding | Edits and constraints |
+| --- | --- |
+| [F378 branches](../antithesis/scratchbook/properties/graph-branches.md) | bridge and apart paths check recombination and early stops. Numeric suffixes are span routes before translation. bridge-repair removes the failure. |
+| [F379 ordinals](../antithesis/scratchbook/properties/graph-ordinal.md) | before, discard, between, other and nested edit the address of otherwise identical integer requests. |
+| [F380 forced](../antithesis/scratchbook/properties/graph-forced.md) | insert, append, omit, flip, unforce, earlier and later vary forced flags around free draws. |
+| [F381 clones](../antithesis/scratchbook/properties/graph-wildcard.md) | reorder, empty, unused and parent distinguish returning the clone handle from completing a child or parent draw. |
+
+```sh
+python public_history.py walks --subset graph-bridge-1246
+python public_history.py walks --subset flat-discard --seed 1542259
+python public_history.py walks --subset graph-later
+python public_history.py walks --subset graph-parent
+python -m unittest test_public_history
+```

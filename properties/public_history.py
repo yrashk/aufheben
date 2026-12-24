@@ -892,6 +892,141 @@ def signals(k,seed,budget):
         yield name,p,dict(calls=[1]*(4 if name=='reject' else 1),events=[],hints=[],failures=[error])
 
 
+def walks(k,seed,budget):
+    """Record real failure graphs. Replay edited paths through both public APIs."""
+    import base64
+    import zlib
+    shift = k-2
+    depth = (budget-1)%3
+    def draw(i,wide=False,stream=0):
+        return dict(low=shift+(0 if wide else i),high=shift+(9 if wide else i),stream=stream)
+    def span(i,*body,discard=False):
+        return dict(span=i+shift,body=list(body),discard=discard)
+    def route(route,wide=False):
+        blocks = []
+        for i in route:
+            node = draw(i,wide)
+            for j in range(depth):
+                node = span(100+j,node)
+            blocks.append(span(i,node))
+        return blocks
+    def flag(p):
+        return dict(probability=p)
+    def clone(order,n=2,wide=False):
+        return [dict(clone=True) for _ in range(n)]+[draw(i,wide,i%3) for i in order]
+    a,b = draw(3),draw(7)
+    training = {
+        'bridge':[route([1,2,4,5]),route([1,3,4,6])],
+        'apart':[route([1,2,5]),route([1,3,6])],
+        'siblings':[[span(1,a),span(1,b)]],
+        'bare':[[a,b]],'forced':[[a,flag(1.),b]],'fair':[[a,flag(.5),b]],
+        'clone':[clone([1,2,3])],
+    }
+    sources = []
+    for name,paths in training.items():
+        for graph in [False,True]:
+            q = dict(paths=paths if graph else paths[:1],change=graph,phases=['generate'],seed=0,budget=1)
+            sources.append((('graph-' if graph else 'flat-')+'save-'+name,q,None))
+    captures, = execute([sources],'-I')
+    blobs = {}
+    def values(program):
+        for op in program:
+            if 'span' in op:
+                yield from values(op['body'])
+            elif 'probability' in op:
+                yield op['probability']==1
+            elif 'clone' in op:
+                yield 'clone'
+            elif 'low' in op:
+                yield op['low']
+    for (key,q,_),r in zip(sources,captures,strict=True):
+        graph = q['change']
+        cycle = [list(values(path))+['end'] for path in q['paths']]
+        count = 32 if graph else 6
+        if (difference([cycle[i%len(cycle)] for i in range(count)],r['calls'])
+                or [e[:2] for e in r['events']]!=[['generate','failed'],[None,'failed']]
+                or r['failures']!=[['ValueError',['hit']]]):
+            raise ValueError((key,'training path',r['calls'][:2]))
+        blob, = r['hints']
+        raw = base64.b64decode(blob,validate=True)
+        if raw[0] not in ((2,3) if graph else (0,1)):
+            raise ValueError('wrong recording kind')
+        if graph:
+            state = zlib.decompress(raw[1:]) if raw[0]==3 else raw[1:]
+            size = int.from_bytes(state[13:17],'little')
+            nodes = int.from_bytes(state[17:21],'little')
+            if size!=len(cycle[0])-1 or state[:5]!=bytes([255]*4+[3]):
+                raise ValueError((key,'wrong graph length',size))
+            if key.endswith(('bare','forced','fair')) and nodes!=(4 if key.endswith('fair') else 3):
+                raise ValueError('forced edge counted')
+        blobs[key] = blob
+        yield key,q,r
+
+    def edit(source,name,program,walk,tape,repair=False):
+        for prefix,trace,limit in [('graph-',walk,29),('flat-',tape,4)]:
+            blob = blobs[prefix+'save-'+source]
+            # None marks successful completion, including a repaired predicate.
+            reached = bool(trace) and trace[-1] is None
+            delivered = [shift+v if type(v) is int else v for v in trace if v is not None]
+            if reached:
+                delivered.append('end')
+            failed = reached and not repair
+            p = dict(paths=[program],seed=seed,budget=budget,phases=['generate'],blob=blob,
+                     until=30 if repair else 1)
+            yield prefix+name,p,dict(calls=[delivered]*(1 if failed else limit),events=[],hints=[],
+                                     failures=[['ValueError',['hit']]] if failed else [['DidNotReproduce',[]]])
+
+    # Each edge must have been observed from the preceding state. The
+    # shared fourth label permits suffixes from either training path.
+    for source,labels in [('bridge',['1246','1345','1247','126','124']),
+                          ('apart',['125','136','126','135'])]:
+        routes = [[1,2,4,5],[1,3,4,6]] if source=='bridge' else [[1,2,5],[1,3,6]]
+        edges = {(x,y) for path in routes for x,y in zip([0]+path,path)}
+        for label in labels:
+            path = list(map(int,label))
+            served = []
+            for x,y in zip([0]+path,path):
+                if (x,y) not in edges:
+                    break
+                served.append(y)
+            else:
+                served.append(None)
+            tape = routes[0][:len(path)]+[None]
+            yield from edit(source,source+'-'+label,route(path,True),served,tape)
+            if label=='1246':
+                yield from edit(source,'bridge-repair',route(path,True),served,tape,True)
+
+    left,right = span(1,draw(3,True)),span(1,draw(7,True))
+    complete = [3,7,None]
+    for name,program,walk in [('before',[span(1),left,right],[]),
+                               ('discard',[span(1,discard=True),left,right],[]),
+                               ('between',[left,span(1),right],[3]),
+                               ('other',[left,span(2),right],complete),
+                               ('nested',[left,span(1,right)],[3])]:
+        yield from edit('siblings',name,program,walk,complete)
+
+    T,F,B = flag(1.),flag(0.),flag(.5)
+    a,b = draw(3,True),draw(7,True)
+    for source,name,program,walk,tape in [
+        ('bare','insert',[a,T,b],[3,True,7,None],[3,True]),
+        ('bare','append',[a,b,T],[3,7,True,None],[3,7,True,None]),
+        ('forced','omit',[a,b],complete,[3]),
+        ('forced','flip',[a,F,b],[3,False,7,None],[3,False,7,None]),
+        ('forced','unforce',[a,B,b],[3],[3,True,7,None]),
+        ('fair','earlier',[a,T,B,b],[3,True],[3,True]),
+        ('fair','later',[a,B,T,b],[3,False,True,7,None],[3,False,True]),
+    ]:
+        yield from edit(source,name,program,walk,tape)
+    for name,n,order,walk,tape in [
+        ('reorder',2,[2,1,3],[2,1,3,None],[2,1,3,None]),
+        ('empty',3,[],[None],[None]),
+        ('unused',3,[2,1],[2,1,None],[]),
+        ('parent',3,[2,1,3],[2,1],[]),
+    ]:
+        returned = ['clone']*n
+        yield from edit('clone',name,clone(order,n,True),returned+walk,returned+tape)
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -961,7 +1096,7 @@ if __name__=='__main__':
         1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
-        1541101:(identity,confirmation,signals),
+        1541101:(identity,confirmation,signals), 1542101:(walks,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)
