@@ -32,6 +32,7 @@ function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
 function ReplayIntegerList(const Blob, Lower, Upper: String; Minimum, Maximum: Integer): TRecordedList;
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
 function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
+procedure CheckDecimal(const S: String);
 function CompareInteger(const A, B: String): Integer;
 
 implementation

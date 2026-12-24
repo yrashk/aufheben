@@ -269,3 +269,19 @@ From properties run
 `python residue_wide.py --worker pascal ../implementations/pascal/build/worker --out /tmp/wide.json`.
 The worker handles wider results than its signed affine operands.
 Its scalar schedule does not generalize to arbitrary callback programs.
+
+## Decimal maps and filter termination
+
+Free Pascal 3.2.2 passed the build, native tests, balance and boxes
+commands above. Single negation and removing +11 both exited 1.
+The latter reproduced at one egg with AAEAAAAACgEAAAAB and the repair
+passed the saved case. CheckDecimalMaps compares 8,625 small signed
+projections against integer arithmetic and checks long multiples,
+opposite signs and exact cancellation.
+
+From properties use `python projected_health.py --worker pascal
+../implementations/pascal/build/worker --out /tmp/pascal-health.json`.
+The scalar worker now handles decimal coefficients and divisors beyond
+128 bits. The raw failure search still requires a signed or unsigned
+64-bit interval. The tuple and counted workers have separate arithmetic
+limits. The public callback scheduler is unchanged.

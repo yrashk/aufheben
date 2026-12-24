@@ -225,9 +225,11 @@ choice. Confirmation, shrink and final events use the current projection.
 The public callback reducer has its own simpler schedule.
 
 Single-choice failures accept signed or unsigned 64-bit integer bounds.
-Affine input, multiplier and offset must each fit signed 64 bits.
-[WideInts](wideints.pas) multiplies unsigned magnitudes in limbs, restores
-the sign and adds the offset in 128 bits. The same projected value drives
-both filters and the failure test. The divisor must be positive and fit
-signed 64 bits. Weighted integer choices, other shrink targets and
-arbitrary-precision scalar shrinking remain open.
+[DecimalMaps](decimalmaps.pas) evaluates affine projections using signed
+decimal columns, following the C worker's carry algorithm. The raw choice
+stays on the tape. Generation, trials and replay test parity on the last
+digit and compute remainders by decimal long division. The coefficients,
+positive divisor and projected result can exceed the raw draw width.
+[WideInts](wideints.pas) remains the two-limb sampler for wide draws.
+Weighted integer choices, other shrink targets and arbitrary-precision
+raw scalar shrinking remain open.

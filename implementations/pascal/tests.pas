@@ -1,7 +1,29 @@
 program Tests;
 {$mode objfpc}
 {$modeswitch nestedprocvars}
-uses Hegel, Products, WideInts, IntegerTapes, ScalarWindows;
+uses Hegel, Products, WideInts, IntegerTapes, ScalarWindows, DecimalMaps;
+
+procedure CheckDecimalMaps;
+const
+  D = '170141183460469231731687303715884105727';
+  Triple = '510423550381407695195061911147652317181';
+var
+  X, M, B: Integer;
+  Y: AnsiString;
+begin
+  for X := -11 to 11 do
+    for M := -7 to 7 do
+      for B := -12 to 12 do begin
+        Y := MappedDecimal(Wide(X).Decimal, Wide(M).Decimal, Wide(B).Decimal);
+        Assert(Y = Wide(X*M+B).Decimal);
+        Assert(IsMultiple(Y, '7') = ((X*M+B) mod 7 = 0));
+      end;
+  Assert(MappedDecimal('-3', D, Triple) = '0');
+  Assert(MappedDecimal('3', D, '-' + Triple) = '0');
+  Assert(IsMultiple('-' + Triple, D));
+  Assert(not IsMultiple(MappedDecimal('3', D, '2'), D));
+  Assert(MappedDecimal('18446744073709551615', '-1', '1') = '-18446744073709551614');
+end;
 
 procedure CheckScalarWindow;
 var
@@ -614,6 +636,7 @@ var
   I: Integer;
 begin
   CheckCallbacks;
+  CheckDecimalMaps;
   CheckScalarWindow;
   CheckReplay;
   CheckListReplay;

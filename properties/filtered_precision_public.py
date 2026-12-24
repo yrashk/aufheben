@@ -6,8 +6,11 @@ from filtered_precision_history import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=False, residue=False, wide=False, cancel=False, boundary=False):
-    if boundary:
+def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=False, residue=False, wide=False, cancel=False, boundary=False, health=False):
+    if health:
+        from projected_health import campaign as generate
+        from diffuse_copy_public import public_values
+    elif boundary:
         from cancel_boundary import campaign as generate
         from diffuse_copy_public import public_values
     elif cancel:
@@ -35,11 +38,15 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=
         for name, request, result in history:
             if subset not in (None, name):
                 continue
-            if shifted or wide or cancel or boundary:
+            if shifted or wide or cancel or boundary or health:
                 request, result = public_values(request), public_values(result)
             calls = [event['draws'] for event in result['trace']]
             expected = dict(calls=calls, status=calls[-1])
-            if name in ('absent', 'generate') or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
+            if health and name.endswith('_strict'):
+                expected = dict(calls=calls, status='filter_too_much')
+            elif health and name.endswith('_empty'):
+                expected = dict(calls=calls, status='unsatisfiable')
+            elif name in ('absent', 'generate') or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
                 expected = dict(calls=calls, status='returned')
             elif name.endswith(('_repair', '_reject')) or name == 'repair':
                 expected = dict(calls=calls*4, status='miss')
@@ -48,7 +55,9 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=
     if not rows:
         raise ValueError('unknown subset')
     law = 'diffuse-public' if diffuse else 'filtered-precision-public'
-    if boundary:
+    if health:
+        law = 'projected-health-public'
+    elif boundary:
         law = "cancel-boundary-public"
     elif cancel:
         law = 'cancel-filter-public'
@@ -69,6 +78,7 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1494001)
     parser.add_argument('--subset')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--health', action='store_true')
     mode.add_argument("--boundary", action="store_true")
     mode.add_argument('--cancel', action='store_true')
     mode.add_argument('--wide', action='store_true')
@@ -78,4 +88,4 @@ if __name__ == '__main__':
     mode.add_argument('--shifted', action='store_true')
     mode.add_argument('--diffuse', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff, joint=args.joint, residue=args.residue, wide=args.wide, cancel=args.cancel, boundary=args.boundary), indent=2))
+    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff, joint=args.joint, residue=args.residue, wide=args.wide, cancel=args.cancel, boundary=args.boundary, health=args.health), indent=2))

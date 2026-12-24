@@ -1,6 +1,6 @@
 program Worker;
 {$mode objfpc}{$H+}{$modeswitch nestedprocvars}
-uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts, IntegerTapes, ScalarWindows;
+uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts, IntegerTapes, ScalarWindows, DecimalMaps;
 
 type
   TTriple = array[0..2] of QWord;
@@ -146,7 +146,6 @@ function Replay(P: TJSONObject; const Blob: String): String;
 var
   Choice: TRecordedInteger;
   A, B, Value, Verdict: String;
-  Divisor: Int64;
   I: Integer;
 begin
   for I := 0 to P.Count-1 do
@@ -161,15 +160,11 @@ begin
   Choice := ReplayInteger(Blob, A, B);
   Value := Choice.Value;
   if P.Strings['kind'] = 'affine' then
-    Value := ProjectInteger(StrToInt64(Value), StrToInt64(Digits(P.Elements['scale'])),
-                            StrToInt64(Digits(P.Elements['offset']))).Decimal
+    Value := MappedDecimal(Value, Digits(P.Elements['scale']), Digits(P.Elements['offset']))
   else if P.Strings['kind'] <> 'integer' then raise EUnsupported.Create('replay kind');
-  if P.Find('multiple_of') <> nil then begin
-    Divisor := StrToInt64(Digits(P.Elements['multiple_of']));
-    if not Divisible(TWide.Parse(Value), Divisor) then
-      raise EUnsupported.Create('filtered choice');
-  end;
-  if P.Get('even_only', False) and Odd(TWide.Parse(Value).Lo) then
+  if (P.Find('multiple_of') <> nil) and not IsMultiple(Value, Digits(P.Elements['multiple_of'])) then
+    raise EUnsupported.Create('filtered choice');
+  if P.Get('even_only', False) and Odd(Ord(Value[Length(Value)])) then
     raise EUnsupported.Create('odd choice');
   Verdict := ReplayVerdict(P, Value);
   Result := '{"blob":"' + Choice.Blob + '","event":{"phase":"final","verdict":"' + Verdict
@@ -193,7 +188,7 @@ var
   Current: TTriple;
   Counts: TCountedSeries;
   Share, Failed, UseTotal, Counted, Window: Boolean;
-  Scale, Offset: Int64;
+  Scale, Offset, Divisor: String;
   MinimumCount, Through: Integer;
 
   function Key(const S: String): QWord;
@@ -224,19 +219,19 @@ var
       + '"was_forced":false,"value":' + Image(X) + '}';
   end;
 
-  function Projected(X: QWord): TWide;
+  function Projected(X: QWord): String;
   begin
-    if Kind = 'affine' then Result := ProjectInteger(Int64(X xor Mask), Scale, Offset)
-    else if Signed then Result := Wide(Int64(X xor Mask))
-    else Result := UnsignedWide(X);
+    if Signed then Result := IntToStr(Int64(X xor Mask))
+    else Result := UIntToStr(X);
+    if Kind = 'affine' then Result := MappedDecimal(Result, Scale, Offset);
   end;
 
   function Evaluate(X: QWord): TScalarVerdict;
-  var Value: TWide;
+  var Value: String;
   begin
     Value := Projected(X);
-    if (EvenOnly and Odd(Value.Lo)) or not Divisible(Value, Modulus) then Exit(svReject);
-    if ReplayVerdict(P, Value.Decimal) = 'fail' then Exit(svFail);
+    if (EvenOnly and Odd(Ord(Value[Length(Value)]))) or not IsMultiple(Value, Divisor) then Exit(svReject);
+    if ReplayVerdict(P, Value) = 'fail' then Exit(svFail);
     Result := svPass;
   end;
 
@@ -249,16 +244,16 @@ var
       J: Integer;
       Value: String;
   begin
-    Value := Tagged(Projected(Initial).Decimal);
+    Value := Tagged(Projected(Initial));
     for J := 1 to 5 do
       Trace := Trace + ',{"phase":"unreported","draws":['+Value+'],"choice_nodes":null,"verdict":"fail"}';
     Final := ReduceScalar(Lo, Hi, Mask, Initial, @Evaluate, Trials);
     for J := 0 to High(Trials) do begin
       X := Trials[J].Key;
-      Trace := Trace + ',{"phase":"shrink","draws":['+Tagged(Projected(X).Decimal)+'],"choice_nodes":['
+      Trace := Trace + ',{"phase":"shrink","draws":['+Tagged(Projected(X))+'],"choice_nodes":['
         + Node(Lo,Hi,X)+'],"verdict":"'+Names[Trials[J].Verdict]+'","accepted":'+Bool[Trials[J].Accepted]+'}';
     end;
-    Value := Tagged(Projected(Final).Decimal);
+    Value := Tagged(Projected(Final));
     Trace := Trace + ',{"phase":"final","draws":['+Value+'],"choice_nodes":['+Node(Lo,Hi,Final)+'],"verdict":"fail"}';
     SetLength(Tape, 1);
     if Signed then Tape[0].Value := Wide(Int64(Final xor Mask))
@@ -533,15 +528,16 @@ begin
     if Lo > Hi then raise EUnsupported.Create('interval');
   end;
   if Kind = 'affine' then begin
-    if not Signed then raise EUnsupported.Create('signed map required');
-    Scale := StrToInt64(Digits(P.Elements['scale']));
-    Offset := StrToInt64(Digits(P.Elements['offset']));
+    Scale := Digits(P.Elements['scale']);
+    Offset := Digits(P.Elements['offset']);
   end;
   EvenOnly := P.Get('even_only',False);
   Suppressed := P.Get('suppress_filter',False);
   Modulus := 1;
-  if P.Find('multiple_of') <> nil then Modulus := StrToInt64(Digits(P.Elements['multiple_of']));
-  if Modulus <= 0 then raise EUnsupported.Create('divisor');
+  Divisor := '1';
+  if P.Find('multiple_of') <> nil then Divisor := Digits(P.Elements['multiple_of']);
+  if CompareInteger(Divisor, '0') <= 0 then raise EUnsupported.Create('divisor');
+  if Counted then Modulus := StrToInt64(Divisor);
   Valid := 0;
   Invalid := 0;
   Trace := '';
@@ -574,14 +570,14 @@ begin
     Scalar
   else while Valid < Budget do begin
     if not Counted then TC := R.NextCase;
-    if Window or (Kind = 'affine') then begin
+    if (Kind = 'integer') or (Kind = 'affine') then begin
       V := Draw(Lo,Hi);
       Rejected := False;
       case Evaluate(V) of
         svFail: Failed := True;
         svReject: Rejected := True;
       end;
-      Emit(Tagged(Projected(V).Decimal), Node(Lo,Hi,V), Rejected);
+      Emit(Tagged(Projected(V)), Node(Lo,Hi,V), Rejected);
       if Failed then FinishScalar(V);
     end else if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
@@ -593,14 +589,7 @@ begin
           if Valid >= Budget then Break;
           Mutate;
         end;
-    end else if Counted then EmitCounted
-    else begin
-      V := Draw(Lo,Hi);
-      Rejected := EvenOnly and Odd(V xor Mask);
-      if Signed then Rejected := Rejected or (Int64(V xor Mask) mod Modulus <> 0)
-      else Rejected := Rejected or (V mod QWord(Modulus) <> 0);
-      Emit(Image(V),Node(Lo,Hi,V),Rejected);
-    end;
+    end else if Counted then EmitCounted;
     if Failed then Break;
     if (Invalid >= 50) and (Valid < 10) and not Suppressed then begin
       Status := '{"status":"health_check","check":"filter_too_much"}';
