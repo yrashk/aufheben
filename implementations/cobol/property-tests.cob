@@ -83,7 +83,26 @@ procedure division.
     move 'threshold' to law
     perform ah-replay
     if not ah-fixed or ah-input(1) not = -3 stop run returning 1 end-if
+    move 4 to ah-seed
+    move 1 to ah-budget
+    move 65000 to ah-min
+    move 65535 to ah-max
+    move 'upper' to law
+    perform ah-check
+    if not ah-failed or ah-initial-blob not = 'AAEAAAAACgMAAAD//wA='
+        or ah-input(1) not = 65499 or ah-blob not = 'AAEAAAAACgMAAADb/wA='
+        display "Upper scalar reduction failed" stop run returning 1
+    end-if
+    perform ah-replay
+    if not ah-failed stop run returning 1 end-if
+    move 'negative' to law
+    perform ah-replay
+    if not ah-fixed or ah-input(1) not = 65499 stop run returning 1 end-if
     move 'always' to law
+    move 32768 to ah-min
+    perform ah-check
+    if not ah-failed or ah-blob not = 'AAEAAAAACgMAAAAAgAA=' stop run returning 1 end-if
+    move 32 to ah-budget
     move -32768 to ah-min
     move 32767 to ah-max
     move 2 to ah-arity
@@ -131,6 +150,8 @@ ah-property.
             if ah-input(1) + ah-input(2) not = ah-input(2) + ah-input(1)
                 set ah-failed to true
             end-if
+        when 'upper'
+            if ah-input(1) >= 65499 set ah-failed to true end-if
         when 'negative'
             if ah-input(1) <= -3 set ah-failed to true end-if
         when 'threshold'

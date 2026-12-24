@@ -243,8 +243,23 @@ runtime 2.9 on stderr. These tests use no XML.
 
 From properties run
 `python filtered_precision_history.py --worker cobol ../implementations/cobol/build/worker --out /tmp/precision.json`.
-The worker accepts signed 16-bit source intervals, decimal affine
+The worker accepts source intervals within −32,768 through 65,535, decimal affine
 operands of at most 18 characters including sign, positive divisors
 through 18 digits and decimal failure limits through 28 characters.
 A single observation of a rejected replay requires `observe_rejection`.
 Generation with integer weights or a custom shrink target remains unsupported.
+
+## First diffuse integer
+
+With GnuCOBOL 3.2.0, `make -B test` passed both manual tasks. The
+subtraction mutation still failed at 0 and −1. Dropping the remainder
+failed at one cent and the saved case stopped failing after repair.
+The signed recording regression also shrinks 65535 to 65499, replays
+that failure and checks the same blob under a different predicate.
+The tuple regressions exercise 32768 in isolation and 65535 followed
+by 71. Bounds above 65535 and below −32768 remain unsupported in
+generation. Replay can read larger integers separately. The local
+libxml version warning on stderr persisted.
+
+From properties run
+`python diffuse_history.py --seed 1495001 --worker cobol ../implementations/cobol/build/worker --out /tmp/diffuse.json`.

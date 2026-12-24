@@ -172,7 +172,7 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-max = function numval(field-token)
-        if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
+        if ah-min < -32768 or ah-max > 65535 or ah-min > ah-max
             perform unsupported exit paragraph
         end-if
         if boolean-case = 3
@@ -464,7 +464,7 @@ compile-integer.
     end-if
     compute ah-min = function numval(frame-low(depth-now))
     compute ah-max = function numval(frame-high(depth-now))
-    if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
+    if ah-min < -32768 or ah-max > 65535 or ah-min > ah-max
         move 1 to parse-error exit paragraph
     end-if
     move ah-min to leaf-low(item-count)

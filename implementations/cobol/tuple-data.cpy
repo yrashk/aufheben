@@ -30,8 +30,8 @@
 01 prior-case usage binary-long.
 01 copy-offset usage binary-long.
 01 donor-tape.
-   02 donor-value usage binary-short occurs 64.
+   02 donor-value usage binary-long occurs 64.
 01 current-tape.
-   02 current-value usage binary-short occurs 64.
+   02 current-value usage binary-long occurs 64.
 01 seen-table.
-   02 seen-tape pic x(128) occurs 1000.
+   02 seen-tape pic x(256) occurs 1000.

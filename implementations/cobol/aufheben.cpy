@@ -139,8 +139,8 @@ ah-project.
     compute ah-projected = ah-value * ah-map-scale + ah-map-offset.
 
 ah-draw-integer.
-    if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
-        display "Invalid signed 16-bit interval" upon stderr
+    if ah-min < -32768 or ah-max > 65535 or ah-min > ah-max
+        display "Invalid integer interval" upon stderr
         stop run returning 1
     end-if
     compute ah-value = function max(ah-min, function min(0, ah-max))
@@ -175,7 +175,14 @@ ah-draw-integer.
                 exit paragraph
             end-if
         end-if
-        *> No diffuse landmarks fall in the signed 16-bit domain.
+        *> The diffuse pool begins at 2**16 - 1. Even a singleton
+        *> consumes an index draw, observable by the next tuple leaf.
+        if ah-max = 65535 and ah-u < ah-weight(1) + ah-weight(2) + ah-weight(3)
+            move 1 to ah-size
+            perform ah-random-index
+            move 65535 to ah-value
+            exit paragraph
+        end-if
     end-if
     perform ah-unit
     if ah-min >= -255 and ah-max <= 255

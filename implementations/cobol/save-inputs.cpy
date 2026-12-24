@@ -1,5 +1,5 @@
-*> V1 integer choices use minimal signed little-endian bytes. For signed
-*> 16-bit inputs a single byte suffices precisely on -128 through 127.
+*> V1 integer choices use minimal signed little-endian bytes.
+*> Above 32767 the sign needs a third, zero byte.
 ah-save-inputs.
     move spaces to rec-canonical
     move low-values to rec-envelope(1:5)
@@ -13,6 +13,11 @@ ah-save-inputs.
             move x'02' to rec-envelope(rec-written + 3:1)
             divide 256 into ah-bits
             move function char(ah-bits + 1) to rec-envelope(rec-written + 8:1)
+            if ah-input(ah-index) > 32767
+                move x'03' to rec-envelope(rec-written + 3:1)
+                move x'00' to rec-envelope(rec-written + 9:1)
+                add 1 to rec-written
+            end-if
             add 1 to rec-written
         end-if
         add 7 to rec-written

@@ -1,6 +1,6 @@
 01 sh-phase pic x(10).
 01 sh-verdict pic x(6).
-01 sh-cache pic x(65536).
+01 sh-cache pic x(98304).
 01 sh-mode pic x.
 01 sh-schedule.
     02 sh-pass binary-long occurs 7.

@@ -7,7 +7,7 @@ ah-reset-property.
     initialize ah-inputs
     set ah-passed to true
     if ah-arity < 1 or ah-arity > 128 or ah-min < -32768
-        or ah-max > 32767 or ah-min > ah-max
+        or ah-max > 65535 or ah-min > ah-max
         set ah-invalid to true
     end-if.
 
