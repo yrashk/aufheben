@@ -1746,7 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
-    'omitted': ('F370',), 'scores': ('F371','F372'),
+    'frontier': ('F373',), 'omitted': ('F370',), 'scores': ('F371','F372'),
     'projections': ('F367','F368'), 'iterator': ('F369',),
     'rounding': ('F363',), 'accounting': ('F364',), 'health': ('F365',), 'repeat': ('F366',),
 }
@@ -1757,6 +1757,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('frontier','When does target search return to generation?',
+         'Start on or immediately below the upper bound. Reject the upward probe or let '
+         'generation find the failure first. Five saved seeds exercise paths outside the '
+         'interior search law. Native Python errors at the first target call.'),
         ('omitted','Which draw consumes an integer at the signed boundary?',
          'Reject the first child of a dependent draw or accept it early. The next choice '
          'becomes a retry or the suffix. Compare derived endpoints with explicit bounds, '

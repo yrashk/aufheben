@@ -6731,3 +6731,13 @@ requests and 112 score requests including settings.
 | --- | --- | --- | --- |
 | F370 omitted | [148/148](properties/reports/public-omitted.json) | [148/148](properties/reports/public-omitted-fresh.json) | Dependent filter replay with signed and converted bounds. |
 | F371–372 scores | [8/64](properties/reports/public-scores.json) | [8/64](properties/reports/public-scores-fresh.json) | Native Python errors on the target call in 56 steps. Only replay with scoring removed matches. |
+
+### Target search at the upper bound
+
+F373 compares two and five target probes, a rejected upward step and
+a failure found before targeting. All 32 native Python steps in each
+batch error at the missing target method. [1538211](properties/reports/public-frontier.json)
+and [1538517](properties/reports/public-frontier-fresh.json) share a
+boundary example. The regression also checks the original schedules
+from seeds 1538863, 1539101 and 1539803. Correcting the input constraints
+leaves the previous reports for search and scores unchanged.

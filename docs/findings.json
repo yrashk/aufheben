@@ -3094,6 +3094,13 @@
       "title": "A constant score shift can change the target of a half-bounded draw",
       "case": "At seed zero start at 2\u00b2\u2070\u2070 with no upper bound. Add a constant to each offset so the largest warm-up score falls exactly halfway between two binary64 numbers.",
       "body": "All ten scores round to the same value. The original probes offsets 0 and 1. Increasing the constant by one makes offset 18598378766165 win. Filtering the first tie in the flat-score control promotes the earliest survivor. Both paths [replay without scoring](properties/reports/public-scores-fresh.json)."
+    },
+    {
+      "id": "F373",
+      "category": "Generation",
+      "title": "Reaching the ceiling takes a different search path from starting there",
+      "case": "At seed 506 the best of ten warm-up integers is the upper bound. Seed 7 starts one below it. Give search at least six more valid cases.",
+      "body": "The first run makes two target calls before resuming generation. The second alternates between the top two values for five calls. Rejecting the upward step shortens that path to three target calls. A separate [early failure](properties/reports/public-frontier.json) occurs before search starts. The interior laws now select eligible prefixes using plain generation. These five discovery seeds remain regression cases."
     }
   ]
 }

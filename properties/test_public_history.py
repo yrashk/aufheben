@@ -311,3 +311,35 @@ class Histories(unittest.TestCase):
         outputs[[name for name,_,_ in history].index('midpoint')] = runs['unit']
         with self.assertRaisesRegex(ValueError,'midpoint'):
             law.verify_scores(history,outputs)
+
+    def test_frontier(self):
+        for seed,suffix in [(1538211,''),(1538517,'-fresh')]:
+            actual = law.run(law.frontier,seed)
+            self.assertEqual(actual,report('public-frontier'+suffix))
+            self.assertEqual(len(actual['subsets']),8)
+            for r in actual['subsets'].values():
+                self.assertEqual((r['total'],r['errors'],r['exact']),(4,4,0))
+                self.assertIn('target',r['first']['native']['failures'][0][1][0])
+
+    def test_discovery_seeds(self):
+        for outer,k,seed,budget in [(1538211,1719,12053,7),(1538517,823,392,13),
+                (1538863,4038,57,19),(1539101,1024,7,6),(1539803,1726,506,7)]:
+            row = dict(k=k,seed=seed,budget=budget)
+            self.assertIn(row,law.examples(outer))
+            self.assertFalse(law.interior(k,seed,budget,law.scores))
+            history = list(law.frontier(**row))
+            self.assertIn(seed,[p['seed'] for _,p,_ in history])
+            results, = law.execute([history],'-I')
+            law.verify_frontier(history,results)
+            self.assertEqual(results[5]['calls'][4]-history[5][1]['lo'],1)
+            # Treat the last repeated proposal as fresh generation.
+            results[3]['events'][14][0] = 'generate'
+            with self.assertRaisesRegex(ValueError,'near-finish'):
+                law.verify_frontier(history,results)
+            for campaign in [law.search,law.scores]:
+                histories = [list(campaign(**r)) for r in law.examples(outer,campaign)]
+                self.assertEqual(len(histories),4)
+                outputs = law.execute(histories,'-I')
+                verify = law.verify_search if campaign==law.search else law.verify_scores
+                for h,r in zip(histories,outputs,strict=True):
+                    verify(h,r)

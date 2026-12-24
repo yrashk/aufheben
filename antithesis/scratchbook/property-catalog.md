@@ -188,3 +188,9 @@ High priority safety and reachability. [Reports](../../CONFORMANCE.md#missing-en
 * [number-conversion](properties/number-conversion.md) and
   [giant-search](properties/giant-search.md) share the score conversion
   model. Keep exact leads, ties, disqualification and overflow distinct.
+
+### Target search frontier, F373
+
+High priority regression and reachability. [Five discovery seeds](properties/target-frontier.md)
+distinguish an initial upper bound, an improvement reaching the bound
+and a failure before search. [Native evidence](../../CONFORMANCE.md#target-search-at-the-upper-bound).

@@ -10907,3 +10907,18 @@ python public_history.py scores --subset tie --seed 1536259
 python public_history.py scores --subset midpoint
 python -m unittest test_public_history
 ```
+
+### Target search at the upper bound
+
+[F373 frontier](../antithesis/scratchbook/properties/target-frontier.md)
+retains the five discovery seeds that broke assumptions in search and
+scores. The interior subsets require room to improve and a unique
+winner. The score subsets also require the intended failure to stay out
+of the generation prefix. These constraints use only plain generation
+before the comparison. See the [reports](../CONFORMANCE.md#target-search-at-the-upper-bound).
+
+```sh
+python public_history.py frontier --subset near-finish
+python public_history.py frontier --subset reject-twice --seed 1538517
+python -m unittest test_public_history.Histories.test_discovery_seeds
+```

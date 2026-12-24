@@ -13,12 +13,36 @@ import reference as ref
 DRIVER = Path(__file__).resolve().parents[1]/'baselines/python_history.py'
 
 
-def examples(seed):
+def interior(k,seed,budget,law):
+    # Select the intended path from plain generation alone. No target
+    # observations or worker results participate in this precondition.
+    def prefix(lo,hi,count):
+        raw = ref.record(dict(kind='integer',lo=lo,hi=hi),seed,budget=count)
+        return [e['draws'][0]-lo for e in raw['trace']]
+    hi = 1000000+k-2
+    xs = prefix(0,hi,13)
+    best = max(xs[:10])
+    if not 0<best<=hi-3 or xs[:11].count(best)!=1:
+        return False
+    if law==search:
+        displaced = max(x for x in xs[:11] if x!=best)
+        warm = prefix(0,hi,(21+budget)//2)
+        return (0<displaced<=hi-3 and max(warm)!=hi and
+                max(prefix(0,1,10))==1)
+    origin = 2**(200+(k-2)%257)
+    warm = prefix(origin,origin+2**127-1,11)
+    return (warm.count(0)==1 and 1 not in warm and warm[1]<2**127-1
+            and max(warm[:10])<2**127-1 and max(warm[1:])<2**max(warm[:10]).bit_length())
+
+
+def examples(seed,law=None):
     rows = []
     def draw(tc):
         k = tc.draw(ref.g.integers(2,4095))
         inner = tc.draw(ref.g.integers(0,2**31-1))
         budget = tc.draw(ref.g.integers(1,20))
+        if law in (search,scores):
+            tc.assume(interior(k,inner,budget,law))
         rows.append(dict(k=k,seed=inner,budget=budget))
     ref.h.run(draw,seed=seed,test_cases=4,database='',phases=[ref.h.Phase.generate])
     if len(rows)!=4:
@@ -688,6 +712,58 @@ def verify_scores(history,results):
                 raise ValueError((name,difference(expected,event)))
 
 
+def frontier(k,seed,budget):
+    hi = 1000000+k-2
+    phases = ['generate','target']
+    for name,inner in [('at',12053 if seed%2 else 506),('near',57 if seed%2 and seed!=7 else 7)]:
+        base = dict(lo=0,hi=hi,seed=inner,score=1,phases=phases)
+        prefix = ref.record(dict(kind='integer',lo=0,hi=hi),inner,budget=10)
+        warm = [e['draws'][0] for e in prefix['trace']]
+        path = [hi,hi-1] if name=='at' else [hi-1,hi,hi-1,hi,hi-1]
+        if max(warm)!=path[0]:
+            raise ValueError('wrong warm-up maximum')
+        for tail,n in [('probe',2),('finish',len(path)+1+budget%4)]:
+            yield name+'-'+tail,dict(base,budget=10+n),(warm,path[:n])
+        if name=='near':
+            yield 'reject-ceiling',dict(base,budget=16,ban=hi),(warm,[hi-1,hi,hi-2])
+    lo = 2**(200+(k-2)%257)
+    p = dict(lo=lo,hi=None,bias=2**97,seed=392,phases=phases,budget=12,fail_at=1)
+    prefix = ref.record(dict(kind='integer',lo=lo,hi=lo+2**127-1),392,budget=11)
+    warm = [e['draws'][0]-lo for e in prefix['trace']]
+    if warm.index(1)!=4:
+        raise ValueError('missing early failure')
+    yield 'preempt',p,(warm[:5],[])
+    yield 'move',dict(p,fail_at=2),(warm[:10],[0,1])
+    yield 'reject-twice',dict(p,ban=1),(warm,[0,1])
+
+
+def verify_frontier(history,results):
+    for (name,p,(warm,path)),r in zip(history,results,strict=True):
+        xs = [x-p['lo'] for x in r['calls']]
+        ban = p.get('ban')
+        if xs[:len(warm)+len(path)]!=warm+path:
+            raise ValueError((name,'search direction'))
+        phases = ['generate']*len(warm)+['target']*len(path)
+        if name=='preempt':
+            if (xs!=warm+[1]*5 or r['hints']!=[canonical((p['lo']+1,))] or
+                    r['failures']!=[['ValueError',['1']]]):
+                raise ValueError('missed generated failure')
+            phases.append(None)
+            xs = warm+[1]
+        else:
+            if (r['failures'] or r['hints'] or len(xs)!=p['budget']+xs.count(ban) or
+                    xs.count(ban)!={'reject-ceiling':1,'reject-twice':2}.get(name,0)):
+                raise ValueError((name,'incorrect remaining budget'))
+            phases.extend(['generate']*(len(xs)-len(phases)))
+        for phase,x,event in zip(phases,xs,r['events'],strict=True):
+            status = 'gave_up' if x==ban else 'failed' if x==p.get('fail_at') else 'passed'
+            feature = {'target:peak':float(p['bias']+x)} if 'bias' in p else {'target:reading':float(x)}
+            raw = x+p['lo']
+            if (event[:2]!=[phase,status] or event[3][0]['value']!=ref.encode(raw)
+                    or event[4]!=feature):
+                raise ValueError((name,'phase or score'))
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -705,13 +781,14 @@ def execute(histories,flag):
 
 
 def run(law,seed,subset=None):
-    rows = examples(seed)
+    rows = examples(seed,law)
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     verifier = {
         pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
+        frontier:verify_frontier,
     }.get(law)
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
         if verifier:
@@ -754,7 +831,7 @@ if __name__=='__main__':
     seeds = {
         1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
-        1535101:(projections,iterator), 1536101:(omitted,scores),
+        1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)
