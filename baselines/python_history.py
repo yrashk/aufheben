@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'civil' in p:
+            return civil(tc,p,row)
         if 'internet' in p:
             return internet(tc,p,row)
         if 'addresses' in p:
@@ -1346,6 +1348,23 @@ def internet(tc,p,row):
         row[0] = local+'@'+row[0]
     row.append(tc.draw(g.integers(0,9),name='tail'))
     if row==p['goal'] or (p.get('require_dot') and '.' not in row[0]):
+        raise ValueError(row[-1])
+
+
+def civil(tc,p,row):
+    t = g.temporal
+    if 'units' in p:
+        gen = t.spans(sign=p['sign'],**{name:tuple(bounds) for name,bounds in p['units']})
+        span = tc.draw(gen,name='span')
+        row.extend([list(vars(span).values()),repr(span),str(span)])
+    if 'names' in p:
+        source = t.ZoneSource.bundled() if p.get('bundled') else None
+        opts = dict(names=p['names'],source=source,allow_links=p.get('links',True))
+        gen = t.zones(**opts) if p.get('zone') else t.zone_names(**opts)
+        zone = tc.draw(gen,name='zone')
+        row.append(zone.key if p.get('zone') else zone)
+    row.append(tc.draw(g.integers(0,p.get('maximum',9)),name='tail'))
+    if p.get('goal') is None or row==p['goal']:
         raise ValueError(row[-1])
 
 

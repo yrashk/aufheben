@@ -1,0 +1,2567 @@
+{
+  "law": "civil",
+  "seed": 1566101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 1969,
+      "seed": 231,
+      "budget": 10
+    },
+    {
+      "k": 982,
+      "seed": 438391,
+      "budget": 13
+    },
+    {
+      "k": 7,
+      "seed": 15,
+      "budget": 14
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "945ed59ea9761b56fa4f229226f1b178f8e87f5d0ef58c71a53f12a94689a497",
+  "subsets": {
+    "minimum": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "span_1": {
+                  "days": -2,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": 0,
+                  "nanoseconds": -9.223372036854776e+18,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": [
+                      "integer",
+                      "9223372036854775808"
+                    ],
+                    "min_value": [
+                      "integer",
+                      "9223372036854775808"
+                    ],
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": [
+                    "integer",
+                    "9223372036854775808"
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(days=-2, nanoseconds=-9223372036854775808)\ntail_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "span_1": {
+                  "days": -2,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": 0,
+                  "nanoseconds": -9.223372036854776e+18,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": [
+                      "integer",
+                      "9223372036854775808"
+                    ],
+                    "min_value": [
+                      "integer",
+                      "9223372036854775808"
+                    ],
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": [
+                    "integer",
+                    "9223372036854775808"
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(days=-2, nanoseconds=-9223372036854775808)\ntail_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMHEwMXJAAcNUFF2AAgzALY="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "minimum-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775808
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775808)",
+              "-2d 9223372036854775808ns",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "minimum-signed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "minimum-shift": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w",
+              9223372036854775808
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "9223372036854775808"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "minimum-cap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w"
+            ],
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w"
+            ],
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w"
+            ],
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "neighbor": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "span_1": {
+                  "days": -2,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": 0,
+                  "nanoseconds": -9223372036854775807,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9223372036854775807,
+                    "min_value": 9223372036854775807,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 9223372036854775807,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(days=-2, nanoseconds=-9223372036854775807)\ntail_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "span_1": {
+                  "days": -2,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": 0,
+                  "nanoseconds": -9223372036854775807,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9223372036854775807,
+                    "min_value": 9223372036854775807,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 9223372036854775807,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(days=-2, nanoseconds=-9223372036854775807)\ntail_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMHEwMUBpP5DQD1EkB0AWyAHrQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "neighbor-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -9223372036854775807
+              ],
+              "Span(days=-2, nanoseconds=-9223372036854775807)",
+              "-2d 9223372036854775807ns",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "neighbor-signed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "neighbor-shift": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w",
+              9223372036854775807
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "9223372036854775807"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "neighbor-cap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(weeks=2)",
+              "2w",
+              9223372036854775807
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "9223372036854775807"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "zone": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": 2,
+                "zone_1": "Europe/Paris"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 12,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "Europe/Paris",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "zone_1 = 'Europe/Paris'\ntail_1 = 2"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": 2,
+                "zone_1": "Europe/Paris"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 12,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "Europe/Paris",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "zone_1 = 'Europe/Paris'\ntail_1 = 2"
+            ]
+          ],
+          "hints": [
+            "AXicLcmxEQAQEAXR70Zk9KIKuRYEAhHD6N8GF7xN1iTFTCoeDhY2Bgoaur+JC6VA7AObsQS+"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "zone-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "zone-reverse": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "zone-narrow": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'ZoneSource' has no attribute 'bundled'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "zone-omit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "zone-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ],
+            [
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "combined": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "span_1": {
+                  "days": -3,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": -2,
+                  "nanoseconds": 0,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 2,
+                "zone_1": "Europe/Paris"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 12,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "Europe/Paris",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(months=-2, days=-3)\nzone_1 = 'Europe/Paris'\ntail_1 = 2"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "span_1": {
+                  "days": -3,
+                  "hours": 0,
+                  "microseconds": 0,
+                  "milliseconds": 0,
+                  "minutes": 0,
+                  "months": -2,
+                  "nanoseconds": 0,
+                  "seconds": 0,
+                  "weeks": 0,
+                  "years": 0
+                },
+                "tail_1": 2,
+                "zone_1": "Europe/Paris"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 12,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "Europe/Paris",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "span_1 = Span(months=-2, days=-3)\nzone_1 = 'Europe/Paris'\ntail_1 = 2"
+            ]
+          ],
+          "hints": [
+            "AXicRcy7CQAgDIRhH6nEXZzC3hUsLKwUxf39QSGB71IcnBguWMK95yWSGQcLAxMNCQX1dx1bJy6jrQTb"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "combined-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "combined-reverse": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "combined-narrow": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "combined-omit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d"
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d"
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d"
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "combined-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ],
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "positive": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                2,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=2, days=3)",
+              "2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "needs-sign": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "sign-bit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=-3)",
+              "-2mo 3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "extra-sign": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "mixed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                -2,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "Span(months=-2, days=3)",
+              "-2mo +3d",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "rename": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                0,
+                0,
+                -2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "Span(days=-2, nanoseconds=3)",
+              "-2d +3ns",
+              "Europe/Paris",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "conflict": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "hegel_span_spec_validate: a span draw under the uniform sign policy needs every unit to admit one sign, but months [2, 2], days [-3, -3] admit none in common"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'SpanSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "overflow": {
+      "exact": 4,
+      "total": 4
+    },
+    "scalar": {
+      "exact": 4,
+      "total": 4
+    },
+    "links": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

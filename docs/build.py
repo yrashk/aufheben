@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'civil': ('F449','F450','F451'),
     'internet': ('F446','F447','F448'),
     'addresses': ('F443','F444','F445'),
     'alternatives': ('F440','F441','F442'),
@@ -1836,6 +1837,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('civil','Can a negative calendar unit become a positive suffix?',
+         'Reinterpret span magnitudes, change sign policy and narrow the following zone list. '
+         'Native Python passes three validation controls. SpanSpec, TimeZoneSpec and the '
+         'bundled zone source are missing.'),
         ('internet','Can a domain lose every label before the suffix?',
          'Move a length bound across a DNS label, replay email parts at the total length '
          'limit and change URL fragment encoding. Native Python matches the invalid bound '

@@ -6988,3 +6988,10 @@ generation can omit every label and contradict the upstream dot check.
 Keep that finding separate from the native capability errors. Compare
 whole email length against its valid parts and URL fragment flags
 against path escaping.
+
+### Span signs and zone names
+
+[F449–F451](properties/README.md#calendar-spans-and-zone-names-f449f451)
+distinguish signed bounds from recorded magnitudes, check when a sign bit
+is required and preserve a following zone choice. Native Python passes
+three argument validation controls. Span and zone execution remain open.

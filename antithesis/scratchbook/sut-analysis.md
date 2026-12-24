@@ -269,3 +269,10 @@ Pinned generators/strings.py:521–560 delegates to internet.rs:135–169,
 local parts and optional URL components. Focus on integrity, replay,
 failure recovery and boundary conditions. Generate strings only,
 with no external traffic or host-specific resolution.
+
+### Calendar spans and zone selection
+
+Pinned Python generators/temporal.py:930–947,1020–1110,1837–1902.
+Vary sign policy, unit order, bounds and zone selection across replay.
+Focus integrity, recovery, lifecycle, replay, resource boundaries and
+protocol. Use bundled or fixed names rather than host-specific zone data.

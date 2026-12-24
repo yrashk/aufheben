@@ -1893,7 +1893,7 @@ def run(law,seed,subset=None):
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
-        internet:verify_internet, alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
+        civil:verify_civil, internet:verify_internet, alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
     }.get(law)
@@ -2985,7 +2985,7 @@ def verify_internet(history,results):
         if expected['hints']:
             encoded, = actual['hints']
             if payload(encoded)!=payload(expected['hints'][0]):
-                raise ValueError((name,'changed internet recording'))
+                raise ValueError((name,'changed recording payload'))
             expected = dict(expected,hints=[encoded])
         diff = difference(expected,actual)
         if diff:
@@ -3071,7 +3071,134 @@ def internet(k,seed,budget):
     yield replay('short-fragment',p,internet_blob(start+['é?',False,tail]),[],row,False)
 
 
+def verify_civil(history,results):
+    from mixed_campaign import payload
+    rows = {step:r for (step,_,_),r in zip(history,results,strict=True)}
+    for name in ('zone','combined','minimum','neighbor'):
+        if rows[name]['calls'][-1:]!=rows[name+'-same']['calls']:
+            raise ValueError((name,'recording lost the final callback'))
+    if payload(rows['minimum']['hints'][0])==payload(rows['neighbor']['hints'][0]):
+        raise ValueError('adjacent magnitudes collapsed')
+    for step in ('combined-reverse','combined-narrow','sign-bit'):
+        if rows[step]!=rows['combined-same']:
+            raise ValueError((step,'changed span or zone'))
+    verify_internet(history,results)
+
+
+def civil(k,seed,budget):
+    units = 'years months weeks days hours minutes seconds milliseconds microseconds nanoseconds'.split()
+    suffix = 'y mo w d h m s ms µs ns'.split()
+    base = dict(civil=True,seed=seed,budget=budget,quiet=True)
+    names = ['UTC','Europe/Paris']
+    def span(**fields):
+        values = [fields.get(u,0) for u in units]
+        shown = ', '.join(f'{u}={v}' for u,v in zip(units,values) if v)
+        mixed = min(values)<0<max(values)
+        text = ' '.join((f'{v:+d}' if mixed else str(abs(v)))+s for v,s in zip(values,suffix) if v)
+        return [values,f'Span({shown})',('-' if max(values)==0 else '')+text]
+
+    def source(p,fields,zone,t):
+        prefix = span(**fields) if fields else []
+        nodes,args,lines = [],{},[]
+        for unit in units:
+            if unit not in fields:
+                continue
+            value = abs(fields[unit])
+            encoded = ['integer',str(value)] if value>=2**63 else value
+            node = alternative_node(encoded,encoded)
+            node['constraints']['min_value'] = encoded
+            nodes.append(node)
+        if fields:
+            args['span_1'] = dict(zip(units,prefix[0]))
+            for unit,value in fields.items():
+                if value==-2**63:
+                    args['span_1'][unit] = float(value)
+            lines.append('span_1 = '+prefix[1])
+        def event(phase,key,y):
+            choices,arguments,text = nodes.copy(),args.copy(),lines.copy()
+            if key:
+                limits = dict(intervals=[[0,55295],[57344,1114111]],min_size=0,max_size=max(map(len,names)))
+                choices.append(dict(type='string',value=key,constraints=limits,was_forced=False))
+                arguments['zone_1'] = key
+                text.append(f'zone_1 = {key!r}')
+            choices.append(alternative_node(y,9))
+            arguments['tail_1'] = y
+            text.append(f'tail_1 = {y}')
+            return [phase,'failed' if y else 'passed',arguments,choices,'\n'.join(text)]
+        goal = prefix+([zone] if zone else [])+[t]
+        calls = [goal]*6
+        events = [event('generate',zone,t),event(None,zone,t)]
+        if budget>1:
+            calls.insert(0,prefix+(['UTC'] if zone else [])+[0])
+            events.insert(0,event('generate','UTC' if zone else None,0))
+        tape = [abs(fields[u]) for u in units if u in fields]+([zone] if zone else [])+[t]
+        blob = internet_blob(tape) if zone else canonical(tuple(tape))
+        return dict(p,goal=goal),dict(calls=calls,events=events,hints=[blob],
+                                      failures=[['ValueError',[str(t)]]],trailers=['saved'])
+
+    def replay(name,p,row,goal=None):
+        if goal is not None:
+            p = dict(p,goal=goal)
+        hit = row==p['goal']
+        exc = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,p,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[exc],trailers=[])
+
+    def invalid(name,p,message):
+        return name,p,dict(calls=[[]],events=[],hints=[],failures=[['InvalidArgument',[message]]],trailers=[])
+
+    inner,t = [(0,7),(1,5),(3,4),(4,8)][seed%4]
+    for name,m in [('minimum',2**63),('neighbor',2**63-1)]:
+        p = dict(base,seed=inner,sign='uniform',units=[['nanoseconds',[-m]*2],['days',[-k]*2]])
+        p,r = source(p,dict(days=-k,nanoseconds=-m),None,t)
+        yield name,p,r
+        q = dict(p,blob=r['hints'][0])
+        yield replay(name+'-same',q,q['goal'])
+        yield replay(name+'-signed',dict(q,sign='mixed'),[])
+        q = dict(q,units=[['weeks',[k]*2]],maximum=2**63)
+        row = span(weeks=k)+[m]
+        yield replay(name+'-shift',q,row,row)
+        yield replay(name+'-cap',dict(q,maximum=2**63-1),row if m<2**63 else row[:-1],row)
+
+    inner,key,t = [(0,names[1],2),(3,names[0],5),(1,names[1],7),(6,names[0],9)][seed%4]
+    for name,fields in [('zone',{}),('combined',dict(months=-k,days=-k-1))]:
+        p = dict(base,seed=inner,names=names)
+        if fields:
+            p.update(sign='uniform',units=[[u,[v,v]] for u,v in reversed(fields.items())])
+        p,r = source(p,fields,key,t)
+        yield name,p,r
+        q = dict(p,blob=r['hints'][0])
+        yield replay(name+'-same',q,p['goal'])
+        yield replay(name+'-reverse',dict(q,names=names[::-1],zone=True),p['goal'])
+        yield replay(name+'-narrow',dict(q,names=[key],bundled=True),p['goal'])
+        yield replay(name+'-omit',dict(q,names=['Etc/UTC']),p['goal'][:-2])
+        yield replay(name+'-miss',q,p['goal'],p['goal'][:-1]+[0])
+
+    positive = span(months=k,days=k+1)+[key,t]
+    both = [['days',[-k-1,k+1]],['months',[-k,k]]]
+    yield replay('positive',dict(q,units=[['months',[k,k]],['days',[k+1,k+1]]]),positive,positive)
+    yield replay('needs-sign',dict(q,units=both),[])
+    signed = dict(q,units=both,blob=internet_blob([True,k,k+1,key,t]))
+    yield replay('sign-bit',signed,q['goal'])
+    yield replay('extra-sign',dict(q,blob=signed['blob']),[])
+    mixed = dict(q,sign='mixed',units=both,blob=internet_blob([-k,k+1,key,t]))
+    row = span(months=-k,days=k+1)+[key,t]
+    yield replay('mixed',mixed,row,row)
+    row = span(days=-k,nanoseconds=k+1)+[key,t]
+    yield replay('rename',dict(mixed,units=[['nanoseconds',[-k-1,k+1]],['days',[-k,k]]]),row,row)
+
+    yield invalid('conflict',dict(q,units=[['months',[k,k]],['days',[-k-1]*2]]),
+                  'hegel_span_spec_validate: a span draw under the uniform sign policy needs every unit '
+                  f'to admit one sign, but months [{k}, {k}], days [{-k-1}, {-k-1}] admit none in common')
+    yield invalid('overflow',dict(base,units=[['days',[0,2**63]]],sign='mixed'),
+                  f'days=(0, {2**63}) must be within the 64-bit signed range')
+    yield invalid('scalar',dict(base,names='UTC'),"names='UTC' must be an iterable of IANA time zone names")
+    yield invalid('links',dict(base,names=names,links=False),
+                  'allow_links and allow_legacy choose among all the names of the source: '
+                  'they do not apply to an explicit names list, so pass one or the other')
+
+
 seeds = {
+    1566101:(civil,),
     1565101:(internet,),
     1564101:(addresses,),
     1563101:(alternatives,),

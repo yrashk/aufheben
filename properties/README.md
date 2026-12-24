@@ -11494,3 +11494,28 @@ example. Each scores 4/104 matches for native Python, all from invalid
 domain length. The other 100 comparisons error at missing domain, email
 or URL methods. These are three capability gaps across 25 subsets.
 They do not affect worker scores.
+
+### Calendar spans and zone names (F449–F451)
+
+```sh
+python public_history.py civil --subset minimum-cap
+python public_history.py civil --subset sign-bit
+python public_history.py civil --seed 1566269 --subset zone-omit
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [model](public_history.py#L3074-L3197) varies signed units, policy,
+bounds and zone lists. It checks field order, both span representations,
+callback prefixes and typed choices. Replays use the recorded zone name
+and compare the key of a loaded zone. The default source needs UTC,
+Etc/UTC and Europe/Paris available to Python's zoneinfo. Bundled-source
+narrowing runs separately. No offset transitions are asserted here.
+
+The [primary](reports/public-civil.json) and
+[fresh](reports/public-civil-fresh.json) batches each match 12/128
+comparisons, all for invalid input. The fresh seed exercises all four
+inner seed pairs. Both batches include the smallest example. Native
+Python errors in the other 29 subsets at missing SpanSpec, TimeZoneSpec
+or ZoneSource.bundled. The first error can prevent reaching the second
+draw. These results stay separate from worker scores.

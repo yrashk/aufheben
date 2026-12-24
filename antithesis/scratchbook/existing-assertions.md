@@ -204,3 +204,11 @@ The entry audit through addresses lacks all three public generators.
 test_generators_strings.py:230–238 checks punctuation, a length bound
 and validation. There are no typed histories for the effect on the
 suffix of changing a domain length, local part or URL option.
+
+### Calendar spans and zone selection
+
+At 5351da95 the history entry matrix lacks spans and zone_names.
+F434–436 exercise date adjustment and fixed offsets. Pinned Python
+temporal tests at 826–869 and 1055–1106 check names and span signs.
+No history transfers a recorded signed unit into another calendar field
+or compares a changed name list on the same recording.

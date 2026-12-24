@@ -1361,3 +1361,42 @@ class Histories(unittest.TestCase):
         changed = dict(inputs['literal'],blob=inputs['forced']['blob'])
         miss, = law.execute([[('',changed,None)]],'-I')[0]
         self.assertEqual(miss['calls'],[['https://a.COM:1/a%2F%3F#%E9%3F',7]]*4)
+
+    def test_civil_histories(self):
+        for seed,tail in [(1566101,''),(1566269,'-fresh')]:
+            batch = law.run(law.civil,seed)
+            self.assertEqual(batch,report('public-civil'+tail))
+            self.assertEqual(len(batch['subsets']),32)
+            for name,r in batch['subsets'].items():
+                if name in ('links','scalar','overflow'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                expected = 'TimeZoneSpec' if name.startswith('zone') else 'SpanSpec'
+                self.assertIn('bundled' if name=='zone-narrow' else expected,error[1][0])
+
+    def test_civil_mutations(self):
+        steps = list(law.civil(2,0,1))
+        actual, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,actual,strict=True)}
+        self.assertEqual(rows['minimum']['hints'],['AXicY2YAAi5GIMHEwMXJAAcNUFF2AAgzALY='])
+        self.assertEqual(rows['minimum-shift']['calls'][0][-1],2**63)
+        self.assertEqual(rows['minimum-cap']['calls'],[rows['minimum-shift']['calls'][0][:-1]]*4)
+        self.assertEqual(rows['neighbor-cap']['calls'][0][-1],2**63-1)
+        self.assertEqual(rows['mixed']['calls'][0][2],'-2mo +3d')
+        self.assertEqual(rows['rename']['calls'][0][2],'-2d +3ns')
+        self.assertEqual(rows['combined-omit']['calls'],[rows['combined-same']['calls'][0][:3]]*4)
+        self.assertEqual(rows['extra-sign']['calls'],[[]]*4)
+        inputs = {name:p for name,p,_ in steps}
+        # Use the emitted envelopes directly, including the engine's compression.
+        for source,changes in [('minimum',['same','shift','cap']),('zone',['reverse','omit','miss']),
+                               ('combined',['same','narrow','omit','miss'])]:
+            blob, = rows[source]['hints']
+            keys = [source+'-'+change for change in changes]
+            replay, = law.execute([[(key,dict(inputs[key],blob=blob),None) for key in keys]],'-I')
+            self.assertEqual(replay,[rows[key] for key in keys])
+        bit = dict(inputs['sign-bit'],blob=law.internet_blob([False,2,3,'Europe/Paris',2]))
+        flipped, = law.execute([[('',bit,None)]],'-I')[0]
+        self.assertEqual(flipped['calls'],rows['positive']['calls']*4)

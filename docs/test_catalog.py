@@ -1876,3 +1876,16 @@ class HistoryEntriesTest(unittest.TestCase):
                                      step=='over-parts' or (path=='original' and step!='invalid'))
                     self.assertEqual('hegel.generators.integers' in calls,
                                      path=='original' and step in ('bare','over-parts'))
+
+    def test_civil_replay_reach(self):
+        law = self.data['laws']['civil']
+        for path in ('original','native'):
+            for step in ('minimum','zone','zone-reverse','combined','combined-omit','scalar'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    first = step=='minimum' or step.startswith('combined')
+                    self.assertEqual('hegel.generators.temporal.spans' in calls,first)
+                    self.assertEqual('hegel.generators.temporal.zones' in calls,step=='zone-reverse')
+                    self.assertEqual('hegel.TestCase.draw' in calls,path=='original' and step!='scalar')
+                    self.assertEqual('hegel.generators.integers' in calls,
+                                     path=='original' and step not in ('combined-omit','scalar'))

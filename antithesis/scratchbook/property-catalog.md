@@ -281,3 +281,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   nil from zero words, IP suffix positions and version diagnostics.
 * [F446–448 internet strings](properties/internet.md) check domain
   omission, total email length and per-character fragment flags.
+* [F449–451 civil time](properties/civil.md) check span magnitudes,
+  sign selection and zone replay after a completed span.

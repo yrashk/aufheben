@@ -3626,6 +3626,27 @@
       "title": "A URL fragment consumes a flag even for a character that must be escaped",
       "case": "Replay a path component a/? and a fragment \u00e9? with two encoding flags. Toggle each flag separately, then delete one.",
       "body": "The path becomes a%2F%3F. The original encodes \u00e9 as %E9 either way. The second flag switches ? to %3F. Deleting a flag [interrupts replay](properties/reports/public-internet.json) because the suffix integer cannot supply a Boolean. Native Python lacks StringGenerator.url."
+    },
+    {
+      "id": "F449",
+      "category": "Replay",
+      "title": "Dropping a negative calendar unit exposes a positive magnitude",
+      "case": "Use seed zero and budget one. Draw a uniform span of minus two days and \u22122\u2076\u00b3 nanoseconds, then a digit. Replay as two weeks followed by an integer between zero and 2\u2076\u00b3.",
+      "body": "The original records two, 2\u2076\u00b3 and seven. The second choice becomes a positive suffix. Lower its upper bound by one and the weeks still return, but all four attempts stop before the suffix. The [adjacent magnitude](properties/reports/public-civil.json) still completes. Native Python lacks SpanSpec."
+    },
+    {
+      "id": "F450",
+      "category": "Replay",
+      "title": "A uniform span needs a sign choice only when both signs fit",
+      "case": "Draw minus two months and minus three days, a zone name and a digit. Widen both units across zero. Keep the recording unchanged, then prepend a true Boolean.",
+      "body": "Widening interrupts before the first unit. The Boolean restores the original negative span and the following zone. Flip it to false and the same magnitudes yield a positive span. The [mixed sign cases](properties/reports/public-civil-fresh.json) also check canonical field order after renaming units."
+    },
+    {
+      "id": "F451",
+      "category": "Replay",
+      "title": "Time zone replay follows the recorded name through reordering",
+      "case": "At seed three draw a name from UTC and Europe/Paris, then a digit. Reverse the list and draw a zone object. Narrow to the recorded name, then offer only Etc/UTC.",
+      "body": "The original keeps UTC and five through reordering and narrowing. The alias alone interrupts four attempts. When a span comes first its callback still completes. Native Python matches the [invalid name and flag controls](properties/reports/public-civil.json) but lacks TimeZoneSpec and the bundled source."
     }
   ]
 }
