@@ -209,3 +209,12 @@ the slots replayed, whether a method can occupy two roles, and how
 constructor errors and settings affect execution. Sequential only.
 Focus integrity, dispatch protocol, failure recovery, lifecycle, replay
 and finite step limits. No shared services, threads or version changes.
+
+### Character, text and pattern replay
+
+Python generators/strings.py:335–347,408–492 treats a character as a
+one-scalar string. Regex uses a pattern engine and bytes patterns pass
+through Latin-1. Check actual representation, template boundaries and
+changed acceptance for identical or distinct outputs. Focus on integrity,
+recovery, protocol, replay and input size. Fixed Unicode scalars only,
+no host database comparisons, concurrency or unbounded inputs.

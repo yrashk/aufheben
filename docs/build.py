@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'patterns': ('F428','F429','F430'),
     'dispatch': ('F425','F426','F427'),
     'wrappers': ('F422','F423','F424'),
     'representatives': ('F419','F420','F421'),
@@ -1829,6 +1830,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('patterns','What survives when a pattern changes from Unicode to bytes?',
+         'Replay character and pattern recordings with Latin-1 bytes, ASCII word classes '
+         'and case-insensitive search. Native Python matches seven text and character replay '
+         'controls, omits confirmation calls during character generation and lacks StringGenerator.regex.'),
         ('dispatch','Which method runs in an inherited rule slot?',
          'Replay one decorated body as both a rule and an invariant. Change its failure visit, '
          'then retry a failed settings update through a class, instance or built machine. '

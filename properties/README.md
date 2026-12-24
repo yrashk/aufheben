@@ -11335,3 +11335,26 @@ examples across 21 subsets. Both include the same smallest example.
 Only the two validation controls match (8/84 comparisons). The other
 76 error before rule execution on the native path. These sequential
 Python comparisons do not affect worker ranks.
+
+### Character and pattern replay (F428–F430)
+
+Run here in the pinned Python environment.
+
+```sh
+python public_history.py patterns --subset byte-type
+python public_history.py patterns --subset search
+python public_history.py patterns --seed 1559259 --subset wide-byte
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2464-L2554) varies Latin-1 letters,
+supplementary scalars, case, compiled flags, search mode, seed and budget.
+Check raw scalar encodings, choice intervals, returned types and the
+following integer. Python re independently determines acceptance for
+the recorded inputs. The [primary](reports/public-patterns.json) and
+[fresh](reports/public-patterns-fresh.json) batches each cover 25 subsets
+and four examples including a common boundary example. Of 100 comparisons,
+28 character and text replays match, eight character generation traces
+differ and 64 regex cases error on the native frontend. Matching recordings
+do not erase missing callbacks. No worker ranking changes.

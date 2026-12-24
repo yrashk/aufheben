@@ -1825,3 +1825,15 @@ class HistoryEntriesTest(unittest.TestCase):
                     runs = step in ('rule','dual-class')
                     self.assertEqual('hegel.Machine.run' in calls,runs)
                     self.assertEqual('hegel.TestCase.note' in calls,runs and path=='original')
+
+    def test_pattern_replay_reach(self):
+        law = self.data['laws']['patterns']
+        for path in ('original','native'):
+            for step in ('word','byte-hit','letter-text','wide-byte'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertEqual('hegel.generators.from_regex' in calls,step!='letter-text')
+                    self.assertEqual('hegel.generators.characters' in calls,step!='word')
+                    self.assertEqual('hegel.TestCase.draw' in calls,path=='original' or step=='letter-text')
+                    self.assertEqual('hegel.generators.integers' in calls,
+                                     step=='letter-text' or (path=='original' and step!='wide-byte'))

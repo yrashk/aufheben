@@ -638,6 +638,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'patterns' in p:
+            return patterns(tc,p,calls)
         if 'representatives' in p:
             return representatives(tc,p,calls)
         if 'fields' in p:
@@ -1107,6 +1109,29 @@ def dispatch(p):
         for note in getattr(exc,'__notes__',[]):
             trailers.extend(line.strip() for line in note.splitlines() if ' failed:' in line)
     return dict(calls=calls,events=events,hints=hints,failures=failures,trailers=trailers)
+
+
+def patterns(tc,p,calls):
+    import re
+    row = []
+    calls.append(row)
+    mode = p['patterns']
+    if mode in ('text','char'):
+        chars = g.characters(categories=[],include_characters=p['alphabet'])
+        gen = chars if mode=='char' else g.text(chars,min_size=p['length'],max_size=p['length'])
+    else:
+        pattern = p['pattern']
+        if mode=='bytes':
+            pattern = pattern.encode('latin1')
+        if 'flags' in p:
+            pattern = re.compile(pattern,p['flags'])
+        gen = g.from_regex(pattern,fullmatch=p.get('full',True),alphabet=p.get('alphabet'))
+    x = tc.draw(gen,name='item')
+    row.extend([type(x).__name__,x.hex() if isinstance(x,bytes) else x])
+    tail = tc.draw(g.integers(0,9),name='tail')
+    row.append(tail)
+    if row==p['goal']:
+        raise ValueError(tail)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

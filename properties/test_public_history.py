@@ -1087,3 +1087,46 @@ class Histories(unittest.TestCase):
         self.assertEqual(rows['reverse']['calls'][0][-1],['suffix',8])
         self.assertEqual(rows['partial']['calls'],[rows['reverse']['calls'][0][:-2]]*4)
         self.assertEqual(rows['early']['calls'],rows['early-hit']['calls']*4)
+
+    def test_pattern_histories(self):
+        controls = {'letter-text','literal-char','octet-text','wide-text',
+                    'pair-text','pair-char','pair-exclude'}
+        for seed,tail in [(1559101,''),(1559259,'-fresh')]:
+            batch = law.run(law.patterns,seed)
+            self.assertEqual(batch,report('public-patterns'+tail))
+            self.assertEqual(len(batch['subsets']),25)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(4 if name in controls else 0,4),name)
+                if name in controls:
+                    continue
+                a,b = (r['first'][path] for path in ('original','native'))
+                if name in ('letter','wide'):
+                    self.assertEqual((r['same_minimum'],r['same_blob']),(4,4))
+                    self.assertEqual([len(a['calls']),len(b['calls'])],[6,1])
+                    self.assertEqual(a['events'][:-1],b['events'])
+                else:
+                    self.assertEqual(r['errors'],4)
+                    error, = b['failures']
+                    self.assertEqual(error[0],'AttributeError')
+                    self.assertIn('regex',error[1][0])
+
+    def test_pattern_mutations(self):
+        steps = list(law.patterns(2,0,1))
+        p = {name:q for name,q,_ in steps}
+        self.assertEqual(p['literal-char']['blob'],'AAIAAAAEAQAAAOkAAAAACgEAAAAH')
+        self.assertEqual(p['letter-text']['blob'],'AAIAAAAEAQAAAOkAAAAACgEAAAAB')
+        # ASCII rejects the first scalar as a word character, but it is
+        # still a valid literal next to a case-insensitive suffix.
+        steps.append(('literal-ascii',dict(p['prefix-ascii'],pattern='éa'),None))
+        steps.append(('flip',dict(p['search'],goal=['str','éA',8]),None))
+        results, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        self.assertEqual(rows['literal']['hints'],rows['octet']['hints'])
+        self.assertEqual(rows['literal']['calls'][0],['str','é',7])
+        self.assertEqual(rows['octet']['calls'][0],['bytes','e9',7])
+        for name in ('wide-byte','ascii','byte-word','full','case','prefix-ascii'):
+            self.assertEqual(rows[name]['calls'],[[]]*4,name)
+        self.assertEqual(rows['byte-type']['calls'],[['bytes','e9',1]]*4)
+        self.assertEqual(rows['byte-hit']['calls'],[['bytes','e9',1]])
+        self.assertEqual(rows['literal-ascii']['calls'],[['str','éA',7]])
+        self.assertEqual(rows['flip']['calls'],rows['search']['calls']*4)

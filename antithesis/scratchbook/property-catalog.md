@@ -267,3 +267,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   snapshots, changes during replay and keyword receiver binding.
 * [F425–427 decorated machines](properties/dispatch.md) check inherited
   rule and invariant slots, reported names and retry after invalid settings.
+* [F428–430 pattern replay](properties/patterns.md) check Latin-1
+  conversion, word classes, case-insensitive search and character draws.

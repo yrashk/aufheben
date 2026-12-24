@@ -157,3 +157,9 @@ and concurrent rules. F382–384 cover native registration errors and raw
 Machine histories. The public entry matrix has no state_machine_test,
 rule, invariant, build_machine or run_state_machine calls. Probe inherited
 metadata and bound bodies using the same recordings across entry points.
+
+Through F427 the history index has no characters or from_regex entries.
+F360 compared plain text categories and alphabets, and F404–406 cover
+grammar templates. test_generators_strings.py:167–212 checks compiled
+patterns and flags. Probe changed patterns, flags, bytes and character
+versus text replay, including interruption before the suffix.

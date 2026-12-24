@@ -6933,3 +6933,11 @@ class construction and partial overrides. Original Python reaches the
 rule and invariant bodies. Native Python matches constructor and step
 validation but still lacks new_state_machine. The error counts overlap
 the underlying capability gap in F382–384 and earn no worker credit.
+
+### Character and pattern replay
+
+[F428–F430](properties/README.md#character-and-pattern-replay-f428f430)
+compare Unicode, Latin-1 byte patterns and singleton character domains.
+Native Python lacks StringGenerator.regex and omits repeated callbacks
+and the final observation on the tested character failures. Its matching
+text and character replay controls carry no credit for regex support.

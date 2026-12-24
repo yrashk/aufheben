@@ -1,0 +1,1492 @@
+{
+  "law": "patterns",
+  "seed": 1559259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 1558,
+      "seed": 539,
+      "budget": 10
+    },
+    {
+      "k": 1977,
+      "seed": 15702775,
+      "budget": 1
+    },
+    {
+      "k": 1036,
+      "seed": 43252,
+      "budget": 13
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "ddb60244a2d4d06c0104da4ad40ed03a7f85f1f03f9817f625765aa1d893b180",
+  "subsets": {
+    "letter": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9",
+              1
+            ],
+            [
+              "str",
+              "\u00e9",
+              1
+            ],
+            [
+              "str",
+              "\u00e9",
+              1
+            ],
+            [
+              "str",
+              "\u00e9",
+              1
+            ],
+            [
+              "str",
+              "\u00e9",
+              1
+            ],
+            [
+              "str",
+              "\u00e9",
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\u00e9",
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        233,
+                        233
+                      ]
+                    ],
+                    "max_size": 1,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "\u00e9",
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        233,
+                        233
+                      ]
+                    ],
+                    "max_size": 1,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAOkAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "str",
+              "\u00e9",
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\u00e9",
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false,
+                  "constraints": {
+                    "min_size": 1,
+                    "max_size": 1,
+                    "intervals": [
+                      [
+                        233,
+                        233
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAOkAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "literal": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9",
+              7
+            ],
+            [
+              "str",
+              "\u00e9",
+              7
+            ],
+            [
+              "str",
+              "\u00e9",
+              7
+            ],
+            [
+              "str",
+              "\u00e9",
+              7
+            ],
+            [
+              "str",
+              "\u00e9",
+              7
+            ],
+            [
+              "str",
+              "\u00e9",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\u00e9",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "\u00e9",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAOkAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "octet": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "bytes",
+              "e9",
+              7
+            ],
+            [
+              "bytes",
+              "e9",
+              7
+            ],
+            [
+              "bytes",
+              "e9",
+              7
+            ],
+            [
+              "bytes",
+              "e9",
+              7
+            ],
+            [
+              "bytes",
+              "e9",
+              7
+            ],
+            [
+              "bytes",
+              "e9",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "b'\\xe9'",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        255
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "b'\\xe9'",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        255
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAOkAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "pair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9A",
+              7
+            ],
+            [
+              "str",
+              "\u00e9A",
+              7
+            ],
+            [
+              "str",
+              "\u00e9A",
+              7
+            ],
+            [
+              "str",
+              "\u00e9A",
+              7
+            ],
+            [
+              "str",
+              "\u00e9A",
+              7
+            ],
+            [
+              "str",
+              "\u00e9A",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\u00e9A",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9A",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "\u00e9A",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 65536,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "\u00e9A",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAgAAAOkAAABBAAAAAAoBAAAABw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "wide": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ],
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ],
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ],
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ],
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ],
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\ud83e\udd8a",
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        129418,
+                        129418
+                      ]
+                    ],
+                    "max_size": 1,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "\ud83e\udd8a",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "\ud83e\udd8a",
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        129418,
+                        129418
+                      ]
+                    ],
+                    "max_size": 1,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "\ud83e\udd8a",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAIr5AQAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "\ud83e\udd8a",
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "string",
+                  "value": "\ud83e\udd8a",
+                  "was_forced": false,
+                  "constraints": {
+                    "min_size": 1,
+                    "max_size": 1,
+                    "intervals": [
+                      [
+                        129418,
+                        129418
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAQAAAIr5AQAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "letter-text": {
+      "exact": 4,
+      "total": 4
+    },
+    "literal-char": {
+      "exact": 4,
+      "total": 4
+    },
+    "octet-text": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-text": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-dot": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\ud83e\udd8a",
+              1
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "wide-byte": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "word": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9",
+              1
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "ascii": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "byte-word": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "byte-type": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "bytes",
+              "e9",
+              1
+            ],
+            [
+              "bytes",
+              "e9",
+              1
+            ],
+            [
+              "bytes",
+              "e9",
+              1
+            ],
+            [
+              "bytes",
+              "e9",
+              1
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "byte-hit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "bytes",
+              "e9",
+              1
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "pair-text": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-char": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair-exclude": {
+      "exact": 4,
+      "total": 4
+    },
+    "full": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "case": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "search": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9A",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "search-byte": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "bytes",
+              "e941",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "prefix": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "str",
+              "\u00e9A",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "prefix-ascii": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'regex'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

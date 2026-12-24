@@ -3479,6 +3479,27 @@
       "title": "An invalid override can leave a built machine with a shorter step limit",
       "case": "Set a two-step limit. Request one step followed by an unknown option. Catch the error and retry without overrides. Reverse the option order as a control.",
       "body": "Original Python retains the first update on a built machine. Classes and instances rebuild with two steps. Reversing the options also keeps two steps. The two-step recording interrupts after one step on the shortened machine. Both frontends agree on the [constructor and invalid-limit controls](properties/reports/public-dispatch.json). Native Python cannot execute the retry."
+    },
+    {
+      "id": "F428",
+      "category": "Replay",
+      "title": "Unicode and bytes literals can save identical choices",
+      "case": "Generate é as a Unicode pattern and as the single Latin-1 byte e9, then draw an integer from zero through nine. Use seed zero and budget one.",
+      "body": "Original Python returns different types and saves the same scalar and suffix seven. On a character recording, Unicode word matching accepts é. ASCII and byte word matching interrupt before the first result. A byte non-word pattern restores the draw and changes the predicate outcome. Native Python lacks the regex operation. See [the pattern histories](properties/reports/public-patterns.json)."
+    },
+    {
+      "id": "F429",
+      "category": "Replay",
+      "title": "Recovering the suffix can require both search and case folding",
+      "case": "Record éA followed by seven. Change the pattern to lowercase a. Enable case-insensitive matching and search separately, then together.",
+      "body": "Only the combined changes restore the suffix in original Python. A Unicode word prefix also recovers a full match, while ASCII rejects that prefix. A literal é still matches with the ASCII flag. The [search controls](properties/reports/public-patterns-fresh.json) distinguish interruption from a completed replay that misses a changed assertion."
+    },
+    {
+      "id": "F430",
+      "category": "Generation",
+      "title": "A character and a literal pattern leave different next integers",
+      "case": "At seed zero and budget one, draw é from a singleton character alphabet or a literal pattern, then an integer from zero through nine.",
+      "body": "Original Python gives one after the character and seven after the pattern. Replaying the pattern recording through the character generator preserves seven. Native character generation saves the expected recording but makes one callback instead of six. The [character and text controls](properties/reports/public-patterns.json) also check a supplementary scalar outside Latin-1."
     }
   ]
 }

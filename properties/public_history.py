@@ -1909,7 +1909,8 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
-            if law in (spines,picks,fields,representatives) and 'blob' not in p:
+            if 'blob' not in p and (law in (spines,picks,fields,representatives) or
+                                    (law==patterns and p['patterns']=='char')):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
@@ -2460,7 +2461,101 @@ def dispatch(k,seed,budget):
     yield replay('invalid-limit',dict(q,limit_steps=0),['init',reason,'init'],['InvalidArgument',[reason]])
 
 
+def patterns(k,seed,budget):
+    import re
+    from mixed_campaign import payload
+    from pair_replay import body
+    # Latin-1 letters accepted by Unicode word matching but not ASCII.
+    letter = 'éøñàÆßµ'[(k-2)%7]
+    wide = chr(0x1f98a+(k-2)%16)
+    token = letter+chr(65+seed%26)
+    lower = token[1].lower()
+    inner,plain,pattern = [(0,1,7),(1,9,5),(3,9,4),(4,7,8),(6,4,1),(8,6,4)][seed%6]
+    base = dict(seed=inner,budget=budget,phases=['generate'])
+
+    def value(s,mode,tail):
+        return ['bytes',s.encode('latin1').hex(),tail] if mode=='bytes' else ['str',s,tail]
+
+    def source(name,s,mode):
+        char = mode=='char'
+        tail = plain if char else pattern
+        goal = value(s,mode,tail)
+        q = dict(base,patterns=mode,goal=goal,**({'alphabet':s} if char else {'pattern':s}))
+        intervals = ([[ord(s),ord(s)]] if char else [[0,255]] if mode=='bytes'
+                     else [[0,55295],[57344,1114111]])
+        limits = dict(min_size=int(char),max_size=1 if char else 65536,intervals=intervals)
+        node = dict(type='string',value=s,constraints=limits,was_forced=False)
+        def event(phase,x):
+            suffix = dict(type='integer',value=x,was_forced=False,
+                          constraints=dict(min_value=0,max_value=9,weights=None,shrink_towards=0))
+            item = repr(s.encode('latin1')) if mode=='bytes' else s
+            return [phase,'failed' if x==tail else 'passed',dict(item_1=item,tail_1=x),[node,suffix]]
+        events = ([event('generate',0)] if budget>1 else [])+[event('generate',tail),event(None,tail)]
+        calls = ([value(s,mode,0)] if budget>1 else [])+[goal]*6
+        return name,q,dict(calls=calls,events=events,failures=[['ValueError',[str(tail)]]])
+
+    plans = [source('letter',letter,'char'),source('literal',letter,'regex'),
+             source('octet',letter,'bytes'),source('pair',token,'regex'),source('wide',wide,'char')]
+    captures, = execute([plans],'-I')
+    recordings = {}
+    for (name,q,expected),r in zip(plans,captures,strict=True):
+        tape, = r['hints']
+        s = expected['events'][-1][3][0]['value']
+        raw = b'\x02\0\0\0\x04'+len(s).to_bytes(4,'little')+s.encode('utf-32le')+body([q['goal'][-1]])[4:]
+        if payload(tape)!=raw:
+            raise ValueError((name,'wrong string or continuation'))
+        recordings[name] = (tape,s,q['goal'][-1])
+        yield name,q,dict(expected,hints=[tape])
+    if recordings['literal']!=recordings['octet']:
+        raise ValueError('Latin-1 recordings disagree')
+
+    def replay(name,src,mode,match,flags=0,search=False,flip=False):
+        tape,s,tail = recordings[src]
+        q = dict(base,blob=tape,patterns=mode)
+        if mode in ('char','text'):
+            q.update(alphabet=match,length=len(s))
+            accepted = set(s)<=set(match) and (mode!='char' or len(s)==1)
+        else:
+            q.update(pattern=match,flags=int(flags),full=not search)
+            target = s
+            if mode=='bytes':
+                match = match.encode('latin1')
+                try:
+                    target = s.encode('latin1')
+                except UnicodeEncodeError:
+                    target = None
+            check = re.search if search else re.fullmatch
+            accepted = target is not None and check(match,target,flags) is not None
+        row = value(s,mode,tail) if accepted else []
+        q['goal'] = value(s,'str' if flip else mode,tail) if accepted else ['str',s,tail]
+        hit = accepted and not flip
+        error = ['ValueError',[str(tail)]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    yield replay('letter-text','letter','text',letter)
+    yield replay('literal-char','literal','char',letter)
+    yield replay('octet-text','octet','text',letter)
+    yield replay('wide-text','wide','text',wide)
+    yield replay('wide-dot','wide','regex','.')
+    yield replay('wide-byte','wide','bytes','.')
+    yield replay('word','letter','regex',r'\w')
+    yield replay('ascii','letter','regex',r'\w',re.ASCII)
+    yield replay('byte-word','letter','bytes',r'\w')
+    yield replay('byte-type','letter','bytes',r'\W',flip=True)
+    yield replay('byte-hit','letter','bytes',r'\W')
+    yield replay('pair-text','pair','text',token)
+    yield replay('pair-char','pair','char',token)
+    yield replay('pair-exclude','pair','text',letter)
+    yield replay('full','pair','regex',lower,re.I)
+    yield replay('case','pair','regex',lower,search=True)
+    yield replay('search','pair','regex',lower,re.I,search=True)
+    yield replay('search-byte','pair','bytes',lower,re.I,search=True)
+    yield replay('prefix','pair','regex',r'\w'+lower,re.I)
+    yield replay('prefix-ascii','pair','regex',r'\w'+lower,re.I|re.ASCII)
+
+
 seeds = {
+    1559101:(patterns,),
     1558101:(dispatch,),
     1557101:(wrappers,),
     1556101:(representatives,),
