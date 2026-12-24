@@ -6818,3 +6818,13 @@ the single-label search checks. Both remain outside the worker ranking.
 [Large-budget schedules](antithesis/scratchbook/properties/cadence.md)
 include early restarts on strict records. They do not cover nondeterministic
 objectives or every path through a local maximum.
+
+### Byte targets
+
+| Law | 1547101 | 1547259 | Native limitation |
+| --- | --- | --- | --- |
+| F394–395 octets | [48/64](properties/reports/public-octets.json) | [48/64](properties/reports/public-octets-fresh.json) | 16 target errors per batch. Replay, predicate repair and shorter bounds agree. |
+
+The [byte law](antithesis/scratchbook/properties/octets.md) checks width
+changes at equal numeric scores. Counts measure histories, including
+repeated replay controls, outside the worker ranking.

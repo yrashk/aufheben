@@ -637,3 +637,39 @@ class Histories(unittest.TestCase):
         p['calls'][400] = cases['reach']['calls'][400]
         with self.assertRaisesRegex(ValueError,'callback sequence'):
             law.verify_cadence(steps,outputs)
+
+    def test_byte_target_histories(self):
+        for seed,suffix in [(1547101,''),(1547259,'-fresh')]:
+            batch = law.run(law.octets,seed)
+            self.assertEqual(batch,report('public-octets'+suffix))
+            self.assertEqual(len(batch['subsets']),16)
+            for name,r in batch['subsets'].items():
+                replay = '-' in name
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if replay else (4,0,4))
+                if not replay:
+                    self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+
+    def test_byte_target_width(self):
+        steps = list(law.octets(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,outputs,strict=True)}
+        self.assertEqual(rows['carry'][1]['calls'][10:14],['ff','0100','0102','00ff'])
+        self.assertEqual(rows['bounded'][1]['calls'][10:12],['ff','fe'])
+        self.assertEqual(rows['empty'][1]['calls'][10:14],['','01','03','00'])
+        # Replace two-byte 255 by the shortest encoding of the same integer.
+        # The one-byte limit now admits it but the original predicate misses.
+        import base64
+        p = rows['carry-short'][0]
+        compact = base64.b64encode(bytes.fromhex('00 01000000 03 01000000 ff')).decode()
+        mutant = dict(p,blob=compact)
+        for flag in ['-I','-S']:
+            repaired,hit = law.execute([[('drop',mutant,None),
+                                         ('match',dict(mutant,octets='ff'),None)]],flag)[0]
+            self.assertEqual(repaired['calls'],['ff']*4)
+            self.assertEqual(hit['calls'],['ff'])
+            self.assertEqual(hit['failures'],[['ValueError',['ff']]])
+        for name in ('carry','bounded','empty','padded'):
+            self.assertEqual(rows[name][1]['hints'],[rows[name+'-replay'][0]['blob']])
+            self.assertEqual(rows[name+'-short'][1]['calls'],[None]*4)
+            self.assertEqual(rows[name+'-repair'][1]['calls'],rows[name+'-replay'][1]['calls']*4)

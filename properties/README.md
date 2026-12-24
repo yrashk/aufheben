@@ -11069,3 +11069,20 @@ python public_history.py cadence --subset quarter
 python public_history.py cadence --seed 1546259 --subset reach
 python -m unittest test_public_history
 ```
+
+### Byte target arithmetic
+
+[F394–395](../antithesis/scratchbook/properties/octets.md) use carry,
+bounded, empty and padded with -replay, -repair and -short variants.
+The first three choose a warm-up seed from the eight listed in the law
+by k and budget, checking eligibility against plain generation. Padded
+uses the generated inner seed. Budgets range from 14 through 20.
+A null call marks entry before an interrupted draw. An empty string
+records a completed draw of zero bytes. See the [first](reports/public-octets.json)
+and [fresh](reports/public-octets-fresh.json) histories.
+
+```sh
+python public_history.py octets --subset carry
+python public_history.py octets --seed 1547259 --subset empty-short
+python -m unittest test_public_history
+```

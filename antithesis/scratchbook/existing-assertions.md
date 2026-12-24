@@ -87,3 +87,6 @@ two labels but does not compare the resulting phase schedule.
 F389–391 share the valid-case budget within one pass. They cannot
 detect a shifted generation stream after an interleaved pass, missing
 early restarts or rounding the remaining allowance up.
+
+The integer competition and cadence laws cannot distinguish ff from
+00ff. Binary draws and blob checks do not alone drive the target optimizer.

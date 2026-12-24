@@ -1402,6 +1402,49 @@ def reentrant(k,seed,budget):
                 yield name,p,dict(calls=calls,events=events,hints=hints,failures=failures)
 
 
+def octets(k,seed,budget):
+    import base64
+    # Plain generation seeds with ff in both the one- and two-byte profiles.
+    inner = [7,17,28,43,63,110,128,187][(k-2+3*(budget-1))%8]
+    width = 3+k%6
+    pad = '00'*(width-1)
+    for name,lo,hi,s,center,path in [
+        ('carry',1,2,inner,256,['ff','0100','0102','00ff']),
+        ('bounded',1,1,inner,256,['ff','fe']),
+        ('empty',0,2,inner,1,['','01','03','00']),
+        ('padded',width,width,seed,1,[pad+'00',pad+'01']),
+    ]:
+        raw = ref.record(dict(kind='list'),s,generator=ref.g.binary(min_size=lo,max_size=hi),budget=10)
+        warm = [e['draws'][0].hex() for e in raw['trace']]
+        fail = path[-1]
+        def score(x):
+            return -abs(int(x or '0',16)-center)
+        if max(warm,key=score)!=path[0] or fail in warm:
+            raise ValueError((name,'unexpected leader or premature failure',warm))
+        p = dict(lo=lo,hi=hi,seed=s,center=center,octets=fail,budget=14+budget%7,
+                 phases=['generate','target'])
+        data = bytes.fromhex(fail)
+        blob = base64.b64encode(b'\x00\x01\x00\x00\x00\x03'+len(data).to_bytes(4,'little')+data).decode()
+        events = []
+        visits = [('generate',x) for x in warm]+[('target',x) for x in path]+[(None,fail)]
+        for phase,x in visits:
+            value = bytes.fromhex(x)
+            node = dict(type='bytes',value=['bytes',base64.b64encode(value).decode()],
+                        constraints=dict(min_size=lo,max_size=hi),was_forced=False)
+            events.append([phase,'failed' if x==fail else 'passed',{'x_1':repr(value)},[node],
+                           {'target:byte':float(score(x))}])
+        failure = ['ValueError',[fail]]
+        yield name,p,dict(calls=warm+path+[fail]*5,events=events,hints=[blob],failures=[failure])
+        for edit in ('replay','repair','short'):
+            q = dict(p,blob=blob,lo=0,hi=len(data)-int(edit=='short'))
+            if edit=='repair':
+                q['hi'] = len(data)+1
+                q['octets'] = fail[2:] if fail.startswith('00') else '00'+fail
+            calls = [fail] if edit=='replay' else [fail]*4 if edit=='repair' else [None]*4
+            error = failure if edit=='replay' else ['DidNotReproduce',[]]
+            yield name+'-'+edit,q,dict(calls=calls,events=[],hints=[],failures=[error])
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1492,7 +1535,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

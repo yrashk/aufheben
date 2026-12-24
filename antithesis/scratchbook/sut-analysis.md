@@ -119,3 +119,8 @@ probes and replay after changing scores. Single-thread generation only.
 The same targeting scheduler switches at 1000 valid cases. Probe
 the halfway pass, interleaving, strict record interrupts and quarter
 allocation with a wide integer whose optimum remains distant.
+
+### Byte target arithmetic
+Pinned targeting.rs:480–497 increments big-endian byte strings, retaining
+the current width. Check overflow, padding and zero representation under
+exact length edits. Keep input bytes separate from reported bytes.

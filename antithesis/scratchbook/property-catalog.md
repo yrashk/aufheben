@@ -243,3 +243,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F392–393 interleaved optimization](properties/cadence.md) check large
   budget scheduling, early restarts and a failure on the last probe of a
   larger first pass. High priority.
+* [F394–395 byte targeting](properties/octets.md) trace carry, zero and
+  fixed-width search through changed-predicate and changed-bound replay.

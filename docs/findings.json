@@ -3241,6 +3241,20 @@
       "title": "An extra step in the first climb can reveal a failure",
       "case": "Keep the score from F392 and fail at 448897693287285. Raise the budget from 1607 to 1608.",
       "body": "The first 400 calls agree. The shorter search resumes generation and never fails. The longer one takes a 201st search step and fails immediately. Both Python paths [replay the saved value](properties/reports/public-cadence-fresh.json) without scoring. Moving the predicate by one produces four unsuccessful replay attempts."
+    },
+    {
+      "id": "F394",
+      "category": "Encoding",
+      "title": "Returning to 255 after a carry keeps the leading zero",
+      "case": "At seed seven draw one or two bytes. Score their unsigned big-endian value by proximity to 256. Fail only on 00ff.",
+      "body": "The original probes ff, 0100, 0102 and 00ff. The first and last score equally but only the last fails. A one-byte maximum [interrupts all four replay attempts](properties/reports/public-octets.json). Removing the leading zero from the recording allows all four draws and the predicate misses."
+    },
+    {
+      "id": "F395",
+      "category": "Encoding",
+      "title": "A search from empty bytes returns to zero with one byte",
+      "case": "Allow zero through two bytes at seed seven. Score proximity to one. Fail on the single byte 00.",
+      "body": "The first target is empty. Probes 01 and 03 precede 00. The original saves a nonempty recording. With a fixed width, [the climb from zero to one](properties/reports/public-octets-fresh.json) retains every leading zero. Both Python paths replay and repair the saved cases without scoring."
     }
   ]
 }

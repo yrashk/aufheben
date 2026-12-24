@@ -536,6 +536,15 @@ def run(p, db):
         if 'items' in p:
             calls.append(machine(tc,p))
             return
+        if 'octets' in p:
+            calls.append(None)
+            x = tc.draw(g.binary(min_size=p['lo'],max_size=p['hi']),name='x')
+            calls[-1] = x.hex()
+            if 'blob' not in p and 'center' in p:
+                tc.target(-abs(int.from_bytes(x,'big')-p['center']),'byte')
+            if x.hex()==p.get('octets'):
+                raise ValueError(x.hex())
+            return
         if 'precision' in p:
             x = tc.draw(g.floats(p['lo'],p['hi'],width=p['precision']),name='x')
             calls.append(x)
@@ -601,7 +610,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
                 if 'steps' in p:
                     events[-1].append(o.metadata.choice_spans)
-                if 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
+                if 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 
     def hint(blob):
