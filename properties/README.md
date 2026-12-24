@@ -10922,3 +10922,35 @@ python public_history.py frontier --subset near-finish
 python public_history.py frontier --subset reject-twice --seed 1538517
 python -m unittest test_public_history.Histories.test_discovery_seeds
 ```
+
+### Failure identity and confirmation
+
+[Scores by seed](../CONFORMANCE.md#failure-identity-and-confirmation)
+come from isolated Python drivers. The exception projection retains
+group structure, leaf order, arguments and the observed context and
+cause of the wrapper. It omits absolute paths, traceback text and group
+messages. Only the class is compared for Flaky and DidNotReproduce.
+
+* [F374 identity](../antithesis/scratchbook/properties/causal-origin.md)
+  crosses starting endpoint with hidden, direct and masking causes.
+  Same, reverse, wrap and repeat change group membership. Supplied
+  recordings vary order, multiplicity and which failure is repaired.
+  Captured needs both hints emitted in the same process.
+* [F375–376 confirmation](../antithesis/scratchbook/properties/confirmation-identity.md)
+  schedules changes by invocation number. Type and site each test
+  calls two through seven. Quiet compares switches two through six.
+  Ordinary replay uses the stable type-7 hint. The graph subsets give
+  both paths the actual original graph, including on native generation
+  error. Compare first, last, late, diverge and exhaust.
+* [F377 signals](../antithesis/scratchbook/properties/group-control.md)
+  compares mixed and nested failures with up to nine extra group layers.
+  Original, reverse, reject and invalid replay the mixed hint with edited
+  leaf membership or order.
+
+```sh
+python public_history.py identity --subset duplicate-fix-lower
+python public_history.py confirmation --subset site-6
+python public_history.py confirmation --subset graph-diverge --seed 1541259
+python public_history.py signals --subset nested
+python -m unittest test_public_history
+```

@@ -194,3 +194,17 @@ High priority safety and reachability. [Reports](../../CONFORMANCE.md#missing-en
 High priority regression and reachability. [Five discovery seeds](properties/target-frontier.md)
 distinguish an initial upper bound, an improvement reaching the bound
 and a failure before search. [Native evidence](../../CONFORMANCE.md#target-search-at-the-upper-bound).
+
+### Failure identity, F374–F377
+
+High priority safety and reachability. [Evidence](../../CONFORMANCE.md#failure-identity-and-confirmation).
+
+* [Causal origins](properties/causal-origin.md) and nested group edits
+  share a law. Same messages, reordering, repeated leaves, nesting and
+  explicit causes have separate controls. Capturing two hints requires
+  native discovery of both exceptions.
+* [Confirmation identity](properties/confirmation-identity.md) separates
+  strict origin changes, quiet confirmation and graph replay. Keep
+  deterministic schedules distinct from uncontrolled flakiness.
+* [Control groups](properties/group-control.md) require actual control
+  order and nested user exceptions to survive replay.

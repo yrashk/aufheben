@@ -764,6 +764,134 @@ def verify_frontier(history,results):
                 raise ValueError((name,'phase or score'))
 
 
+def identity(k,seed,budget):
+    lo,hi = k-2,k-1
+    layers = (budget-1)%4
+    base = dict(lo=lo,hi=hi,seed=0,budget=1,multiple=True,stop=False,
+                phases=['generate','shrink'],layers=layers)
+
+    def failure(mode,x):
+        if mode in ('hidden','direct','mask'):
+            context = ['KeyError',['same']]
+            cause = {'hidden':None,'direct':context,'mask':['KeyError',[str(x)]]}
+            return ['ValueError','outer',context,cause[mode]]
+        a,b = ['ValueError',[str(x)]],['TypeError',[str(x)]]
+        members = [a,b]
+        if x==hi:
+            members = dict(same=[a,b],reverse=[b,a],repeat=[a,b,a],
+                           wrap=[['ExceptionGroup',[a,b]]])[mode]
+        for _ in range(layers):
+            members = [['ExceptionGroup',members]]
+        return ['ExceptionGroup',members]
+
+    for mode in ['hidden','direct','mask','same','reverse','wrap','repeat']:
+        for inner in [0,3]:
+            first,other = (hi,lo) if inner==0 else (lo,hi)
+            p = dict(base,structure=mode,seed=inner)
+            split = mode not in ('same','mask')
+            finals = [hi,lo] if split else [lo]
+            # Confirmation visits origins in a different order from reporting.
+            last = [lo,hi] if mode in ('hidden','direct') else finals
+            calls = [first]*6+[other]*(2 if split else 1)+last
+            visits = [('generate',first),('shrink',other)]
+            r = observed(p,calls,visits,finals,lambda x:'ValueError')
+            errors = [failure(mode,x) for x in finals]
+            r['failures'] = [['MultipleFailures',errors]] if split else errors
+            yield mode+('-upper' if inner==0 else '-lower'),p,r
+
+    for order,xs in [('saved',[hi,lo]),('ascending',[lo,hi]),('duplicate',[lo,lo,hi])]:
+        for edit,allow in [('both',None),('fix-upper',hi),('fix-lower',lo)]:
+            p = dict(base,structure='mask',seed=seed,budget=budget,allow_value=allow,
+                     blob=[canonical((x,)) for x in xs])
+            calls = [x for x in xs for _ in range(4 if x==allow else 1)]
+            errors = [failure('mask',x) for x in xs if x!=allow]
+            failures = [['MultipleFailures',errors]] if len(errors)>1 else errors
+            yield order+'-'+edit,p,dict(calls=calls,events=[],hints=[],failures=failures)
+            if order=='saved' and edit=='both':
+                captured = dict(p,recordings=0)
+                del captured['blob']
+                yield 'captured',captured,dict(calls=calls,events=[],hints=[],failures=failures)
+
+
+def confirmation(k,seed,budget):
+    x = k-2
+    base = dict(lo=x,hi=x,seed=seed,budget=budget,phases=['generate'])
+    def outer(kind,i):
+        return ['ValueError','outer',[kind,[str(i)]],None]
+    for mode in ['type','site']:
+        for switch in range(2,8):
+            p = dict(base,structure=mode,switch=switch,strict='error')
+            changed = switch<=6
+            finals = [] if changed else [x]
+            r = observed(p,[x]*min(switch,6),[('generate',x)],finals,lambda v:'ValueError')
+            r['failures'] = [['Flaky',[]]] if changed else [outer('KeyError',6 if mode=='type' else 0)]
+            yield f'{mode}-{switch}',p,r
+    # Capture the actual graph independently, then give both processes
+    # the same bytes, including when native generation cannot emit them.
+    import base64
+    import zlib
+    from pair_replay import body
+    source = dict(base,structure='type',switch=2,strict='quiet')
+    generated, = execute([[('graph',source,None)]],'-I')
+    graph, = generated[0]['hints']
+    encoded = base64.b64decode(graph,validate=True)
+    state = zlib.decompress(encoded[1:]) if encoded[0]==3 else encoded[1:]
+    if (encoded[0] not in (2,3) or state[:5]!=bytes([255]*4+[3])
+            or int.from_bytes(state[13:17],'little')!=1 or body([x]) not in state[17:]):
+        raise ValueError('not a one-choice version 3 graph')
+    for switch in range(2,7):
+        # Earlier changes re-enter confirmation. Changing on the final
+        # callback leaves the exception from that visit with no recording.
+        count = 32 if switch==2 else 8 if switch==6 else 57+switch
+        p = dict(base,structure='type',switch=switch,strict='quiet')
+        r = observed(p,[x]*count,[('generate',x)],[] if switch==6 else [x],lambda v:'ValueError')
+        if switch!=6:
+            r['hints'] = [graph]
+        r['failures'] = [outer('IndexError',6 if switch==6 else count)]
+        yield f'quiet-{switch}',p,r
+    for name,until,extra in [('first',1,False),('last',29,False),('late',30,False),
+                             ('diverge',29,True),('exhaust',30,True)]:
+        p = dict(source,blob=graph,until=until,extra=extra)
+        error = (['DidNotReproduce',[]] if until>29 else
+                 outer('IndexError' if until>1 else 'KeyError',until))
+        yield 'graph-'+name,p,dict(calls=[x]*min(until,29),events=[],hints=[],failures=[error])
+    for name,switch in [('initial',2),('replacement',1),('repair',1)]:
+        p = dict(base,structure='type',strict='error',switch=switch,recording=5,repair=name=='repair')
+        error = ['DidNotReproduce',[]] if p['repair'] else outer('IndexError' if switch==1 else 'KeyError',1)
+        yield name,p,dict(calls=[x]*(4 if p['repair'] else 1),events=[],hints=[],failures=[error])
+
+
+def signals(k,seed,budget):
+    layers = (k-2)%10
+    base = dict(lo=0,hi=3,seed=0,phases=['generate','shrink'],budget=max(5,budget),
+                structure='signals',layers=layers)
+    def mixed(wrapped=False,reverse=False):
+        user = ['ValueError',['1']]
+        leaves = [['AssumeFailed',[]],['InvalidArgument',['bad']],
+                  ['ExceptionGroup',[user]] if wrapped else user]
+        group = ['BaseExceptionGroup',leaves[::-1] if reverse else leaves]
+        for _ in range(layers):
+            group = ['BaseExceptionGroup',[group]]
+        return ['BaseExceptionGroup',[['StopTest',[]],group]]
+    for name,wrapped in [('mixed',False),('nested',True)]:
+        p = dict(base,wrap=wrapped)
+        calls = [0]+[3]*6+[0,1,2,1]+([1,2] if wrapped else [])
+        visits = [('generate',0),('generate',3),('shrink',0),('shrink',1),('shrink',2)]
+        r = observed(p,calls,visits,[1],lambda x:'ValueError')
+        for e in r['events']:
+            if e[2]['x_1']==0:
+                e[1] = 'gave_up'
+        r['failures'] = [mixed(wrapped)]
+        yield name,p,r
+    for name,remove,reverse in [('original',False,False),('reverse',False,True),
+                                ('reject',True,False),('invalid',True,True)]:
+        p = dict(base,seed=seed,recording=0,remove=remove,reverse=reverse)
+        error = mixed(reverse=reverse)
+        if remove:
+            error = ['InvalidArgument',['bad']] if reverse else ['DidNotReproduce',[]]
+        yield name,p,dict(calls=[1]*(4 if name=='reject' else 1),events=[],hints=[],failures=[error])
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -809,7 +937,8 @@ def run(law,seed,subset=None):
             if 'unreached' in b or missing:
                 group['unreached'] = group.get('unreached',0)+1
             elif diff:
-                if b['failures'] and b['failures'][0][0] in ('AttributeError','InvalidArgument'):
+                if b['failures'] and (b['failures'][0][0] in ('AttributeError','InvalidArgument','NameError')
+                                      or (name.startswith('graph-') and not b['calls'])):
                     group['errors'] = group.get('errors',0)+1
                 group.setdefault('first',dict(index=i,field=diff[0],original=witness(a) if law in (health,repeat) else a,
                                               native=witness(b) if law in (health,repeat) else b))
@@ -832,6 +961,7 @@ if __name__=='__main__':
         1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
+        1541101:(identity,confirmation,signals),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

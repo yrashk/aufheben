@@ -6741,3 +6741,17 @@ and [1538517](properties/reports/public-frontier-fresh.json) share a
 boundary example. The regression also checks the original schedules
 from seeds 1538863, 1539101 and 1539803. Correcting the input constraints
 leaves the previous reports for search and scores unchanged.
+
+### Failure identity and confirmation
+
+Original and native Python histories, four examples per subset with a
+shared boundary across batches. Each ratio compares full projected
+histories. An error is included in the denominator. Invocation schedules
+deliberately vary the property between calls. They make no prediction
+about real thread interleavings or asynchronous failures.
+
+| Law | 1541101 | 1541259 | Native limitations per batch |
+| --- | --- | --- | --- |
+| F374 identity | [52/96](properties/reports/public-identity.json) | [52/96](properties/reports/public-identity-fresh.json) | 40 distinct-origin traces differ. Four captured pairs are unreached. All supplied pairs and duplicate replays match. |
+| F375–376 confirmation | [20/100](properties/reports/public-confirmation.json) | [20/100](properties/reports/public-confirmation-fresh.json) | 60 changed-origin checks hit NameError for Flaky. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
+| F377 signals | [20/24](properties/reports/public-signals.json) | [20/24](properties/reports/public-signals-fresh.json) | Four nested shrinks report two instead of one. The four mixed-hint replay subsets match. |

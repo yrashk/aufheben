@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'identity': ('F374',), 'confirmation': ('F375','F376'), 'signals': ('F377',),
     'frontier': ('F373',), 'omitted': ('F370',), 'scores': ('F371','F372'),
     'projections': ('F367','F368'), 'iterator': ('F369',),
     'rounding': ('F363',), 'accounting': ('F364',), 'health': ('F365',), 'repeat': ('F366',),
@@ -1757,6 +1758,17 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('identity','What makes two failures distinct?',
+         'Change a hidden context, override it with a cause or edit the structure of a group. '
+         'Compare origin grouping during search with repeated failures in recording order. '
+         'The captured pair requires two emitted hints.'),
+        ('confirmation','When does a change of exception become visible?',
+         'Move the hidden raise site or change the exception type on a selected invocation. '
+         'Compare strict and quiet confirmation. Replay an ordinary recording and a graph '
+         'through their retry limits. Native Python errors on changed origins and graph input.'),
+        ('signals','Which nested exceptions control replay?',
+         'Combine rejection, an invalid argument and a user error. Reverse the group or remove '
+         'the user error. Wrapping one user error can change the final counterexample.'),
         ('frontier','When does target search return to generation?',
          'Start on or immediately below the upper bound. Reject the upward probe or let '
          'generation find the failure first. Five saved seeds exercise paths outside the '

@@ -3101,6 +3101,34 @@
       "title": "Reaching the ceiling takes a different search path from starting there",
       "case": "At seed 506 the best of ten warm-up integers is the upper bound. Seed 7 starts one below it. Give search at least six more valid cases.",
       "body": "The first run makes two target calls before resuming generation. The second alternates between the top two values for five calls. Rejecting the upward step shortens that path to three target calls. A separate [early failure](properties/reports/public-frontier.json) occurs before search starts. The interior laws now select eligible prefixes using plain generation. These five discovery seeds remain regression cases."
+    },
+    {
+      "id": "F374",
+      "category": "Reports",
+      "title": "A hidden context can distinguish identical outer exceptions",
+      "case": "Raise the same KeyError on two lines and wrap either one in ValueError from None. Shrink over zero and one.",
+      "body": "Original Python reports two failures. An explicit cause without a traceback collapses them to one. Replaying the two recordings under that same cause preserves both in order. Native Python [reports only one](properties/reports/public-identity.json) during search, so the captured pair is unreached. Both paths match when supplied the pair."
+    },
+    {
+      "id": "F375",
+      "category": "Settings",
+      "title": "Moving a suppressed raise can break confirmation",
+      "case": "Draw zero every time. Keep the visible ValueError fixed and move its underlying KeyError to another line on the sixth callback.",
+      "body": "With strictness error the original raises Flaky on callback six. Moving the change to callback seven leaves all six callbacks unchanged. Native Python raises [NameError for Flaky](properties/reports/public-confirmation.json) on the changed path."
+    },
+    {
+      "id": "F376",
+      "category": "Replay",
+      "title": "A quiet failure can save a graph with a longer replay budget",
+      "case": "Change the hidden exception type on the second invocation. Capture the recording, then change the property to fail only on a chosen replay attempt.",
+      "body": "The graph reproduces on attempt 29 and gives up before 30. The same holds after 28 attempts that ask for an extra draw. An ordinary singleton recording stops after four misses. Native Python [rejects the graph](properties/reports/public-confirmation-fresh.json) before the first callback."
+    },
+    {
+      "id": "F377",
+      "category": "Replay",
+      "title": "A nested user failure keeps the whole control group intact",
+      "case": "Group a stop signal with an assumption failure, an invalid argument and a user error. Wrap only the user error at one in another group.",
+      "body": "The original still saves one after two extra callbacks. Native Python saves two. Both [replay the ordinary hint](properties/reports/public-signals.json). Removing the user error gives four rejected attempts or an immediate InvalidArgument depending on leaf order."
     }
   ]
 }

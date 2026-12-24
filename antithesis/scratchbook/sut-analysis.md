@@ -78,3 +78,11 @@ missing. The negative side includes -2**127 even when the upper bound
 is zero. Look at omitted versus explicit limits, converted endpoints,
 nested/dependent calls and interactions with shrinking and replay.
 Distinguish public errors from core range behavior and independent models.
+
+## Failure identity at 5ba713ce
+
+Pinned Python runner.py 173–193 traverses cause, context and nested
+exception groups for origin identity. Lines 257–295 handle groups of
+control signals. Probe replay, shrinking and confirmation with changed
+failure identity. Focus on single-process deterministic callback schedules.
+Exclude timing, thread interleavings and platform-dependent traceback text.

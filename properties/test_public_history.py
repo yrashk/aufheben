@@ -343,3 +343,66 @@ class Histories(unittest.TestCase):
                 verify = law.verify_search if campaign==law.search else law.verify_scores
                 for h,r in zip(histories,outputs,strict=True):
                     verify(h,r)
+
+    def test_exception_histories(self):
+        for campaign,count in [(law.identity,24),(law.confirmation,25),(law.signals,6)]:
+            for seed,suffix in [(1541101,''),(1541259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for name,r in batch['subsets'].items():
+                    self.assertEqual(r['total'],4)
+                    if campaign==law.identity:
+                        passed = name.startswith(('same-','mask-','saved-','ascending-','duplicate-'))
+                        self.assertEqual(r.get('unreached',0),4 if name=='captured' else 0)
+                    elif campaign==law.signals:
+                        passed = name!='nested'
+                    else:
+                        passed = name in ('type-7','site-7','initial','replacement','repair')
+                        if not passed:
+                            self.assertEqual(r['errors'],4)
+                            b = r['first']['native']
+                            if name.startswith('graph-'):
+                                self.assertEqual(b['calls'],[])
+                                self.assertEqual(b['failures'],[['ValueError',['expected raw blob']]])
+                            else:
+                                self.assertEqual(b['failures'][0][0],'NameError')
+                                self.assertIn('Flaky',b['failures'][0][1][0])
+                    self.assertEqual(r['exact'],4 if passed else 0)
+
+    def test_group_order_and_context(self):
+        history = list(law.identity(2,0,1))
+        results, = law.execute([history],'-I')
+        runs = {name:r for (name,_,_),r in zip(history,results,strict=True)}
+        self.assertEqual(runs['hidden-upper']['hints'],[law.canonical((1,)),law.canonical((0,))])
+        self.assertEqual(runs['captured'],runs['saved-both'])
+        self.assertEqual(runs['duplicate-fix-lower']['calls'],[0]*8+[1])
+        # Ignore context when a cause was explicitly suppressed.
+        hidden = next(e for name,p,e in history if name=='hidden-upper')
+        self.assertIsNotNone(law.difference(hidden,runs['mask-upper']))
+        # Flattening one extra group loses a distinct origin.
+        wrapped = next(e for name,p,e in history if name=='wrap-upper')
+        self.assertIsNotNone(law.difference(wrapped,runs['same-upper']))
+        self.assertEqual(runs['repeat-upper']['failures'][0][1][0][1][2],['ValueError',['1']])
+
+    def test_replay_budget_changes_with_recording(self):
+        history = list(law.confirmation(2,0,1))
+        # Substitute the ordinary hint for a graph with the same first integer.
+        altered = [(name,dict(p,blob=law.canonical((0,))),expected)
+                   for name,p,expected in history if name in ('graph-last','graph-diverge')]
+        results, = law.execute([altered],'-I')
+        for (_,_,expected),result in zip(altered,results,strict=True):
+            self.assertEqual(law.difference(expected,result)[0],'.calls.length')
+            self.assertEqual(result['calls'],[0]*4)
+            self.assertEqual(result['failures'],[['DidNotReproduce',[]]])
+
+    def test_group_control_order(self):
+        history = list(law.signals(2,0,1))
+        results, = law.execute([history],'-I')
+        mixed,nested,original,reverse,reject,invalid = results
+        self.assertEqual(mixed['hints'],nested['hints'])
+        self.assertNotEqual(mixed['calls'],nested['calls'])
+        self.assertNotEqual(original['failures'],reverse['failures'])
+        self.assertEqual(reject['calls'],[1]*4)
+        self.assertEqual(invalid['calls'],[1])
+        self.assertEqual(invalid['failures'],[['InvalidArgument',['bad']]])

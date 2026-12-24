@@ -212,10 +212,77 @@ def boundary(tc,p,calls):
         raise ValueError(z)
 
 
+def structure(tc,p,calls):
+    x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
+    calls.append(x)
+    if p.get('extra') and len(calls)<p['until']:
+        tc.draw(g.booleans())
+        calls.append('unexpected suffix')
+    if len(calls)<p.get('until',1) or p.get('repair') or x==p.get('allow_value'):
+        return
+    if p['structure']=='signals':
+        leaves = [h.AssumeFailed(),h.InvalidArgument('bad')]
+        if x and not p.get('remove'):
+            leaf = ValueError(x)
+            if p.get('wrap') and x==1:
+                leaf = ExceptionGroup('wrap',[leaf])
+            leaves.append(leaf)
+        if p.get('reverse'):
+            leaves.reverse()
+        group = BaseExceptionGroup('inner',leaves)
+        for _ in range(p['layers']):
+            group = BaseExceptionGroup('layer',[group])
+        raise BaseExceptionGroup('outer',[h.StopTest(),group])
+    if 'switch' in p:
+        i = len(calls)
+        changed = i>=p['switch']
+        kind = IndexError if changed and p['structure']=='type' else KeyError
+        try:
+            if changed and p['structure']=='site':
+                raise KeyError(0)
+            raise kind(0 if p['structure']=='site' else i)
+        except LookupError:
+            raise ValueError('outer') from None
+    if p['structure'] in ('hidden','direct','mask'):
+        try:
+            if x==p['lo']:
+                raise KeyError('same')
+            raise KeyError('same')
+        except KeyError as original:
+            cause = dict(hidden=None,direct=original,mask=KeyError(x))[p['structure']]
+            raise ValueError('outer') from cause
+    a,b = ValueError(x),TypeError(x)
+    leaves = [a,b]
+    mode = p['structure']
+    if x==p['hi']:
+        if mode=='reverse':
+            leaves.reverse()
+        if mode=='wrap':
+            leaves = [ExceptionGroup('inner',leaves)]
+        if mode=='repeat':
+            leaves.append(a)
+    for _ in range(p['layers']):
+        leaves = [ExceptionGroup(str(x),leaves)]
+    raise ExceptionGroup(str(x),leaves)
+
+
+def tree(exc):
+    if isinstance(exc,BaseExceptionGroup):
+        kind = 'MultipleFailures' if isinstance(exc,h.MultipleFailures) else type(exc).__name__
+        return [kind,[tree(e) for e in exc.exceptions]]
+    if isinstance(exc,(h.Flaky,h.DidNotReproduce)):
+        return [type(exc).__name__,[]]
+    if isinstance(exc,ValueError) and exc.__context__ is not None:
+        return ['ValueError',str(exc),tree(exc.__context__),tree(exc.__cause__) if exc.__cause__ else None]
+    return [type(exc).__name__,[str(x) for x in exc.args]]
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'structure' in p:
+            return structure(tc,p,calls)
         if 'cutoff' in p:
             return boundary(tc,p,calls)
         if 'stream' in p:
@@ -294,6 +361,8 @@ def run(p, db):
         return 'saved '+blob
 
     options = {}
+    if 'strict' in p:
+        options['nondeterminism_strictness'] = p['strict']
     if 'depth' in p:
         options['suppress_health_check'] = [h.HealthCheck[name] for name in ['too_slow',*p['suppress']]]
         options['unbounded_choices'] = p.get('unbounded',False)
@@ -306,7 +375,9 @@ def run(p, db):
                   report_multiple_failures=p.get('multiple',False),
                   stop_on_first_failure=p.get('stop',True),verbosity=h.Verbosity.quiet,
                   reproducer=hint,reproduce_blob=p.get('blob'),**options)
-    except Exception as e:
+    except (Exception,BaseExceptionGroup) as e:
+        if 'structure' in p:
+            return dict(calls=calls,events=events,hints=hints,failures=[tree(e)])
         for exc in getattr(e,'exceptions',[e]):
             args = [] if isinstance(exc,h.DidNotReproduce) else [str(x) for x in exc.args]
             if 'depth' in p:
@@ -323,6 +394,12 @@ for line in sys.stdin:
     with TemporaryDirectory() as db:
         outputs = []
         for p in history:
+            if 'recordings' in p:
+                hints = outputs[p['recordings']]['hints']
+                if len(hints)!=2:
+                    outputs.append(dict(unreached='missing pair of recordings'))
+                    continue
+                p = dict(p,blob=hints)
             if 'recording' in p:
                 hints = outputs[p['recording']]['hints']
                 if len(hints)!=1:

@@ -1,0 +1,410 @@
+{
+  "law": "signals",
+  "seed": 1541101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 3151,
+      "seed": 944,
+      "budget": 3
+    },
+    {
+      "k": 344,
+      "seed": 1000000,
+      "budget": 15
+    },
+    {
+      "k": 3427,
+      "seed": 9164,
+      "budget": 2
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "48aef3a091e6f8266cb9b8ecbbe5244f3908586dba7e5401369e1ad8670c82da",
+  "subsets": {
+    "mixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[10]",
+        "original": {
+          "calls": [
+            0,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1,
+            1,
+            2
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "failures": [
+            [
+              "BaseExceptionGroup",
+              [
+                [
+                  "StopTest",
+                  []
+                ],
+                [
+                  "BaseExceptionGroup",
+                  [
+                    [
+                      "AssumeFailed",
+                      []
+                    ],
+                    [
+                      "InvalidArgument",
+                      [
+                        "bad"
+                      ]
+                    ],
+                    [
+                      "ExceptionGroup",
+                      [
+                        [
+                          "ValueError",
+                          [
+                            "1"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            2
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 3
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {
+                "x_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 2
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "failures": [
+            [
+              "BaseExceptionGroup",
+              [
+                [
+                  "StopTest",
+                  []
+                ],
+                [
+                  "BaseExceptionGroup",
+                  [
+                    [
+                      "AssumeFailed",
+                      []
+                    ],
+                    [
+                      "InvalidArgument",
+                      [
+                        "bad"
+                      ]
+                    ],
+                    [
+                      "ValueError",
+                      [
+                        "2"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "original": {
+      "exact": 4,
+      "total": 4
+    },
+    "reverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "reject": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

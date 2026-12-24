@@ -56,3 +56,9 @@ The giant translation law moves an explicit narrow interval across
 several widths. Mixed replay and the matrix include large signed ranges.
 Find distinct implications of endpoint omission, conversion, domain
 edits and search. Do not repeat simple bound validation.
+
+F355 separates endpoint exceptions. F361 covers phase selection and
+explicit origins. Public history currently flattens top-level groups.
+Check retained runner and explicit tests before claiming new coverage.
+Seek causal, structural and confirmation transitions that would survive
+simple value-only and class-only comparisons.
