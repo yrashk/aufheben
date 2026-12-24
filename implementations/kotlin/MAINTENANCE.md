@@ -39,10 +39,10 @@ individual choices toward zero by bisection. The callback is synchronous.
 It propagates exceptions and does not coordinate suspension. Its reduction
 order can differ from libhegel. Removing interior choices and joint reductions during shrinking are open.
 
-The worker explicitly rejects a discovered failure requiring a shrink schedule. Replay covers integer and Boolean choices with current
+The worker rejects unsupported shrink schedules. Replay covers integer and Boolean choices with current
 integer subtype 10, including compressed recordings. Other types and
-legacy integer subtypes remain open. Above 8192 uncompressed bytes, JVM zlib can produce different compressed bytes. Signed integers use Long and seeds use ULong. Float
-generation, larger integers and stateful testing remain
+legacy integer subtypes remain open. Above 8192 uncompressed bytes, JVM zlib can produce different compressed bytes. Signed integers use Long or BigInteger and seeds use ULong. Float
+generation and stateful testing remain
 outside the current API. No native rankings should be inferred from these
 manual checks.
 
@@ -219,3 +219,23 @@ Both tail seeds matched after isolating the exponent. The wider
 tail_sweep.py seeds 1501777 and 1501973 matched all 502 distinct
 programs. Both builds matched 1,143 archived rows with 1,128 distinct
 inputs. This does not establish correctly rounded logarithms in general.
+
+## Raw integer widths
+
+Kotlin 2.1.21, JDK 21 and Gson 2.11.0 passed the commands above.
+Verify matched 522 full traces and 174 final replays with controls,
+skipping none. All three examples passed. Keeping only the first digit
+failed at 10 with AAEAAAAACgEAAAAK. Using a strict greater-than discount
+failed at 5 with AAEAAAAACgEAAAAF. Tests.kt checks both repaired predicates.
+
+At seed 42, the BigInteger interval from 2^191 through 2^191 + 65537
+first gives offset 350. The failing threshold shrinks to offset 100.
+Tests.kt replays the blob with both predicates, refuses narrowing to Long,
+widens a small recording and checks 128 dependent trials.
+
+From properties run
+`python width_switch.py --seed 1512101 --worker kotlin ../implementations/kotlin/worker.sh --out ../.venv/switch.json`.
+Repeat with 1512257. Both matched all 60 requests. The JSON adapter
+supports wide integer and affine leaves. Its counted, dependent and
+specialized list generators still require Long bounds. General mixed
+shrink schedules and arbitrary-precision list search remain open.

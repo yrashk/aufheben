@@ -65,8 +65,12 @@ if __name__ == '__main__':
     group.add_argument('--inner-prefix', action='store_true')
     group.add_argument('--flag-release', action='store_true')
     group.add_argument('--typed-slot', action='store_true')
+    group.add_argument('--width-switch', action='store_true')
     args = parser.parse_args()
-    if args.typed_slot:
+    if args.width_switch:
+        from width_switch import campaign as switch
+        data = compare_products(switch, 'width-switch-public', args.seed, args.subset)
+    elif args.typed_slot:
         from typed_slot import campaign as typed
         data = compare_products(typed, 'typed-slot-public', args.seed, args.subset)
     elif args.flag_release:

@@ -31,7 +31,7 @@ the worker share the Kotlin sequence loop and choice tape.
 
 The Kotlin scalar search translates this repository's
 [Java integer passes](../java/src/main/java/dev/hegel/IntegerShrink.java)
-for a single raw Long choice. It uses BigInteger for distance, rank and
+for a single raw Long or BigInteger choice. It uses BigInteger for distance, rank and
 intermediate arithmetic. Both the public runner and worker call this
 Kotlin code. See the pinned [distance passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L300).
 The worker additionally tracks acceptance, filtering and confirmation calls.
@@ -76,10 +76,16 @@ order and records the consumed raw values.
 
 ## Wide affine products
 
-Kotlin computes affine maps in BigInteger and tags magnitudes from 2^63 in worker output. The raw affine input remains Long. See [maintenance](MAINTENANCE.md#wide-affine-products).
+Kotlin computes affine maps in BigInteger and tags magnitudes from 2^63 in worker output. Raw choices also support BigInteger. See [maintenance](MAINTENANCE.md#wide-affine-products).
 
 For integer distribution windows the sampler splits each positive
 logarithm argument into a binary exponent and a mantissa in [1, 2).
 This keeps the exponent exact until the final addition. Near 2^47 an
 endpoint error can survive inversion as a different integer. JVM math
 rounding can still differ from the pinned implementation.
+
+The BigInteger overload follows the [signed 128-bit and arbitrary-size samplers](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1256)
+and the [Python translation](../python/hegel/randomness.py). Bounds select
+the sampler. Past either signed endpoint even a narrow interval uses
+a magnitude width and individually sampled bytes. Both overloads use
+the same Kotlin distribution, signed V1 encoding and scalar reducer.

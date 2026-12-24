@@ -61,7 +61,7 @@ internal class Stream(private val state: LongArray) {
         gamma(4.0)
     }
 
-    private fun pick(values: List<Long>): Long = values[index(values.size)]
+    private fun pick(values: List<BigInteger>): BigInteger = values[index(values.size)]
 
     fun index(size: Int): Int {
         fun product() = (word() ushr 32) * size
@@ -72,8 +72,8 @@ internal class Stream(private val state: LongArray) {
         return ((bits ushr 32) + extra).toInt()
     }
 
-    private fun uniform(a: Long, b: Long): Long {
-        val size = b.toBigInteger() - a.toBigInteger() + BigInteger.ONE
+    private fun uniform(a: BigInteger, b: BigInteger): BigInteger {
+        val size = b - a + BigInteger.ONE
         fun sample(): BigInteger {
             val low = word().toULong().toString().toBigInteger()
             return ((word().toULong().toString().toBigInteger() shl 64) + low) * size
@@ -82,32 +82,72 @@ internal class Stream(private val state: LongArray) {
         val scale = BigInteger.ONE shl 128
         val low = bits.mod(scale)
         val carry = if (low > scale - size && low + (sample() shr 128) >= scale) 1 else 0
-        return (a.toBigInteger() + (bits shr 128)).toLong() + carry
+        return a + (bits shr 128) + carry.toBigInteger()
     }
 
-    fun integer(a: Long, b: Long): Long {
+    fun integer(a: Long, b: Long): Long = integer(a.toBigInteger(), b.toBigInteger()).longValueExact()
+
+    private fun rounded(x: Double) =
+        java.math.BigDecimal(x).setScale(0, java.math.RoundingMode.HALF_UP).toBigIntegerExact()
+
+    // Above i128, draw a magnitude width and then sample its trailing bits.
+    // Each byte consumes a separate next_u32, including rejected attempts.
+    private fun magnitude(span: BigInteger): BigInteger {
+        val left = cdf(-0.5)
+        val width = cdf(min(span.toDouble(), Double.MAX_VALUE) + 0.5) - left
+        val x = inverse(left + unit() * width)
+        val n = min(span.bitLength(), rounded(x).bitLength())
+        if (n == 0) return zero
+        val base = one shl (n - 1)
+        val room = minOf(base - one, span - base)
+        val bits = room.bitLength()
+        if (bits == 0) return base
+        val mask = (one shl bits) - one
+        while (true) {
+            val bytes = ByteArray((bits + 7) / 8) { (word() ushr 32).toByte() }
+            val offset = BigInteger(1, bytes.reversedArray()).and(mask)
+            if (offset <= room) return base + offset
+        }
+    }
+
+    fun integer(a: BigInteger, b: BigInteger): BigInteger {
         if (a == b) return a
         val u = unit()
-        if ((b - a).toULong() < 256uL) {
+        val large = maxOf(a.bitLength(), b.bitLength()) > 127
+        if (!large && (b - a).bitLength() <= 8) {
             val pool = (listOf(a, b) + special.filter { it in a..b } +
                 diffuse.filter { it in a..b }).distinct().sorted()
             if (u < min(0.5, 0.01 * pool.size)) return pick(pool)
         } else {
             var cut = weights[0]
-            if (u < cut) return pick(listOf(a, b, a + 1, b - 1))
-            for ((i, pool) in listOf(special, diffuse).withIndex()) {
+            if (u < cut) return pick(listOf(a, b, a + one, b - one).distinct())
+            for (i in 0..1) {
                 cut += weights[i + 1]
                 if (u < cut) {
+                    val pool = when {
+                        i == 0 -> special
+                        !large -> diffuse
+                        else -> (1..min(128, (b-a).bitLength())).flatMap {
+                            listOf(-(one shl it), one shl it)
+                        }.sorted()
+                    }
                     val choices = pool.filter { it in a..b }
                     if (choices.isNotEmpty()) return pick(choices)
                 }
             }
         }
-        val left = cdf(a - 0.5)
-        val width = cdf(b + 0.5) - left
+        if (large) {
+            val center = zero.coerceIn(a, b)
+            val below = center - a
+            val above = b - center
+            val m = magnitude(maxOf(below, above))
+            return if (m <= below && (m > above || word() < 0L)) center - m else center + m
+        }
+        val left = cdf(a.toDouble() - 0.5)
+        val width = cdf(b.toDouble() + 0.5) - left
         if (width < 1e-13) return uniform(a, b)
         val x = inverse(left + width * unit())
-        return (if (x < 0) ceil(x - 0.5) else floor(x + 0.5)).toLong().coerceIn(a, b)
+        return rounded(x).coerceIn(a, b)
     }
 
     companion object {
@@ -118,18 +158,17 @@ internal class Stream(private val state: LongArray) {
                 addAll(listOf(-x, 1 - x, x - 1, x))
             }
             for (k in listOf(15, 31, 63)) addAll(listOf(-(1L shl k), (1L shl k) - 1))
-        }.sorted()
+        }.sorted().map { it.toBigInteger() }
         private val diffuse = buildSet {
-            fun near(x: Long) {
-                for (v in x - 1..x + 1) { add(v); add(-v) }
+            fun near(x: BigInteger) {
+                for (v in listOf(x-one, x, x+one)) { add(v); add(-v) }
             }
-            listOf(510510L, 6469693230L, 304250263527210L).forEach(::near)
-            for (k in 16..62) near(1L shl k)
+            listOf("510510", "6469693230", "304250263527210", "32589158477190044730")
+                .forEach { near(it.toBigInteger()) }
+            for (k in 16..65) near(one shl k)
             var f = 40320L
-            for (k in 9..20) { f *= k; near(f) }
-            var ten = 10000L
-            repeat(14) { ten *= 10; near(ten) }
-            addAll(listOf(Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MAX_VALUE))
+            for (k in 9..20) { f *= k; near(f.toBigInteger()) }
+            for (k in 5..19) near(BigInteger.TEN.pow(k))
         }.sorted()
         private fun outer(x: Double): Double {
             // Keep the exact binary exponent out of the logarithm.
@@ -158,6 +197,12 @@ internal class Stream(private val state: LongArray) {
     }
 }
 
+internal fun Any?.integerValue(): BigInteger = when (this) {
+    is Long -> toBigInteger()
+    is BigInteger -> this
+    else -> throw InvalidChoice("expected integer")
+}
+
 internal data class Choice(val type: String, val value: Any, val constraints: Map<String, Any?>, val forced: Boolean = false)
 
 internal data class Span(val start: Int, val end: Int)
@@ -181,6 +226,30 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         if (choices.size >= it.size) throw MissingChoice()
         it[choices.size]
     } ?: proposal?.getOrNull(choices.size)
+
+    fun integer(lo: BigInteger, hi: BigInteger): BigInteger = span("integer") { primitive(lo, hi) }
+
+    internal fun primitive(lo: BigInteger, hi: BigInteger): BigInteger = span("primitive-integer") {
+        require(lo <= hi) { "empty interval" }
+        val center = zero.coerceIn(lo, hi)
+        val raw = next() ?: stream?.integer(lo, hi) ?: center
+        val value = when (raw) {
+            is Long -> raw.toBigInteger()
+            is BigInteger -> raw
+            else -> null
+        }
+        val x = if (value != null && value in lo..hi) value else {
+            if (proposal == null) throw InvalidChoice("incompatible integer")
+            when {
+                center < hi -> center + one
+                center > lo -> center - one
+                else -> center
+            }
+        }
+        choices += Choice("integer", x, mapOf("min_value" to lo, "max_value" to hi,
+            "shrink_towards" to 0, "weights" to null))
+        x
+    }
 
     fun integer(lo: Long, hi: Long): Long = span("integer") { primitive(lo, hi) }
 
@@ -231,6 +300,7 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         val elements = choices.filter { it.type == "integer" }
         if (elements.isEmpty() || elements.any { it.constraints != elements.first().constraints }) return false
         val bounds = elements.first().constraints
+        if (bounds["min_value"] !is Long) return false
         if (low == high) return elements.size == 2 && choices.size == 2 &&
             (bounds["min_value"] as Long) <= 0L && (bounds["max_value"] as Long) >= 0L
         if (bounds["min_value"] != 0L) return false
@@ -340,10 +410,10 @@ internal object Recording {
         fun size(n: Int) = repeat(4) { raw.write(n ushr (8 * it)) }
         size(values.size)
         for (v in values) when (v) {
-            is Long -> {
+            is Long, is BigInteger -> {
                 raw.write(0)
                 raw.write(10)
-                val bytes = v.toBigInteger().toByteArray().reversedArray()
+                val bytes = v.integerValue().toByteArray().reversedArray()
                 size(bytes.size)
                 raw.write(bytes)
             }
@@ -394,7 +464,7 @@ internal object Recording {
                                 code in 5..9 -> BigInteger(1, bytesLE)
                                 else -> BigInteger(bytesLE)
                             }
-                            if (x.bitLength() <= 63) x.toLong() else Unit
+                            if (x.bitLength() <= 63) x.toLong() else x
                         }
                     }
                     1 -> buf.get().toInt() != 0
@@ -988,19 +1058,23 @@ internal class ListSearch(
 }
 
 // Scalar integer passes translated from this repository's Java IntegerShrink.
-// Keep distances and ranks exact across the entire signed Long domain.
-internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boolean) -> Boolean) {
-    private val minimum = (initial.constraints["min_value"] as Long).toBigInteger()
-    private val maximum = (initial.constraints["max_value"] as Long).toBigInteger()
+internal class IntegerSearch(initial: Choice, evaluate: (Long, Boolean) -> Boolean) {
+    private val search = WideIntegerSearch(initial) { x, eligible -> evaluate(x.longValueExact(), eligible) }
+    fun run() = search.run().longValueExact()
+}
+
+internal class WideIntegerSearch(initial: Choice, private val evaluate: (BigInteger, Boolean) -> Boolean) {
+    private val minimum = initial.constraints["min_value"].integerValue()
+    private val maximum = initial.constraints["max_value"].integerValue()
     private val origin = zero.coerceIn(minimum, maximum)
     private val reflected = maximum < zero
     private val lo = if (reflected) zero else minimum - origin
     private val hi = if (reflected) origin - minimum else maximum - origin
-    private val start = (initial.value as Long).toBigInteger()
+    private val start = initial.value.integerValue()
     private var best = if (reflected) origin - start else start - origin
     private val seen = mutableMapOf(best to true)
 
-    private fun raw(x: BigInteger) = (if (reflected) origin - x else origin + x).longValueExact()
+    private fun raw(x: BigInteger) = (if (reflected) origin - x else origin + x)
     private enum class Mode { REDUCE, PROBE, INSPECT }
 
     private fun replace(x: BigInteger, mode: Mode = Mode.REDUCE): Boolean {
@@ -1036,7 +1110,7 @@ internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boole
         }
     }
 
-    fun run(): Long {
+    fun run(): BigInteger {
         val mutate: () -> Unit = {
             val anchor = best
             for (d in 1..5) {
@@ -1088,9 +1162,9 @@ private fun reduce(start: Trial, parent: Stream, property: Trial.() -> Boolean):
         }
     }
     val single = start.choices.singleOrNull()
-    if (single?.value is Long) {
-        val minimum = IntegerSearch(single) { value, _ ->
-            val trial = Trial(null, listOf(value))
+    if (single != null && (single.value is Long || single.value is BigInteger)) {
+        val minimum = WideIntegerSearch(single) { value, _ ->
+            val trial = Trial(null, listOf(if (single.value is Long) value.longValueExact() else value))
             try { !trial.property() } catch (_: InvalidChoice) { false }
         }.run()
         return checkNotNull(replay(Recording.encode(listOf(minimum)), property)) {
@@ -1113,15 +1187,17 @@ private fun reduce(start: Trial, parent: Stream, property: Trial.() -> Boolean):
             val node = best.choices[i]
             val x = node.value
             if (x is Boolean && x && !node.forced) tryValue(i, false)
-            if (x is Long) {
-                val target = 0L.coerceIn(node.constraints["min_value"] as Long, node.constraints["max_value"] as Long)
-                if (x != target && !tryValue(i, target)) {
-                    var fail: Long = x
+            if (x is Long || x is BigInteger) {
+                val target = zero.coerceIn(node.constraints["min_value"].integerValue(),
+                    node.constraints["max_value"].integerValue())
+                fun probe(v: BigInteger) = tryValue(i, if (x is Long) v.longValueExact() else v)
+                var fail = x.integerValue()
+                if (fail != target && !probe(target)) {
                     var pass = target
                     while (true) {
-                        val mid = (pass and fail) + ((pass xor fail) shr 1)
+                        val mid = (pass + fail) shr 1
                         if (mid == pass || mid == fail) break
-                        if (tryValue(i, mid)) fail = mid else pass = mid
+                        if (probe(mid)) fail = mid else pass = mid
                     }
                 }
             }

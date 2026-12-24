@@ -1,6 +1,25 @@
 import aufheben.*
 
 fun main() {
+    val origin = java.math.BigInteger.ONE shl 191
+    val end = origin + 65537.toBigInteger()
+    val limit = origin + 100.toBigInteger()
+    val wide: Trial.() -> Boolean = { integer(origin, end) < limit }
+    val first = checkNotNull(forAll(42u, cases = 1, shrink = false, property = wide))
+    check(first.draws == listOf(origin + 350.toBigInteger()))
+    val reduced = checkNotNull(forAll(42u, cases = 1, property = wide))
+    check(reduced.draws == listOf(limit))
+    check(replay(reduced.blob, wide) == reduced)
+    check(replay(reduced.blob) { integer(origin, end) <= limit } == null)
+    check(runCatching { replay(reduced.blob) { integer(Long.MIN_VALUE, Long.MAX_VALUE) < 0 } }
+        .exceptionOrNull() is IllegalArgumentException)
+    check(replay("AAEAAAAACgEAAAAF") { integer(-origin, end) == 5.toBigInteger() } == null)
+    check(forAll(42u, cases = 128) {
+        val a = integer(-origin, end)
+        val b = integer(-origin, end)
+        integer(minOf(a, b), maxOf(a, b)) in minOf(a, b)..maxOf(a, b)
+    } == null)
+
     val tail = checkNotNull(forAll(15483723u, cases = 1, shrink = false) {
         integer(-140737488420352L, -140737488354817L)
         false

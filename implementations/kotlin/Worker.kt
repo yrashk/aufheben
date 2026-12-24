@@ -23,12 +23,18 @@ private fun JsonObject.label(): String = when {
 private fun Trial.draw(p: JsonObject): Any = span(p.label()) { generate(p) }
 
 private fun Trial.generate(p: JsonObject): Any {
-    fun int() = integer(p.long("lo"), p.long("hi"))
+    fun number(mapped: Boolean): Number {
+        val a = p["lo"].number().toBigInteger()
+        val b = p["hi"].number().toBigInteger()
+        if (maxOf(a.bitLength(), b.bitLength()) > 63)
+            return if (mapped) integer(a, b) else primitive(a, b)
+        return if (mapped) integer(a.toLong(), b.toLong()) else primitive(a.toLong(), b.toLong())
+    }
     return when (p.kind()) {
-        "integer" -> primitive(p.long("lo"), p.long("hi"))
+        "integer" -> number(false)
         "boolean" -> primitiveBoolean(0.5)
         "weighted" -> primitiveBoolean(p["p"].asDouble)
-        "affine" -> int().toBigInteger() * p["scale"].number().toBigInteger() +
+        "affine" -> number(true).integerValue() * p["scale"].number().toBigInteger() +
             p["offset"].number().toBigInteger()
         "constant" -> p["value"]
         "sample", "branch" -> {
@@ -96,7 +102,7 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
             "affine" -> draws.single() as BigInteger
             "counted" -> (draws.first() as Long).toBigInteger()
             "counted-sum" -> draws.drop(1).fold(BigInteger.ZERO) { sum, v -> sum + (v as Long).toBigInteger() }
-            else -> (draws.last() as Long).toBigInteger()
+            else -> draws.last().integerValue()
         }
         when {
             p.flag("even_only") && x.testBit(0) -> "reject"
@@ -176,8 +182,8 @@ internal fun respond(request: JsonObject): Any {
                     val minimum = if (listSearch) {
                         val (low, high) = checkNotNull(trial.listShape)
                         ListSearch(trial.choices, low, high, schedule.parent, ::evaluate).run()
-                    } else listOf(IntegerSearch(trial.choices.single()) { value, eligible ->
-                        evaluate(listOf(value), eligible)
+                    } else listOf(WideIntegerSearch(trial.choices.single()) { value, eligible ->
+                        evaluate(listOf(if (trial.choices.single().value is Long) value.longValueExact() else value), eligible)
                     }.run())
                     val blob = Recording.encode(minimum)
                     val last = Trial(null, Recording.decode(blob)).execute(p, true)
