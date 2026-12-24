@@ -11545,3 +11545,27 @@ identity and invalid replacement through generation and replay. The
 remaining 30 subsets error on tzdb_version, add_zone, TimeZoneSpec or
 ZonedSpec. Both runs include the smallest example. TimeZoneSpec also
 blocks F451. There is no combined worker or capability score.
+
+### Worker labels and shared pools (F455–F457)
+
+```sh
+python public_history.py workers --subset child-short
+python public_history.py workers --subset caught
+python public_history.py workers --seed 1568273 --subset maximum
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [model](public_history.py#L3296-L3409) schedules two clones and
+their parent serially. Four inner seeds vary the first reader and
+consumer. Compare each clone's nodes and spans, pool balance, naming,
+output order and the recorded choices. Only the elapsed milliseconds
+in worker prefixes are removed. Filter variants use constructed tapes.
+Regression tests also replay original recordings directly.
+
+The [primary](reports/public-workers.json) and
+[fresh](reports/public-workers-fresh.json) batches each score 0/96
+exact comparisons. Native Python errors on 76 at new_pool or set_worker.
+The other 20 agree after excluding rendered text and notes. They remain
+failures. The batches share their smallest example. No simultaneous
+thread execution, timing distribution or worker ranking is measured.

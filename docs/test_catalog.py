@@ -1903,3 +1903,17 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.generators.integers' in calls,
                                      step in ('identity','invalid') or
                                      (path=='original' and step in ('version','stamp','key')))
+
+    def test_worker_replay_reach(self):
+        law = self.data['laws']['workers']
+        for path in ('original','native'):
+            for step in ('shared','ordinary','marked','unmarked','negative'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    pooled = step in ('shared','ordinary')
+                    self.assertIn('hegel.TestCase.clone',calls)
+                    self.assertEqual('hegel.ConcurrentPool.add' in calls,step=='shared' and path=='original')
+                    self.assertEqual('hegel.Pool.values_reusable' in calls,pooled and path=='original')
+                    self.assertEqual('hegel.TestCase.set_worker' in calls,step in ('marked','negative'))
+                    self.assertEqual('hegel.TestCase.note' in calls,
+                                     not pooled and (path=='original' or step!='marked'))

@@ -285,3 +285,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   sign selection and zone replay after a completed span.
 * [F452–454 zone sources](properties/sources.md) check snapshots, live
   updates, version identity and link policy after a default change.
+* [F455–457 workers](properties/workers.md) compare clone choice
+  exhaustion, pool restoration and inherited worker labels.

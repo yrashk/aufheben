@@ -3668,6 +3668,27 @@
       "title": "Equal source versions can disagree on which zone is a link",
       "case": "Give two sources the same version. In one, Test/B points to Test/A. In the other, Test/A points to Test/B. Replay Test/A with links excluded before and after switching defaults.",
       "body": "The old generator retains Test/A. Rebuilding excludes it, while enabling links or naming Test/A explicitly recovers the suffix. Changing a local version leaves the bundled release at 2026e. Native Python matches the [default replacement and invalid setter checks](properties/reports/public-sources.json) but lacks the bundled version query and custom zone registration."
+    },
+    {
+      "id": "F455",
+      "category": "Replay",
+      "title": "An empty pool and an exhausted clone stop at different balances",
+      "case": "Seed zero and budget one. Add two and three through separate clones. Reuse on the left, consume on the right and consume on the left. Fail after the parent draws four.",
+      "body": "Consuming on all three steps leaves zero entries before the third draw. Moving just the last draw to the right instead leaves one entry but no remaining choice on that clone. Both [partial histories](properties/reports/public-workers.json) miss four times. Native Python lacks new_pool."
+    },
+    {
+      "id": "F456",
+      "category": "Generation",
+      "title": "A predicate error restores pool entries for another clone",
+      "case": "Reject the first consuming candidate on the left and raise LookupError on the second. Catch it and let the right clone reuse and drain the pool. Then accept the second candidate or reject both.",
+      "body": "After the error both entries are available. Acceptance leaves one entry and a shorter drain still reaches the parent digit. Rejecting both interrupts before the other clone draws. The [filter replays](properties/reports/public-workers-fresh.json) use a synthetic two-stream recording. Native Python stops during pool creation."
+    },
+    {
+      "id": "F457",
+      "category": "Reports",
+      "title": "Worker labels follow clone creation while draw names follow execution",
+      "case": "Clone once, set worker two, clone again and relabel the parent three. Draw a digit on the parent, second clone and first clone. Reverse that schedule and change worker two to the largest valid index.",
+      "body": "Values stay with their streams. The original groups the first clone, second clone and parent in that order. Invalid relabelling leaves the inherited worker intact. Native Python lacks set_worker. Without labels it reproduces the digits but omits both child sections. The [comparison](properties/reports/public-workers.json) ignores elapsed times and scores the remaining report text."
     }
   ]
 }

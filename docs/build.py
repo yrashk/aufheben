@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'workers': ('F455','F456','F457'),
     'sources': ('F452','F453','F454'),
     'civil': ('F449','F450','F451'),
     'internet': ('F446','F447','F448'),
@@ -1838,6 +1839,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('workers','Which worker owns a replayed draw?',
+         'Reorder two clones and a parent. Distinguish a depleted pool from an exhausted '
+         'clone stream and check the report after changing worker labels. Native Python '
+         'loses child output and lacks new_pool and set_worker.'),
         ('sources','Which time zone source does an existing generator use?',
          'Change the process default, add zone data and reverse an alias. Compare name '
          'snapshots with datetime lookup on replay. Native Python matches the default '
@@ -2033,6 +2038,8 @@ def public_history_laws():
             for batch in groups:
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
+                if 'without_rendering' in r:
+                    label += f' ({r["without_rendering"]}/{r["total"]} excluding report text and notes)'
                 if 'same_draws' in r:
                     label += f' ({r["same_draws"]}/{r["total"]} excluding terminal exceptions)'
                 if 'same_minimum' in r:

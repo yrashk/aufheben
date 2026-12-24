@@ -7003,3 +7003,10 @@ separate a name snapshot from datetime lookup through a retained source.
 The native default setter and restoration controls match. Keep missing
 source registration, bundled version reporting and zoned specifications
 visible separately from those controls.
+
+### Clone schedules and pool access
+
+[F455–F457](properties/README.md#worker-labels-and-shared-pools-f455f457)
+track worker attribution, consuming filters and pool balances on two
+clone streams. Keep missing native Python pool and worker methods
+separate from omitted child reports on otherwise matching replays.

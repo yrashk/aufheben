@@ -283,3 +283,11 @@ Audit temporal.py:692–815,923–947,1509–1549 for setup, source identity,
 version, explicit overrides, failure recovery and lifetime of existing
 generators. Vary when a default changes and which zone keys are present.
 Keep mutations inside the isolated worker and restore process defaults.
+
+### Pool access and worker attribution
+
+Pinned stateful.py:976–1125 and test_case.py:505–526. Exercise
+deterministic schedules using clones with explicit worker indices.
+Check pool conservation, reuse before consumption, validation, ordering
+and output attribution on replay. Separate elapsed time from stable
+worker identity. No claims about racing threads.

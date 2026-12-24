@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'workers' in p:
+            return workers(tc,p,row)
         if 'sources' in p:
             return sources(tc,p,row)
         if 'civil' in p:
@@ -1260,6 +1262,13 @@ def rendering(p):
     except Exception as exc:
         failures.append([type(exc).__name__,[] if isinstance(exc,h.DidNotReproduce) else list(map(str,exc.args))])
         trailers.extend(getattr(exc,'__notes__',[]))
+    if 'workers' in p:
+        import re
+        def stable(text):
+            return re.sub(r'(?m)^\[worker (\d+) \+\d+\.\d{3}ms\]',r'[worker \1]',text)
+        for event in events:
+            event[-1] = stable(event[-1])
+        trailers = list(map(stable,trailers))
     return dict(calls=calls,events=events,hints=hints,failures=failures,trailers=trailers)
 
 
@@ -1443,6 +1452,56 @@ def sources(tc,p,row):
         previous = t.set_default_zone_source(original)
         row.append([previous is empty,t.default_zone_source() is original])
     row.append(tc.draw(g.integers(0,9),name='tail'))
+    if p.get('goal') is None or row==p['goal']:
+        raise ValueError(row[-1])
+
+
+def workers(tc,p,row):
+    if 'bad' in p:
+        try:
+            tc.set_worker(p['bad'])
+        except h.InvalidArgument as exc:
+            row.append(str(exc))
+    left = tc.clone()
+    if 'index' in p:
+        tc.set_worker(p['index'])
+    right = tc.clone()
+    if 'next' in p:
+        tc.set_worker(p['next'])
+    if p.get('invalid'):
+        try:
+            right.set_worker(True)
+        except h.InvalidArgument as exc:
+            row.append(str(exc))
+    if p['workers']=='digits':
+        for name in p['schedule']:
+            worker = dict(L=left,R=right,P=tc)[name]
+            if p.get('notes'):
+                worker.note(name)
+            row.append(worker.draw(g.integers(0,9),name='x'))
+    else:
+        pool = h.ConcurrentPool(tc) if p['workers']=='shared' else h.Pool(tc)
+        for value,worker in zip(p['items'],(left,right),strict=True):
+            pool.add(value,worker)
+        if 'filter' in p:
+            tried = []
+            row.append(tried)
+            def accept(value):
+                tried.append(value)
+                if len(tried)==2 and p['filter']=='error':
+                    raise LookupError(value)
+                return len(tried)==2 and p['filter']=='take'
+            try:
+                left.draw(pool.values_consumed().filter(accept),name='accepted')
+            except LookupError:
+                pass
+            row.append(len(pool))
+        for op in p['schedule']:
+            worker = left if op.islower() else right
+            gen = pool.values_consumed() if op.lower()=='c' else pool.values_reusable()
+            x = worker.draw(gen,name='x')
+            row.append([x,len(pool),pool.is_empty])
+        row.append(tc.draw(g.integers(0,9),name='tail'))
     if p.get('goal') is None or row==p['goal']:
         raise ValueError(row[-1])
 

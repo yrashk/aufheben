@@ -1440,3 +1440,45 @@ class Histories(unittest.TestCase):
         changed = dict(inputs['version-same'],version='another')
         miss, = law.execute([[('',changed,None)]],'-I')[0]
         self.assertEqual(miss['calls'],[[True,'another','2026e',[True,True],7]]*4)
+
+    def test_worker_histories(self):
+        for seed,tail in [(1568101,''),(1568273,'-fresh')]:
+            batch = law.run(law.workers,seed)
+            self.assertEqual(batch,report('public-workers'+tail))
+            self.assertEqual(len(batch['subsets']),24)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                if name in ('unmarked','unmarked-same','negative','overflow','no-notes'):
+                    self.assertEqual(r['without_rendering'],4)
+                    self.assertIn(r['first']['field'],('.events[0][4]','.trailers[0]'))
+                else:
+                    self.assertEqual((r['errors'],r['without_rendering']),(4,0))
+                    error, = r['first']['native']['failures']
+                    self.assertEqual(error[0],'AttributeError')
+                    self.assertTrue(any(x in error[1][0] for x in ('new_pool','set_worker')))
+
+    def test_worker_mutations(self):
+        steps = list(law.workers(2,0,1))
+        inputs = {name:q for name,q,_ in steps}
+        actual, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,actual,strict=True)}
+        self.assertEqual(rows['shared']['hints'],['AXicZca3DQAACMRAE75h/4GhQkI0PgegmFDGQ75vh2wJ+gBb'])
+        self.assertEqual(rows['marked']['hints'],['AXicY2ZgYGBlBBIMXCCSGYnNBKFYAAPnADo='])
+        self.assertEqual(rows['early-empty']['calls'],[[[2,1,False],[3,0,True]]]*4)
+        self.assertEqual(rows['child-short']['calls'],[[[2,2,False],[3,1,False]]]*4)
+        self.assertEqual(rows['caught']['calls'][0][:2],[[2,3],2])
+        self.assertEqual(rows['accepted']['calls'][0][:2],[[2,3],1])
+        self.assertEqual(rows['exhaust']['calls'],[[[2,3]]]*4)
+        self.assertEqual(rows['maximum']['trailers'],[
+            'L\nx_1 = 3\n[worker 9223372036854775807] R\n[worker 9223372036854775807] x_2 = 2\n'
+            '[worker 3] P\n[worker 3] x_3 = 4'])
+        for source,keys in [('shared',['early-empty','child-short','retain-miss','reverse']),
+                            ('marked',['maximum','renumber','reverse-notes','label-miss'])]:
+            blob, = rows[source]['hints']
+            replay, = law.execute([[(key,dict(inputs[key],blob=blob),None) for key in keys]],'-I')
+            self.assertEqual(replay,[rows[key] for key in keys])
+        # Changing the worker alone should change attribution without moving a digit.
+        swapped = dict(inputs['reverse-notes'],index=8)
+        changed, = law.execute([[('',swapped,None)]],'-I')[0]
+        self.assertEqual(changed['calls'],rows['reverse-notes']['calls'])
+        self.assertNotEqual(changed['trailers'],rows['reverse-notes']['trailers'])

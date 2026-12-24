@@ -1892,7 +1892,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
-    verifier = {sources:verify_sources, civil:verify_civil, internet:verify_internet,
+    verifier = {workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
         alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
@@ -1914,6 +1914,9 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
+            if law==workers:
+                group['without_rendering'] = group.get('without_rendering',0)+int(
+                    not difference(worker_draws(a),worker_draws(b)))
             if law==alternatives and name in ('no-data','filter','exhaust'):
                 group['same_draws'] = group.get('same_draws',0)+int(
                     not difference(a,dict(b,failures=a['failures'])))
@@ -3290,7 +3293,124 @@ def sources(k,seed,budget):
         yield replay('links-'+select,p,[True,True,restored] if select=='exclude' else row)
 
 
+def worker_draws(result):
+    return dict(result,events=[e[:-1] for e in result['events']],trailers=[])
+
+
+def worker_blob(left,right,tail):
+    from pair_replay import body
+    from wide_replay import envelope
+    return envelope(b'\x03\0\0\0\x05'+body(left)+b'\x05'+body(right)+body([tail])[4:],compressed=True)
+
+
+def verify_workers(history,results):
+    rows = {name:r for (name,_,_),r in zip(history,results,strict=True)}
+    for name in ('shared','ordinary','marked','unmarked'):
+        if rows[name]['calls'][-1:]!=rows[name+'-same']['calls']:
+            raise ValueError((name,'lost the final callback'))
+    if rows['ordinary']!=rows['shared']:
+        raise ValueError('serialized pool kinds disagree')
+    if rows['marked']['hints']!=rows['unmarked']['hints']:
+        raise ValueError('worker labels changed the tape')
+    verify_internet(history,results)
+
+
+def workers(k,seed,budget):
+    # Select a scalar stream that exercises each combination of first
+    # reader and consumer, including replay of an already removed id.
+    inner,a,b,tail,right,left = [
+        (0,0,1,4,2,3),(1,0,0,1,1,9),(2,1,0,1,1,4),(10,1,1,4,1,4)
+    ][seed%4]
+    base = dict(seed=inner,budget=budget)
+    items = [k,k+1]
+    def child(nodes,labels):
+        spans = [[label,i,i+1,False] for i,group in enumerate(labels) for label in group]
+        return dict(type='clone',value=nodes,constraints=dict(spans=spans),was_forced=False)
+
+    def source(name,p,initial,last,blob):
+        row,args,nodes,text = last
+        calls = [row]*6
+        events = [[phase,'failed',args,nodes,text] for phase in ('generate',None)]
+        if budget>1:
+            calls.insert(0,initial[0])
+            events.insert(0,['generate','passed',*initial[1:]])
+        goal = row
+        yield name,dict(p,goal=goal),dict(calls=calls,events=events,hints=[blob],
+                                        failures=[['ValueError',[str(row[-1])]]],trailers=[text,'saved'])
+        yield replay(name+'-same',dict(p,blob=blob),row,text)
+
+    def replay(name,p,row,text='',miss=False,goal=None):
+        error = ['DidNotReproduce',[]] if miss else ['ValueError',[str(row[-1])]]
+        return name,dict(p,goal=goal if miss else row),dict(calls=[row]*(4 if miss else 1),events=[],
+            hints=[],failures=[error],trailers=[text] if text and not miss else [])
+
+    def changes(i,j,t):
+        row = [[items[i],2,False],[items[j],1,False],[items[1-j],0,True],t]
+        args = dict(x_1=items[i],x_2=items[j],x_3=items[1-j],tail_1=t)
+        text = '\n'.join(f'{name} = {args[name]}' for name in ('x_1','x_3','x_2','tail_1'))
+        add = ['12747873710313776464']
+        take = ['492321035988792017','10119267611688507634']
+        look = ['9193352034248264578','10119267611688507634']
+        nodes = [child([alternative_node(0,1),alternative_node(i,2),alternative_node(1-j,2)],[add,look,take]),
+                 child([alternative_node(1,2),alternative_node(j,2)],[add,take]),alternative_node(t,9)]
+        return row,args,nodes,text
+
+    tape = worker_blob([0,a,1-b],[1,b],tail)
+    last = changes(a,b,tail)
+    for name,kind in [('ordinary','serial'),('shared','shared')]:
+        p = dict(base,workers=kind,items=items,schedule='rCc')
+        yield from source(name,p,changes(0,0,0),last,tape)
+    q = dict(p,blob=tape,quiet=True)
+    x,y,z,_ = last[0]
+    yield replay('reverse',dict(q,schedule='Crc'),[y,[items[1-b],1,False],z,tail])
+    yield replay('early-empty',dict(q,schedule='cCc'),[[items[a],1,False],[items[1-a],0,True]],miss=True,goal=last[0])
+    yield replay('child-short',dict(q,schedule='rCC'),[x,y],miss=True,goal=last[0])
+    yield replay('extra',dict(q,schedule='rCcc'),[x,y,z],miss=True,goal=last[0])
+    remain = [x,[items[b],2,False],[items[1-b],1,False],tail]
+    yield replay('retain',dict(q,schedule='rRc'),remain)
+    yield replay('retain-miss',dict(q,schedule='rRc'),remain,miss=True,goal=last[0])
+    tried = [items[a],items[1-a]]
+    q = dict(q,blob=worker_blob([0,a,1-a],[1,b,0,1],tail),schedule='RCC')
+    restored = [tried,2,[items[b],2,False],[k,1,False],[k+1,0,True],tail]
+    yield replay('caught',dict(q,filter='error'),restored)
+    yield replay('accepted',dict(q,filter='take',schedule='RC'),
+                 [tried,1,[items[a],1,False],[items[a],0,True],tail])
+    yield replay('exhaust',dict(q,filter='reject'),[tried],miss=True,goal=last[0])
+
+    def digits(p,l,r,t):
+        values = dict(L=l,R=r,P=t)
+        order = p['schedule']
+        labels = [['12151622342271564127','4292566895643532246']]
+        nodes = [child([alternative_node(v,9)],labels) for v in (l,r)]+[alternative_node(t,9)]
+        args = {f'x_{i}':values[key] for i,key in enumerate(order,1)}
+        lines = []
+        for key,index in [('L',None),('R',p.get('index')),('P',p.get('next'))]:
+            tag = '' if index is None else f'[worker {index}] '
+            if p.get('notes'):
+                lines.append(tag+key)
+            lines.append(f'{tag}x_{order.index(key)+1} = {values[key]}')
+        row = list(args.values())
+        if 'bad' in p or p.get('invalid'):
+            row.insert(0,f"index={p.get('bad',True)!r} must be a non-negative integer")
+        return row,args,nodes,'\n'.join(lines)
+
+    tape = worker_blob([left],[right],tail)
+    plain = dict(base,workers='digits',schedule='PRL',notes=True)
+    marked = dict(plain,index=k,next=k+1)
+    for name,p in [('unmarked',plain),('marked',marked)]:
+        yield from source(name,p,digits(p,0,0,0),digits(p,left,right,tail),tape)
+    for name,p in [('reverse-notes',dict(marked,schedule='LRP')),
+                   ('maximum',dict(marked,schedule='LRP',index=2**63-1,invalid=True)),
+                   ('renumber',dict(marked,schedule='RLP',next=0)),
+                   ('negative',dict(plain,bad=-1)),('overflow',dict(plain,bad=2**63)),
+                   ('no-notes',dict(plain,notes=False))]:
+        row,_,_,text = digits(p,left,right,tail)
+        yield replay(name,dict(p,blob=tape),row,text)
+    yield replay('label-miss',dict(marked,blob=tape),[tail,right,left],miss=True,goal=[tail,right,left+1])
+
+
 seeds = {
+    1568101:(workers,),
     1567101:(sources,),
     1566101:(civil,),
     1565101:(internet,),

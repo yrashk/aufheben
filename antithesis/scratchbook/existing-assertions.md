@@ -220,3 +220,11 @@ zone keys and span signs. Neither exercises set_default_zone_source,
 tzdb_version or zoned_datetimes. Pinned source tests at 297–366 check
 construction-time snapshots and at 411–453 check missing keys. Look for
 changes of source between construction and actual replay.
+
+### Pool access and worker attribution
+
+At bce37e65 the history matrix lacks ConcurrentPool.add,
+Pool.values_reusable and TestCase.set_worker on both paths. F356 covers
+filter rollback within a state machine. test_stateful.py:733–801 uses
+concurrent rules without same-recording replay under schedule changes.
+test_test_case.py:626 checks index validation.
