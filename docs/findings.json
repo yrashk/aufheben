@@ -3878,6 +3878,27 @@
       "title": "Replay bypasses both the explicit case and the generation cutoff",
       "case": "Record the failures at generated attempts 50 and 51. Remove generation, then remove every phase and exchange recordings on the same two predicates.",
       "body": "The stored value reaches the body directly, even with no active phase. A matching predicate gives one failure and the changed predicate rejects four attempts. Both paths match the [replay subsets](properties/reports/public-gates.json)."
+    },
+    {
+      "id": "F485",
+      "category": "Reports",
+      "title": "A signaling NaN keeps its quiet bit clear at width 32",
+      "case": "Replay 7ff0000000000001 beside a finite midpoint. Change only the quiet bit in the predicate.",
+      "body": "Eight native paths preserve both NaN variants and the Boolean suffix. The pinned Python predicate sees one matching failure or four misses with the quiet bit flipped. See the [predicate checks](properties/test_float_transfer.py)."
+    },
+    {
+      "id": "F486",
+      "category": "Reports",
+      "title": "A value that rounds to one can still exceed a maximum of one",
+      "case": "Replay 1 + 2⁻²⁴ at width 32. Set the maximum to one and retry without a bound.",
+      "body": "The first replay returns one and records the original midpoint. The bound rejects the raw choice before rounding. The [worker results](properties/reports/float-transfer.json) require a successful retry."
+    },
+    {
+      "id": "F487",
+      "category": "Reports",
+      "title": "A finite overflow can land at the opposite end of the interval",
+      "case": "Replay 2¹²⁸ at width 64, then at width 32 with and without a minimum of one.",
+      "body": "The zero mantissa maps to the lowest finite binary32 value when unbounded and to one with the lower bound. The raw choice stays positive. Seven paths errored on valid controls in the [second campaign](properties/reports/float-transfer-fresh.json)."
     }
   ]
 }

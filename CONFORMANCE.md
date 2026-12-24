@@ -7073,3 +7073,9 @@ distinguish the 50th and 51st input, primary and chained health failures,
 and explicit cases bypassed by replay. Keep the native diagnostic
 difference in the exact score. The inventory covers selected Python
 entry points and does not establish complete behavioral coverage.
+
+[Float transfer F485–487](antithesis/scratchbook/properties/float-transfer.md)
+adds separate replay evidence for signaling payloads, midpoint bounds
+and overflow remapping. Eight paths matched both campaigns including
+Racket. Seven errored on controls. Other paths remain unmeasured here.
+The 11 overlapping subsets stay outside the ranked family totals.

@@ -2930,6 +2930,30 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_transfer_law(data):
+    steps = 'scalar tie wide narrow quiet exclude_nan raw_bound large overflow floor overflow_bound'.split()
+    matched, rows, code = history_results(data, 'float-transfer', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    return f"""<details class="prose" id="float-transfer">
+    <summary>F485 / F486 / F487 · Can a float change width without changing the recording?</summary>
+    <p>Replay a signaling NaN beside a finite number. Exchange their positions and
+    keep a Boolean at the end to detect a misplaced read. Check the
+    <a href="findings.html#F485">quiet bit</a>,
+    <a href="findings.html#F486">midpoint rounding and bounds</a> and
+    <a href="findings.html#F487">finite overflow</a>.</p>
+    <p>{matched} of {len(rows)} native paths matched every step. Cells count matches
+    in 24 trials per column across two seeds with 23 distinct parameter sets.
+    Scalar and tie use a single choice. Other columns share tuple recordings.
+    Exclude nan, raw bound and overflow bound require successful controls before
+    and after rejection. Zeroes include errors on valid inputs.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-transfer.json">Seed 1578101</a> ·
+    <a href="{BLOB}/properties/reports/float-transfer-fresh.json">Seed 1578259</a> ·
+    <a href="{BLOB}/properties/test_float_transfer.py">Predicate and mutation tests</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def masked_distance_law(data):
     steps = 'mask mask_replay mask_repair reverse reverse_replay reverse_repair'.split()
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
@@ -5532,6 +5556,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_transfer_law(data)}
     {masked_distance_law(data)}
     {projected_release_law(data)}
     {projected_health_law(data)}
@@ -6007,6 +6032,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F485', 'F486', 'F487'):
+            extra += '<p><a href="properties.html#float-transfer">See the float replay law and subset scores</a></p>'
         for name,keys in PUBLIC_FINDINGS.items():
             if e['id'] in keys:
                 extra += f'<p><a href="properties.html#public-{name}">See the executable law and subset scores</a></p>'

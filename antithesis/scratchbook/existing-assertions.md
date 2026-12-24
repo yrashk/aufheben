@@ -291,3 +291,10 @@ F365 tests ordered size and filtering checks. F353 checks late exhaustion
 of generated collections. Wrapper histories exercise explicit cases and
 blob order. Check phase complements and suppression with a common program
 where the first acceptable draw comes just after the filter cutoff.
+
+### Replay across float widths and payload classes
+
+float_nan.py checks 39 generated payloads at both widths. Mixed campaigns
+include seed 84 with a suffix. float_open_replay.py checks raw open
+endpoints. Check signaling and quiet twins, ties and overflow under
+a changed width, both record orders, bounded rejections and recovery.

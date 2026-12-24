@@ -1,0 +1,1564 @@
+{
+  "seed": 1578101,
+  "examples": [
+    {
+      "payload": 1,
+      "negative": false,
+      "reverse": false,
+      "odd": false,
+      "exponent": 128,
+      "tail": false
+    },
+    {
+      "payload": 282890,
+      "negative": true,
+      "reverse": true,
+      "odd": true,
+      "exponent": 466,
+      "tail": true
+    },
+    {
+      "payload": 1125899906842624,
+      "negative": true,
+      "reverse": false,
+      "odd": false,
+      "exponent": 367,
+      "tail": false
+    },
+    {
+      "payload": 162,
+      "negative": false,
+      "reverse": true,
+      "odd": false,
+      "exponent": 169,
+      "tail": true
+    },
+    {
+      "payload": 4469,
+      "negative": false,
+      "reverse": true,
+      "odd": false,
+      "exponent": 271,
+      "tail": false
+    },
+    {
+      "payload": 3,
+      "negative": true,
+      "reverse": false,
+      "odd": true,
+      "exponent": 423,
+      "tail": false
+    },
+    {
+      "payload": 82753,
+      "negative": false,
+      "reverse": true,
+      "odd": false,
+      "exponent": 633,
+      "tail": false
+    },
+    {
+      "payload": 17929943706,
+      "negative": true,
+      "reverse": true,
+      "odd": true,
+      "exponent": 128,
+      "tail": false
+    },
+    {
+      "payload": 48212703,
+      "negative": true,
+      "reverse": true,
+      "odd": false,
+      "exponent": 505,
+      "tail": false
+    },
+    {
+      "payload": 73,
+      "negative": false,
+      "reverse": true,
+      "odd": false,
+      "exponent": 206,
+      "tail": false
+    },
+    {
+      "payload": 32,
+      "negative": true,
+      "reverse": false,
+      "odd": false,
+      "exponent": 406,
+      "tail": true
+    },
+    {
+      "payload": 32,
+      "negative": true,
+      "reverse": false,
+      "odd": true,
+      "exponent": 406,
+      "tail": true
+    }
+  ],
+  "sha256": "2d4a721e0cb88f3a00fe40a41cb46d83f6612283d2ebf9a5fbde2f9c01bc2430",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported scalar request"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported scalar request"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported scalar request"
+            }
+          }
+        }
+      }
+    },
+    "lua": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
+            }
+          }
+        }
+      }
+    },
+    "python": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Failed requirement."
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Failed requirement."
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported generator"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported generator"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported generator"
+            }
+          }
+        }
+      }
+    },
+    "racket": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported"
+            }
+          }
+        }
+      }
+    },
+    "go": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "scalar": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "quiet": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "large": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "floor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ada": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Ada program"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Ada program"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Ada program"
+            }
+          }
+        }
+      }
+    },
+    "pascal": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Pascal program"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Pascal program"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported Pascal program"
+            }
+          }
+        }
+      }
+    },
+    "fortran": {
+      "scalar": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "tie": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "quiet": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "exclude_nan": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "invalid or unsupported tuple replay"
+            }
+          }
+        }
+      },
+      "raw_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "invalid or unsupported tuple replay"
+            }
+          }
+        }
+      },
+      "large": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "overflow": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "floor": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "overflow_bound": {
+        "counts": {
+          "control:replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:error",
+            "difference": {
+              "category": "replay:error",
+              "error": "invalid or unsupported tuple replay"
+            }
+          }
+        }
+      }
+    }
+  },
+  "revision": "09408058af099da25733e36c97c422a017bd8550"
+}

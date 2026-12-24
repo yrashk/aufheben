@@ -355,3 +355,11 @@ HealthCheck.all and Phase.all are the two remaining original API bodies
 outside primary Python histories through sequences. Check removing a
 single phase or suppression around explicit inputs, rejected generation,
 recording replay and a subsequent call on the same wrapper.
+
+### Replay across float widths and payload classes
+
+Pinned libhegel native/draws.rs:156–193 narrows finite width-32
+values only. V1 records carry raw binary64 bits, including NaN
+payloads. Probe when changing the callback width preserves the tape
+but changes a public value or the permissibility of the same choice.
+Keep a boolean suffix and a bounded sibling to detect misalignment.

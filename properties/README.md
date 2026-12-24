@@ -11919,3 +11919,22 @@ Python 3.12.16 image passed the following check with a warning about the
 libxml build and runtime versions.
 
     make -B -C implementations/cobol test
+
+### Float transfer (F485–487)
+
+Run from this directory with the pinned requirements installed.
+
+```sh
+python -m unittest test_float_transfer
+python float_transfer.py --seed 1578101 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/transfer.json
+python float_transfer.py --seed 1578259 --subset raw_bound --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/bound.json
+```
+
+Repeat `--worker NAME COMMAND` for additional JSON-lines workers.
+[Source spans and named subsets](../antithesis/scratchbook/properties/float-transfer.md)
+map to [primary](reports/float-transfer.json) and [fresh](reports/float-transfer-fresh.json)
+results with hegeltest 0.6.1 and libhegel 0.53.8. Eight of 15 paths matched
+every step. Ada, C, COBOL, Fortran, Kotlin, Lua and Pascal errored on
+valid inputs. Count each column separately across 24 trials with 23
+distinct parameter sets. Scalar trials can share inputs. Supplied blobs
+exercise replay only. Predicate changes run on original Python only.

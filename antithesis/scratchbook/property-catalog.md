@@ -307,3 +307,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F482–484 phase and health settings](properties/gates.md) compare
   the rejection cutoff, health causes and explicit failure precedence
   with replay after all phases are removed.
+* [F485–487 float transfer](properties/float-transfer.md) (high priority)
+  separates raw choice admissibility, bit identity and finite narrowing.
+  Seven valid-control failures and other unmeasured workers remain open.
