@@ -175,3 +175,50 @@ class Histories(unittest.TestCase):
         run['events'][-1][4]['target:gap'] = 0
         with self.assertRaisesRegex(ValueError,'precision'):
             law.verify_rounding(history,results)
+
+    def test_control_flow(self):
+        for campaign,count in [(law.accounting,5),(law.health,8),(law.repeat,6)]:
+            for seed,suffix in [(1534101,''),(1534259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for name,r in batch['subsets'].items():
+                    self.assertEqual(r['total'],4)
+                    self.assertEqual(r['exact'],4 if name in ('at','exhaust') else 0)
+                    if campaign==law.repeat:
+                        self.assertEqual(r['errors'],4)
+                        self.assertIn('new_repeat',r['first']['native']['failures'][0][1][0])
+                    if campaign==law.accounting:
+                        self.assertEqual(r['first']['field'],'.events.length')
+                        self.assertEqual(r['first']['original']['events'][:-1],r['first']['native']['events'])
+
+    def test_overrun_is_not_rejection(self):
+        history = list(law.health(2))
+        outputs, = law.execute([history],'-I')
+        self.assertEqual([len(r['calls']) for r in outputs],[1,29,127,459,29,29,2,50])
+        outputs[1]['events'][0][2] = 1
+        with self.assertRaisesRegex(ValueError,'abandonment'):
+            law.verify_health(history,outputs)
+
+    def test_rejected_step_is_essential(self):
+        history = list(law.repeat(2,4))
+        results, = law.execute([history],'-I')
+        self.assertEqual(results[2]['calls'],[[[0,2],[2]]])
+        self.assertEqual(results[3]['calls'],[[[0,2],[0,2]]])
+        self.assertEqual(results[4]['failures'],[['DidNotReproduce',[]]])
+        results[2] = results[3]
+        with self.assertRaisesRegex(ValueError,'assumption'):
+            law.verify_repeat(history,results)
+
+    def test_duplicate_label(self):
+        history = list(law.accounting(2))
+        results, = law.execute([history],'-I')
+        ordinary,early,reverse,collision,hidden = [r['events'] for r in results]
+        self.assertEqual(ordinary[-1],reverse[-1])
+        self.assertEqual(ordinary[-1],early[-1])
+        self.assertNotEqual(ordinary[0],early[0])
+        self.assertEqual(hidden,[ordinary[-1]])
+        rows = collision[-1][1]
+        self.assertEqual(sum(s.startswith('* reading:') for s in rows),2)
+        rows.remove('* reading: 100.0% of test cases')
+        self.assertIsNotNone(law.difference(history[3][2],results[3]))

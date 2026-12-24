@@ -3031,6 +3031,27 @@
       "title": "A target step can change the score when rounded to binary32",
       "case": "Start at 16777216 or 16777218. The twelfth callback records a unit increment at both widths.",
       "body": "Binary32 delivers the lower or upper neighbor respectively. Binary64 delivers the recorded integer and fails. Native Python lacks target. Both paths [replay the binary64 recording](properties/reports/public-rounding.json) without scoring and agree after changing the predicate to the rounded value."
+    },
+    {
+      "id": "F364",
+      "category": "Reports",
+      "title": "One event label can have two summary rows",
+      "case": "Record reading twice numerically and once as a frequency. Reject one case and accept the next.",
+      "body": "Both cases show only the last feature for reading. The [original summary](properties/reports/public-accounting.json) counts two accepted numeric samples and one frequency. Moving rejection earlier changes the observed features without changing the summary. Native Python skips the summary."
+    },
+    {
+      "id": "F365",
+      "category": "Settings",
+      "title": "Stack overruns and explicit rejection spend different health budgets",
+      "case": "Reject a true bit and recurse into nested spans for false. With seed zero suppress the initial size check, then the repeated size check, then filtering.",
+      "body": "The original stops at 1, 29, 127 and 459 callbacks in turn. Native Python [stops at 50](properties/reports/public-health.json) for the first three configurations. Both reach exhaustion with all checks suppressed. At 1,001 balanced spans the original counts invalid cases while native Python passes."
+    },
+    {
+      "id": "F366",
+      "category": "Replay",
+      "title": "State from a rejected repetition can survive shrinking",
+      "case": "Set a balance of two on zero, reject that step and fail once the balance plus the next draw reaches four.",
+      "body": "The [original](properties/reports/public-repeat.json) shrinks 0, 0, 2 to 0, 2. Moving the update past the assumption makes replay miss four times. Admitting zero preserves the failure and changes which steps passed the assumption. Native Python cannot start the loop."
     }
   ]
 }

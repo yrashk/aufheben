@@ -6695,3 +6695,16 @@ batch of four histories per law. They share the k=2 boundary.
 | F361 visibility | [44/44](properties/reports/public-visibility.json) | [44/44](properties/reports/public-visibility-fresh.json) | Includes replay of the emitted hint after an explicit failure. |
 | F362 persistence | [0/84](properties/reports/public-persistence.json) | [0/84](properties/reports/public-persistence-fresh.json) | 12 store traces differ, 60 reuse steps miss callbacks, 12 deletion controls unreached. |
 | F363 rounding | [24/72](properties/reports/public-rounding.json) | [24/72](properties/reports/public-rounding-fresh.json) | All 48 scoring calls error on missing target. The 24 matches exercise replay without scoring. |
+
+### Rejection and accounting
+
+Original and native Python, four histories per batch with a shared
+boundary. Large witnesses show excerpts. Digests and comparisons use
+full callback sequences. The statistics projection excludes durations.
+Health exceptions compare check identity and omit diagnostic prose.
+
+| Law | 1534101 | 1534259 | Native limitation |
+| --- | --- | --- | --- |
+| F364 accounting | [0/20](properties/reports/public-accounting.json) | [0/20](properties/reports/public-accounting-fresh.json) | Missing statistics summary even when per-case observations agree. |
+| F365 health | [8/32](properties/reports/public-health.json) | [8/32](properties/reports/public-health-fresh.json) | Matches exhaustion and 1,000 spans. Overruns affect the filter budget and 1,001 spans still pass. |
+| F366 repeat | [0/24](properties/reports/public-repeat.json) | [0/24](properties/reports/public-repeat-fresh.json) | All 24 attempts error before a step runs. |

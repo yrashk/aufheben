@@ -381,6 +381,114 @@ def verify_rounding(history,results):
                 raise ValueError('unit increment not reached')
 
 
+def accounting(k,**_):
+    seed = [0,1,4][(k-2)%3]
+    scale = 2*(1+(k-2)%499)
+    base = dict(seed=seed,scale=scale,explicit=k+1,lo=0,hi=1,budget=1,phases=['explicit','generate'])
+    for mode in ['ordinary','early','reverse','collision','hidden']:
+        p = dict(base,visible=[] if mode=='hidden' else ['generate'])
+        p[mode] = True
+        rejected = {0:1,1:3,4:5}[seed]
+        xs = [1]*rejected+[0]
+        visits = [] if mode=='hidden' else [('generate',x) for x in xs]
+        r = observed(p,[k+1]+xs,visits,[],None)
+        for e in r['events']:
+            x = e[2]['x_1']
+            e[1] = 'gave_up' if x else 'passed'
+            last = float(x if mode=='reverse' else x+scale)
+            features = {'visit':'','branch'+str(x):'','reading':'' if mode=='collision' else last}
+            if not x:
+                features['accepted']=''
+            e.append({} if x and mode=='early' else features)
+        labels = ['accepted','branch0']+(['reading'] if mode=='collision' else [])+['visit']
+        r['events'].append(['Hegel Statistics',[
+            'Statistics (over 1 test cases):',
+            *[f'* {label}: 100.0% of test cases' for label in labels],
+            f'* reading: count 2, min 0, median {scale//2}, mean {scale/2:.2f}, p90 {scale}, max {scale}',
+            f'- 1 passing, 0 failing, and {rejected} invalid test cases',
+            '- Stopped because settings.test_cases=1']])
+        yield mode,p,r
+
+
+def health(k,**_):
+    seed = [0,1,4][(k-2)%3]
+    checks = ['large_initial_test_case','test_cases_too_large','filter_too_much']
+    p = dict(seed=seed,depth=0,label=k,budget=2,phases=['generate'],suppress=[])
+    for n,name in enumerate(['initial','large','filter','exhaust']):
+        yield name,dict(p,suppress=checks[:n]),None
+    yield 'one',dict(p,budget=1),None
+    yield 'unbounded',dict(p,suppress=checks[:1],unbounded=True),None
+    yield 'at',dict(p,depth=1000),None
+    yield 'beyond',dict(p,depth=1001),None
+
+
+def verify_health(history,results):
+    for (name,p,_),r in zip(history,results,strict=True):
+        calls = r['calls']
+        for bit,(phase,status,code,nodes) in zip(calls,r['events'],strict=True):
+            expected = 1 if bit or name=='beyond' else 2 if name=='at' else 0
+            if (phase!='generate' or code!=expected or status!=('passed' if code==2 else 'gave_up')
+                    or len(nodes)!=1 or nodes[0]['value'] is not bit):
+                raise ValueError((name,'wrong abandonment kind'))
+        if name=='at':
+            ok = calls.count(False)==2 and not calls[-1] and not r['failures']
+        elif name=='exhaust':
+            ok = len(calls)==459 and r['failures']==[['Unsatisfiable',[]]]
+        else:
+            if name=='initial':
+                check,stop = 'large_initial_test_case',calls==[False]
+            elif name in ('large','one','unbounded'):
+                check,stop = 'test_cases_too_large',calls.count(False)==20 and not calls[-1]
+            else:
+                check = 'filter_too_much'
+                stop = len(calls)==50 if name=='beyond' else sum(calls)==50 and calls[-1]
+            ok = stop and r['failures']==[['FailedHealthCheck',[check]]]
+        if not ok or r['hints']:
+            raise ValueError((name,len(calls),r['failures']))
+    if results[1]!=results[5]:
+        raise ValueError('choice limit changed stack guard')
+
+
+def repeat(k,budget,**_):
+    p = dict(seed=0,budget=max(4,budget),charge=k,limit=k+2,phases=['generate'])
+    yield 'raw',p,None
+    yield 'shrink',dict(p,phases=['generate','shrink']),None
+    for name,change in [('same',{}),('admit',dict(admit=True)),('late',dict(late=True)),('higher',dict(limit=k+3))]:
+        yield name,dict(p,blob='AXicY2MAAi5GEMnIiMZgYmQAAANLAC8=',**change),None
+
+
+def verify_repeat(history,results):
+    for (name,p,_),r in zip(history,results,strict=True):
+        failed = name not in ('late','higher')
+        expected = [['ValueError',[str(2+p['charge'])]]] if failed else [['DidNotReproduce',[]]]
+        if r['failures']!=expected:
+            raise ValueError((name,'state',r['failures']))
+        for attempted,admitted in r['calls']:
+            if admitted!=[x for x in attempted if x or name=='admit']:
+                raise ValueError((name,'assumption'))
+        if 'blob' in p:
+            if ([xs for xs,_ in r['calls']]!=[[0,2]]*(1 if failed else 4) or r['events'] or r['hints']):
+                raise ValueError((name,'replay'))
+        else:
+            final = [0,2] if name=='shrink' else [0,0,2]
+            if [xs for xs,_ in r['calls'][:2]]!=[[],[0,0,2]] or r['calls'][-1][0]!=final:
+                raise ValueError((name,'essential rejected step'))
+            nodes = r['events'][-1][2]
+            steps = [n['value'] for n in nodes if n['type']=='integer' and n['constraints']['max_value']==3]
+            if steps!=final or r['events'][-1][:2]!=[None,'failed']:
+                raise ValueError((name,'final nodes'))
+    if results[1]['hints']!=[history[2][1]['blob']] or results[0]['hints']==results[1]['hints']:
+        raise ValueError('wrong shrink recording')
+
+
+def witness(r):
+    # Score full traces and hash every callback. Bound large JSON examples.
+    if len(r.get('events',[]))<=24:
+        return r
+    return dict(r,calls=len(r['calls']),events=len(r['events']),
+                first_calls=r['calls'][:2],last_call=r['calls'][-1],last_event=r['events'][-1])
+
+
 def execute(histories,flag):
     data = ''.join(json.dumps([p for _,p,_ in history])+'\n' for history in histories)
     proc = subprocess.run([sys.executable,flag,DRIVER],input=data,capture_output=True,text=True,check=True)
@@ -395,7 +503,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
-        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding}.get(law)
+        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding,health:verify_health,repeat:verify_repeat}.get(law)
         if verifier:
             verifier(history,oracle)
         for j,((name,p,expected),a,b) in enumerate(zip(history,oracle,actual,strict=True)):
@@ -416,13 +524,16 @@ def run(law,seed,subset=None):
             elif diff:
                 if b['failures'] and b['failures'][0][0] in ('AttributeError','InvalidArgument'):
                     group['errors'] = group.get('errors',0)+1
-                group.setdefault('first',dict(index=i,field=diff[0],original=a,native=b))
+                group.setdefault('first',dict(index=i,field=diff[0],original=witness(a) if law in (health,repeat) else a,
+                                              native=witness(b) if law in (health,repeat) else b))
             else:
                 group['exact'] += 1
     if not groups:
         raise ValueError('unknown subset')
     digest = hashlib.sha256(json.dumps([histories,original,native],sort_keys=True).encode()).hexdigest()
-    if law in (origins,persistence,visibility,rounding):
+    if law==repeat:
+        rows = [dict(k=row['k'],budget=row['budget']) for row in rows]
+    if law in (origins,persistence,visibility,rounding,health,accounting):
         rows = [dict(k=row['k']) for row in rows]
     return dict(law=law.__name__,seed=seed,examples=rows,hegeltest=ref.h.__version__,
                 libhegel=ref.h._native.version(),sha256=digest,subsets=groups)
@@ -430,11 +541,11 @@ def run(law,seed,subset=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law',choices=['database','origins','pool','search','edits','visibility','persistence','rounding'])
+    parser.add_argument('law',choices=['database','origins','pool','search','edits','visibility','persistence','rounding','health','repeat','accounting'])
     parser.add_argument('--seed',type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()
     seed = args.seed
     if seed is None:
-        seed = dict(pool=1531101,search=1531101,edits=1532101,visibility=1533101,persistence=1533101,rounding=1533101).get(args.law,1530101)
+        seed = dict(pool=1531101,search=1531101,edits=1532101,visibility=1533101,persistence=1533101,rounding=1533101,health=1534101,repeat=1534101,accounting=1534101).get(args.law,1530101)
     print(json.dumps(run(globals()[args.law],seed,args.subset),indent=2))

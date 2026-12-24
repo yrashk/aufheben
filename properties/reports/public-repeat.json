@@ -1,0 +1,746 @@
+{
+  "law": "repeat",
+  "seed": 1534101,
+  "examples": [
+    {
+      "k": 2,
+      "budget": 1
+    },
+    {
+      "k": 241,
+      "budget": 18
+    },
+    {
+      "k": 442,
+      "budget": 15
+    },
+    {
+      "k": 15,
+      "budget": 11
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "8033d03b245c59fe307f317ee96e19ab3418a65aa922a92abdcf72d4ff2cd33b",
+  "subsets": {
+    "raw": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1][0].length",
+        "original": {
+          "calls": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1099511627776,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8333333333333334
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1099511627776,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 11807510,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1099511627776,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 11807510,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999153081458
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42AAAi4WICGmvYWBkZGBixEkgsFgYmQEACRBATc="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ],
+            [
+              [],
+              []
+            ],
+            [
+              [],
+              []
+            ],
+            [
+              [],
+              []
+            ],
+            [
+              [],
+              []
+            ],
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              []
+            ],
+            [
+              null,
+              "failed",
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "shrink": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 891,
+          "events": 886,
+          "hints": [
+            "AXicY2MAAi5GEMnIiMZgYmQAAANLAC8="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "first_calls": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "last_call": [
+            [
+              0,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "last_event": [
+            null,
+            "failed",
+            [
+              {
+                "constraints": {
+                  "max_value": 1099511627776,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              },
+              {
+                "constraints": {
+                  "p": 0.8333333333333334
+                },
+                "type": "boolean",
+                "value": true,
+                "was_forced": false
+              },
+              {
+                "constraints": {
+                  "max_value": 3,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              },
+              {
+                "constraints": {
+                  "p": 0.8333333333333334
+                },
+                "type": "boolean",
+                "value": true,
+                "was_forced": false
+              },
+              {
+                "constraints": {
+                  "max_value": 3,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 2,
+                "was_forced": false
+              },
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": false,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "admit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "late": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "higher": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [],
+              []
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_repeat'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

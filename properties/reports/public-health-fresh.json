@@ -1,0 +1,480 @@
+{
+  "law": "health",
+  "seed": 1534259,
+  "examples": [
+    {
+      "k": 2
+    },
+    {
+      "k": 1241
+    },
+    {
+      "k": 1489
+    },
+    {
+      "k": 544
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "56f9a36db39d09a928abf94378acd864bd5de1d89cde6fad436c0d4a4c2d317c",
+  "subsets": {
+    "initial": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            false
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              0,
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "large_initial_test_case"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "type": "boolean",
+                "value": false,
+                "was_forced": false,
+                "constraints": {
+                  "p": 0.5
+                }
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "large": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 29,
+          "events": 29,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "test_cases_too_large"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": false,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "type": "boolean",
+                "value": false,
+                "was_forced": false,
+                "constraints": {
+                  "p": 0.5
+                }
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "filter": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 127,
+          "events": 127,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": true,
+          "last_event": [
+            "generate",
+            "gave_up",
+            1,
+            [
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": true,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "type": "boolean",
+                "value": false,
+                "was_forced": false,
+                "constraints": {
+                  "p": 0.5
+                }
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "exhaust": {
+      "exact": 4,
+      "total": 4
+    },
+    "one": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 29,
+          "events": 29,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "test_cases_too_large"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": false,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "type": "boolean",
+                "value": false,
+                "was_forced": false,
+                "constraints": {
+                  "p": 0.5
+                }
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "unbounded": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 29,
+          "events": 29,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "test_cases_too_large"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": false,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            0,
+            [
+              {
+                "type": "boolean",
+                "value": false,
+                "was_forced": false,
+                "constraints": {
+                  "p": 0.5
+                }
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "at": {
+      "exact": 4,
+      "total": 4
+    },
+    "beyond": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "filter_too_much"
+              ]
+            ]
+          ],
+          "first_calls": [
+            false,
+            false
+          ],
+          "last_call": false,
+          "last_event": [
+            "generate",
+            "gave_up",
+            1,
+            [
+              {
+                "constraints": {
+                  "p": 0.5
+                },
+                "type": "boolean",
+                "value": false,
+                "was_forced": false
+              }
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            false,
+            false
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              2,
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              2,
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        }
+      }
+    }
+  }
+}

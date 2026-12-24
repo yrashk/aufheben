@@ -54,3 +54,11 @@ Search for missed combinations of previously independent public laws.
 Use pinned local histories. Prioritize a distinct observable rather than
 another seed or size in an existing class. Check for competing explanations
 using paired controls. Keep any port repairs out of the discovery phase.
+
+## Public control flow at c0b96e64
+
+The pinned Python TestCase.repeat (test_case.py 409–460) treats rejected
+steps, failed steps, nested control flow and explicit cases differently.
+Look for observable histories that distinguish counters, callback state,
+and block boundaries. Check health limits and event accounting across
+rejection, replay and suppression. Omit nondeterministic timing.

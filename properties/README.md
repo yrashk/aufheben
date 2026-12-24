@@ -10823,3 +10823,29 @@ python -m unittest test_public_history
 ```
 
 See [per-seed reports and limitations](../CONFORMANCE.md#phase-masks-database-order-and-float-targets).
+
+### Rejection and accounting
+
+Use seeds 1534101 and 1534259. The [comparison table](../CONFORMANCE.md#rejection-and-accounting)
+links both reports for each law. Witnesses include source spans.
+
+* [F364 accounting](../antithesis/scratchbook/properties/event-accounting.md)
+  runs ordinary, early, reverse, collision and hidden. Compare the final
+  per-label feature, both summary rows, invalid count and stop reason.
+  Ignore timings. Only accepted samples enter the summary.
+* [F365 health](../antithesis/scratchbook/properties/size-health.md)
+  runs initial, large, filter and exhaust under successive suppressions.
+  Compare one case, unbounded choices, at and beyond the span depth limit.
+  Check data status on every abandonment without fixing Python stack depth.
+* [F366 repeat](../antithesis/scratchbook/properties/repeated-steps.md)
+  runs raw and shrink, then replays the checked recording under same,
+  admit, late and higher. Generalize the flag witness to a balance k
+  with threshold k+2. Even the smallest k exceeds one, so no single
+  draw can trigger the failure from a zero balance.
+
+```sh
+python public_history.py accounting --subset collision
+python public_history.py health --subset beyond --seed 1534259
+python public_history.py repeat --subset late
+python -m unittest test_public_history
+```

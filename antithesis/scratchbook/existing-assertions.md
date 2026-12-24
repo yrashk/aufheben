@@ -37,3 +37,9 @@ The new public runner separates callbacks, phase-filtered observations,
 final reports and blobs. It checks one primary with a displaced secondary
 and two generated origins independently. It does not establish selective
 phase visibility, persistence across multiple origins, or float targeting.
+
+F361–363 now exercise mask selection, persisted origins and precision
+during targeting. The public histories have no repeat body, event_value
+or size suppression. Check pinned tests and the broader matrix for
+overlap before admitting candidates. Require an observed path and a
+distinguishing counterfactual.

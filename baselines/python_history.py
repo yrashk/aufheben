@@ -81,10 +81,67 @@ def choice(tc,p,calls):
         raise ValueError(*entry)
 
 
+def repetitions(tc,p,calls):
+    attempted,admitted = [],[]
+    calls.append([attempted,admitted])
+    balance = 0
+    def step():
+        nonlocal balance
+        x = tc.draw(g.integers(0,3))
+        attempted.append(x)
+        if x==0 and not p.get('late'):
+            balance = p['charge']
+        tc.assume(x!=0 or p.get('admit',False))
+        admitted.append(x)
+        if x==0 and p.get('late'):
+            balance = p['charge']
+        if balance+x>=p['limit']:
+            raise ValueError(balance+x)
+    tc.repeat(step)
+    raise AssertionError('repeat returned')
+
+
+def nest(tc,label):
+    tc.start_span(label)
+    nest(tc,label)
+
+
+def depth(tc,p,calls):
+    bit = tc.draw(g.booleans())
+    calls.append(bit)
+    if bit:
+        tc.reject()
+    if not p['depth']:
+        nest(tc,p['label'])
+    for _ in range(p['depth']):
+        tc.start_span(p['label'])
+    for _ in range(p['depth']):
+        tc.stop_span()
+
+
+def account(tc,p,x):
+    if p.get('early'):
+        tc.assume(x!=1)
+    tc.event('visit')
+    tc.event('visit')
+    tc.event('branch'+str(x))
+    readings = [x,x+p['scale']]
+    for value in reversed(readings) if p.get('reverse') else readings:
+        tc.event_value('reading',value)
+    if p.get('collision'):
+        tc.event('reading')
+    tc.assume(x!=1)
+    tc.event('accepted')
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'limit' in p:
+            return repetitions(tc,p,calls)
+        if 'depth' in p:
+            return depth(tc,p,calls)
         if 'trigger' in p:
             return choice(tc,p,calls)
         if 'items' in p:
@@ -100,6 +157,8 @@ def run(p, db):
             return
         x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
         calls.append(x)
+        if 'scale' in p:
+            return account(tc,p,x)
         if 'explicit' in p:
             if p.get('split') and x==p['explicit']:
                 raise IndexError(x)
@@ -119,18 +178,32 @@ def run(p, db):
             raise IndexError(x)
 
     def observe(o):
+        if 'scale' in p and isinstance(o,h.InfoObservation):
+            lines = [line.strip() for line in o.content.splitlines()
+                     if line.strip().startswith(('Statistics','*','- Stopped')) or ' passing,' in line]
+            events.append([o.title,lines])
         if isinstance(o,h.TestCaseObservation):
+            if 'depth' in p:
+                events.append([o.metadata.phase,o.status,o.metadata.data_status,o.metadata.choice_nodes])
+                return
+            if 'limit' in p:
+                events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
+                return
             if 'items' in p or 'trigger' in p:
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
-                if 'score' in p or 'precision' in p:
+                if 'score' in p or 'precision' in p or 'scale' in p:
                     events[-1].append(o.features)
 
     def hint(blob):
         hints.append(blob)
         return 'saved '+blob
 
+    options = {}
+    if 'depth' in p:
+        options['suppress_health_check'] = [h.HealthCheck[name] for name in ['too_slow',*p['suppress']]]
+        options['unbounded_choices'] = p.get('unbounded',False)
     try:
         with h.observe(observe):
             h.run(prop,seed=p['seed'],test_cases=p['budget'],
@@ -139,10 +212,15 @@ def run(p, db):
                   explicit_cases=[ExplicitCase((p['explicit'],),{})] if 'explicit' in p else (),
                   report_multiple_failures=p.get('multiple',False),
                   stop_on_first_failure=p.get('stop',True),verbosity=h.Verbosity.quiet,
-                  reproducer=hint,reproduce_blob=p.get('blob'))
+                  reproducer=hint,reproduce_blob=p.get('blob'),**options)
     except Exception as e:
         for exc in getattr(e,'exceptions',[e]):
             args = [] if isinstance(exc,h.DidNotReproduce) else [str(x) for x in exc.args]
+            if 'depth' in p:
+                if getattr(exc,'health_check',None):
+                    args = [exc.health_check.name]
+                elif isinstance(exc,h.Unsatisfiable):
+                    args = []
             failures.append([type(exc).__name__,args])
     return dict(calls=calls,events=events,hints=hints,failures=failures)
 

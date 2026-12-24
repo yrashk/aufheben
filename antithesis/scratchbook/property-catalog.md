@@ -155,3 +155,14 @@ High priority safety and reachability. [Scores and open gaps](../../CONFORMANCE.
   shrink discovery across a byte carry and a change in stopping rule.
 * [float-boundary](properties/float-boundary.md) separates a binary64
   search proposal from the binary32 argument and score at a midpoint.
+
+### Rejection and accounting, F364–F366
+
+High priority safety and reachability. [Reports](../../CONFORMANCE.md#rejection-and-accounting).
+
+* [event-accounting](properties/event-accounting.md) separates rejected
+  features, last-write behavior and aggregate numeric samples.
+* [size-health](properties/size-health.md) distinguishes overrun and
+  invalid counts even when both observations report abandonment.
+* [repeated-steps](properties/repeated-steps.md) requires both the attempted
+  and admitted histories. An assumption edit can preserve the failure.
