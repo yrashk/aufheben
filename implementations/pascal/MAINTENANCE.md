@@ -303,3 +303,19 @@ and `sh check_flag_release.sh`. The strict Replay entry point retains
 its earlier unused-choice checks. Prefix replay still decodes the full
 input first. Raw callback draws use signed 128-bit words and flat
 Boolean or integer records. Arbitrary-width raw choices remain open.
+
+## Dependent rejection and health checks
+
+Free Pascal 3.2.2 passed the callback commands above. Balance and
+Boxes passed. Removing the second negation and dropping the rounding
+term both exited with status 1. The latter failed with one egg and
+its recording passed after repair. The native tests passed.
+
+In properties run
+`python dependent_health.py --worker pascal ../implementations/pascal/build/worker --seed 1514101 --out /tmp/health.json`.
+Repeat with 1514257 and 0. All 52 requests matched.
+The dependent-switch histories matched 96 of 121 including all
+70 replays. TWide now covers the negative side of the signed 64-bit
+limit too. Generation remains limited to signed 128-bit bounds.
+General dependent shrinking and filtering through arbitrary public
+callbacks remain open.

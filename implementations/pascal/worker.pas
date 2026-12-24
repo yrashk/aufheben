@@ -3,7 +3,7 @@ program Worker;
 uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts, IntegerTapes, ScalarWindows, DecimalMaps;
 
 type
-  TTriple = array[0..2] of QWord;
+  TTriple = array[0..2] of TWide;
   EUnsupported = class(Exception);
 
 function Digits(Value: TJSONData): String;
@@ -166,6 +166,35 @@ begin
     + '","draws":[' + Values + '],"choice_nodes":[' + Nodes + ']}}';
 end;
 
+function TripleNode(const Lower, Upper, V: String): String;
+begin
+  Result := '{"type":"integer","value":' + Tagged(V)
+    + ',"was_forced":false,"constraints":{"min_value":' + Tagged(Lower)
+    + ',"max_value":' + Tagged(Upper) + ',"weights":null,"shrink_towards":0}}';
+end;
+
+function ReplayDependent(P: TJSONObject; const Blob, Lo, Hi: String): String;
+var
+  Tape: TRecordedList;
+  X, Y, Z, A, B: String;
+begin
+  Tape := ReplayIntegers(Blob, Lo, Hi, 3);
+  X := Tape.Values[0];
+  Y := Tape.Values[1];
+  Z := Tape.Values[2];
+  if CompareInteger(X,Y) <= 0 then begin A := X; B := Y; end
+  else begin A := Y; B := X; end;
+  if (CompareInteger(Z,A) < 0) or (CompareInteger(Z,B) > 0) then
+    raise ERecording.Create('outside dependent bounds');
+  if (P.Find('multiple_of') <> nil) and not IsMultiple(Z, Digits(P.Elements['multiple_of'])) then
+    raise EUnsupported.Create('filtered choice');
+  if P.Get('even_only',False) and Odd(Ord(Z[Length(Z)])) then
+    raise EUnsupported.Create('odd choice');
+  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + ReplayVerdict(P,Z)
+    + '","draws":[' + Tagged(X) + ',' + Tagged(Y) + ',' + Tagged(Z)
+    + '],"choice_nodes":[' + TripleNode(Lo,Hi,X) + ',' + TripleNode(Lo,Hi,Y) + ',' + TripleNode(A,B,Z) + ']}}';
+end;
+
 function Replay(P: TJSONObject; const Blob: String): String;
 var
   Choice: TRecordedInteger;
@@ -181,6 +210,7 @@ begin
   A := Digits(P.Elements['lo']);
   B := Digits(P.Elements['hi']);
   if P.Find('fail_at') = nil then raise EUnsupported.Create('missing replay predicate');
+  if P.Strings['kind'] = 'dependent' then Exit(ReplayDependent(P,Blob,A,B));
   Choice := ReplayInteger(Blob, A, B);
   Value := Choice.Value;
   if P.Strings['kind'] = 'affine' then
@@ -210,6 +240,8 @@ var
   Modulus: Int64;
   History: array of TTriple;
   Current: TTriple;
+  ParentLo, ParentHi: TWide;
+  LastRejected: Boolean;
   Counts: TCountedSeries;
   Share, Failed, UseTotal, Counted, Window: Boolean;
   Scale, Offset, Divisor: String;
@@ -378,26 +410,32 @@ var
 
   function EmitTriple(T: TTriple; Proposal: Boolean): TTriple;
   var
-    A, B: QWord;
+    A,B: TWide;
+    X,Y,Z,L,H: String;
     I: Integer;
   begin
     Result := T;
     if T[0] < T[1] then begin A := T[0]; B := T[1]; end
     else begin A := T[1]; B := T[0]; end;
     if Proposal then begin
-      for I := 0 to Valid-1 do
+      for I := 0 to Valid+Invalid-1 do
         if CompareMem(@History[I], @T, SizeOf(T)) then Exit;
       TC := R.NextCase;
-      if (T[2] < A) or (T[2] > B) then begin
-        T[2] := Mask;
-        if T[2] < A then T[2] := A;
-        if T[2] > B then T[2] := B;
-        if not Signed and (A <> B) then Inc(T[2]);
-      end;
-    end else T[2] := Draw(A,B);
-    History[Valid] := T;
-    Emit(Image(T[0])+','+Image(T[1])+','+Image(T[2]),
-         Node(Lo,Hi,T[0])+','+Node(Lo,Hi,T[1])+','+Node(A,B,T[2]), False);
+      { Copying one parent onto the other forces a singleton. A copy
+        involving the child always writes a value inside its new range. }
+      if A = B then T[2] := A;
+    end else T[2] := TC.DrawWide(A,B);
+    { Cache all executed triples, including rejected proposals. }
+    if Valid+Invalid = Length(History) then SetLength(History,2*Length(History));
+    History[Valid+Invalid] := T;
+    X := T[0].Decimal;
+    Y := T[1].Decimal;
+    Z := T[2].Decimal;
+    L := ParentLo.Decimal;
+    H := ParentHi.Decimal;
+    LastRejected := (EvenOnly and Odd(Ord(Z[Length(Z)]))) or not IsMultiple(Z,Divisor);
+    Emit(Tagged(X)+','+Tagged(Y)+','+Tagged(Z), TripleNode(L,H,X)+','+
+         TripleNode(L,H,Y)+','+TripleNode(A.Decimal,B.Decimal,Z), LastRejected);
     Result := T;
   end;
 
@@ -413,8 +451,8 @@ var
     if J >= I then Inc(J);
     if I > J then begin K := I; I := J; J := K; end;
     T := Current;
-    if (J = 2) and not (((T[0] = Lo) and (T[1] = Hi)) or
-                        ((T[0] = Hi) and (T[1] = Lo))) then Exit;
+    if (J = 2) and not (((T[0] = ParentLo) and (T[1] = ParentHi)) or
+                        ((T[0] = ParentHi) and (T[1] = ParentLo))) then Exit;
     if R.CopyLeft then T[J] := T[I] else T[I] := T[J];
     EmitTriple(T, True);
   end;
@@ -578,7 +616,11 @@ begin
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if Window or (Kind = 'dependent') or (Kind = 'affine') or ((Kind = 'integer') and
+  if Kind = 'dependent' then begin
+    ParentLo := TWide.Parse(Digits(P.Elements['lo']));
+    ParentHi := TWide.Parse(Digits(P.Elements['hi']));
+    if ParentHi < ParentLo then raise EUnsupported.Create('interval');
+  end else if Window or (Kind = 'affine') or ((Kind = 'integer') and
     (P.Get('even_only',False) or (P.Find('multiple_of') <> nil))) then begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
@@ -640,13 +682,13 @@ begin
       Emit(Tagged(Projected(V)), Node(Lo,Hi,V), Rejected);
       if Failed then FinishScalar(V);
     end else if Kind = 'dependent' then begin
-      Current[0] := Draw(Lo,Hi);
-      Current[1] := Draw(Lo,Hi);
-      Current[2] := 0;
+      Current[0] := TC.DrawWide(ParentLo,ParentHi);
+      Current[1] := TC.DrawWide(ParentLo,ParentHi);
+      Current[2] := Wide(0);
       Current := EmitTriple(Current,False);
-      if Valid >= 10 then
+      if (Valid >= 10) and not LastRejected then
         for I := 1 to 5 do begin
-          if Valid >= Budget then Break;
+          if (Valid >= Budget) or (Invalid > 458 + 100*Valid) then Break;
           Mutate;
         end;
     end else if Counted then EmitCounted;

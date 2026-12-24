@@ -212,3 +212,11 @@ The tuple worker applies maps with GNAT big integers to signed 128-bit
 source choices. It compares Boolean and integer fields recursively,
 including proper prefixes inside nested tuples. See the
 [replay law](../../properties/inner_prefix.py).
+
+The function overload of [Hegel.Dependents.Generate](hegel-dependents.ads)
+takes a Boolean callback. False discards the triple. Every executed
+triple enters the duplicate cache. Only a valid fresh triple may start
+the five copy attempts after ten passes. The procedure overload retains
+its original behavior by accepting all visits. The worker applies the
+predicate to the third value and uses the decimal recording reader to
+check that value against both replayed endpoints.

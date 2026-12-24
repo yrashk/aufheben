@@ -1,0 +1,279 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 2,
+      "divisor": 3,
+      "budget": 11,
+      "mode": "none"
+    },
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 10000,
+      "divisor": 10000,
+      "budget": 11,
+      "mode": "partial"
+    }
+  ],
+  "sha256": "339cea21fb586253adfc95ad7ab33138e615eedb29e72a9663dfb8d86eb8f651",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "suppressed": {
+        "counts": {
+          "generate:.verdict": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              1,
+              1,
+              1
+            ],
+            "candidate_draws": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "generate:.verdict": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              1,
+              1,
+              1
+            ],
+            "candidate_draws": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "pascal": {
+      "suppressed": {
+        "counts": {
+          "generate:.verdict": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              1,
+              1,
+              1
+            ],
+            "candidate_draws": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "generate:.verdict": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              1,
+              1,
+              1
+            ],
+            "candidate_draws": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "fortran": {
+      "suppressed": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "python-frontend": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "c": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp-adapted": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "racket": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "kotlin": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "lua": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cobol": {
+      "suppressed": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "ffa720fc9d336771f235d31c23eda9438b4fe960"
+}

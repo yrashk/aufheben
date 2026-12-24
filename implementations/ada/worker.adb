@@ -332,26 +332,10 @@ procedure Worker is
         & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
    end Counted_Event;
 
-   function Replay (Line : String) return String is
+   function Replay_Fails (P, Value : String) return Boolean is
       use Ada.Numerics.Big_Numbers.Big_Integers;
-      P : constant String := Wire.Field (Line, "program");
-      Kind : constant String := Unquote (Wire.Field (P, "kind"));
       use Hegel.Recordings;
       function Read (Name : String) return String is (Decimal_Field (P, Name));
-      A : constant String := Read ("lo");
-      B : constant String := Read ("hi");
-      Choice : constant Decimal_Recording := Replay_Decimal (Unquote (Wire.Field (Line, "blob")), A, B);
-      X : constant String := To_String (Choice.Value);
-      function Project return String is
-         Y : Big_Integer;
-      begin
-         if Kind /= "affine" then return X; end if;
-         Y := From_String (X) * From_String (Read ("scale")) + From_String (Read ("offset"));
-         return Ada.Strings.Fixed.Trim (To_String (Y), Ada.Strings.Both);
-      exception
-         when Storage_Error => raise Unsupported;
-      end Project;
-      Value : constant String := Project;
       function Read_Divisor return Big_Integer is
       begin
          return From_String (Read ("multiple_of"));
@@ -380,7 +364,7 @@ procedure Worker is
         Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
         and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
    begin
-      if Wire.Field (P, "fail_at") = "" or (Kind /= "integer" and Kind /= "affine")
+      if Wire.Field (P, "fail_at") = ""
         or Wire.Field (P, "weights") /= ""
         or Wire.Field (P, "shrink_towards") /= ""
       then
@@ -393,8 +377,55 @@ procedure Worker is
       then
          raise Unsupported;
       end if;
+      return Failed;
+   end Replay_Fails;
+
+   function Replay_Dependent (P, Blob : String) return String is
+      use Hegel.Recordings;
+      Lo : constant String := Decimal_Field (P, "lo");
+      Hi : constant String := Decimal_Field (P, "hi");
+      Tape : constant List_Recording := Replay_List (Blob, Lo, Hi, 3);
+      X : constant String := To_String (Tape.Values (1));
+      Y : constant String := To_String (Tape.Values (2));
+      Z : constant String := To_String (Tape.Values (3));
+      A : constant String := (if Less (X, Y) then X else Y);
+      B : constant String := (if Less (X, Y) then Y else X);
+      function Choice (Low, High, V : String) return String is
+        ("{""type"":""integer"",""value"":" & Encoded (V)
+         & ",""was_forced"":false,""constraints"":{""min_value"":" & Encoded (Low)
+         & ",""max_value"":" & Encoded (High) & ",""weights"":null,""shrink_towards"":0}}");
+   begin
+      if Less (Z, A) or Less (B, Z) then raise Invalid_Recording; end if;
+      return "{""blob"":""" & To_String (Tape.Blob) & """,""event"":{""phase"":""final"","
+        & """verdict"":""" & (if Replay_Fails (P, Z) then "fail" else "pass") & """,""draws"":["
+        & Encoded (X) & "," & Encoded (Y) & "," & Encoded (Z) & "],""choice_nodes"":["
+        & Choice (Lo, Hi, X) & "," & Choice (Lo, Hi, Y) & "," & Choice (A, B, Z) & "]}}";
+   end Replay_Dependent;
+
+   function Replay (Line : String) return String is
+      use Ada.Numerics.Big_Numbers.Big_Integers;
+      P : constant String := Wire.Field (Line, "program");
+      Kind : constant String := Unquote (Wire.Field (P, "kind"));
+      use Hegel.Recordings;
+      function Read (Name : String) return String is (Decimal_Field (P, Name));
+      A : constant String := Read ("lo");
+      B : constant String := Read ("hi");
+      Choice : constant Decimal_Recording := Replay_Decimal (Unquote (Wire.Field (Line, "blob")), A, B);
+      X : constant String := To_String (Choice.Value);
+      function Project return String is
+         Y : Big_Integer;
+      begin
+         if Kind /= "affine" then return X; end if;
+         Y := From_String (X) * From_String (Read ("scale")) + From_String (Read ("offset"));
+         return Ada.Strings.Fixed.Trim (To_String (Y), Ada.Strings.Both);
+      exception
+         when Storage_Error => raise Unsupported;
+      end Project;
+      Value : constant String := Project;
+   begin
+      if Kind /= "integer" and Kind /= "affine" then raise Unsupported; end if;
       return "{""blob"":""" & To_String (Choice.Blob) & """,""event"":{""phase"":""final"","
-        & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[" & Encoded (Value)
+        & """verdict"":""" & (if Replay_Fails (P, Value) then "fail" else "pass") & """,""draws"":[" & Encoded (Value)
         & "],""choice_nodes"":[{""type"":""integer"",""value"":" & Encoded (X)
         & ",""was_forced"":false,""constraints"":{""min_value"":" & Encoded (A)
         & ",""max_value"":" & Encoded (B) & ",""weights"":null,""shrink_towards"":0}}]}}";
@@ -537,15 +568,20 @@ procedure Worker is
                  (case Outcome is when Pass => "pass", when Reject => "reject",
                   when Fail => "fail", when Interrupted => "interrupted") & """}");
       end Counted;
-      procedure Dependent (T : Triple) is
+      function Dependent (T : Triple) return Boolean is
+         Divisor : constant Number := Parse (Wire.Field (P, "multiple_of", "1"));
+         Accepted : constant Boolean := Divisor > 0 and then T (3) rem Divisor = 0
+           and then (not Even or T (3) rem 2 = 0);
          X : constant Number := T (1);
          Y : constant Number := T (2);
       begin
+         if Divisor <= 0 then raise Unsupported; end if;
          if Length (Trace) > 0 then Append (Trace, ","); end if;
          Append (Trace, "{""draws"":[" & Image (X) & "," & Image (Y) & "," & Image (T (3))
            & "],""choice_nodes"":[" & Node (Lo, Hi, X) & "," & Node (Lo, Hi, Y) & ","
            & Node (Number'Min (X, Y), Number'Max (X, Y), T (3))
-           & "],""phase"":""generate"",""verdict"":""pass""}");
+           & "],""phase"":""generate"",""verdict"":""" & (if Accepted then "pass" else "reject") & """}");
+         return Accepted;
       end Dependent;
    begin
       if Kind = "integer" or Kind = "affine" then
@@ -591,8 +627,17 @@ procedure Worker is
             when Hegel.Counted.Unsatisfiable => return Finish ("{""status"":""unsatisfiable""}");
          end case;
       elsif Kind = "dependent" then
-         Generate (R, Lo, Hi, Budget, Dependent'Access);
-         return Finish ("{""status"":""pass""}");
+         declare
+            Status : Termination;
+         begin
+            Generate (R, Lo, Hi, Budget, Dependent'Access, Status, Suppress_Filter);
+            case Status is
+               when Complete => return Finish ("{""status"":""pass""}");
+               when Too_Many_Filters =>
+                  return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");
+               when Unsatisfiable => return Finish ("{""status"":""unsatisfiable""}");
+            end case;
+         end;
       end if;
       raise Unsupported;
    end Run;
@@ -615,6 +660,8 @@ begin
                Product_History (R, Wire.Field (Line, "program"), 1, Trace, Blob);
                Put_Line (To_String (Trace));
             end;
+         elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """dependent""" then
+            Put_Line (Replay_Dependent (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
             Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          else

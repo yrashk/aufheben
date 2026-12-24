@@ -6,7 +6,17 @@ from dependent_history import campaign, canonical
 from stacked_replay import compare_rows
 
 
-def requests(seed, switch=False):
+def requests(seed, switch=False, health=False):
+    if health:
+        from dependent_health import campaign as budget
+        _, histories, _ = budget(seed,wire=False)
+        for history in histories:
+            for name,request,result in history:
+                calls = [e['draws'] for e in result['trace']]
+                status = {'pass':'returned','health_check':'filter_too_much',
+                              'unsatisfiable':'unsatisfiable'}
+                yield name,request,dict(calls=calls,status=status[result['result']['status']])
+        return
     if switch:
         from dependent_switch import campaign as wide
         _, histories, _ = wide(seed, wire=False)
@@ -32,15 +42,16 @@ def requests(seed, switch=False):
         yield 'stale', stale, dict(calls=[[y, y]]*4, status='miss')
 
 
-def run(seed, subset=None, switch=False):
+def run(seed, subset=None, switch=False, health=False):
     rows, predictions = [], {}
-    for name, request, expected in requests(seed, switch):
+    for name, request, expected in requests(seed, switch, health):
         if subset is None or name == subset:
             rows.append((name, request))
             predictions[json.dumps(request, sort_keys=True)] = expected
     if not rows:
         raise ValueError('unknown subset')
-    return compare_rows('dependent-switch-public' if switch else 'dependent-public', seed, rows,
+    law = 'dependent-health-public' if health else ('dependent-switch-public' if switch else 'dependent-public')
+    return compare_rows(law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
 
@@ -48,6 +59,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1479001)
     parser.add_argument('--subset')
-    parser.add_argument('--switch', action='store_true')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--switch', action='store_true')
+    group.add_argument('--health', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, args.switch), indent=2))
+    print(json.dumps(run(args.seed, args.subset, args.switch, args.health), indent=2))

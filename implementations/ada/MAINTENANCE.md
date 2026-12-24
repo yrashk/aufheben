@@ -254,3 +254,20 @@ and `sh check_inner_mutations.sh`. The worker uses the public Replay
 callback for tuples. Its source values must fit signed 128 bits, even
 when a later map would cancel a larger input. Tuple failure search
 remains open. The raw recording parser still validates the whole envelope.
+
+## Dependent rejection and health checks
+
+GNAT 14.2 passed the recording callback commands above. Example and
+Trays passed. Removing the second negation failed at −1. Dropping the
+rounding term failed at one item. The latter recording failed again
+before repair and passed afterwards. The pipe and long scalar recording
+tests passed. Tests.adb also runs the function overload with a rejected
+first case, 50 and 459 consecutive rejections, and one valid case
+before exhaustion at 560 calls.
+
+In properties run
+`python dependent_health.py --worker ada ../implementations/ada/build/worker --seed 1514101 --out /tmp/health.json`.
+Repeat with 1514257 and 0. All 52 requests matched.
+The dependent-switch histories matched 96 of 121 including all
+70 replays. Generation still needs signed 128-bit bounds. General
+dependent shrinking and arbitrary filtered callback shapes remain open.

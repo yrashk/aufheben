@@ -455,6 +455,37 @@ begin
    R := Start (15755400392279383411, 11);
    Generate (R, 0, 1, 11, Visit'Access);
    pragma Assert (Count = 11);
+   declare
+      Calls, Valid : Natural := 0;
+      Status : Termination;
+      Divisor : Number := 2;
+      function Filter (T : Triple) return Boolean is
+      begin
+         Calls := Calls + 1;
+         if T (3) rem Divisor /= 0 then return False; end if;
+         Valid := Valid + 1;
+         return True;
+      end Filter;
+   begin
+      R := Start (7, 1);
+      Generate (R, -1, 0, 1, Filter'Access, Status);
+      pragma Assert (Status = Complete and Calls = 2 and Valid = 1);
+      Divisor := 3;
+      Calls := 0;
+      Valid := 0;
+      R := Start (0, 11);
+      Generate (R, 1, 2, 11, Filter'Access, Status);
+      pragma Assert (Status = Too_Many_Filters and Calls = 50 and Valid = 0);
+      Calls := 0;
+      R := Start (0, 11);
+      Generate (R, 1, 2, 11, Filter'Access, Status, Suppress_Filter => True);
+      pragma Assert (Status = Unsatisfiable and Calls = 459 and Valid = 0);
+      Divisor := 10_000;
+      Calls := 0;
+      R := Start (0, 11);
+      Generate (R, 1, 10_000, 11, Filter'Access, Status, Suppress_Filter => True);
+      pragma Assert (Status = Complete and Calls = 560 and Valid = 1);
+   end;
    --  Copying a whole pair tests the first probability for compatibility
    --  and restores the destination's forced second flag during execution.
    declare

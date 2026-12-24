@@ -233,6 +233,12 @@ def dependent(request):
         h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
               suppress_health_check=[h.HealthCheck.filter_too_much] if p.get("suppress_filter") else [],
               reproduce_blob=request.get("blob"))
+    except h.errors.FailedHealthCheck as error:
+        if error.health_check != h.HealthCheck.filter_too_much:
+            raise
+        status = "filter_too_much"
+    except h.errors.Unsatisfiable:
+        status = "unsatisfiable"
     except h.DidNotReproduce:
         status = "miss"
     except AssertionError as exc:

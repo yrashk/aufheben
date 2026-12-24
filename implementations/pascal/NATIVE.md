@@ -246,3 +246,9 @@ entire unchanged layout strictly. The worker uses ReplayPrefix and compares
 nested Boolean and decimal fields in tuple order. The [release law](../../properties/flag_release.py)
 checks that changing a probability back to an ordinary weight reads the
 new recording. General tuple failure search remains open.
+
+Dependent programs draw all three values using TCase.DrawWide.
+The worker caches accepted and rejected triples and starts copy attempts
+only after an accepted fresh triple and ten valid cases. Replay uses
+ReplayIntegers and decimal comparisons to check the third value against
+the actual endpoints. This allows wider recordings than generation.
