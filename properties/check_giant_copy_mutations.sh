@@ -8,8 +8,12 @@ cp check.cpp "$dir"
 for name in truncate prefix; do
     case "$name" in
         truncate) sed 's/return raw\*scale/return Big(raw.get_si())*scale/' worker_codec.h ;;
-        prefix) sed 's/return (a.size()>b.size()).*/return 0;/' worker_codec.h ;;
+        prefix) sed 's/return a.size() <=> b.size();/return std::partial_ordering::equivalent;/' worker_codec.h ;;
     esac > "$dir/worker_codec.h"
+    if cmp -s worker_codec.h "$dir/worker_codec.h"; then
+        echo "Missing mutation site for $name in worker_codec.h" >&2
+        exit 1
+    fi
     "${CXX:-g++}" -std=c++20 -ffp-contract=off -Iinclude -Ibuild "$dir/check.cpp" \
         -lz -lgmpxx -lgmp -o "$dir/$name"
 done
