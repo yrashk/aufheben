@@ -38,6 +38,9 @@ jobs:
       - name: Compare native replay with pinned histories
         working-directory: properties
         run: |
+          # Checkout uses a temporary Git config. Limit trust to this job workspace.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install -r requirements.txt
           python -m unittest check_cobol_products
           COBOL_WORKER=../implementations/cobol/build/worker python -m unittest test_dependent_decimal
