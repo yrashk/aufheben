@@ -338,3 +338,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   (high priority) checks ties and changed predicates after widening.
 * [F511–512 scalar float verdicts](properties/float-verdict.md)
   (high priority) distinguish raw sign, projected sign and unordered callbacks.
+* [F513–514 float tuple replay](properties/float-product.md)
+  (high priority) checks which field decides and which failure occurred.

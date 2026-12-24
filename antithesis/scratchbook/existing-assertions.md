@@ -341,3 +341,7 @@ instead require the high endpoint and replay its raw preimage.
 F510 widened finite midpoint tapes. Signed endpoint pairs checked the
 projected words without applying a changed scalar predicate to them.
 Neither rules out a comparison that treats unordered values as inside.
+
+F511–512 covered scalar NaNs. F503–504 checked slot types and forced
+flags without applying ordered tuple bounds. Neither checks whether a
+prefix legally prevents a comparison with an unordered field.

@@ -420,3 +420,7 @@ the widened callback is outside the original failure window.
 F511–512 follow the direct scalar float projection through a predicate
 change. After a0bd4734 five other workers still force failure even when
 a callback returned normally. Seven paths reject every replay here.
+
+F513–514 trace projected tuple leaves into a lexicographic window.
+The worker must distinguish wire pairs from nested products. Java
+initially accepted any failure after recording a completed draw.

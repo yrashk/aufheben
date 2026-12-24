@@ -4074,6 +4074,20 @@
       "title": "Numeric failure windows include both zero signs and exclude NaNs",
       "case": "Replay AAEAAAACAAAAAAAAAIA= with floor −0 and failure window [0,1]. Raise the threshold to the smallest positive subnormal.",
       "body": "The negative zero fails once and then passes four times under the new threshold. Both comparisons with a NaN are unordered. Testing only for values strictly outside a window would incorrectly report failure. See the [controls](properties/test_float_verdict.py). Eight paths also matched 143 [generated failure histories](properties/float_winner.py) before and after raising the threshold by one binary64 step. Seven paths returned replay errors."
+    },
+    {
+      "id": "F513",
+      "category": "Reports",
+      "title": "Rounding can give the Boolean suffix the deciding vote",
+      "case": "Replay AAIAAAACAAAAEAAA8D8BAQ== with a width-32 float and a Boolean. Fail only at (1, true).",
+      "body": "The midpoint rounds to 1. Changing only the Boolean threshold or widening to 64 bits removes the failure. A proper prefix also sorts before the full tuple. See the [product law](properties/float_product.py)."
+    },
+    {
+      "id": "F514",
+      "category": "Reports",
+      "title": "A tuple containing NaN can be inside an ordered window",
+      "case": "Replay AAMAAAACAAAAEAAA8D8CAQAAAAAA+H8BAQ==. The projected tuple is (1, NaN, true).",
+      "body": "Bounds starting at 0 and 2 settle both comparisons. Tying either first field reaches NaN and the failure disappears. The initial native Java worker on this campaign accepted a ClassCastException as a failure. Checking exception identity removed 96 apparent matches over two seeds. See the [audit](properties/test_float_product.py)."
     }
   ]
 }

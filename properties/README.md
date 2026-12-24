@@ -12277,3 +12277,22 @@ There were 85 distinct tapes. The five repaired paths, both Python paths
 and Lua matched every replay. C, standalone C++, Kotlin, COBOL, Pascal,
 Fortran and Ada returned errors. This comparison gives no credit for
 searches in the worker.
+
+### F513–514 · Float tuple replay
+
+From this directory run the pinned oracle with a built worker. Repeat
+with seed 1589259. Omit the subset for all ten steps.
+
+```sh
+python float_product.py --seed 1589101 --subset skip --worker java 'sh ../implementations/java/worker.sh' --out product.json
+python -m unittest test_float_product test_float_verdict test_float_transfer test_float_slots
+```
+
+[First run](reports/float-product.json) and [fresh run](reports/float-product-fresh.json)
+use hegeltest 0.6.1 and libhegel 0.53.8. [Raw observations](reports/float-product-observed/)
+at da6dfd5f include 96 apparent matches in the native Java worker.
+The audit repeated those requests with a check before accepting FAILED
+that the first reported exception was the exact AssertionError instance
+thrown by the property. Each comparison instead raised ClassCastException.
+The audited reports keep these errors visible. Unmodified upstream
+bindings are outside this worker comparison. No ranking points.

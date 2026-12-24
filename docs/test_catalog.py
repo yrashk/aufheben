@@ -1560,6 +1560,9 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(f'properties/reports/float-winner{suffix}.json',guide)
                 for slug in ('shrink','midpoint','verdict'):
                     self.assertIn(f'properties/reports/float-verdict-before/float-{slug}{suffix}.json',guide)
+            for key in ('F513','F514'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#float-product"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for key in ('F511','F512'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-verdict"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])

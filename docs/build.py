@@ -2996,6 +2996,31 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_product_law(data):
+    steps = 'tie suffix widen nested prefix zero integer skip lower upper'.split()
+    matched, rows, code = history_results(data, 'float-product', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-product">
+    <summary>F513 / F514 · When does a tuple comparison reach a NaN?</summary>
+    <p>Replay the same tape at two widths. A rounding tie lets the
+    <a href="findings.html#F513">Boolean suffix</a> decide. Add nesting,
+    shorten the bound, compare both zero signs and move the integer threshold
+    past binary64 precision. An earlier field can decide both bounds before
+    <a href="findings.html#F514">an unordered field</a> is reached.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Cells count exact matches in
+    24 trials. The initial Java worker mistook a cast exception for the intended
+    failure. Its 96 apparent matches receive no credit in the audited results.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Before checking exception identity ·
+    <a href="{BLOB}/properties/reports/float-product-observed/float-product.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-product-observed/float-product-fresh.json">Fresh run</a></p>
+    <p><a href="{BLOB}/properties/reports/float-product.json">Seed 1589101</a> ·
+    <a href="{BLOB}/properties/reports/float-product-fresh.json">Seed 1589259</a> ·
+    <a href="{BLOB}/properties/test_float_product.py">Trace checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_verdict_law(data):
     complete, winners, source = history_results(data, 'float-winner', (77,66),
                                                  ['winner','successor'], has_before=False)
@@ -5877,6 +5902,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_product_law(data)}
     {float_verdict_law(data)}
     {float_midpoint_law(data)}
     {float_shrink_law(data)}
@@ -6361,6 +6387,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F513', 'F514'):
+            extra += '<p><a href="properties.html#float-product">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F511', 'F512'):
             extra += '<p><a href="properties.html#float-verdict">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F509', 'F510'):
