@@ -80,6 +80,10 @@ def changed_predicate(case, result):
     if program["kind"] == "counted-sum":
         target = sum(draws[1:]) + 1
         edited = dict(program, fail_at=target, fail_through=target)
+    elif program["kind"] == "dependent":
+        # A dependent failure is decided by the third value, not either endpoint.
+        target = draws[2] + 1
+        edited = dict(program, fail_at=target, fail_through=target)
     elif program["kind"] == "list":
         # Lists fail at a lower threshold. Keep the same tape and raise
         # that threshold beyond the actual sum, including for fixed pairs.
@@ -89,7 +93,7 @@ def changed_predicate(case, result):
         value = sum(draws) if program["kind"] == "streams" else draws[0]
         target = value-1 if value > 0 else value+1
         edited = dict(program, fail_at=target, fail_through=target)
-    if program["kind"] in ("counted", "counted-sum", "streams", "list", "integer", "affine"):
+    if program["kind"] in ("counted", "counted-sum", "streams", "list", "integer", "affine", "dependent"):
         oracle_check(edited, case["seed"], result["blob"], None)
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
@@ -171,7 +175,7 @@ def main():
             if replay:
                 replays += 1
             repairs = []
-            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "counted-sum", "streams", "list"):
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "counted-sum", "streams", "list", "dependent"):
                 repairs.append(changed_predicate(case, run["result"]))
                 if (args.check_upper and case["program"]["kind"] == "list" and "fail_through" in case["program"]
                         and case["program"]["fail_at"] > 0):

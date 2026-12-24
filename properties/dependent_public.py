@@ -6,7 +6,18 @@ from dependent_history import campaign, canonical
 from stacked_replay import compare_rows
 
 
-def requests(seed, switch=False, health=False):
+def requests(seed, switch=False, health=False, failure=False):
+    if failure:
+        from dependent_failure import campaign as search
+        _, histories, _ = search(seed, wire=False)
+        for history in histories:
+            for name, req, run in history:
+                calls = [e['draws'] for e in run['trace']]
+                if name in ('repair','below'):
+                    yield name, req, dict(calls=calls*4, status='miss')
+                else:
+                    yield name, req, dict(calls=calls, status='returned' if name=='filtered' else 'failure')
+        return
     if health:
         from dependent_health import campaign as budget
         _, histories, _ = budget(seed,wire=False)
@@ -42,17 +53,34 @@ def requests(seed, switch=False, health=False):
         yield 'stale', stale, dict(calls=[[y, y]]*4, status='miss')
 
 
-def run(seed, subset=None, switch=False, health=False):
+def run(seed, subset=None, switch=False, health=False, failure=False):
     rows, predictions = [], {}
-    for name, request, expected in requests(seed, switch, health):
+    for name, request, expected in requests(seed, switch, health, failure):
         if subset is None or name == subset:
             rows.append((name, request))
             predictions[json.dumps(request, sort_keys=True)] = expected
     if not rows:
         raise ValueError('unknown subset')
     law = 'dependent-health-public' if health else ('dependent-switch-public' if switch else 'dependent-public')
-    return compare_rows(law, seed, rows,
+    if failure:
+        law = 'dependent-failure-public'
+    data = compare_rows(law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
+
+
+    if failure:
+        # Preserve the digest of the full comparison and the first divergence.
+        for group in data['subsets'].values():
+            if 'first' not in group:
+                continue
+            first = group['first']
+            a,b = first['original']['calls'], first['native']['calls']
+            index = next((i for i,(x,y) in enumerate(zip(a,b)) if x != y), min(len(a),len(b)))
+            first['index_in_calls'] = index
+            for side in ('original','native'):
+                calls = first[side].pop('calls')
+                first[side].update(count=len(calls), sample=calls[index:index+1])
+    return data
 
 
 if __name__ == '__main__':
@@ -62,5 +90,6 @@ if __name__ == '__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--switch', action='store_true')
     group.add_argument('--health', action='store_true')
+    group.add_argument('--failure', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, args.switch, args.health), indent=2))
+    print(json.dumps(run(args.seed, args.subset, args.switch, args.health, args.failure), indent=2))

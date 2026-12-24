@@ -305,6 +305,12 @@ contains
     type(dependent_series) :: g
     integer(wide) :: row(3)
     integer :: k
+    logical :: accepted
+    call g%start(7_wide,1,-1_wide,0_wide,multiple_of=2_wide)
+    call g%next(row,accepted)
+    if(accepted.or.any(row/=[0,-1,-1]))error stop 'derived rejection'
+    call g%next(row,accepted)
+    if(.not.accepted.or.any(row/=[-1,0,0]))error stop 'derived acceptance'
     call g%start(1_wide,16,-100_wide,100_wide)
     do k=1,16
        call g%next(row)

@@ -234,6 +234,42 @@ contains
          value//'],"choice_nodes":['//nodes//']}}'
   end function
 
+  function dependent_event(p,blob,lo,hi)result(json)
+    character(*),intent(in)::p,blob,lo,hi
+    character(:),allocatable::json,canonical,x,y,z,a,b,verdict
+    type(recorded_integer)::items(3)
+    type(scalar_window)::window
+    logical::ok
+    json='{"error":"invalid or unsupported dependent replay"}'
+    if(.not.configure(p,window))return
+    if(len(window%lower)==0)return
+    call replay_list(blob,lo,hi,items,canonical,ok)
+    if(.not.ok)return
+    x=items(1)%value
+    y=items(2)%value
+    z=items(3)%value
+    if(less(x,y))then
+       a=x
+       b=y
+    else
+       a=y
+       b=x
+    end if
+    if(less(z,a).or.less(b,z))return
+    verdict=trim(window%classify(z))
+    if(verdict=='reject')return
+    json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
+         tagged(x)//','//tagged(y)//','//tagged(z)//'],"choice_nodes":['//decimal_node(x,lo,hi)//','// &
+         decimal_node(y,lo,hi)//','//decimal_node(z,a,b)//']}}'
+  end function
+
+  function decimal_node(raw,lo,hi)result(node)
+    character(*),intent(in)::raw,lo,hi
+    character(:),allocatable::node
+    node='{"type":"integer","value":'//tagged(raw)//',"was_forced":false,"constraints":{"min_value":'// &
+         tagged(lo)//',"max_value":'//tagged(hi)//',"weights":null,"shrink_towards":0}}'
+  end function
+
   function replay(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,verdict
@@ -256,6 +292,10 @@ contains
        json=counted_event(p,blob(2:len(blob)-1),lo,hi,kind=='"counted-sum"')
        return
     end if
+    if(kind=='"dependent"')then
+       json=dependent_event(p,blob(2:len(blob)-1),lo,hi)
+       return
+    end if
     if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
     if(kind=='"list"')then
        if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
@@ -270,9 +310,7 @@ contains
     verdict=trim(window%classify(value))
     if(verdict=='reject')return
     json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
-         tagged(value)//'],"choice_nodes":[{"type":"integer","value":'//tagged(raw)// &
-         ',"was_forced":false,"constraints":{"min_value":'//tagged(lo)//',"max_value":'//tagged(hi)// &
-         ',"weights":null,"shrink_towards":0}}]}}'
+         tagged(value)//'],"choice_nodes":['//decimal_node(raw,lo,hi)//']}}'
   end function
 
   subroutine counted_fields(draws,hi,sized,value,nodes)
@@ -433,13 +471,13 @@ contains
        if(.not.ok.or.multiple<=0)return
     end if
     if(field(program,'even_only','false')=='true')then
-       if(kind=='"tuple"'.or.kind=='"dependent"')return
+       if(kind=='"tuple"')return
        if(kind=='"counted"')then
           multiple=min(multiple,int(max_generated_count+1,wide))
           if(mod(multiple,2_wide)/=0)multiple=multiple*2
        end if
     end if
-    if((kind=='"tuple"'.or.kind=='"dependent"').and.multiple/=1)return
+    if(kind=='"tuple"'.and.multiple/=1)return
     if(counted)then
        if(lo/=0.or.hi>max_generated_count)return
        if(reduce_total)then
@@ -457,7 +495,8 @@ contains
     end if
     suppress=field(program,'suppress_filter','false')=='true'
     call r%start(seed,int(budget))
-    if(kind=='"dependent"')call series%start(seed,int(budget),lo,hi)
+    if(kind=='"dependent"')call series%start(seed,int(budget),lo,hi,multiple, &
+         field(program,'even_only','false')=='true')
     valid=0
     invalid=0
     trace=''
@@ -476,7 +515,7 @@ contains
           if(total)x=sum(readings)
           call counted_fields([size(readings),readings],hi,sized,value,node)
        else if(kind=='"dependent"')then
-          call series%next(row)
+          call series%next(row,accepted)
           value=decimal(row(1))//','//decimal(row(2))//','//decimal(row(3))
           node=integer_node(row(1),lo,hi)//','//integer_node(row(2),lo,hi)//','// &
                integer_node(row(3),min(row(1),row(2)),max(row(1),row(2)))
@@ -493,7 +532,7 @@ contains
           accepted=verdict/='reject'
           failing=verdict=='fail'
        else
-          if(.not.counted)then
+          if(.not.counted.and.kind/='"dependent"')then
              accepted=mod(x,multiple)==0
              if(field(program,'even_only','false')=='true')accepted=accepted.and.mod(x,2_wide)==0
           end if

@@ -133,6 +133,8 @@ def validate_dependent(p, event):
     if not p["lo"] <= lo <= x <= hi <= p["hi"]:
         raise ValueError("dependent draw outside its bounds")
     nodes = event["choice_nodes"]
+    if not isinstance(nodes, list):
+        raise ValueError("missing dependent choice nodes")
     # The core already encoded the nodes. Re-encoding them would hide a
     # bare number where the wire format requires a tagged decimal.
     if difference(ref.encode(draws), [n["value"] for n in nodes]):
@@ -144,6 +146,66 @@ def validate_dependent(p, event):
     mismatch = difference(ref.encode(expected), nodes)
     if mismatch:
         raise ValueError(("incorrect dynamic constraints", mismatch))
+
+
+def validate_dependent_run(p, run):
+    """Check callback prefixes separately from full triples and silent confirmations."""
+    initial = None
+    confirmations = 0
+    failures = set()
+    best = None
+    trace = run["trace"]
+    for i, event in enumerate(trace):
+        phase, verdict = event["phase"], event["verdict"]
+        draws = event["draws"]
+        expected = ("generate" if initial is None else "unreported" if confirmations < 5
+                    else "final" if i == len(trace)-1 else "shrink")
+        if phase != expected:
+            raise ValueError("wrong dependent phase")
+        if phase == "unreported":
+            if draws != initial or event["choice_nodes"] is not None or verdict != "fail":
+                raise ValueError("changed dependent confirmation")
+            confirmations += 1
+            continue
+        if phase == "shrink" and type(event.get("accepted")) is not bool:
+            raise ValueError("missing dependent adoption decision")
+        if verdict == "interrupted":
+            if (phase != "shrink" or event["accepted"] or len(draws) >= 3
+                    or any(type(x) is not int or not p["lo"] <= x <= p["hi"] for x in draws)):
+                raise ValueError("bad interrupted dependent prefix")
+            nodes = [dict(type="integer", value=x, was_forced=False,
+                          constraints=dict(min_value=p["lo"], max_value=p["hi"],
+                                           shrink_towards=0, weights=None)) for x in draws]
+            if difference(ref.encode(nodes), event["choice_nodes"]):
+                raise ValueError("wrong interrupted choice nodes")
+            continue
+        validate_dependent(p, event)
+        x = draws[2]
+        reject = (p.get("even_only") and x % 2) or x % p.get("multiple_of", 1)
+        fails = "fail_at" in p and p["fail_at"] <= x <= p.get("fail_through", x)
+        if verdict != ("reject" if reject else "fail" if fails else "pass"):
+            raise ValueError("wrong dependent verdict")
+        # At the first unequal position both triples have the same bounds.
+        rank = tuple((abs(x), x < 0) for x in draws)
+        if phase == "final":
+            if rank > best:
+                raise ValueError("regressed from adopted dependent failure")
+            if verdict != "fail" or tuple(draws) not in failures or run["result"].get("draws") != draws:
+                raise ValueError("unseen or mismatched dependent failure")
+        elif verdict == "fail":
+            failures.add(tuple(draws))
+            if phase == "generate":
+                initial = draws
+                best = rank
+            elif event["accepted"]:
+                if rank >= best:
+                    raise ValueError("non-decreasing dependent adoption")
+                best = rank
+        elif event.get("accepted"):
+            raise ValueError("adopted a nonfailing triple")
+    if initial is not None or run["result"]["status"] == "fail":
+        if confirmations != 5 or trace[-1]["phase"] != "final" or run["result"]["status"] != "fail":
+            raise ValueError("incomplete dependent failure history")
 
 
 def validate_composition(p, run, budget):
@@ -832,8 +894,7 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             from counted_replay import validate_history
             validate_history(p, run)
         if p["kind"] == "dependent":
-            for event in run["trace"]:
-                validate_dependent(p, event)
+            validate_dependent_run(p, run)
         return run
     run = ref.record(p, seed, budget=budget, generator=generator(p))
     if p["kind"] == "filter":

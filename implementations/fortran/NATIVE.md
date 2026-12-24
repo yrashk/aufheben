@@ -325,3 +325,16 @@ requesting the raw array outside the default integer range. The original
 draw entry point still accepts default integer arrays. The worker compares
 nested tuples recursively and treats tagged decimal integers as leaves.
 See the [typed replay law](../../properties/typed_slot.py).
+
+Filtered dependent triples
+--------------------------
+
+`dependent_series%start` accepts optional `multiple_of` and `even_only`.
+Read `accepted` from `next` to distinguish rejections. The series records
+all completed triples for duplicate suppression. Only accepted triples
+consume the valid budget. A fresh accepted triple can donate choices once
+ten have passed. The worker checks the third value against both sorted
+endpoints on replay and returns the consumed prefix with its constraints.
+Generation uses signed 128-bit bounds. Decimal replay can cross that limit.
+[Filtered search](../../properties/dependent_failure.py) still exposes
+missing shrink histories.

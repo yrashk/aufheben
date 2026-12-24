@@ -226,7 +226,7 @@ def dependent(request):
         x = tc.draw(g.integers(min(values), max(values)))
         values.append(x)
         tc.assume(x % p.get("multiple_of", 1) == 0)
-        if "fail_at" in p and x >= p["fail_at"]:
+        if "fail_at" in p and p["fail_at"] <= x <= p.get("fail_through", x):
             raise AssertionError("interval")
 
     try:

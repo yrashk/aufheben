@@ -39,7 +39,9 @@ module aufheben
      type(runner) :: root
      integer(wide) :: lo,hi,source(3)
      integer(wide), allocatable :: seen(:,:)
-     integer :: calls=0,remaining=0
+     integer :: calls=0,remaining=0,valid=0,budget
+     integer(wide) :: divisor
+     logical :: even
    contains
      procedure :: start => start_dependent
      procedure :: next => next_dependent
@@ -609,11 +611,20 @@ contains
     end if
   end function
 
-  subroutine start_dependent(self,seed,budget,lo,hi)
+  subroutine start_dependent(self,seed,budget,lo,hi,multiple_of,even_only)
     class(dependent_series),intent(inout) :: self
     integer(wide),intent(in) :: seed,lo,hi
     integer,intent(in) :: budget
+    integer(wide),intent(in),optional :: multiple_of
+    logical,intent(in),optional :: even_only
     if(hi<lo)error stop 'inverted dependent interval'
+    self%divisor=1
+    if(present(multiple_of))self%divisor=multiple_of
+    if(self%divisor<1)error stop 'invalid dependent filter'
+    self%even=.false.
+    if(present(even_only))self%even=even_only
+    self%budget=budget
+    self%valid=0
     call self%root%start(seed,budget)
     self%lo=lo
     self%hi=hi
@@ -623,14 +634,21 @@ contains
     allocate(self%seen(3,budget))
   end subroutine
 
-  subroutine next_dependent(self,row)
+  subroutine next_dependent(self,row,accepted)
     class(dependent_series),intent(inout) :: self
     integer(wide),intent(out) :: row(3)
+    logical,intent(out),optional :: accepted
+    integer(wide),allocatable :: larger(:,:)
     type(test_case) :: tc
     integer(wide) :: low,high,donor
     integer :: i,j,k,label
-    logical :: copied
-    if(self%calls>=size(self%seen,2))error stop 'dependent budget exhausted'
+    logical :: copied,passed
+    if(self%valid>=self%budget)error stop 'dependent budget exhausted'
+    if(self%calls==size(self%seen,2))then
+       allocate(larger(3,2*self%calls))
+       larger(:,:self%calls)=self%seen
+       call move_alloc(larger,self%seen)
+    end if
     copied=.false.
     do while(self%remaining>0)
        self%remaining=self%remaining-1
@@ -668,7 +686,12 @@ contains
     end if
     self%calls=self%calls+1
     self%seen(:,self%calls)=row
-    if(self%calls>=10.and..not.copied)then
+    ! Cache every completed triple. Only valid fresh calls can donate.
+    passed=mod(row(3),self%divisor)==0.and.(.not.self%even.or.mod(row(3),2_wide)==0)
+    if(present(accepted))accepted=passed
+    if(.not.passed)return
+    self%valid=self%valid+1
+    if(self%valid>=10.and..not.copied)then
        self%source=row
        self%remaining=5
     end if

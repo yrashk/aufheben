@@ -1,0 +1,72 @@
+{
+  "law": "dependent-failure-public",
+  "seed": 0,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9b27b6eaeae4ffdbaff067c57991d6367b46d836aa8b01d5bceaaf7dc6d9206e",
+  "subsets": {
+    "filtered": {
+      "exact": 1,
+      "total": 1
+    },
+    "search": {
+      "exact": 0,
+      "total": 1,
+      "first": {
+        "index": 1,
+        "program": {
+          "program": {
+            "kind": "dependent",
+            "lo": -1,
+            "hi": 0,
+            "multiple_of": 2,
+            "suppress_filter": true,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 7,
+          "budget": 1
+        },
+        "original": {
+          "status": "failure",
+          "count": 814,
+          "sample": [
+            [
+              -1,
+              0,
+              0
+            ]
+          ]
+        },
+        "native": {
+          "status": "failure",
+          "count": 7,
+          "sample": [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "index_in_calls": 2
+      }
+    },
+    "replay": {
+      "exact": 1,
+      "total": 1
+    },
+    "repair": {
+      "exact": 1,
+      "total": 1
+    },
+    "suffix": {
+      "exact": 1,
+      "total": 1
+    },
+    "below": {
+      "exact": 1,
+      "total": 1
+    }
+  }
+}

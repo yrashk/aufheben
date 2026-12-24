@@ -297,3 +297,18 @@ requests at 1510257. At 1508257 it matched 36 of 96 giant-copy requests.
 The prefix decoder validates the complete input before drawing.
 It accepts flat signed 128-bit integers and Booleans. Products have
 at most 64 leaves and depth 32. Tuple failure search remains open.
+
+### Dependent filters and recording prefixes
+
+GNU Fortran 14.2.0, `make -B test`, manual edition 2. The duration
+example failed after omitting the remainder. Removing +99 from postage
+failed at one gram, failed again with AAEAAAAACgEAAAAB, then passed
+after restoring the expression. The native regression includes seed 7
+with one valid case after rejection.
+
+From properties run `python dependent_failure.py --seed 0 --worker fortran
+../implementations/fortran/build/worker --out /tmp/edge.json`. Five of six
+steps match. The worker lacks dependent failure shrinking, including
+confirmation and interrupted probes. Generation past the signed 128-bit
+limit remains unsupported. At seeds 1515101 and 1515257 each run matched
+19/24 steps, including all four replay variants for each triple.
