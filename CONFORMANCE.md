@@ -7031,3 +7031,9 @@ a disabled printer. Preserve the direct and nested controls separately.
 late defaults, captured settings, derived profiles, failed changes and
 replay with all phases disabled. The Python paths agree on recovery
 in these cases. The native unknown-profile diagnostic differs.
+
+### Observation metadata and discarded probes
+
+[F467–F469](properties/README.md#observation-metadata-f467f469)
+separate matching callback execution and replay from missing native
+Python file output, statistics, choice spans and shrink details.

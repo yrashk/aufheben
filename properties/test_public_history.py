@@ -1591,3 +1591,39 @@ class Histories(unittest.TestCase):
             self.assertEqual([r['prints'] for r in (hit,miss,changed)],[[7],[7]*4,[5]])
             self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
             self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])
+
+    def test_wire_histories(self):
+        for seed,suffix in [(1572101,''),(1572285,'-fresh')]:
+            actual = law.run(law.wire,seed)
+            self.assertEqual(actual,report('public-wire'+suffix))
+            self.assertEqual(len(actual['subsets']),11)
+            for name,result in actual['subsets'].items():
+                self.assertEqual((result['exact'],result['same_execution'],result['total']),(0,4,4),name)
+                first = result['first']
+                self.assertEqual(first['native']['files'][::2],[0,0])
+                if name not in ('callback','callback-replay'):
+                    o = first['original']
+                    self.assertEqual(o['files'],[len(o['events']),True,1,True])
+
+    def test_wire_mutations(self):
+        steps = list(law.wire(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {n:r for (n,_,_),r in zip(steps,results,strict=True)}
+            events = rows['all']['events']
+            self.assertEqual([e[0] for e in events],['failed','gave_up','failed','failed','failed'])
+            self.assertEqual([e[4]['shrink']['accepted'] for e in events[1:4]],[False,True,False])
+            self.assertEqual(rows['confirmation']['events'],events[-1:])
+            self.assertIsNone(events[1][4]['reproduction_blob'])
+            minimum,probe = [e[4]['reproduction_blob'] for e in events[2:4]]
+            self.assertEqual((minimum,probe),('AAEAAAAACgEAAAAB','AAEAAAAACgEAAAAC'))
+            self.assertEqual(events[-1][4]['reproduction_blob'],minimum)
+            replay = [('changed',dict(inputs['minimum-changed'],blob=tape),None)
+                      for tape in (minimum,probe)]
+            (miss,hit), = law.execute([replay],flag)
+            self.assertEqual(miss,rows['minimum-changed'])
+            self.assertEqual(hit,rows['probe-changed'])
+            self.assertEqual((miss['calls'],hit['calls']),([1]*4,[2]))
+            self.assertEqual(hit['failures'],[['ValueError',[2]]])
+            self.assertEqual(miss['failures'],[['DidNotReproduce',[]]])

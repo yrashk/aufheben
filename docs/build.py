@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'wire': ('F467','F468','F469'),
     'profiles': ('F464','F465','F466'),
     'layout': ('F461','F462','F463'),
     'command': ('F458','F459','F460'),
@@ -1843,6 +1844,11 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('wire','Can a discarded shrink attempt still reproduce the failure?',
+         'Compare callback metadata with the saved JSON lines. Replay both the '
+         'accepted minimum and a larger failing probe under a stricter predicate. '
+         'Native Python matches the calls and exceptions but omits files, statistics, '
+         'choice spans and shrink details.'),
         ('profiles','When does a wrapper resolve its settings profile?',
          'Replace the active profile between calls, fail a second update, then replay '
          'a saved draw with generation disabled. Compare the printer callbacks with '
@@ -2054,6 +2060,8 @@ def public_history_laws():
             for batch in groups:
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
+                if 'same_execution' in r:
+                    label += f' ({r["same_execution"]}/{r["total"]} matching calls and exceptions)'
                 if 'without_rendering' in r:
                     label += f' ({r["without_rendering"]}/{r["total"]} excluding report text and notes)'
                 if 'same_draws' in r:

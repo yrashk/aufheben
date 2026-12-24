@@ -1914,6 +1914,9 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
+            if law==wire:
+                same = not difference([a['calls'],a['failures']],[b['calls'],b['failures']])
+                group['same_execution'] = group.get('same_execution',0)+int(same)
             if law==workers:
                 group['without_rendering'] = group.get('without_rendering',0)+int(
                     not difference(worker_draws(a),worker_draws(b)))
@@ -3612,7 +3615,61 @@ def profiles(k,seed,budget):
         yield step(name+'-changed',miss,changes=disabled,blob=tape,fail=[y],**opts)
 
 
+def wire(k,seed,budget):
+    base = dict(wire=True,seed=[0,4,7,9][seed%4],budget=budget,goal=1,checks=1+k%4,
+                label=f'v{k}=',disk=True,observe=['generate','shrink'])
+    spans = [['12151622342271564127',0,1,False],['4292566895643532246',0,1,False]]
+    def result(p,calls,events,error):
+        files = [len(events),True,1,True] if p['disk'] else [0,not events,0,False]
+        return dict(calls=calls,events=events,failures=[error],info=['Hegel Statistics'],files=files)
+    def generated(name,**changes):
+        p = dict(base,**changes)
+        goal = p['goal']
+        events = []
+        def event(x,phase):
+            if phase and phase not in p['observe']:
+                return
+            status = 'gave_up' if x==0 else 'failed' if x>=goal else 'passed'
+            counts = dict(satisfied=p['checks']+int(x>0),unsatisfied=int(x==0))
+            data = dict(notes=[p['label']+str(x)],phase=phase,
+                        data_status={'gave_up':1,'passed':2,'failed':3}[status],
+                        reproduction_blob=canonical((x,)) if x>=goal else None,
+                        choice_nodes=[alternative_node(x,3)],choice_spans=spans)
+            if phase=='shrink':
+                if x==0:
+                    action,index,invocation = 'reduce_each_alternative',1,1
+                elif x==2 and goal==1:
+                    action,index,invocation = 'try_shortening_via_increment',1,75
+                else:
+                    action,index,invocation = 'binary_search_integer_towards_zero',2 if x==1 else 7,34
+                data['shrink'] = {'pass':action,'candidate':index,'invocation':invocation,'sweep':'fast',
+                                  'kind':'probe' if invocation==75 else 'full','misaligned':False,
+                                  'accepted':x==goal}
+            events.append([status,True,True,[counts],data])
+        prefix = [0] if budget>1 else []
+        for x in prefix+[3]:
+            event(x,'generate')
+        for x in range(3):
+            event(x,'shrink')
+        event(goal,None)
+        calls = prefix+[3]*6+[0,1,2,goal]
+        return name,p,result(p,calls,events,['ValueError',[goal]])
+    yield generated('all')
+    yield generated('raised',goal=2)
+    yield generated('callback',disk=False)
+    yield generated('generation',observe=['generate'])
+    yield generated('shrinking',observe=['shrink'])
+    yield generated('confirmation',observe=[])
+    for name,x,goal in [('minimum',1,1),('minimum-changed',1,2),('probe-changed',2,2),
+                        ('probe-fixed',2,3),('callback-replay',1,1)]:
+        p = dict(base,blob=canonical((x,)),goal=goal,disk=name!='callback-replay')
+        hit = x>=goal
+        error = ['ValueError',[x]] if hit else ['DidNotReproduce',[]]
+        yield name,p,result(p,[x]*(1 if hit else 4),[],error)
+
+
 seeds = {
+    1572101:(wire,),
     1571101:(profiles,),
     1570101:(layout,),
     1569101:(command,),

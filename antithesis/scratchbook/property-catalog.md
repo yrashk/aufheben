@@ -293,3 +293,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   filter retries, nested cancellation and writes after completion.
 * [F464–466 profiles](properties/profiles.md) compare replacement,
   failed settings updates and printer effects under quiet replay.
+* [F467–469 observation metadata](properties/wire.md) compare ordered
+  callback and file records, observation phases and discarded probe replay.

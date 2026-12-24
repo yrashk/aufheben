@@ -313,3 +313,10 @@ Settings.from_profile, register_profile and set_default_profile are absent
 from the primary entry sets through layout. Check process defaults, derived
 settings, replacement by name, explicit snapshots and exceptions across
 generation and replay. Isolate changes from unrelated histories.
+
+### Observation metadata on the wire
+
+ObservationMetadata.to_json still has no primary entry after profiles.
+Pinned observability.py lines 38–65 rename process fields, convert
+predicate counters, omit absent shrink records and keep nullable choices.
+Explore callback and file equivalence through rejection, shrink and replay.

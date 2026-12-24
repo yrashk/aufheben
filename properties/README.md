@@ -11670,3 +11670,42 @@ each in exploratory runs, scored separately. The [entry index](reports/python-hi
 now reaches 128/147 original and 120/147 native bodies, including all
 three profile methods. All 7,504 earlier per-path entry sets through
 b3c0966b were retained. Entry is independent of a successful comparison.
+
+### Observation metadata (F467–F469)
+
+Run from this directory with the pinned Python environment.
+
+    python public_history.py wire
+    python public_history.py wire --seed 1572285
+    python public_history.py wire --subset probe-changed
+    python -m unittest test_public_history.Histories.test_wire_mutations
+
+The [driver](../baselines/python_history.py#L1701-L1745) enables choice
+logging. It compares the full sequence of serialized metadata objects
+against local JSON Lines output. The [model](public_history.py#L3618-L3668)
+checks local process fields by equality with the current process, checks
+one assumption site and compares its counts, notes, status, phase, choice
+nodes, spans, reproduction blobs and shrink records. It compares info
+titles. Timing, path and traceback text are outside the cross-process
+comparison. Each files vector holds the number of case rows, ordered
+metadata equality, number of info rows and ordered title equality.
+
+* F467 covers all and callback. Remove the file sink while retaining
+  the listener. Rejected zero has one unsatisfied check and no blob.
+* F468 covers raised, generation, shrinking and confirmation. Raising
+  the threshold from one to two changes both the acceptance of one and
+  the pass that tries two. An empty observation phase set retains the
+  final case. Check that its shrink key is absent.
+* F469 covers minimum, minimum-changed, probe-changed, probe-fixed and
+  callback-replay. Seed zero at budget one starts at three. Replay the
+  actual minimum and discarded probe at threshold two. Only the second
+  still fails. Replay emits statistics alone on the original path.
+
+Both [primary](reports/public-wire.json) and [fresh](reports/public-wire-fresh.json)
+score 0/44 exact. The same_execution diagnostic matches 44/44 calls and
+terminal outcomes per batch (exception type and ValueError arguments).
+It earns no extra credit. Native Python omits statistics, JSON Lines
+files and choice spans, and only supplies acceptance in shrink records.
+Exploratory seeds 0 through 9 reproduced both ratios. Primary histories
+reach 129/147 original and 121/147 native Python bodies. All 7,632 earlier
+per-path entry sets through ddadd856 were retained.

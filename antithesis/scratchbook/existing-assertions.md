@@ -250,3 +250,10 @@ late writes and a width boundary on the same recording.
 Python test_settings.py checks custom inheritance, unknown names and reset.
 F458–460 exercises CLI overrides on a wrapper. Neither establishes the
 interaction of profile replacement and an existing wrapper or saved tape.
+
+### Observation metadata on the wire
+
+Existing histories project choice nodes, status and phase in callbacks.
+test_generators_combinators.py checks empty predicates on filtered draws.
+The profile law counts printer effects but never calls metadata.to_json.
+Check real serialized fields and separate process identity from semantics.

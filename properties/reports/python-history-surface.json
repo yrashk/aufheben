@@ -2363,6 +2363,174 @@
     }
   },
   "laws": {
+    "wire": {
+      "seed": 1572101,
+      "sha256": "9b10d57d9ab85dc00313c2a1fdb766509ff42a56c4e3267883d84418d2977125",
+      "profiles": [
+        {
+          "original": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ]
+        }
+      ],
+      "subsets": {
+        "all": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "raised": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "callback": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "generation": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shrinking": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confirmation": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "minimum-changed": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "probe-changed": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "probe-fixed": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "callback-replay": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
     "profiles": {
       "seed": 1571101,
       "sha256": "eb9b6f133cd4dd628324fd3695010c1f989b88c90f4f8f1c8f12a69d15a09c2d",

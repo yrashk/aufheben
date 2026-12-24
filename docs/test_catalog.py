@@ -1951,3 +1951,14 @@ class HistoryEntriesTest(unittest.TestCase):
                         self.assertIn('hegel.Settings.'+op,calls)
                     self.assertEqual('hegel.main' in calls,step.startswith('cli-'))
                     self.assertEqual('hegel.TestCase.draw_and_print' in calls,step!='disabled')
+
+    def test_metadata_serialization_on_confirmation(self):
+        law = self.data['laws']['wire']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    generating = step in ('all','raised','callback','generation','shrinking','confirmation')
+                    self.assertEqual('hegel.ObservationMetadata.to_json' in calls,generating)
+                    self.assertEqual('hegel.reproduce_failure' in calls,not generating)
+                    self.assertIn('hegel.TestCase.assume',calls)

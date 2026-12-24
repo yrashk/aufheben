@@ -3752,6 +3752,27 @@
       "title": "Quiet replay still calls the custom printer",
       "case": "Disable generation and all other phases on the replacement profile and select quiet output. Replay a saved failure, then change the failing value.",
       "body": "The control without a recording makes no draws. A supplied recording runs once on a hit or four times on a miss. Both Python paths call the printer every time. Only the snapshot and child retain the draw note on a hit. Compare the [callbacks and notes](properties/reports/public-profiles.json)."
+    },
+    {
+      "id": "F467",
+      "category": "Reports",
+      "title": "Serialized metadata agrees with the original observation files",
+      "case": "Draw an integer from zero to three, note it, repeat an assumption at one site and reject zero. Compare each callback\u2019s metadata with its JSON Lines record in order.",
+      "body": "The [primary histories](properties/reports/public-wire.json) preserve notes, counts, status, choices and process field names. The original writes the same metadata seen in callbacks. Native Python omits the files and reports no choice spans. The callback-only control disables storage on both paths."
+    },
+    {
+      "id": "F468",
+      "category": "Reports",
+      "title": "Final confirmation survives observation phase filters",
+      "case": "Observe only generation, only shrinking or neither. With both phases visible, raise the failure threshold from one to two.",
+      "body": "The final failure survives even an empty phase selection and has no shrink field. At threshold two the attempt at one passes. The [fresh histories](properties/reports/public-wire-fresh.json) distinguish status from shrink acceptance. Native Python reports acceptance without the pass, invocation or candidate details."
+    },
+    {
+      "id": "F469",
+      "category": "Reports",
+      "title": "A discarded failing probe has its own usable recording",
+      "case": "Shrink three to one, then keep the recording for the unsuccessful attempt to shorten via two. Change the failure predicate to require at least two.",
+      "body": "Both Python paths replay the minimum four times without failure and reproduce the discarded probe once. The original emits only statistics during replay. Native Python omits them. The [separate scores](properties/reports/public-wire.json) show the matching executions alongside the full observation differences."
     }
   ]
 }

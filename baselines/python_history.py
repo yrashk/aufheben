@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'wire' in p:
+        return wire(p,db)
     if 'profiles' in p:
         from contextlib import chdir
         with chdir(db):
@@ -1694,6 +1696,53 @@ def profiles(p):
         S.set_default_profile(None)
     return dict(initial=initial,state=state,problems=problems,calls=final[0],events=final[1],
                 failures=final[2],prints=final[3],reset=fields(S())==fields(before))
+
+
+def wire(p,db):
+    calls,events,raw,failures,info = [],[],[],[],[]
+    def body(tc):
+        x = tc.draw(g.integers(0,3),name='x')
+        calls.append(x)
+        tc.note(p['label']+str(x))
+        for condition in [True]*p['checks']+[x>0]:
+            tc.assume(condition)
+        if x>=p['goal']:
+            raise ValueError(x)
+    def observe(o):
+        if not isinstance(o,h.TestCaseObservation):
+            info.append(o.title)
+            return
+        m = o.metadata
+        data = json.loads(json.dumps(m.to_json()))
+        raw.append(data)
+        counts = list(data['predicates'].values())
+        site = list(data['predicates'])
+        identity = (data.get('sys.argv')==sys.argv and data.get('os.getpid()')==os.getpid()
+                    and 'sys_argv' not in data and 'os_getpid' not in data)
+        events.append([o.status,identity,len(site)==1 and site[0].startswith('assume() in body (line '),
+                       counts,{k:data[k] for k in ('notes','phase','data_status','reproduction_blob',
+                                                    'choice_nodes','choice_spans','shrink') if k in data}])
+    with TemporaryDirectory(dir=db) as directory:
+        options = dict(seed=p['seed'],test_cases=p['budget'],database=False,report_multiple_failures=False,
+                       phases=['generate','shrink'],observability_phases=p['observe'],
+                       observability=directory if p['disk'] else False)
+        fn = h.test(**options)(body)
+        if 'blob' in p:
+            fn = h.reproduce_failure(p['blob'])(fn)
+        h.add_observability_callback(observe)
+        try:
+            fn()
+        except Exception as exc:
+            failures.append([type(exc).__name__,list(exc.args) if isinstance(exc,ValueError) else []])
+        finally:
+            h.remove_observability_callback(observe)
+        def lines(kind):
+            return [json.loads(line) for f in sorted(Path(directory).rglob('*_'+kind+'.jsonl'))
+                    for line in f.read_text().splitlines()]
+        stored = [row['metadata'] for row in lines('testcases')]
+        titles = [row['title'] for row in lines('info')]
+    return dict(calls=calls,failures=failures,events=events,info=info,
+                files=[len(stored),stored==raw,len(titles),titles==info])
 
 
 entries = trace_entries() if '--entries' in sys.argv else None
