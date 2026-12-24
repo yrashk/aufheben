@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if "rendering" in p:
+    if 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'alternatives' in p:
+            return alternatives(tc,p,row)
         def show(x,printer):
             row.append(['show',x])
             if p.get('broken'):
@@ -1243,6 +1245,7 @@ def rendering(p):
     try:
         with h.observe(observe):
             h.run(body,seed=p['seed'],test_cases=p['budget'],database='',phases=[h.Phase.generate],
+                  suppress_health_check=[h.HealthCheck.filter_too_much] if p.get('suppress') else [],
                   report_multiple_failures=False,stop_on_first_failure=True,
                   verbosity=h.Verbosity.quiet if p.get('quiet') else h.Verbosity.normal,
                   reproduce_blob=p.get('blob'),reproducer=lambda b:hints.append(b) or 'saved')
@@ -1250,6 +1253,57 @@ def rendering(p):
         failures.append([type(exc).__name__,[] if isinstance(exc,h.DidNotReproduce) else list(map(str,exc.args))])
         trailers.extend(getattr(exc,'__notes__',[]))
     return dict(calls=calls,events=events,hints=hints,failures=failures,trailers=trailers)
+
+
+def alternatives(tc,p,row):
+    def branch(x):
+        row.append(['branch',x])
+        return x
+    def choices(items):
+        for i,item in enumerate(items):
+            row.append(['yield',i])
+            yield item
+        row.append('end')
+    mode = p['alternatives']
+    if mode not in ('empty','filtered','reject'):
+        a,b,c = [g.just(p['k']+i).map(branch) for i in range(3)]
+    if mode not in ('flat','group','duplicate','empty'):
+        empty = g.nothing()
+    if mode=='flat':
+        gen = g.one_of(a,b,c)
+    elif mode=='group':
+        gen = (a|b).print_as_repr() | c
+    elif mode=='singleton':
+        gen = g.one_of(empty,b,empty)
+        row.append(gen is b)
+    elif mode=='deferred':
+        def resolve():
+            row.append('resolve')
+            return empty
+        gen = g.one_of(g.deferred(resolve),b,c)
+    elif mode=='filtered':
+        gen = empty.print_as_repr() | empty.print_as_repr()
+    elif mode=='reject':
+        gen = g.one_of(empty,empty)
+    elif mode=='invalid':
+        gen = g.one_of(choices([empty,42,a]))
+    elif mode=='empty':
+        gen = g.one_of(choices([]))
+    elif mode=='wrapped':
+        gen = g.one_of(a,empty.map(branch),c)
+    elif mode=='duplicate':
+        gen = g.one_of(a,a,c)
+    elif mode=='iterator':
+        gen = g.one_of(choices([a,empty,b|c]))
+    else:
+        assert mode=='nested'
+        gen = (a|empty) | (empty|(b|c))
+    value = tc.draw(gen,name='item')
+    row.append(value)
+    tail = tc.draw(g.integers(0,9),name='tail')
+    row.append(tail)
+    if [value,tail]==p['goal']:
+        raise ValueError(tail)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

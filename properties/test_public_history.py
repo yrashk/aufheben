@@ -1238,3 +1238,42 @@ class Histories(unittest.TestCase):
             self.assertEqual(rows['moved']['trailers'],['item_1 = 9\ntail_1 = 2'])
             self.assertEqual(rows['bare-silent']['calls'],[[]])
             self.assertEqual(rows['bare-fixed-miss']['calls'],[['entered',['add',7],9,2]]*4)
+
+    def test_alternative_histories(self):
+        for seed,tail in [(1563101,''),(1563259,'-fresh')]:
+            batch = law.run(law.alternatives,seed)
+            self.assertEqual(batch,report('public-alternatives'+tail))
+            self.assertEqual(len(batch['subsets']),17)
+            for name,r in batch['subsets'].items():
+                if name not in ('no-data','filter','exhaust'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['same_draws']),(0,4,4))
+                original,native = (r['first'][side] for side in ('original','native'))
+                if name=='no-data':
+                    self.assertEqual(native['failures'],[])
+                    self.assertEqual(original['failures'][0][0],'Unsatisfiable')
+                else:
+                    self.assertEqual(original['calls'],50 if name=='filter' else 459)
+                    self.assertEqual(native['failures'][0][0],original['failures'][0][0])
+
+    def test_alternative_mutations(self):
+        for seed,blob in [(0,'AAIAAAAACgEAAAABAAoBAAAABw=='),(1,'AAIAAAAACgEAAAACAAoBAAAABQ==')]:
+            steps = list(law.alternatives(2,seed,1))[:-3]
+            for flag in ('-I','-S'):
+                source, = law.execute([steps[:1]],flag)[0]
+                self.assertEqual(source['hints'],[blob])
+                replay = [(name,dict(p,blob=source['hints'][0]),None) for name,p,_ in steps[1:]]
+                results, = law.execute([replay],flag)
+                rows = {name:r for (name,_,_),r in zip(replay,results,strict=True)}
+                self.assertEqual(rows['same'],rows['flat'])
+                self.assertEqual(rows['reject']['calls'],[[]]*4)
+                self.assertEqual(rows['invalid']['calls'][0][-1],'end')
+                self.assertEqual(rows['shift']['calls'],[[True,['branch',3],3,seed+1]])
+                if seed==0:
+                    self.assertEqual(rows['wrapped']['calls'],[[]]*4)
+                    self.assertEqual(rows['group']['calls'],[[['branch',4],4,7]]*4)
+                    self.assertEqual(rows['duplicate']['calls'],[[['branch',2],2,7]]*4)
+                else:
+                    self.assertEqual(rows['wrapped'],rows['flat'])
+                    self.assertEqual(rows['group']['calls'],[[]]*4)

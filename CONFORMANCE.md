@@ -6965,3 +6965,10 @@ check printable wrappers, composite dispatch and exception recovery in
 Python. A caught printer error leaves the next integer in the choice
 recording but hides it from the report in both paths. Preserve that
 observation as a frontend issue pending upstream review.
+
+### Empty alternatives
+
+[F440–F442](properties/README.md#alternative-selection-and-rejection-f440f442)
+compare branch normalization, selector reuse, health checks and exhaustion.
+Keep the missing native Python Unsatisfiable exception separate from
+message differences when a wrapped empty alternative consumes a choice.

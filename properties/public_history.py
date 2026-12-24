@@ -1891,9 +1891,9 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
-    summarize = {spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
+    summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
-        pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
+        alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
     }.get(law)
@@ -1914,6 +1914,9 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
+            if law==alternatives and name in ('no-data','filter','exhaust'):
+                group['same_draws'] = group.get('same_draws',0)+int(
+                    not difference(a,dict(b,failures=a['failures'])))
             if law in (listeners,reentrant,wrappers):
                 group['without_statistics'] = group.get('without_statistics',0)+int(
                     without_statistics(a)==without_statistics(b))
@@ -2785,7 +2788,88 @@ def rendering(k,seed,budget):
             calls=[[]],events=[],hints=[],failures=[['NotPrintable',[message]]],trailers=[])
 
 
+def alternative_node(value,upper):
+    return dict(type='integer',value=value,was_forced=False,
+                constraints=dict(min_value=0,max_value=upper,weights=None,shrink_towards=0))
+
+
+def verify_alternatives(history,results):
+    for (name,p,expected),actual in zip(history,results,strict=True):
+        if expected is None:
+            # Only the binary RNG stream and wording are left to the differential.
+            n,kind,reason = ((459,'Unsatisfiable','No valid') if p.get('suppress') else
+                             (50,'FailedHealthCheck','FilterTooMuch'))
+            error, = actual['failures']
+            if error[0]!=kind or reason not in error[1][0]:
+                raise ValueError((name,error))
+            digits = [e[3][0]['value'] for e in actual['events']]
+            if set(digits)!={0,1}:
+                raise ValueError((name,'unvisited branch'))
+            events = [['generate','gave_up',{},[alternative_node(d,1)],''] for d in digits]
+            expected = dict(calls=[[]]*n,events=events,hints=[],failures=[error],trailers=[])
+            if len(events)!=n:
+                raise ValueError((name,len(events)))
+        diff = difference(expected,actual)
+        if diff:
+            raise ValueError((name,p,diff))
+
+
+def alternatives(k,seed,budget):
+    inner,index,tail = [(1,1,7),(4,2,5),(3,1,5),(9,2,3)][seed%4]
+    value = k+index
+    base = dict(seed=inner,k=k,budget=budget,quiet=True,goal=[value,tail])
+    def event(phase,i,y):
+        return [phase,'failed' if y else 'passed',dict(item_1=k+i,tail_1=y),
+                [alternative_node(i,2),alternative_node(y,9)],f'item_1 = {k+i}\ntail_1 = {y}']
+    def branch(v,t):
+        return [['branch',v],v,t]
+    calls = [branch(value,tail)]*6
+    events = [event('generate',index,tail),event(None,index,tail)]
+    if budget>1:
+        calls.insert(0,branch(k,0))
+        events.insert(0,event('generate',0,0))
+    blob = canonical((index,tail))
+    yield 'nested',dict(base,alternatives='nested'),dict(
+        calls=calls,events=events,hints=[blob],failures=[['ValueError',[str(tail)]]],trailers=['saved'])
+
+    def replay(name,mode,row,goal=None,invalid=None):
+        p = dict(base,alternatives=mode,blob=blob)
+        if goal is not None:
+            p['goal'] = goal
+        hit = bool(row) and row[-2:]==p['goal']
+        if invalid:
+            error = ['InvalidArgument',[invalid]]
+        else:
+            error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,p,dict(calls=[row]*(1 if hit or invalid else 4),events=[],hints=[],failures=[error],trailers=[])
+
+    selected = branch(value,tail)
+    consumed = [['yield',i] for i in range(3)]+['end']
+    yield replay('same','nested',selected)
+    yield replay('flat','flat',selected)
+    yield replay('iterator','iterator',consumed+selected)
+    yield replay('deferred','deferred',['resolve']+selected)
+    yield replay('miss','flat',selected,[value,0])
+    single = [True]+branch(k+1,index)
+    yield replay('singleton','singleton',single)
+    yield replay('shift','singleton',single,[k+1,index])
+    yield replay('duplicate','duplicate',branch(k if index==1 else value,tail))
+    yield replay('wrapped','wrapped',[] if index==1 else selected)
+    yield replay('group','group',branch(k+2,tail) if index==1 else [])
+    yield replay('reject','reject',[])
+    yield replay('invalid','invalid',consumed,invalid='expected a Generator but got 42 of type int')
+    yield replay('empty','empty',['end'],invalid='one_of requires at least one generator')
+    message = ("Unsatisfiable: unable to satisfy the test's assumptions. "
+               "The test draws no data, and its only possible input was rejected.")
+    yield 'no-data',dict(base,alternatives='reject'),dict(
+        calls=[[]],events=[['generate','gave_up',{},[],'']],failures=[['Unsatisfiable',[message]]],
+        hints=[],trailers=[])
+    yield 'filter',dict(base,alternatives='filtered'),None
+    yield 'exhaust',dict(base,alternatives='filtered',suppress=True),None
+
+
 seeds = {
+    1563101:(alternatives,),
     1562101:(rendering,),
     1561101:(calendar,),
     1560101:(ticks,),

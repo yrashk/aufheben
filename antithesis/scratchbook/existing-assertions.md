@@ -182,3 +182,11 @@ test_printing.py:169–225 checks map and composite rendering and
 observation arguments. Probe changed wrappers under real replay and
 printer exceptions after partial consumption. Keep Java and Racket
 composite grouping checks separate.
+
+### Branch normalization and rejection
+
+The Python entry matrix through rendering has definitions but no
+history calls for nothing. test_generators_combinators.py:112–135
+checks flattening, invalid arguments, first-branch shrinking and
+printing. No existing public history changes empty-branch placement
+on the same saved tape to test suffix consumption or exhaustion.

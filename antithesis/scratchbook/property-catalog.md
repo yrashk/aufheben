@@ -275,3 +275,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   ties, silent offset consumption and when zone validation runs.
 * [F437–439 rendering](properties/rendering.md) check map dispatch,
   missing suffix reports and nested printability on replay.
+* [F440–442 alternatives](properties/alternatives.md) check selection,
+  replay and rejection with empty, wrapped and deferred branches.

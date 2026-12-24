@@ -1837,3 +1837,16 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.TestCase.draw' in calls,path=='original' or step=='letter-text')
                     self.assertEqual('hegel.generators.integers' in calls,
                                      step=='letter-text' or (path=='original' and step!='wide-byte'))
+
+    def test_alternative_rejection_reach(self):
+        law = self.data['laws']['alternatives']
+        for path in ('original','native'):
+            for step in ('flat','deferred','empty','invalid','no-data','filter','exhaust'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.generators.one_of',calls)
+                    self.assertEqual('hegel.generators.nothing' in calls,step not in ('flat','empty'))
+                    self.assertEqual('hegel.generators.deferred' in calls,step=='deferred')
+                    self.assertEqual('hegel.TestCase.draw' in calls,step not in ('empty','invalid'))
+                    self.assertEqual('hegel.TestCase.reject' in calls,step in ('no-data','filter','exhaust'))
+                    self.assertEqual('hegel.generators.integers' in calls,step in ('flat','deferred'))

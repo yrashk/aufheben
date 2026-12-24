@@ -11421,3 +11421,29 @@ The [primary](reports/public-rendering.json) and
 Python on 112/112 comparisons, including a shared loss of reporting
 after a caught printer exception. Each batch includes the same smallest
 example. These public histories do not change worker scores.
+
+### Alternative selection and rejection (F440–F442)
+
+```sh
+python public_history.py alternatives --subset shift
+python public_history.py alternatives --subset no-data
+python public_history.py alternatives --subset filter
+python public_history.py alternatives --seed 1563259 --subset exhaust
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law and verifier](public_history.py#L2791-L2869) vary the selected
+branch, values and budget. Check branch callbacks, iterable consumption,
+the returned generator's identity, recorded selector and suffix, then
+change grouping and the failing predicate. For rejection runs the
+verifier requires both binary choices, exact bounds, counts and status.
+The differential checks every choice in order and full diagnostics.
+
+The [primary](reports/public-alternatives.json) and
+[fresh](reports/public-alternatives-fresh.json) reports each match
+56/68 comparisons. All three divergent subsets match when excluding
+terminal exceptions. Native Python returns normally after the single
+no-data rejection. With wrapped branches the exception types agree
+but their messages differ after 50 and 459 rejections. The reports share
+a smallest example and remain separate from worker results.

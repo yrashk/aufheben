@@ -245,3 +245,11 @@ dispatch, values, choices, observation text and failure reports
 when wrappers or predicates change. Focus lifecycle, integrity,
 protocol, recovery and replay. Bound nesting and width. No concurrency
 or host rendering dependencies.
+
+### Branch normalization and rejection
+
+Pinned Python generators/combinators.py:78–94,233–261,303–337
+constructs and consumes alternative branches. Focus on integrity,
+recovery, validation and replay across nested unions, wrappers and
+empty inputs. Check branch entry, rejection and suffix choices using
+small digit recordings. No concurrency or durable database state.

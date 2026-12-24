@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'alternatives': ('F440','F441','F442'),
     'rendering': ('F437','F438','F439'),
     'calendar': ('F434','F435','F436'),
     'ticks': ('F431','F432','F433'),
@@ -1833,6 +1834,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('alternatives','When does an empty branch consume a choice?',
+         'Flatten a nested union, wrap an empty branch and replay the same selector. '
+         'Both Python paths agree on branch and suffix draws. Native Python omits the '
+         'no-data exception and changes two rejection diagnostics.'),
         ('rendering','Can a printer change which failure replays?',
          'Move a custom printer across a map and a composite. Compare reported arguments, '
          'callbacks and choices. Both Python paths omit the following draw from the report '
@@ -2008,6 +2013,8 @@ def public_history_laws():
             for batch in groups:
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
+                if 'same_draws' in r:
+                    label += f' ({r["same_draws"]}/{r["total"]} excluding terminal exceptions)'
                 if 'same_minimum' in r:
                     label += f' ({r["same_minimum"]} final failures, {r["same_blob"]} recordings match)'
                 if name in ('listeners','reentrant','wrappers'):

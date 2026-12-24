@@ -3563,6 +3563,27 @@
       "title": "A silent composite still checks whether its inner draw can print",
       "case": "Inside a composite, draw a generator that implements only do_draw. Silence the outer draw or request its repr. Change the failure predicate so completed draws would pass.",
       "body": "Both outer changes raise NotPrintable before the inner generator runs. Wrapping the inner generator with print_as_repr instead yields [four completed attempts](properties/reports/public-rendering.json) and DidNotReproduce. Restoring the predicate reproduces the suffix failure once."
+    },
+    {
+      "id": "F440",
+      "category": "Replay",
+      "title": "Dropping empty alternatives moves a selector into the suffix",
+      "case": "At seed one and budget one, draw from a nested union of two, three and four interleaved with nothing(). Then draw a digit. Fail on three followed by seven.",
+      "body": "Both Python paths [save one and seven](properties/reports/public-alternatives.json). Flattening preserves the failure. Removing all but three returns the remaining generator itself and makes one the next digit. Changing the predicate to three followed by one restores reproduction."
+    },
+    {
+      "id": "F441",
+      "category": "Replay",
+      "title": "A wrapped empty branch retains its position",
+      "case": "Replace the middle branch by nothing().map(identity) and replay one and seven. Then use a recording of two and five from seed four.",
+      "body": "Index one rejects before any branch callback. Index two still yields four followed by five. Deferring an empty first branch also retains its slot. The [fresh histories](properties/reports/public-alternatives-fresh.json) show that the deferred factory runs even when another branch wins."
+    },
+    {
+      "id": "F442",
+      "category": "Generation",
+      "title": "Native Python drops the exception when the only possible input rejects",
+      "case": "Draw a union of two nothing() generators. Then wrap each in print_as_repr and repeat with the filtering health check enabled and suppressed.",
+      "body": "Both paths reject once without drawing a selector. The original raises Unsatisfiable and native Python returns normally. Wrapping keeps the binary selector. At 50 rejections the filtering check fires. Suppression reaches exhaustion at 459. Those two [traces](properties/reports/public-alternatives.json) differ only in exception wording."
     }
   ]
 }

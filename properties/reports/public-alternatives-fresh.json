@@ -1,0 +1,307 @@
+{
+  "law": "alternatives",
+  "seed": 1563259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 383,
+      "seed": 16443528,
+      "budget": 8
+    },
+    {
+      "k": 512,
+      "seed": 7,
+      "budget": 17
+    },
+    {
+      "k": 678,
+      "seed": 1594814,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "80634d2897a8b25be98d0b64c90fae4a71873742837719eacd112c160e068cab",
+  "subsets": {
+    "nested": {
+      "exact": 4,
+      "total": 4
+    },
+    "same": {
+      "exact": 4,
+      "total": 4
+    },
+    "flat": {
+      "exact": 4,
+      "total": 4
+    },
+    "iterator": {
+      "exact": 4,
+      "total": 4
+    },
+    "deferred": {
+      "exact": 4,
+      "total": 4
+    },
+    "miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "singleton": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate": {
+      "exact": 4,
+      "total": 4
+    },
+    "wrapped": {
+      "exact": 4,
+      "total": 4
+    },
+    "group": {
+      "exact": 4,
+      "total": 4
+    },
+    "reject": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid": {
+      "exact": 4,
+      "total": 4
+    },
+    "empty": {
+      "exact": 4,
+      "total": 4
+    },
+    "no-data": {
+      "exact": 0,
+      "total": 4,
+      "same_draws": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures.length",
+        "original": {
+          "calls": [
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Unsatisfiable",
+              [
+                "Unsatisfiable: unable to satisfy the test's assumptions. The test draws no data, and its only possible input was rejected."
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [],
+          "failures": [],
+          "trailers": []
+        }
+      }
+    },
+    "filter": {
+      "exact": 0,
+      "total": 4,
+      "same_draws": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][1][0]",
+        "original": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FailedHealthCheck: FilterTooMuch \u2014 it looks like this test is filtering out too many inputs. 50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\nThe failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much]."
+              ]
+            ]
+          ],
+          "trailers": [],
+          "first_calls": [
+            [],
+            []
+          ],
+          "last_call": [],
+          "last_event": [
+            "generate",
+            "gave_up",
+            {},
+            [
+              {
+                "constraints": {
+                  "max_value": 1,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            ""
+          ]
+        },
+        "native": {
+          "calls": 50,
+          "events": 50,
+          "hints": [],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FilterTooMuch"
+              ]
+            ]
+          ],
+          "trailers": [],
+          "first_calls": [
+            [],
+            []
+          ],
+          "last_call": [],
+          "last_event": [
+            "generate",
+            "gave_up",
+            {},
+            [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 1,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ],
+            ""
+          ]
+        }
+      }
+    },
+    "exhaust": {
+      "exact": 0,
+      "total": 4,
+      "same_draws": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][1][0]",
+        "original": {
+          "calls": 459,
+          "events": 459,
+          "hints": [],
+          "failures": [
+            [
+              "Unsatisfiable",
+              [
+                "Unsatisfiable: unable to satisfy the test's assumptions. No valid input was generated: 459 inputs were rejected by assume() or a filter and 0 overran the choice limit."
+              ]
+            ]
+          ],
+          "trailers": [],
+          "first_calls": [
+            [],
+            []
+          ],
+          "last_call": [],
+          "last_event": [
+            "generate",
+            "gave_up",
+            {},
+            [
+              {
+                "constraints": {
+                  "max_value": 1,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 1,
+                "was_forced": false
+              }
+            ],
+            ""
+          ]
+        },
+        "native": {
+          "calls": 459,
+          "events": 459,
+          "hints": [],
+          "failures": [
+            [
+              "Unsatisfiable",
+              [
+                "No valid test cases"
+              ]
+            ]
+          ],
+          "trailers": [],
+          "first_calls": [
+            [],
+            []
+          ],
+          "last_call": [],
+          "last_event": [
+            "generate",
+            "gave_up",
+            {},
+            [
+              {
+                "type": "integer",
+                "value": 1,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 1,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ],
+            ""
+          ]
+        }
+      }
+    }
+  }
+}
