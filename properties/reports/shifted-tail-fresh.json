@@ -1,0 +1,340 @@
+{
+  "seed": 1501633,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1,
+      "offset": 0
+    },
+    {
+      "seed": 106333,
+      "budget": 5,
+      "offset": 925
+    },
+    {
+      "seed": 3048755495,
+      "budget": 9,
+      "offset": 235
+    },
+    {
+      "seed": 15483723,
+      "budget": 7,
+      "offset": 511
+    },
+    {
+      "seed": 3009122,
+      "budget": 1,
+      "offset": 256
+    },
+    {
+      "seed": 77067851,
+      "budget": 9,
+      "offset": 190
+    },
+    {
+      "seed": 3466,
+      "budget": 9,
+      "offset": 172
+    },
+    {
+      "seed": 8499,
+      "budget": 10,
+      "offset": 860
+    },
+    {
+      "seed": 8009,
+      "budget": 4,
+      "offset": 413
+    },
+    {
+      "seed": 511,
+      "budget": 3,
+      "offset": 128
+    },
+    {
+      "seed": 63,
+      "budget": 4,
+      "offset": 520
+    },
+    {
+      "seed": 128,
+      "budget": 6,
+      "offset": 128
+    }
+  ],
+  "sha256": "aab232aec446791b403b5110f6a43ffc39e7dbaca70ff4436e4ea3af142b05fd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "generate:.choice_nodes": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[0].value",
+            "rust": 140737488406935,
+            "candidate": 140737488406931,
+            "rust_draws": [
+              140737488406935
+            ],
+            "candidate_draws": [
+              140737488406931
+            ]
+          }
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "generate:.choice_nodes": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[0].value",
+            "rust": -140737488369256,
+            "candidate": -140737488369252,
+            "rust_draws": [
+              -140737488369256
+            ],
+            "candidate_draws": [
+              -140737488369252
+            ]
+          }
+        }
+      }
+    },
+    "lua": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 11,
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": -140737488371052,
+            "candidate": -140737488371048,
+            "rust_draws": [
+              -140737488371052
+            ],
+            "candidate_draws": [
+              -140737488371048
+            ]
+          }
+        }
+      }
+    },
+    "racket": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "go": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "e03bad965fe2c25127ff84bb7129073cb66f8f38"
+}

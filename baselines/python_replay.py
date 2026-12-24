@@ -187,8 +187,9 @@ def affine(request):
     def prop(tc):
         y = tc.draw(gen)
         calls.append([y])
-        tc.assume(y % p["multiple_of"] == 0)
-        if p["fail_at"] <= y <= p["fail_through"]:
+        if "multiple_of" in p:
+            tc.assume(y % p["multiple_of"] == 0)
+        if "fail_at" in p and p["fail_at"] <= y <= p.get("fail_through", y):
             raise KeyError(y)
 
     try:

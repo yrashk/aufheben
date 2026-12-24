@@ -319,7 +319,7 @@ GnuCOBOL 3.2.0 moved binary-long-long −2147483648 to packed decimal
 as −18446744071562067968. The raw choice remained correct. Multiplying
 by one before assignment preserved the value. From properties run
 `python signed_conversion.py --worker cobol ../implementations/cobol/build/worker --out /tmp/identity.json`.
-All nine checks passed. The two 48-input batches at seed 1501351
+The initial nine checks passed. Two subsequent one-case reductions also matched. The two 48-input batches at seed 1501351
 also passed after repair. Repeating `make -B test` ran both edition 2
 examples and caught both described defects at (0, −1) and one cent.
 The one-cent replay missed after repair. The libxml version warning

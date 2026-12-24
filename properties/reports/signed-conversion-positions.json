@@ -1,0 +1,235 @@
+{
+  "source": "shifted-generation-fixed.json",
+  "sha256": "c6d737bcc20ab40a5e2ef9417e533eb1985a2e39d18a4b09c272291e141e931c",
+  "before": {
+    "shifted-divisible": {
+      "1": {
+        "category": "shrink:.verdict",
+        "call": 49,
+        "field": ".verdict",
+        "rust": "reject",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "13": {
+        "category": "generate:.verdict",
+        "call": 4,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "14": {
+        "category": "generate:.verdict",
+        "call": 4,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "38": {
+        "category": "generate:.verdict",
+        "call": 2,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      }
+    },
+    "int32-window": {
+      "2": {
+        "category": "generate:.verdict",
+        "call": 2,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "4": {
+        "category": "shrink:.verdict",
+        "call": 12,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "5": {
+        "category": "generate:.verdict",
+        "call": 2,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "10": {
+        "category": "generate:.verdict",
+        "call": 3,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "14": {
+        "category": "generate:.verdict",
+        "call": 3,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "16": {
+        "category": "generate:.verdict",
+        "call": 3,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "17": {
+        "category": "generate:.verdict",
+        "call": 2,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "18": {
+        "category": "shrink:.verdict",
+        "call": 34,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "19": {
+        "category": "shrink:.verdict",
+        "call": 18,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "30": {
+        "category": "generate:.verdict",
+        "call": 9,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "42": {
+        "category": "generate:.verdict",
+        "call": 3,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "44": {
+        "category": "generate:.verdict",
+        "call": 4,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      },
+      "47": {
+        "category": "generate:.verdict",
+        "call": 3,
+        "field": ".verdict",
+        "rust": "fail",
+        "candidate": "pass",
+        "rust_draws": [
+          -2147483648
+        ],
+        "candidate_draws": [
+          -2147483648
+        ]
+      }
+    }
+  },
+  "current": {
+    "shifted-divisible": {},
+    "int32-window": {}
+  }
+}

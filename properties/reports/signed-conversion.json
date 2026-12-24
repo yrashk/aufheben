@@ -1,0 +1,209 @@
+{
+  "seed": 6,
+  "examples": [
+    {
+      "seed": 6,
+      "raw": -2147483648
+    }
+  ],
+  "sha256": "4803921a2f8bd59a6763702cb746d3730023f34664ab49bbc95c6d37ead06514",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "generate": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "generate_identity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "generate_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "generate_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink_identity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reject": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "idle": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "residue": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "before": {
+      "generate": {
+        "counts": {
+          "generate:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              -2147483648
+            ],
+            "candidate_draws": [
+              -2147483648
+            ]
+          }
+        }
+      },
+      "generate_identity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "generate_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "generate_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink": {
+        "counts": {
+          "shrink:.accepted": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.accepted",
+            "call": 8,
+            "field": ".accepted",
+            "rust": true,
+            "candidate": false,
+            "rust_draws": [
+              -2147483648
+            ],
+            "candidate_draws": [
+              -2147483648
+            ]
+          }
+        }
+      },
+      "shrink_identity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "shrink_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reject": {
+        "counts": {
+          "shrink:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.verdict",
+            "call": 14,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              -2147483648
+            ],
+            "candidate_draws": [
+              -2147483648
+            ]
+          }
+        }
+      },
+      "idle": {
+        "counts": {
+          "shrink:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.verdict",
+            "call": 7,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              -2147483648
+            ],
+            "candidate_draws": [
+              -2147483648
+            ]
+          }
+        }
+      },
+      "residue": {
+        "counts": {
+          "shrink:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.verdict",
+            "call": 10,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              -2147483648
+            ],
+            "candidate_draws": [
+              -2147483648
+            ]
+          }
+        }
+      }
+    }
+  },
+  "revision": "e03bad965fe2c25127ff84bb7129073cb66f8f38"
+}

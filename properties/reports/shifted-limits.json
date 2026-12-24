@@ -1,0 +1,609 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "sha256": "cc55eb1caf2fc3086724a2893e09c371152800fb3741acc0009359f1d863d3a2",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "below": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol-before": {
+      "below": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "below_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "above_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "minimum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "maximum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "rank_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "affine_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "affine_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "capacity": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "capacity_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "extra": {
+      "below": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": -9223372036854775632,
+            "candidate": -9223372036854775749,
+            "rust_draws": [
+              -9223372036854775632
+            ],
+            "candidate_draws": [
+              -9223372036854775749
+            ]
+          }
+        }
+      },
+      "minimum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": 9223372036854775727,
+            "candidate": 9223372036854775610,
+            "rust_draws": [
+              9223372036854775727
+            ],
+            "candidate_draws": [
+              9223372036854775610
+            ]
+          }
+        }
+      },
+      "maximum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427388003,
+            "candidate": 4611686018427387885,
+            "rust_draws": [
+              4611686018427388003
+            ],
+            "candidate_draws": [
+              4611686018427387885
+            ]
+          }
+        }
+      },
+      "rank_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "truncated": {
+      "below": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AAEAAAAACgMAAAD/f/8=",
+            "candidate": "AAEAAAAACgIAAAD/fw=="
+          }
+        }
+      },
+      "below_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AAEAAAAACgMAAAAAAAE=",
+            "candidate": "AAEAAAAACgEAAAAA"
+          }
+        }
+      },
+      "above_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "above_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AXicY2QAAi4OBjhoAAABhgCU",
+            "candidate": "AAEAAAAACgEAAAAA"
+          }
+        }
+      },
+      "minimum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "minimum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AAEAAAAACggAAAD/////////fw==",
+            "candidate": "AAEAAAAACgMAAAD//wA="
+          }
+        }
+      },
+      "maximum_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "maximum_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AAEAAAAACggAAAABAAAAAAAAQA==",
+            "candidate": "AAEAAAAACgEAAAAB"
+          }
+        }
+      },
+      "rank_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "rank_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AAEAAAAACggAAAAAAHaih7qc/g==",
+            "candidate": "AAEAAAAACgEAAAAA"
+          }
+        }
+      },
+      "affine_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "affine_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity": {
+        "counts": {
+          "result.blob": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "result.blob",
+            "rust": "AXicY2QAAi4OBjg4AAABxgDU",
+            "candidate": "AAEAAAAACgEAAAAA"
+          }
+        }
+      },
+      "capacity_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "capacity_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "b03319b8a69b89cee8d18d0e08fd80957df67621"
+}

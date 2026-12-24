@@ -2744,6 +2744,20 @@
       "title": "A zero result can still overflow the map parser",
       "case": "Seed zero. Replay AAEAAAAACgEAAAAB as a singleton tuple. Draw 1 and multiply by K. Subtract K and fail on exactly [0].",
       "body": "At K = 10¹⁷, COBOL rejected the 19-character offset including its minus sign. At K = 2¹⁹¹, C rejected the positive multiplier. Both [one-slot replays](properties/reports/projection-minimum.json) now fail the predicate with the unchanged recording. Both workers previously rejected [all 72 nested and flat probes](properties/reports/projection-edges-before.json). After repair all ten paths matched the [same inputs](properties/reports/projection-edges.json) and [fresh seed](properties/reports/projection-edges-fresh.json). [Truncating carry](properties/reports/projection-edges-control.json) leaves every zero intact but changes 54 other events. Omitting the tag exactly at magnitude 2⁶³ changes 24."
+    },
+    {
+      "id": "F323",
+      "category": "Generation",
+      "title": "A signed minimum changes the COBOL verdict after the draw",
+      "case": "Seed 6, budget one. Draw −2147483648 from a singleton interval and fail exactly there. The integer returned pass. Multiplying by one and adding zero returned fail.",
+      "body": "The choice and displayed draw were correct in both programs. With GnuCOBOL 3.2.0 a direct MOVE from binary-long-long to packed decimal produced −18446744071562067968 inside the predicate. Arithmetic assignment kept the original value. [Seed 6](properties/reports/signed-conversion.json) also isolates a missed shrink from −2147483649. Seed 8 with divisor seven isolates a rejected shrink incorrectly reported as passing. [The same 96 programs](properties/reports/signed-conversion-positions.json) exposed 13 generation verdicts and four shrink verdicts. All matched after repair. This observation concerns the tested compiler and worker."
+    },
+    {
+      "id": "F324",
+      "category": "Generation",
+      "title": "The first inverse draw can miss by four near a power of two",
+      "case": "Seed 0, budget one. Draw from 140737488355328 through 140737488420863. The reference gives 140737488406935 and COBOL gives 140737488406931.",
+      "body": "Two [historical windows](properties/reports/shifted-generation-history.json) first differed at the second callback. Removing the predicate and using one case reproduces the [choice difference](properties/reports/shifted-tail-positions.json). The corresponding short intervals matched. [Kotlin](properties/reports/shifted-tail-positions-before.json) also missed a negative draw at seed 15483723. Keeping the exponent exact before taking the logarithm repaired that case and [18 other traces](properties/reports/tail-sweep-positions.json). COBOL still differs on both signs. These are differences in raw choices before any failure predicate."
     }
   ]
 }

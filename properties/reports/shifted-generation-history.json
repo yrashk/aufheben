@@ -1,0 +1,65 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e03bad965fe2c25127ff84bb7129073cb66f8f38",
+  "sources": {
+    "shifted-divisible-order-before.json": {
+      "count": 258,
+      "sha256": "6e121cdf7da05f3bf6509edaa445940b90de0d7bce58ff31068b11f61de7abb6",
+      "start": 129
+    },
+    "shifted-divisible-verified.json": {
+      "count": 96,
+      "sha256": "89f600cc3e55a262bc7af877ede0d530bd23b6547e6df86190ecc1cb417907a7",
+      "start": 387
+    },
+    "shifted-divisible.json": {
+      "count": 129,
+      "sha256": "f8c38f53e781e577cfbd1d356f8f4c9c633dbb145b8e73322a287dc8a8daffa6",
+      "start": 0
+    },
+    "shifted-window.json": {
+      "count": 160,
+      "sha256": "5d38a705dfefe89816ba890d63ea3e4c6fcc176889f57155b5c7cb07a65e8984",
+      "start": 483
+    }
+  },
+  "workers": {
+    "cobol": {
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-window.json": {
+        "difference": {
+          "call": 1,
+          "candidate": 140737488403694,
+          "candidate_draws": [
+            140737488403694
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 533,
+          "rust": 140737488403697,
+          "rust_draws": [
+            140737488403697
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 158
+      }
+    }
+  }
+}

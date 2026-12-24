@@ -1,0 +1,2605 @@
+{
+  "cobol": {
+    "1501777": {
+      "negative": {
+        "10": {
+          "call": 3,
+          "candidate": -4398046513154,
+          "candidate_draws": [
+            -4398046513154
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -4398046513155,
+          "rust_draws": [
+            -4398046513155
+          ]
+        },
+        "100": {
+          "call": 1,
+          "candidate": -281474976713273,
+          "candidate_draws": [
+            -281474976713273
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976713274,
+          "rust_draws": [
+            -281474976713274
+          ]
+        },
+        "101": {
+          "call": 1,
+          "candidate": -562949953484538,
+          "candidate_draws": [
+            -562949953484538
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953484546,
+          "rust_draws": [
+            -562949953484546
+          ]
+        },
+        "103": {
+          "call": 1,
+          "candidate": -2251799813750184,
+          "candidate_draws": [
+            -2251799813750184
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813750277,
+          "rust_draws": [
+            -2251799813750277
+          ]
+        },
+        "11": {
+          "call": 1,
+          "candidate": -8796093049816,
+          "candidate_draws": [
+            -8796093049816
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093049817,
+          "rust_draws": [
+            -8796093049817
+          ]
+        },
+        "117": {
+          "call": 2,
+          "candidate": -17592186047447,
+          "candidate_draws": [
+            -17592186047447
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186047448,
+          "rust_draws": [
+            -17592186047448
+          ]
+        },
+        "118": {
+          "call": 1,
+          "candidate": -35184372126136,
+          "candidate_draws": [
+            -35184372126136
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372126137,
+          "rust_draws": [
+            -35184372126137
+          ]
+        },
+        "119": {
+          "call": 1,
+          "candidate": -70368744213544,
+          "candidate_draws": [
+            -70368744213544
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744213546,
+          "rust_draws": [
+            -70368744213546
+          ]
+        },
+        "12": {
+          "call": 1,
+          "candidate": -17592186097401,
+          "candidate_draws": [
+            -17592186097401
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186097402,
+          "rust_draws": [
+            -17592186097402
+          ]
+        },
+        "120": {
+          "call": 1,
+          "candidate": -140737488373531,
+          "candidate_draws": [
+            -140737488373531
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488373534,
+          "rust_draws": [
+            -140737488373534
+          ]
+        },
+        "121": {
+          "call": 1,
+          "candidate": -281474976806053,
+          "candidate_draws": [
+            -281474976806053
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976806062,
+          "rust_draws": [
+            -281474976806062
+          ]
+        },
+        "122": {
+          "call": 1,
+          "candidate": -562949953457861,
+          "candidate_draws": [
+            -562949953457861
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953457890,
+          "rust_draws": [
+            -562949953457890
+          ]
+        },
+        "124": {
+          "call": 1,
+          "candidate": -2251799813724045,
+          "candidate_draws": [
+            -2251799813724045
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813724181,
+          "rust_draws": [
+            -2251799813724181
+          ]
+        },
+        "13": {
+          "call": 2,
+          "candidate": -35184372132290,
+          "candidate_draws": [
+            -35184372132290
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372132291,
+          "rust_draws": [
+            -35184372132291
+          ]
+        },
+        "14": {
+          "call": 3,
+          "candidate": -70368744209748,
+          "candidate_draws": [
+            -70368744209748
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744209749,
+          "rust_draws": [
+            -70368744209749
+          ]
+        },
+        "15": {
+          "call": 2,
+          "candidate": -140737488442468,
+          "candidate_draws": [
+            -140737488442468
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488442473,
+          "rust_draws": [
+            -140737488442473
+          ]
+        },
+        "16": {
+          "call": 1,
+          "candidate": -281474976728033,
+          "candidate_draws": [
+            -281474976728033
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976728042,
+          "rust_draws": [
+            -281474976728042
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": -562949953377112,
+          "candidate_draws": [
+            -562949953377112
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953377130,
+          "rust_draws": [
+            -562949953377130
+          ]
+        },
+        "18": {
+          "call": 2,
+          "candidate": -1125899906846352,
+          "candidate_draws": [
+            -1125899906846352
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906846424,
+          "rust_draws": [
+            -1125899906846424
+          ]
+        },
+        "29": {
+          "call": 12,
+          "candidate": -1099511637982,
+          "candidate_draws": [
+            -1099511637982
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1099511637983,
+          "rust_draws": [
+            -1099511637983
+          ]
+        },
+        "32": {
+          "call": 1,
+          "candidate": -8796093062138,
+          "candidate_draws": [
+            -8796093062138
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093062139,
+          "rust_draws": [
+            -8796093062139
+          ]
+        },
+        "33": {
+          "call": 3,
+          "candidate": -17592186027282,
+          "candidate_draws": [
+            -17592186027282
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186027283,
+          "rust_draws": [
+            -17592186027283
+          ]
+        },
+        "34": {
+          "call": 1,
+          "candidate": -35184372099183,
+          "candidate_draws": [
+            -35184372099183
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372099185,
+          "rust_draws": [
+            -35184372099185
+          ]
+        },
+        "35": {
+          "call": 1,
+          "candidate": -70368744180089,
+          "candidate_draws": [
+            -70368744180089
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744180091,
+          "rust_draws": [
+            -70368744180091
+          ]
+        },
+        "37": {
+          "call": 1,
+          "candidate": -281474976730852,
+          "candidate_draws": [
+            -281474976730852
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976730866,
+          "rust_draws": [
+            -281474976730866
+          ]
+        },
+        "38": {
+          "call": 1,
+          "candidate": -562949953469656,
+          "candidate_draws": [
+            -562949953469656
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953469690,
+          "rust_draws": [
+            -562949953469690
+          ]
+        },
+        "39": {
+          "call": 2,
+          "candidate": -1125899906930219,
+          "candidate_draws": [
+            -1125899906930219
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906930304,
+          "rust_draws": [
+            -1125899906930304
+          ]
+        },
+        "50": {
+          "call": 3,
+          "candidate": -1099511664797,
+          "candidate_draws": [
+            -1099511664797
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1099511664798,
+          "rust_draws": [
+            -1099511664798
+          ]
+        },
+        "52": {
+          "call": 2,
+          "candidate": -4398046567154,
+          "candidate_draws": [
+            -4398046567154
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -4398046567155,
+          "rust_draws": [
+            -4398046567155
+          ]
+        },
+        "54": {
+          "call": 2,
+          "candidate": -17592186017606,
+          "candidate_draws": [
+            -17592186017606
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186017607,
+          "rust_draws": [
+            -17592186017607
+          ]
+        },
+        "55": {
+          "call": 2,
+          "candidate": -35184372148350,
+          "candidate_draws": [
+            -35184372148350
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372148351,
+          "rust_draws": [
+            -35184372148351
+          ]
+        },
+        "56": {
+          "call": 2,
+          "candidate": -70368744236327,
+          "candidate_draws": [
+            -70368744236327
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744236330,
+          "rust_draws": [
+            -70368744236330
+          ]
+        },
+        "57": {
+          "call": 1,
+          "candidate": -140737488407524,
+          "candidate_draws": [
+            -140737488407524
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488407529,
+          "rust_draws": [
+            -140737488407529
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": -562949953419002,
+          "candidate_draws": [
+            -562949953419002
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953419006,
+          "rust_draws": [
+            -562949953419006
+          ]
+        },
+        "61": {
+          "call": 1,
+          "candidate": -2251799813675033,
+          "candidate_draws": [
+            -2251799813675033
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813675061,
+          "rust_draws": [
+            -2251799813675061
+          ]
+        },
+        "74": {
+          "call": 9,
+          "candidate": -8796093026203,
+          "candidate_draws": [
+            -8796093026203
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093026204,
+          "rust_draws": [
+            -8796093026204
+          ]
+        },
+        "75": {
+          "call": 1,
+          "candidate": -17592186112753,
+          "candidate_draws": [
+            -17592186112753
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186112754,
+          "rust_draws": [
+            -17592186112754
+          ]
+        },
+        "76": {
+          "call": 3,
+          "candidate": -35184372112919,
+          "candidate_draws": [
+            -35184372112919
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372112920,
+          "rust_draws": [
+            -35184372112920
+          ]
+        },
+        "77": {
+          "call": 1,
+          "candidate": -70368744177304,
+          "candidate_draws": [
+            -70368744177304
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744177307,
+          "rust_draws": [
+            -70368744177307
+          ]
+        },
+        "78": {
+          "call": 1,
+          "candidate": -140737488399299,
+          "candidate_draws": [
+            -140737488399299
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488399303,
+          "rust_draws": [
+            -140737488399303
+          ]
+        },
+        "79": {
+          "call": 3,
+          "candidate": -281474976712768,
+          "candidate_draws": [
+            -281474976712768
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976712772,
+          "rust_draws": [
+            -281474976712772
+          ]
+        },
+        "80": {
+          "call": 1,
+          "candidate": -562949953468737,
+          "candidate_draws": [
+            -562949953468737
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953468770,
+          "rust_draws": [
+            -562949953468770
+          ]
+        },
+        "82": {
+          "call": 2,
+          "candidate": -2251799813728129,
+          "candidate_draws": [
+            -2251799813728129
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813728245,
+          "rust_draws": [
+            -2251799813728245
+          ]
+        },
+        "95": {
+          "call": 4,
+          "candidate": -8796093009805,
+          "candidate_draws": [
+            -8796093009805
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093009806,
+          "rust_draws": [
+            -8796093009806
+          ]
+        },
+        "96": {
+          "call": 7,
+          "candidate": -17592186045611,
+          "candidate_draws": [
+            -17592186045611
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186045612,
+          "rust_draws": [
+            -17592186045612
+          ]
+        },
+        "97": {
+          "call": 2,
+          "candidate": -35184372086749,
+          "candidate_draws": [
+            -35184372086749
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372086750,
+          "rust_draws": [
+            -35184372086750
+          ]
+        },
+        "98": {
+          "call": 1,
+          "candidate": -70368744198081,
+          "candidate_draws": [
+            -70368744198081
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744198085,
+          "rust_draws": [
+            -70368744198085
+          ]
+        },
+        "99": {
+          "call": 1,
+          "candidate": -140737488398850,
+          "candidate_draws": [
+            -140737488398850
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488398853,
+          "rust_draws": [
+            -140737488398853
+          ]
+        }
+      },
+      "positive": {
+        "10": {
+          "call": 3,
+          "candidate": 4398046509998,
+          "candidate_draws": [
+            4398046509998
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046509999,
+          "rust_draws": [
+            4398046509999
+          ]
+        },
+        "100": {
+          "call": 1,
+          "candidate": 281474976806305,
+          "candidate_draws": [
+            281474976806305
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976806312,
+          "rust_draws": [
+            281474976806312
+          ]
+        },
+        "101": {
+          "call": 1,
+          "candidate": 562949953422879,
+          "candidate_draws": [
+            562949953422879
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953422914,
+          "rust_draws": [
+            562949953422914
+          ]
+        },
+        "103": {
+          "call": 1,
+          "candidate": 2251799813710240,
+          "candidate_draws": [
+            2251799813710240
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813710405,
+          "rust_draws": [
+            2251799813710405
+          ]
+        },
+        "113": {
+          "call": 10,
+          "candidate": 1099511613136,
+          "candidate_draws": [
+            1099511613136
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1099511613137,
+          "rust_draws": [
+            1099511613137
+          ]
+        },
+        "114": {
+          "call": 2,
+          "candidate": 2199023268815,
+          "candidate_draws": [
+            2199023268815
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2199023268816,
+          "rust_draws": [
+            2199023268816
+          ]
+        },
+        "116": {
+          "call": 1,
+          "candidate": 8796093077539,
+          "candidate_draws": [
+            8796093077539
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093077540,
+          "rust_draws": [
+            8796093077540
+          ]
+        },
+        "117": {
+          "call": 3,
+          "candidate": 17592186045563,
+          "candidate_draws": [
+            17592186045563
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186045564,
+          "rust_draws": [
+            17592186045564
+          ]
+        },
+        "118": {
+          "call": 1,
+          "candidate": 35184372115418,
+          "candidate_draws": [
+            35184372115418
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372115417,
+          "rust_draws": [
+            35184372115417
+          ]
+        },
+        "119": {
+          "call": 1,
+          "candidate": 70368744238127,
+          "candidate_draws": [
+            70368744238127
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744238133,
+          "rust_draws": [
+            70368744238133
+          ]
+        },
+        "12": {
+          "call": 1,
+          "candidate": 17592186056903,
+          "candidate_draws": [
+            17592186056903
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186056904,
+          "rust_draws": [
+            17592186056904
+          ]
+        },
+        "120": {
+          "call": 1,
+          "candidate": 140737488402635,
+          "candidate_draws": [
+            140737488402635
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488402642,
+          "rust_draws": [
+            140737488402642
+          ]
+        },
+        "121": {
+          "call": 1,
+          "candidate": 281474976712942,
+          "candidate_draws": [
+            281474976712942
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976712952,
+          "rust_draws": [
+            281474976712952
+          ]
+        },
+        "122": {
+          "call": 1,
+          "candidate": 562949953442152,
+          "candidate_draws": [
+            562949953442152
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953442134,
+          "rust_draws": [
+            562949953442134
+          ]
+        },
+        "124": {
+          "call": 1,
+          "candidate": 2251799813744548,
+          "candidate_draws": [
+            2251799813744548
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813744869,
+          "rust_draws": [
+            2251799813744869
+          ]
+        },
+        "13": {
+          "call": 2,
+          "candidate": 35184372110689,
+          "candidate_draws": [
+            35184372110689
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372110692,
+          "rust_draws": [
+            35184372110692
+          ]
+        },
+        "14": {
+          "call": 3,
+          "candidate": 70368744208240,
+          "candidate_draws": [
+            70368744208240
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744208241,
+          "rust_draws": [
+            70368744208241
+          ]
+        },
+        "15": {
+          "call": 2,
+          "candidate": 140737488366459,
+          "candidate_draws": [
+            140737488366459
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488366463,
+          "rust_draws": [
+            140737488366463
+          ]
+        },
+        "16": {
+          "call": 1,
+          "candidate": 281474976790545,
+          "candidate_draws": [
+            281474976790545
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976790546,
+          "rust_draws": [
+            281474976790546
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": 562949953468572,
+          "candidate_draws": [
+            562949953468572
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953468590,
+          "rust_draws": [
+            562949953468590
+          ]
+        },
+        "18": {
+          "call": 2,
+          "candidate": 1125899906936963,
+          "candidate_draws": [
+            1125899906936963
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1125899906937000,
+          "rust_draws": [
+            1125899906937000
+          ]
+        },
+        "30": {
+          "call": 5,
+          "candidate": 2199023257973,
+          "candidate_draws": [
+            2199023257973
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2199023257974,
+          "rust_draws": [
+            2199023257974
+          ]
+        },
+        "31": {
+          "call": 3,
+          "candidate": 4398046531849,
+          "candidate_draws": [
+            4398046531849
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046531850,
+          "rust_draws": [
+            4398046531850
+          ]
+        },
+        "32": {
+          "call": 5,
+          "candidate": 8796093018389,
+          "candidate_draws": [
+            8796093018389
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093018390,
+          "rust_draws": [
+            8796093018390
+          ]
+        },
+        "33": {
+          "call": 2,
+          "candidate": 17592186056604,
+          "candidate_draws": [
+            17592186056604
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186056605,
+          "rust_draws": [
+            17592186056605
+          ]
+        },
+        "34": {
+          "call": 2,
+          "candidate": 35184372135960,
+          "candidate_draws": [
+            35184372135960
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372135961,
+          "rust_draws": [
+            35184372135961
+          ]
+        },
+        "35": {
+          "call": 1,
+          "candidate": 70368744236212,
+          "candidate_draws": [
+            70368744236212
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744236216,
+          "rust_draws": [
+            70368744236216
+          ]
+        },
+        "37": {
+          "call": 1,
+          "candidate": 281474976755063,
+          "candidate_draws": [
+            281474976755063
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976755072,
+          "rust_draws": [
+            281474976755072
+          ]
+        },
+        "38": {
+          "call": 1,
+          "candidate": 562949953468499,
+          "candidate_draws": [
+            562949953468499
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953468518,
+          "rust_draws": [
+            562949953468518
+          ]
+        },
+        "39": {
+          "call": 2,
+          "candidate": 1125899906853211,
+          "candidate_draws": [
+            1125899906853211
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1125899906853288,
+          "rust_draws": [
+            1125899906853288
+          ]
+        },
+        "52": {
+          "call": 5,
+          "candidate": 4398046552094,
+          "candidate_draws": [
+            4398046552094
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046552095,
+          "rust_draws": [
+            4398046552095
+          ]
+        },
+        "54": {
+          "call": 2,
+          "candidate": 17592186033151,
+          "candidate_draws": [
+            17592186033151
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186033152,
+          "rust_draws": [
+            17592186033152
+          ]
+        },
+        "55": {
+          "call": 2,
+          "candidate": 35184372090375,
+          "candidate_draws": [
+            35184372090375
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372090374,
+          "rust_draws": [
+            35184372090374
+          ]
+        },
+        "56": {
+          "call": 2,
+          "candidate": 70368744211433,
+          "candidate_draws": [
+            70368744211433
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744211435,
+          "rust_draws": [
+            70368744211435
+          ]
+        },
+        "57": {
+          "call": 1,
+          "candidate": 140737488400625,
+          "candidate_draws": [
+            140737488400625
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488400632,
+          "rust_draws": [
+            140737488400632
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": 562949953423595,
+          "candidate_draws": [
+            562949953423595
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953423614,
+          "rust_draws": [
+            562949953423614
+          ]
+        },
+        "61": {
+          "call": 1,
+          "candidate": 2251799813771586,
+          "candidate_draws": [
+            2251799813771586
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813771845,
+          "rust_draws": [
+            2251799813771845
+          ]
+        },
+        "73": {
+          "call": 3,
+          "candidate": 4398046558917,
+          "candidate_draws": [
+            4398046558917
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046558916,
+          "rust_draws": [
+            4398046558916
+          ]
+        },
+        "74": {
+          "call": 7,
+          "candidate": 8796093023718,
+          "candidate_draws": [
+            8796093023718
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093023719,
+          "rust_draws": [
+            8796093023719
+          ]
+        },
+        "75": {
+          "call": 1,
+          "candidate": 17592186073713,
+          "candidate_draws": [
+            17592186073713
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186073714,
+          "rust_draws": [
+            17592186073714
+          ]
+        },
+        "76": {
+          "call": 1,
+          "candidate": 35184372146938,
+          "candidate_draws": [
+            35184372146938
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372146939,
+          "rust_draws": [
+            35184372146939
+          ]
+        },
+        "77": {
+          "call": 1,
+          "candidate": 70368744180471,
+          "candidate_draws": [
+            70368744180471
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744180474,
+          "rust_draws": [
+            70368744180474
+          ]
+        },
+        "78": {
+          "call": 2,
+          "candidate": 140737488432410,
+          "candidate_draws": [
+            140737488432410
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488432413,
+          "rust_draws": [
+            140737488432413
+          ]
+        },
+        "79": {
+          "call": 3,
+          "candidate": 281474976708477,
+          "candidate_draws": [
+            281474976708477
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976708494,
+          "rust_draws": [
+            281474976708494
+          ]
+        },
+        "8": {
+          "call": 6,
+          "candidate": 1099511630327,
+          "candidate_draws": [
+            1099511630327
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1099511630328,
+          "rust_draws": [
+            1099511630328
+          ]
+        },
+        "80": {
+          "call": 1,
+          "candidate": 562949953469877,
+          "candidate_draws": [
+            562949953469877
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953469874,
+          "rust_draws": [
+            562949953469874
+          ]
+        },
+        "82": {
+          "call": 2,
+          "candidate": 2251799813737441,
+          "candidate_draws": [
+            2251799813737441
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813737685,
+          "rust_draws": [
+            2251799813737685
+          ]
+        },
+        "95": {
+          "call": 15,
+          "candidate": 8796093067594,
+          "candidate_draws": [
+            8796093067594
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093067593,
+          "rust_draws": [
+            8796093067593
+          ]
+        },
+        "96": {
+          "call": 1,
+          "candidate": 17592186048282,
+          "candidate_draws": [
+            17592186048282
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186048283,
+          "rust_draws": [
+            17592186048283
+          ]
+        },
+        "97": {
+          "call": 2,
+          "candidate": 35184372090394,
+          "candidate_draws": [
+            35184372090394
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372090395,
+          "rust_draws": [
+            35184372090395
+          ]
+        },
+        "98": {
+          "call": 1,
+          "candidate": 70368744221410,
+          "candidate_draws": [
+            70368744221410
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744221414,
+          "rust_draws": [
+            70368744221414
+          ]
+        },
+        "99": {
+          "call": 1,
+          "candidate": 140737488375587,
+          "candidate_draws": [
+            140737488375587
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488375591,
+          "rust_draws": [
+            140737488375591
+          ]
+        }
+      }
+    },
+    "1501973": {
+      "negative": {
+        "101": {
+          "call": 1,
+          "candidate": -562949953435483,
+          "candidate_draws": [
+            -562949953435483
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953435518,
+          "rust_draws": [
+            -562949953435518
+          ]
+        },
+        "102": {
+          "call": 1,
+          "candidate": -1125899906883015,
+          "candidate_draws": [
+            -1125899906883015
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906883056,
+          "rust_draws": [
+            -1125899906883056
+          ]
+        },
+        "11": {
+          "call": 1,
+          "candidate": -8796093024988,
+          "candidate_draws": [
+            -8796093024988
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093024989,
+          "rust_draws": [
+            -8796093024989
+          ]
+        },
+        "111": {
+          "call": 8,
+          "candidate": -274877909057,
+          "candidate_draws": [
+            -274877909057
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -274877909058,
+          "rust_draws": [
+            -274877909058
+          ]
+        },
+        "116": {
+          "call": 3,
+          "candidate": -8796093025540,
+          "candidate_draws": [
+            -8796093025540
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093025541,
+          "rust_draws": [
+            -8796093025541
+          ]
+        },
+        "117": {
+          "call": 3,
+          "candidate": -17592186047604,
+          "candidate_draws": [
+            -17592186047604
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186047605,
+          "rust_draws": [
+            -17592186047605
+          ]
+        },
+        "118": {
+          "call": 1,
+          "candidate": -35184372089797,
+          "candidate_draws": [
+            -35184372089797
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372089799,
+          "rust_draws": [
+            -35184372089799
+          ]
+        },
+        "119": {
+          "call": 1,
+          "candidate": -70368744179016,
+          "candidate_draws": [
+            -70368744179016
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744179018,
+          "rust_draws": [
+            -70368744179018
+          ]
+        },
+        "12": {
+          "call": 3,
+          "candidate": -17592186018759,
+          "candidate_draws": [
+            -17592186018759
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186018760,
+          "rust_draws": [
+            -17592186018760
+          ]
+        },
+        "120": {
+          "call": 2,
+          "candidate": -140737488356686,
+          "candidate_draws": [
+            -140737488356686
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488356689,
+          "rust_draws": [
+            -140737488356689
+          ]
+        },
+        "121": {
+          "call": 3,
+          "candidate": -281474976795105,
+          "candidate_draws": [
+            -281474976795105
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976795112,
+          "rust_draws": [
+            -281474976795112
+          ]
+        },
+        "122": {
+          "call": 2,
+          "candidate": -562949953460764,
+          "candidate_draws": [
+            -562949953460764
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953460786,
+          "rust_draws": [
+            -562949953460786
+          ]
+        },
+        "13": {
+          "call": 6,
+          "candidate": -35184372090997,
+          "candidate_draws": [
+            -35184372090997
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372090998,
+          "rust_draws": [
+            -35184372090998
+          ]
+        },
+        "14": {
+          "call": 2,
+          "candidate": -70368744176556,
+          "candidate_draws": [
+            -70368744176556
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744176560,
+          "rust_draws": [
+            -70368744176560
+          ]
+        },
+        "15": {
+          "call": 1,
+          "candidate": -140737488357522,
+          "candidate_draws": [
+            -140737488357522
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488357528,
+          "rust_draws": [
+            -140737488357528
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": -562949953482223,
+          "candidate_draws": [
+            -562949953482223
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953482250,
+          "rust_draws": [
+            -562949953482250
+          ]
+        },
+        "32": {
+          "call": 2,
+          "candidate": -8796093026933,
+          "candidate_draws": [
+            -8796093026933
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093026934,
+          "rust_draws": [
+            -8796093026934
+          ]
+        },
+        "33": {
+          "call": 1,
+          "candidate": -17592186065054,
+          "candidate_draws": [
+            -17592186065054
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186065055,
+          "rust_draws": [
+            -17592186065055
+          ]
+        },
+        "34": {
+          "call": 1,
+          "candidate": -35184372093071,
+          "candidate_draws": [
+            -35184372093071
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372093072,
+          "rust_draws": [
+            -35184372093072
+          ]
+        },
+        "36": {
+          "call": 1,
+          "candidate": -140737488387198,
+          "candidate_draws": [
+            -140737488387198
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488387203,
+          "rust_draws": [
+            -140737488387203
+          ]
+        },
+        "37": {
+          "call": 1,
+          "candidate": -281474976788099,
+          "candidate_draws": [
+            -281474976788099
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976788106,
+          "rust_draws": [
+            -281474976788106
+          ]
+        },
+        "38": {
+          "call": 2,
+          "candidate": -562949953481029,
+          "candidate_draws": [
+            -562949953481029
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953481050,
+          "rust_draws": [
+            -562949953481050
+          ]
+        },
+        "54": {
+          "call": 3,
+          "candidate": -17592186032628,
+          "candidate_draws": [
+            -17592186032628
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186032629,
+          "rust_draws": [
+            -17592186032629
+          ]
+        },
+        "55": {
+          "call": 1,
+          "candidate": -35184372088674,
+          "candidate_draws": [
+            -35184372088674
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372088675,
+          "rust_draws": [
+            -35184372088675
+          ]
+        },
+        "56": {
+          "call": 1,
+          "candidate": -70368744181632,
+          "candidate_draws": [
+            -70368744181632
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744181634,
+          "rust_draws": [
+            -70368744181634
+          ]
+        },
+        "57": {
+          "call": 1,
+          "candidate": -140737488413233,
+          "candidate_draws": [
+            -140737488413233
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488413236,
+          "rust_draws": [
+            -140737488413236
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": -562949953519318,
+          "candidate_draws": [
+            -562949953519318
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953519342,
+          "rust_draws": [
+            -562949953519342
+          ]
+        },
+        "60": {
+          "call": 1,
+          "candidate": -1125899906878558,
+          "candidate_draws": [
+            -1125899906878558
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906878592,
+          "rust_draws": [
+            -1125899906878592
+          ]
+        },
+        "61": {
+          "call": 1,
+          "candidate": -2251799813739728,
+          "candidate_draws": [
+            -2251799813739728
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813739829,
+          "rust_draws": [
+            -2251799813739829
+          ]
+        },
+        "74": {
+          "call": 4,
+          "candidate": -8796093111408,
+          "candidate_draws": [
+            -8796093111408
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -8796093111409,
+          "rust_draws": [
+            -8796093111409
+          ]
+        },
+        "75": {
+          "call": 1,
+          "candidate": -17592185999773,
+          "candidate_draws": [
+            -17592185999773
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592185999774,
+          "rust_draws": [
+            -17592185999774
+          ]
+        },
+        "76": {
+          "call": 2,
+          "candidate": -35184372122674,
+          "candidate_draws": [
+            -35184372122674
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372122675,
+          "rust_draws": [
+            -35184372122675
+          ]
+        },
+        "77": {
+          "call": 3,
+          "candidate": -70368744226951,
+          "candidate_draws": [
+            -70368744226951
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744226953,
+          "rust_draws": [
+            -70368744226953
+          ]
+        },
+        "78": {
+          "call": 1,
+          "candidate": -140737488413365,
+          "candidate_draws": [
+            -140737488413365
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488413371,
+          "rust_draws": [
+            -140737488413371
+          ]
+        },
+        "82": {
+          "call": 3,
+          "candidate": -2251799813762355,
+          "candidate_draws": [
+            -2251799813762355
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -2251799813762549,
+          "rust_draws": [
+            -2251799813762549
+          ]
+        },
+        "96": {
+          "call": 5,
+          "candidate": -17592186099554,
+          "candidate_draws": [
+            -17592186099554
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -17592186099555,
+          "rust_draws": [
+            -17592186099555
+          ]
+        },
+        "97": {
+          "call": 1,
+          "candidate": -35184372147078,
+          "candidate_draws": [
+            -35184372147078
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -35184372147080,
+          "rust_draws": [
+            -35184372147080
+          ]
+        },
+        "98": {
+          "call": 1,
+          "candidate": -70368744177362,
+          "candidate_draws": [
+            -70368744177362
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744177366,
+          "rust_draws": [
+            -70368744177366
+          ]
+        },
+        "99": {
+          "call": 1,
+          "candidate": -140737488281880,
+          "candidate_draws": [
+            -140737488281880
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -140737488281883,
+          "rust_draws": [
+            -140737488281883
+          ]
+        }
+      },
+      "positive": {
+        "10": {
+          "call": 5,
+          "candidate": 4398046563011,
+          "candidate_draws": [
+            4398046563011
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046563010,
+          "rust_draws": [
+            4398046563010
+          ]
+        },
+        "101": {
+          "call": 1,
+          "candidate": 562949953445422,
+          "candidate_draws": [
+            562949953445422
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953445438,
+          "rust_draws": [
+            562949953445438
+          ]
+        },
+        "102": {
+          "call": 1,
+          "candidate": 1125899906866195,
+          "candidate_draws": [
+            1125899906866195
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1125899906866232,
+          "rust_draws": [
+            1125899906866232
+          ]
+        },
+        "114": {
+          "call": 5,
+          "candidate": 2199023295585,
+          "candidate_draws": [
+            2199023295585
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2199023295586,
+          "rust_draws": [
+            2199023295586
+          ]
+        },
+        "117": {
+          "call": 4,
+          "candidate": 17592186046510,
+          "candidate_draws": [
+            17592186046510
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186046511,
+          "rust_draws": [
+            17592186046511
+          ]
+        },
+        "118": {
+          "call": 1,
+          "candidate": 35184372091675,
+          "candidate_draws": [
+            35184372091675
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372091677,
+          "rust_draws": [
+            35184372091677
+          ]
+        },
+        "119": {
+          "call": 1,
+          "candidate": 70368744180391,
+          "candidate_draws": [
+            70368744180391
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744180393,
+          "rust_draws": [
+            70368744180393
+          ]
+        },
+        "12": {
+          "call": 1,
+          "candidate": 17592185988153,
+          "candidate_draws": [
+            17592185988153
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592185988155,
+          "rust_draws": [
+            17592185988155
+          ]
+        },
+        "120": {
+          "call": 2,
+          "candidate": 140737488403113,
+          "candidate_draws": [
+            140737488403113
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488403120,
+          "rust_draws": [
+            140737488403120
+          ]
+        },
+        "121": {
+          "call": 3,
+          "candidate": 281474976724351,
+          "candidate_draws": [
+            281474976724351
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976724352,
+          "rust_draws": [
+            281474976724352
+          ]
+        },
+        "122": {
+          "call": 2,
+          "candidate": 562949953446212,
+          "candidate_draws": [
+            562949953446212
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953446246,
+          "rust_draws": [
+            562949953446246
+          ]
+        },
+        "13": {
+          "call": 2,
+          "candidate": 35184372090531,
+          "candidate_draws": [
+            35184372090531
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372090532,
+          "rust_draws": [
+            35184372090532
+          ]
+        },
+        "14": {
+          "call": 3,
+          "candidate": 70368744177861,
+          "candidate_draws": [
+            70368744177861
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744177865,
+          "rust_draws": [
+            70368744177865
+          ]
+        },
+        "15": {
+          "call": 1,
+          "candidate": 140737488451299,
+          "candidate_draws": [
+            140737488451299
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488451294,
+          "rust_draws": [
+            140737488451294
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": 562949953425892,
+          "candidate_draws": [
+            562949953425892
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953425890,
+          "rust_draws": [
+            562949953425890
+          ]
+        },
+        "32": {
+          "call": 4,
+          "candidate": 8796093001707,
+          "candidate_draws": [
+            8796093001707
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093001708,
+          "rust_draws": [
+            8796093001708
+          ]
+        },
+        "33": {
+          "call": 1,
+          "candidate": 17592186121570,
+          "candidate_draws": [
+            17592186121570
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186121571,
+          "rust_draws": [
+            17592186121571
+          ]
+        },
+        "36": {
+          "call": 2,
+          "candidate": 140737488420280,
+          "candidate_draws": [
+            140737488420280
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488420288,
+          "rust_draws": [
+            140737488420288
+          ]
+        },
+        "37": {
+          "call": 1,
+          "candidate": 281474976729799,
+          "candidate_draws": [
+            281474976729799
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 281474976729816,
+          "rust_draws": [
+            281474976729816
+          ]
+        },
+        "38": {
+          "call": 2,
+          "candidate": 562949953425506,
+          "candidate_draws": [
+            562949953425506
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953425526,
+          "rust_draws": [
+            562949953425526
+          ]
+        },
+        "50": {
+          "call": 4,
+          "candidate": 1099511631621,
+          "candidate_draws": [
+            1099511631621
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1099511631622,
+          "rust_draws": [
+            1099511631622
+          ]
+        },
+        "52": {
+          "call": 2,
+          "candidate": 4398046508845,
+          "candidate_draws": [
+            4398046508845
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046508846,
+          "rust_draws": [
+            4398046508846
+          ]
+        },
+        "54": {
+          "call": 3,
+          "candidate": 17592186001718,
+          "candidate_draws": [
+            17592186001718
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186001719,
+          "rust_draws": [
+            17592186001719
+          ]
+        },
+        "55": {
+          "call": 1,
+          "candidate": 35184372091921,
+          "candidate_draws": [
+            35184372091921
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372091924,
+          "rust_draws": [
+            35184372091924
+          ]
+        },
+        "56": {
+          "call": 1,
+          "candidate": 70368744177658,
+          "candidate_draws": [
+            70368744177658
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744177662,
+          "rust_draws": [
+            70368744177662
+          ]
+        },
+        "57": {
+          "call": 1,
+          "candidate": 140737488375644,
+          "candidate_draws": [
+            140737488375644
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488375640,
+          "rust_draws": [
+            140737488375640
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": 562949953421501,
+          "candidate_draws": [
+            562949953421501
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953421482,
+          "rust_draws": [
+            562949953421482
+          ]
+        },
+        "6": {
+          "call": 2,
+          "candidate": 274877912367,
+          "candidate_draws": [
+            274877912367
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 274877912368,
+          "rust_draws": [
+            274877912368
+          ]
+        },
+        "60": {
+          "call": 1,
+          "candidate": 1125899906902044,
+          "candidate_draws": [
+            1125899906902044
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 1125899906902040,
+          "rust_draws": [
+            1125899906902040
+          ]
+        },
+        "61": {
+          "call": 1,
+          "candidate": 2251799813720695,
+          "candidate_draws": [
+            2251799813720695
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813720869,
+          "rust_draws": [
+            2251799813720869
+          ]
+        },
+        "74": {
+          "call": 1,
+          "candidate": 8796093074998,
+          "candidate_draws": [
+            8796093074998
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093074999,
+          "rust_draws": [
+            8796093074999
+          ]
+        },
+        "75": {
+          "call": 2,
+          "candidate": 17592186015623,
+          "candidate_draws": [
+            17592186015623
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186015624,
+          "rust_draws": [
+            17592186015624
+          ]
+        },
+        "76": {
+          "call": 2,
+          "candidate": 35184372119411,
+          "candidate_draws": [
+            35184372119411
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372119413,
+          "rust_draws": [
+            35184372119413
+          ]
+        },
+        "77": {
+          "call": 3,
+          "candidate": 70368744190819,
+          "candidate_draws": [
+            70368744190819
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744190821,
+          "rust_draws": [
+            70368744190821
+          ]
+        },
+        "78": {
+          "call": 1,
+          "candidate": 140737488362687,
+          "candidate_draws": [
+            140737488362687
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488362691,
+          "rust_draws": [
+            140737488362691
+          ]
+        },
+        "82": {
+          "call": 3,
+          "candidate": 2251799813704195,
+          "candidate_draws": [
+            2251799813704195
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 2251799813704181,
+          "rust_draws": [
+            2251799813704181
+          ]
+        },
+        "95": {
+          "call": 1,
+          "candidate": 8796093032855,
+          "candidate_draws": [
+            8796093032855
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 8796093032856,
+          "rust_draws": [
+            8796093032856
+          ]
+        },
+        "96": {
+          "call": 3,
+          "candidate": 17592186103340,
+          "candidate_draws": [
+            17592186103340
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186103339,
+          "rust_draws": [
+            17592186103339
+          ]
+        },
+        "97": {
+          "call": 1,
+          "candidate": 35184372094102,
+          "candidate_draws": [
+            35184372094102
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 35184372094103,
+          "rust_draws": [
+            35184372094103
+          ]
+        },
+        "98": {
+          "call": 1,
+          "candidate": 70368744240172,
+          "candidate_draws": [
+            70368744240172
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 70368744240174,
+          "rust_draws": [
+            70368744240174
+          ]
+        },
+        "99": {
+          "call": 3,
+          "candidate": 140737488365599,
+          "candidate_draws": [
+            140737488365599
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 140737488365598,
+          "rust_draws": [
+            140737488365598
+          ]
+        }
+      }
+    }
+  },
+  "kotlin": {},
+  "kotlin-before": {
+    "1501777": {
+      "negative": {
+        "16": {
+          "call": 1,
+          "candidate": -281474976728048,
+          "candidate_draws": [
+            -281474976728048
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -281474976728042,
+          "rust_draws": [
+            -281474976728042
+          ]
+        },
+        "35": {
+          "call": 2,
+          "candidate": -70368744195848,
+          "candidate_draws": [
+            -70368744195848
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744195847,
+          "rust_draws": [
+            -70368744195847
+          ]
+        },
+        "38": {
+          "call": 1,
+          "candidate": -562949953469710,
+          "candidate_draws": [
+            -562949953469710
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953469690,
+          "rust_draws": [
+            -562949953469690
+          ]
+        },
+        "39": {
+          "call": 2,
+          "candidate": -1125899906930312,
+          "candidate_draws": [
+            -1125899906930312
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906930304,
+          "rust_draws": [
+            -1125899906930304
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": -562949953419026,
+          "candidate_draws": [
+            -562949953419026
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953419006,
+          "rust_draws": [
+            -562949953419006
+          ]
+        }
+      },
+      "positive": {
+        "38": {
+          "call": 1,
+          "candidate": 562949953468554,
+          "candidate_draws": [
+            562949953468554
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953468518,
+          "rust_draws": [
+            562949953468518
+          ]
+        },
+        "59": {
+          "call": 6,
+          "candidate": 562949953435374,
+          "candidate_draws": [
+            562949953435374
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953435334,
+          "rust_draws": [
+            562949953435334
+          ]
+        },
+        "73": {
+          "call": 3,
+          "candidate": 4398046558917,
+          "candidate_draws": [
+            4398046558917
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 4398046558916,
+          "rust_draws": [
+            4398046558916
+          ]
+        }
+      }
+    },
+    "1501973": {
+      "negative": {
+        "101": {
+          "call": 1,
+          "candidate": -562949953435510,
+          "candidate_draws": [
+            -562949953435510
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953435518,
+          "rust_draws": [
+            -562949953435518
+          ]
+        },
+        "102": {
+          "call": 1,
+          "candidate": -1125899906883088,
+          "candidate_draws": [
+            -1125899906883088
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -1125899906883056,
+          "rust_draws": [
+            -1125899906883056
+          ]
+        },
+        "122": {
+          "call": 2,
+          "candidate": -562949953460782,
+          "candidate_draws": [
+            -562949953460782
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953460786,
+          "rust_draws": [
+            -562949953460786
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": -562949953482254,
+          "candidate_draws": [
+            -562949953482254
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953482250,
+          "rust_draws": [
+            -562949953482250
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": -562949953519358,
+          "candidate_draws": [
+            -562949953519358
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -562949953519342,
+          "rust_draws": [
+            -562949953519342
+          ]
+        },
+        "77": {
+          "call": 3,
+          "candidate": -70368744226954,
+          "candidate_draws": [
+            -70368744226954
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": -70368744226953,
+          "rust_draws": [
+            -70368744226953
+          ]
+        }
+      },
+      "positive": {
+        "122": {
+          "call": 4,
+          "candidate": 562949953443602,
+          "candidate_draws": [
+            562949953443602
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953443678,
+          "rust_draws": [
+            562949953443678
+          ]
+        },
+        "17": {
+          "call": 1,
+          "candidate": 562949953425962,
+          "candidate_draws": [
+            562949953425962
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953425890,
+          "rust_draws": [
+            562949953425890
+          ]
+        },
+        "54": {
+          "call": 11,
+          "candidate": 17592186006380,
+          "candidate_draws": [
+            17592186006380
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 17592186006379,
+          "rust_draws": [
+            17592186006379
+          ]
+        },
+        "59": {
+          "call": 1,
+          "candidate": 562949953421554,
+          "candidate_draws": [
+            562949953421554
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "rust": 562949953421482,
+          "rust_draws": [
+            562949953421482
+          ]
+        }
+      }
+    }
+  }
+}

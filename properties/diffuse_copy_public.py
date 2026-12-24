@@ -59,9 +59,13 @@ if __name__ == '__main__':
     group.add_argument('--flag-runs', action='store_true')
     group.add_argument('--projection-edges', action='store_true')
     group.add_argument('--projection-release', action='store_true')
+    group.add_argument('--shifted-tail', action='store_true')
     group.add_argument('--wide-flags', action='store_true')
     args = parser.parse_args()
-    if args.projection_release:
+    if args.shifted_tail:
+        from shifted_tail import campaign as tail
+        data = compare_products(tail, "shifted-tail-public", args.seed, args.subset)
+    elif args.projection_release:
         from projection_generation import campaign as release
         data = compare_products(release, "projection-release-public", args.seed, args.subset)
     elif args.projection_edges:

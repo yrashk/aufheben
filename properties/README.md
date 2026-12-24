@@ -9252,3 +9252,113 @@ The [original Python release comparison](reports/projection-release-public.json)
 and [fresh run](reports/projection-release-public-fresh.json) use those
 same generation inputs. Run
 `python diffuse_copy_public.py --projection-release --seed 1500187`.
+
+## Shifted filtered intervals
+
+[shifted-filter](shifted_filter.py#L9-L43) specializes
+[filtered-history](filtered_history.py#L35-L93) at both signs of
+2^16, 2^31, 2^52, 2^53, 2^55 and 2^62. Move the window within a
+span of 31, 127, 255, 256, 257 or 4095. The [pinned width switch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L908-L979)
+changes the landmark pool. The [integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L340)
+work in distances from the clamped origin. Each history must reject
+during generation and reduction and adopt at least one improvement.
+Exhaustively enumerate the interval to check the closest legal failure.
+The short budget counts only valid cases. Opposite signs of the same
+odd scale and an even shift preserve parity and raw tapes.
+
+| Stable subset of shifted-filter | Required observation |
+| --- | --- |
+| base | Filter the translated integer and fail in an inclusive window |
+| positive_short, negative_short | Remove the last valid case and check the complete passing prefix |
+| positive, negative | Compare all attempts, acceptance flags, final result and V1 bytes after changing units |
+| positive_replay, negative_replay | Reproduce the final failure with the stored raw choice |
+| positive_repair, negative_repair | Move the failure interval beyond the mapped value and require pass |
+
+[Before](reports/shifted-filter-before.json) ·
+[Seed 1501001](reports/shifted-filter.json) ·
+[Seed 1501187](reports/shifted-filter-fresh.json) ·
+[Original Python](reports/shifted-filter-public.json) ·
+[Fresh Python](reports/shifted-filter-public-fresh.json).
+The [mutants](reports/shifted-filter-control.json) use separate
+GnuCOBOL 3.2.0 builds of b03319b8. Insert an extra ah-step before
+ah-uniform-product reads its low word. The extra draw changes 40 traces.
+In save-inputs.cpy replace the initial input by its residue modulo
+65536. This changes 36 final blobs with every callback intact.
+
+[shifted-limits](shifted_limits.py#L10-L43) reduces the worker errors
+to below and above at −32769 and 65536. Minimum and maximum reach
+both signed endpoints. Rank requires a shrink to 4611686018427387905.
+Affine isolates the old 18-character replay limit. Capacity indexes
+the last of 98,304 slots. Each ID also has a _replay failure and
+_repair pass. See the [21 results](reports/shifted-limits.json).
+The [live test](check_shifted.py) checks refusal of one more value and
+both out-of-range endpoints separately from the portable results.
+
+F323 uses [signed-conversion](signed_conversion.py#L10-L54) and
+[before and after results](reports/signed-conversion.json). Generate
+and shrink compare integer verdicts against their _identity maps.
+Each also has _replay and _repair checks. Reject retains the divisor
+seven witness at seed 8. The generic shrinker hit its slow-progress
+limit on the old worker. The reduced idle and residue checks use one
+valid case at seeds 1 and 2. They isolate a non-adopted failure and a
+rejected attempt with the same first differing verdict field. The
+[96 inputs](reports/shifted-generation-fixed.json) and
+[all original failure positions](reports/signed-conversion-positions.json)
+remain distinct from these reductions.
+
+From properties with the COBOL worker built run
+
+```sh
+python shifted_filter.py --seed 1501187 --subset negative_repair --worker cobol ../implementations/cobol/build/worker --out /tmp/repair.json
+python filtered_precision_public.py --shifted --seed 1501001 --subset positive
+python shifted_limits.py --subset capacity --worker cobol ../implementations/cobol/build/worker --out /tmp/limit.json
+python signed_conversion.py --subset residue --worker cobol ../implementations/cobol/build/worker --out /tmp/residue.json
+python check_shifted.py --worker ../implementations/cobol/build/worker
+python check_signed_conversion.py --worker ../implementations/cobol/build/worker
+python differential.py --seed 1501351 --cases 48 --vary-budget --family shifted-divisible --family int32-window --out /tmp/generated.json --worker ../implementations/cobol/build/worker
+python recheck.py reports/{shifted-generation-fixed,projection-generation,wide-flag-generation}.json --worker ../implementations/cobol/build/worker --replay-only --check-fixed --exact-blob --record /tmp/replayed.json --ids cobol
+python report_matrix.py reports/{projection-generation,wide-flag-generation,forced-1497187,forced-1497397,landmark-pools,shifted-generation-fixed}.json --worker cobol ../implementations/cobol/build/worker --out /tmp/side.json
+python report_matrix.py reports/{shifted-divisible,shifted-divisible-order-before,shifted-divisible-verified,shifted-window}.json --worker cobol ../implementations/cobol/build/worker --out /tmp/history.json
+```
+
+## Signed distribution windows
+
+[shifted-tail](shifted_tail.py#L8-L35) checks the
+[pinned CDF cutoff](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L364-L394)
+near ±2^47. The positive_short and negative_short intervals span
+1023 and have probability near 2.1e−14. positive_long and negative_long
+span 65535 with probability near 1.3e−12. This brackets the 1e−13
+fallback when the sampler takes its distribution branch. Individual
+draws may use landmarks. F324 reduces the positive discrepancy to
+seed zero and budget one. The negative Kotlin witness at seed 15483723
+also needs only one case. [Earlier positions](reports/shifted-tail-positions-before.json)
+and [current positions](reports/shifted-tail-positions.json) include
+the two older shifted-window probes at zero-based indices 50 and 85.
+
+[Seed 1501471](reports/shifted-tail.json) ·
+[Seed 1501633](reports/shifted-tail-fresh.json) ·
+[Kotlin](reports/kotlin-shifted-tail.json) ·
+[Fresh Kotlin](reports/kotlin-shifted-tail-fresh.json) ·
+[Public calls](reports/shifted-tail-public.json) ·
+[Fresh public calls](reports/shifted-tail-public-fresh.json).
+Count the four repeated seed-zero requests once. The driver now
+accepts a missing filter and failure window on a scalar generation
+request. Both Python APIs returned normally on all 92 distinct inputs.
+
+[tail-sweep](tail_sweep.py#L8-L36) varies bounds and budgets at
+exponents 32 through 52. Positive and negative are separate subsets.
+[Seed 1501777](reports/tail-sweep-1501777.json) and
+[seed 1501973](reports/tail-sweep-1501973.json) share two requests.
+The older Kotlin control used e03bad96. [All divergent positions](reports/tail-sweep-positions.json)
+are indexed within each seed and sign. A new difference or an unexpected
+repair requires a fresh report. The [drift checks](test_shifted_filter.py)
+retain the earlier evidence.
+
+```sh
+python shifted_tail.py --seed 1501633 --subset negative_long --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/tail.json
+python diffuse_copy_public.py --shifted-tail --seed 1501471
+python tail_sweep.py --seed 1501973 --subset positive --worker cobol ../implementations/cobol/build/worker --out /tmp/sweep.json
+python check_shifted_tail.py --worker cobol ../implementations/cobol/build/worker --worker kotlin 'sh ../implementations/kotlin/worker.sh'
+python check_shifted_tail.py --sweep --worker cobol ../implementations/cobol/build/worker
+python -m unittest test_shifted_filter
+```

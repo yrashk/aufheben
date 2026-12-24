@@ -662,3 +662,15 @@ in each [first](../properties/reports/dependent-public.json) and
 checks four incomplete replay attempts after the endpoints collapse.
 Only callback arguments and outcomes are scored here. The independent
 worker reports cover choice nodes and recording bytes.
+
+### Scalar callbacks without a filter
+
+The [isolated driver](python_replay.py) accepts plain scalar generation
+requests without a divisor or failure window. It applies the assumption
+only when supplied and uses the drawn value for an omitted upper limit.
+The earlier adapter raised KeyError on a missing divisor, which the
+driver reported as a property failure. The pinned package was unchanged.
+From properties run `python diffuse_copy_public.py --shifted-tail --seed 1501633`
+for [plain callbacks](../properties/reports/shifted-tail-public-fresh.json)
+or `python filtered_precision_public.py --shifted --seed 1501187`
+for [filtered generation and replay](../properties/reports/shifted-filter-public-fresh.json).

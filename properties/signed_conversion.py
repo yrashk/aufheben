@@ -41,6 +41,16 @@ def campaign(seed):
                e['verdict'] == 'reject' and not e['accepted'] for e in rejected['trace']):
         raise ValueError('missing rejected shrink')
     history.append(('reject', dict(program=p, seed=8, budget=3), rejected))
+    # Preserve the verdict category even when the probe cannot replace
+    # the current best. With a single valid case the simple draw is off.
+    for name, inner, q, verdict in [
+            ('idle', 1, dict(kind='integer', lo=x, hi=x+2, fail_at=x, fail_through=x+1), 'fail'),
+            ('residue', 2, dict(kind='integer', lo=x-5, hi=x, multiple_of=7, fail_at=x-5), 'reject')]:
+        run = ref.record(q, inner, budget=1)
+        first = next(e for e in run['trace'] if e['draws'] == [x])
+        if first['phase'] != 'shrink' or first['verdict'] != verdict or first['accepted']:
+            raise ValueError('wrong first visit to the minimum')
+        history.append((name, dict(program=q, seed=inner, budget=1), run))
     return rows, [history], hashlib.sha256(json.dumps([history], sort_keys=True).encode()).hexdigest()
 
 

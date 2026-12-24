@@ -2027,6 +2027,100 @@ def filtered_precision_law(data):
     <details><summary>Read the precision extension to the filter law</summary>{code}</details></details>'''
 
 
+def shifted_tail_law(data):
+    labels, profiles = worker_labels(data), profile_links(data)
+    directory = ROOT / 'properties/reports'
+    steps = ['positive_short', 'negative_short', 'positive_long', 'negative_long']
+
+    def table(slug, names, size, refresh=None):
+        report = json.loads((directory / f'{slug}.json').read_text())
+        paths = report['workers']
+        if refresh:
+            update = json.loads((directory / f'{refresh}.json').read_text())
+            require(update['sha256'] == report['sha256'] and set(update['workers']) == {'kotlin'},
+                    f'Different Kotlin schedules in {slug}')
+            paths.update(update['workers'])
+        rows = []
+        for key, groups in paths.items():
+            label = ('Kotlin before' if key == 'kotlin-before'
+                     else worker_link(labels[key], key, profiles))
+            require(set(groups) == set(names) and all(sum(g['counts'].values()) == size
+                    for g in groups.values()), f'Incomplete {key} in {slug}')
+            cells = ''.join(f'<td>{groups[n]["counts"].get("exact", 0)}</td>' for n in names)
+            rows.append(f'<tr><th>{label}</th>{cells}</tr>')
+        headers = ''.join(f'<th>{name.replace("_", " ").title()}</th>' for name in names)
+        links = f'<a href="{BLOB}/properties/reports/{slug}.json">Seed {report["seed"]}</a>'
+        if refresh:
+            links += f' · <a href="{BLOB}/properties/reports/{refresh}.json">Kotlin rerun</a>'
+        return f'''<h4>{links}</h4><table><thead><tr><th>Path</th>{headers}</tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>'''
+
+    paired = ''.join(table('shifted-tail'+tag, steps, 12, 'kotlin-shifted-tail'+tag)
+                     for tag in ['', '-fresh'])
+    wider = ''.join(table(f'tail-sweep-{seed}', ['positive', 'negative'], 126)
+                    for seed in [1501777, 1501973])
+    headers = ''.join(f'<th>{name.replace("_", " ").title()}</th>' for name in steps)
+    code = []
+    for filename in ['shifted_tail.py', 'tail_sweep.py']:
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code.extend(excerpt(lines, node, node.name, filename)
+                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="shifted-tail">
+    <summary>When does a signed interval switch to uniform sampling?</summary>
+    <p>At ±2⁴⁷ compare intervals of 1,024 and 65,536 values.
+    Each cell counts exact traces out of twelve. The two runs share four
+    inputs, leaving 92 distinct programs.
+    <a href="findings.html#F324">The reduced counterexamples</a> distinguish
+    <a href="{BLOB}/properties/reports/shifted-tail-positions-before.json">earlier</a> and
+    <a href="{BLOB}/properties/reports/shifted-tail-positions.json">current differences</a>.</p>
+    {paired}
+    <h3>Original and native Python calls</h3>
+    <p>Matching callback sequences out of twelve on the same inputs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('shifted-tail', steps, 12)}</tbody></table>
+    <h3>Exponents 32 through 52</h3>
+    <p>Exact traces out of 126 per sign. Two shared inputs leave 502 distinct
+    programs. The earlier Kotlin build is a control. See
+    <a href="{BLOB}/properties/reports/tail-sweep-positions.json">all differences</a> and the
+    <a href="{BLOB}/properties/reports/kotlin-tail-history.json">archived Kotlin runs</a>.</p>
+    {wider}{''.join(code)}</details>'''
+
+
+def shifted_filter_law(data):
+    steps = ('base', 'positive_short', 'positive', 'positive_replay', 'positive_repair',
+             'negative_short', 'negative', 'negative_replay', 'negative_repair')
+    matched, rows, code = history_results(data, 'shifted-filter', 12, steps)
+    headers = ''.join(f'<th>{label}</th>' for label in
+                      ('Base', '+ short', '+ full', '+ replay', '+ repair',
+                       '− short', '− full', '− replay', '− repair'))
+    calls = public_product_rows('shifted-filter', steps, 12)
+    return f'''<details class="prose" id="shifted-filter">
+    <summary>Can a filter shrink near ±2⁶²? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Move the <a href="#filtered-history">parity filter</a> across positive
+    and negative powers of two. An odd scale preserves parity. Reversing
+    the sign swaps the ends of the failure window. The short budget must
+    stop one valid case before failure. Full runs must reject choices
+    during generation and shrinking and accept a smaller failure.</p>
+    <p>Each cell counts exact traces or exact replay events and bytes out of 24.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('shifted-filter', 'Native comparisons')} ·
+    <a href="{BLOB}/properties/reports/shifted-filter-control.json">Stream and recording mutations</a> ·
+    <a href="{BLOB}/properties/reports/shifted-limits.json">Signed limits</a></p>
+    <h3>Original and native Python public calls</h3>
+    <p>Each cell counts matching callbacks and outcomes on twelve of the same inputs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{calls}</tbody></table>
+    <h3>COBOL verdicts</h3>
+    <p>At −2³¹ a correct draw could produce a wrong verdict.
+    <a href="findings.html#F323">The one-choice regression</a> compares
+    an integer and its identity map. All
+    <a href="{BLOB}/properties/reports/signed-conversion-positions.json">17 discrepancies</a>
+    disappeared on the <a href="{BLOB}/properties/reports/shifted-generation-fixed.json">96 inputs</a>.
+    A separate <a href="{BLOB}/properties/reports/shifted-generation-replay.json">replay pass</a>
+    checked 133 failures and their repairs and skipped 155 nonfailures.</p>
+    {code}</details>'''
+
+
 def filtered_history_law(data):
     slug = 'filtered-history'
     steps = ('base', 'positive_short', 'positive', 'positive_replay', 'positive_repair',
@@ -3927,6 +4021,8 @@ def guide(items, branches, source, data):
     {anchored_history_law(data)}
     {distant_history_law(data)}
     {filtered_history_law(data)}
+    {shifted_filter_law(data)}
+    {shifted_tail_law(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}
     {diffuse_copy_law(data)}

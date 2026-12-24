@@ -6040,3 +6040,41 @@ forced-product input on both seeds, refused the 96 edited ordinary
 slots after passing their controls and matched 232 mapped replay
 steps each. These reruns overlap previously published histories.
 They add no new matrix points.
+
+### Shifted scalar intervals and signed conversion
+
+[Shifted filters](properties/README.md#shifted-filtered-intervals) add 216
+distinct requests across seeds 1501001 and 1501187. All ten participating
+native paths agreed on complete traces and recordings. The isolated
+original and native Python callbacks agreed on the same inputs. No
+other original is scored here. The public comparison driver now treats
+an absent divisor or predicate as optional. Previously the driver could
+mistake a missing key for a property failure.
+
+COBOL accepts a single signed 64-bit interval with at most 98,304 values.
+The [side comparison](properties/reports/shifted-generation-side.json)
+matched all 499 distinct inputs including all 58 formerly unsupported
+windows. F323 exposed a separate verdict error at −2³¹. Both builds
+saw the same 96 programs. The [positions](properties/reports/signed-conversion-positions.json)
+preserve all 17 discrepancies and the rerun. The [strict replay pass](properties/reports/shifted-generation-replay.json)
+used 133 failures plus their repairs and skipped 155 nonfailures. These
+overlap the generation reports. The [older sample](properties/reports/shifted-generation-history.json)
+matched 627 of 629 distinct inputs. F324 retains the two other choices.
+
+The [matrix](properties/reports/matrix.json) changed from 277 to 320
+matches in COBOL with 53 complete families, 700 errors and zero
+observed trace differences on those 1,020 requests. The gain is 43
+previous errors in ten families. Kotlin retained 474 matches. Racket's
+published sample is unchanged. No supplemental score changes a matrix cell.
+
+### Sampling near the uniform fallback
+
+[Signed tails](properties/README.md#signed-distribution-windows) compare
+1,024 and 65,536 values near ±2^47. COBOL matched 55 of 92 distinct
+requests. In the wider exponent sweep COBOL matched 322 of 502.
+Nine other native paths matched both sets after the Kotlin repair.
+[Both Kotlin builds](properties/reports/kotlin-tail-history.json)
+matched 1,128 distinct historical inputs. The old worker missed one
+signed tail and 18 sweep inputs. These are finite generation checks.
+The COBOL inverse distribution and wider scalar and tuple bounds
+remain open.
