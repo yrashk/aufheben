@@ -5762,3 +5762,64 @@ of 80 programs ([first](properties/reports/c-pair-sweep-1493187.json),
 matched 627 comparisons covering 515 distinct requests. C remains at
 351/1020 on the separate ranked matrix. This evidence covers fixed pairs
 with common bounds spanning zero. Variable signed lengths remain open.
+
+## COBOL signed scalar search and projected parity
+
+At 1a91eb92 the [ranked sample](properties/reports/matrix.json) rises
+from 177 to 274 exact programs across 1,020 requests. Of 170 families,
+42 match all six examples. The other 746 requests returned errors.
+There are no observed trace disagreements in this sample. GnuCOBOL
+3.2.0 shares a signed 16-bit search between the public paragraph API
+and the JSON-lines worker. The [maintenance notes](implementations/cobol/MAINTENANCE.md#signed-scalar-checks)
+cover the manual defects, recording replay and arithmetic limits.
+
+The [precision law](properties/README.md#filter-parity-beyond-binary64-precision)
+compares positive and negative changes of scale above 2⁵⁵. At seeds
+1494001 and 1494127, C, COBOL, Java, Kotlin, Lua, Racket and both Python
+paths each matched 240 distinct requests against hegeltest 0.6.1 with
+libhegel 0.53.8. The original Python public calls use those same inputs.
+F315 separates the rejection replay from the repaired predicate.
+The following counts are supplementary. Repeated witnesses between
+batches and public comparisons earn no additional ranking credit.
+
+| COBOL history | Before | Same seed | Fresh | Seeds |
+| --- | --- | --- | --- | --- |
+| Precision | [48/120](properties/reports/filtered-precision-history-before.json) | [120](properties/reports/filtered-precision-history.json) | [120](properties/reports/filtered-precision-history-fresh.json) | 1494001, 1494127 |
+| Affine | [34/85](properties/reports/cobol-affine-history-before.json) | [85](properties/reports/cobol-affine-history.json) | [85](properties/reports/cobol-affine-history-fresh.json) | 8423181, 8423189 |
+| Filtered | [48/108](properties/reports/cobol-filtered-history-before.json) | [108](properties/reports/cobol-filtered-history.json) | [108](properties/reports/cobol-filtered-history-fresh.json) | 1473801, 1473923 |
+| Signed tie | [36/72](properties/reports/cobol-signed-tie-history-before.json) | [72](properties/reports/cobol-signed-tie-history.json) | [72](properties/reports/cobol-signed-tie-history-fresh.json) | 1484001, 1484153 |
+| Anchored | [128/288](properties/reports/cobol-anchored-history-before.json) | [160](properties/reports/cobol-anchored-history.json) | [160](properties/reports/cobol-anchored-history-fresh.json) | 1476001, 1476137 |
+
+In each anchored batch 64 shifted searches exceeded the source range
+and 64 replays at 2⁶⁰ exceeded decimal operand limits. The worker
+matched the 2⁵³ replays. The [first](properties/reports/cobol-scalar-1494187.json)
+and [second](properties/reports/cobol-scalar-1494397.json) varied-budget
+campaigns matched 120/120 and 144/144 respectively. From properties run
+
+```sh
+for law in affine_history filtered_history signed_tie_history anchored_history filtered_precision_history; do
+  python "$law.py" --worker cobol ../implementations/cobol/build/worker --out "/tmp/$law.json"
+done
+for seed in 1494187 1494397; do
+  set -- --family exhausted
+  if [ "$seed" = 1494397 ]; then set -- --family sparse-threshold --family offset-threshold; fi
+  python differential.py --seed "$seed" --vary-budget --cases 24 \
+    --family crossing-window --family divisible-window --family negative-window \
+    --family mapped-window "$@" --out "/tmp/cobol-$seed.json" --worker ../implementations/cobol/build/worker
+done
+```
+
+The [historical scalar recheck](properties/reports/cobol-scalar-recheck.json)
+compares the d549181d binary (`previous`) and 1a91eb92 (`cobol`) on
+771 distinct requests including three prior reductions. Matches rose
+from 64 to 769 with zero trace differences and two unsupported inputs.
+Both use 0 through 65535 with budget 31. Seed 11517001229338985366
+fails at 238 and seed 6929742844370566168 at 65535. To rerun with a
+saved earlier executable from the same compiler use
+
+```sh
+python report_matrix.py reports/java-scalar.json reports/crossing-window-before.json \
+  reports/negative-window-before.json reports/java-mapped-window.json \
+  --worker cobol ../implementations/cobol/build/worker --worker previous /tmp/previous \
+  --out /tmp/cobol-recheck.json
+```

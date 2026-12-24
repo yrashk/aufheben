@@ -1214,8 +1214,9 @@ def history_results(data, slug, count, steps):
     extras = {'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
-              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
-              'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
+              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
+              'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
+              'signed-tie-history': ['cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1636,7 +1637,8 @@ def signed_tie_law(data):
     <p>Each cell counts matches out of 24. The seeds cover 144 distinct requests per
     path outside the ranking. A <a href="{BLOB}/properties/reports/signed-tie-history-control.json">reversed tie preference</a>
     changed all 36 searches and preserved all 36 replays on the first seed.</p>
-    <p>{history_links('signed-tie-history', 'Native reports')}</p>
+    <p>{history_links('signed-tie-history', 'Native reports')} ·
+    {history_links('cobol-signed-tie-history', 'COBOL')}</p>
     <h3>Original and native Python public calls</h3>
     <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(callbacks)}</tbody></table>
     <p>Each cell counts matching callback sequences and exception outcomes out of twelve.
@@ -1653,9 +1655,10 @@ def anchored_history_law(data):
     batches = [json.loads((directory / f'anchored-history{s}.json').read_text())
                for s in ('-before', '', '-fresh')]
     for batch, suffix in zip(batches, ('-before', '', '-fresh')):
-        extra = json.loads((directory / f'kotlin-anchored-history{suffix}.json').read_text())
-        require(extra['sha256'] == batch['sha256'], 'Changed Kotlin distance inputs')
-        batch['workers'].update(extra['workers'])
+        for key in ('kotlin', 'cobol'):
+            extra = json.loads((directory / f'{key}-anchored-history{suffix}.json').read_text())
+            require(extra['sha256'] == batch['sha256'], f'Changed {key} distance inputs')
+            batch['workers'].update(extra['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
     def table(key):
         body = []
@@ -1679,14 +1682,54 @@ def anchored_history_law(data):
     raise the failure threshold and require a passing callback.</p>
     <p>Each cell counts exact matches out of 16 against the pinned Python oracle.
     The current batches share the first history and cover 558 distinct requests.
-    A zero here marks a worker error. Only the six paths listed were measured.
+    A zero here marks a worker error. COBOL can replay the 2⁵³ shifts but cannot generate either distant interval.
     These supplemental checks do not change the ranking.</p>
     {''.join(table(key) for key in batches[1]['workers'])}
     <p><a href="{BLOB}/properties/reports/anchored-history-before.json">Before Lua reduction</a> ·
     <a href="{BLOB}/properties/reports/anchored-history.json">Same inputs</a> ·
     {history_links("kotlin-anchored-history", "Kotlin")} ·
+    {history_links("cobol-anchored-history", "COBOL")} ·
     <a href="{BLOB}/properties/reports/anchored-history-fresh.json">Fresh inputs</a></p>
     <details><summary>Read the executable law</summary>{code}</details></details>'''
+
+
+def filtered_precision_law(data):
+    slug = 'filtered-precision-history'
+    steps = [side + suffix for side in ('positive', 'negative')
+             for suffix in ('_short', '', '_replay', '_reject', '_repair')]
+    matched, rows, code = history_results(data, slug, 12, steps)
+    headers = ('<tr><th rowspan="2">Path</th><th colspan="5">Positive scale</th>'
+               '<th colspan="5">Negative scale</th></tr><tr>' +
+               '<th>Short</th><th>Full</th><th>Replay</th><th>Reject</th><th>Repair</th>' * 2 + '</tr>')
+    calls = []
+    for suffix in ('', '-fresh'):
+        name = f'filtered-precision-public{suffix}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == 12 for g in groups.values()),
+                'Incomplete precision callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return f'''<details class="prose" id="{slug}">
+    <summary>Does adding one change which readings survive? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>The raw choice 3 gives 36028797018963978. Add one to the offset and both
+    failure limits. The same recording still falls inside the window, but its
+    new reading is odd. Converting to binary64 would erase that distinction.</p>
+    <h3>Native traces</h3>
+    <p>Each cell counts matches out of 24. Stop one valid draw early, run through
+    shrinking, then replay the failure, reject it by changing parity and move
+    the limits to make it pass. The 240 distinct requests carry no ranking points.
+    COBOL previously returned errors for both searches and the rejected replays.</p>
+    <table><thead>{headers}</thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links(slug, "Native reports")} ·
+    <a href="{BLOB}/properties/reports/{slug}-control.json">Filtering the raw choice</a>
+    changed 24 generation verdicts.</p>
+    <h3>Original and native Python public calls</h3>
+    <p>Each cell counts matching callback sequences and exception outcomes out of
+    twelve on the same requests. Both rejection and repair cause four attempts
+    before the public API reports a missed reproduction.</p>
+    <table><thead>{headers.replace('Path', 'Seed')}</thead><tbody>{''.join(calls)}</tbody></table>
+    <details><summary>Read the precision extension to the filter law</summary>{code}</details></details>'''
 
 
 def filtered_history_law(data):
@@ -1726,6 +1769,7 @@ def filtered_history_law(data):
     <a href="{BLOB}/properties/reports/filtered-history.json">Same inputs</a> ·
     <a href="{BLOB}/properties/reports/filtered-history-fresh.json">Fresh inputs</a> ·
     {history_links("kotlin-filtered-history", "Kotlin")} ·
+    {history_links("cobol-filtered-history", "COBOL")} ·
     <a href="{BLOB}/properties/reports/lua-filtered-history.json">Lua recheck</a> ·
     <a href="{BLOB}/properties/reports/lua-filtered-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Compare original bindings</summary>
@@ -1758,6 +1802,7 @@ def affine_history_law(data):
     <a href="{BLOB}/properties/reports/affine-history.json">Same inputs</a> ·
     <a href="{BLOB}/properties/reports/affine-history-fresh.json">Fresh inputs</a> ·
     {history_links("kotlin-affine-history", "Kotlin")} ·
+    {history_links("cobol-affine-history", "COBOL")} ·
     <a href="{BLOB}/properties/reports/lua-affine-history.json">Lua recheck</a> ·
     <a href="{BLOB}/properties/reports/lua-affine-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
@@ -3587,6 +3632,7 @@ def guide(items, branches, source, data):
     {anchored_history_law(data)}
     {distant_history_law(data)}
     {filtered_history_law(data)}
+    {filtered_precision_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.

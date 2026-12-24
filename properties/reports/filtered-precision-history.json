@@ -1,0 +1,619 @@
+{
+  "seed": 1494001,
+  "examples": [
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -38,
+        "hi": 38,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 3,
+        "fail_through": 39
+      },
+      "seed": 2135,
+      "budget": 5,
+      "scale": 1,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -113,
+        "hi": 113,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -112,
+        "fail_through": -10
+      },
+      "seed": 500,
+      "budget": 4,
+      "scale": 7,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -75,
+        "hi": 75,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -75,
+        "fail_through": -13
+      },
+      "seed": 551,
+      "budget": 5,
+      "scale": 5,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -62,
+        "fail_through": -27
+      },
+      "seed": 1850016,
+      "budget": 3,
+      "scale": 7,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -54,
+        "hi": 54,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 15,
+        "fail_through": 55
+      },
+      "seed": 7241,
+      "budget": 8,
+      "scale": 7,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -102,
+        "fail_through": -40
+      },
+      "seed": 235867853,
+      "budget": 6,
+      "scale": 1,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -58,
+        "hi": 58,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 22,
+        "fail_through": 59
+      },
+      "seed": 76344,
+      "budget": 8,
+      "scale": 3,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -39,
+        "hi": 39,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -39,
+        "fail_through": -10
+      },
+      "seed": 845,
+      "budget": 6,
+      "scale": 3,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -42,
+        "hi": 42,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 13,
+        "fail_through": 43
+      },
+      "seed": 822,
+      "budget": 3,
+      "scale": 1,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 3,
+        "fail_through": 15
+      },
+      "seed": 65536,
+      "budget": 3,
+      "scale": 5,
+      "shift": 36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -59,
+        "hi": 59,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -59,
+        "fail_through": -18
+      },
+      "seed": 5931,
+      "budget": 4,
+      "scale": 7,
+      "shift": -36028797018963974
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -116,
+        "fail_through": -12
+      },
+      "seed": 4096,
+      "budget": 5,
+      "scale": 1,
+      "shift": -36028797018963974
+    }
+  ],
+  "sha256": "c7202aeea6a9314c535216a2865cddfec33d3eabc7f4875eec6ef3d752830571",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lua": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_reject": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "1a91eb926587e817c208fe7ed4848c82959d874b"
+}

@@ -8792,3 +8792,60 @@ python -m unittest test_signed_pair_history.SignedPrecision
 build, cast the sum in `pair_balance` to `double` and back to `distance`.
 Each full search subset lost four acceptance flags and two choice-node
 matches. Short searches and all replay subsets still matched.
+
+## Filter parity beyond binary64 precision
+
+The [precision extension](filtered_precision_history.py) of
+[filtered history](filtered_history.py) keeps the original small-offset
+checks independently runnable. Hegel draws a symmetric interval, seed,
+window, offset parity, odd scale and budget together. Translate by
+±(2⁵⁵+6). The [pinned integer reducer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L340)
+works on the raw choice. The
+[pinned gap and divisor tests](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/tests/embedded/native/shrinker_integers_tests.rs#L197-L240)
+motivate checking the accepted distances even when a displayed value
+loses its last bit if rounded. The base trace is an invariant here
+and receives no second score.
+
+Use either `positive` or `negative` as the scale prefix. Each ID below
+belongs to `filtered-precision-history` and selects one request per
+program via `--subset`. For example use `negative_reject` for the
+reversed scale and the changed filter.
+
+| Stable IDs | Required observation |
+| --- | --- |
+| positive_short, negative_short | Stop after the penultimate valid reading despite rejections. |
+| positive, negative | Preserve every raw node and verdict, five confirmations and the blob. Require accepted and rejected shrink attempts and verify the minimum by enumeration. |
+| positive_replay, negative_replay | Decode the saved raw integer and fail in the displayed interval. |
+| positive_reject, negative_reject | Increase offset and both limits by one. The odd reading stays inside but must be rejected before the predicate. |
+| positive_repair, negative_repair | Keep the even reading and move the interval beyond it. Require a pass. |
+
+The first witness at seed 2135 draws from −38 through 38. With scale
+one and offset 36028797018963975, four valid cases pass and five expose
+a failure. Tape `AAEAAAAACgEAAAAD` records 3. Replaying after the one-unit
+change produces 36028797018963979. See [before](reports/filtered-precision-history-before.json),
+[rerun](reports/filtered-precision-history.json), [fresh](reports/filtered-precision-history-fresh.json)
+and [raw parity mutation](reports/filtered-precision-history-control.json).
+The [public Python comparison](filtered_precision_public.py) checks
+callback sequences and exception arguments on the same inputs. A worker
+reports one replay event. The public runner retries four times on either
+miss. [First](reports/filtered-precision-public.json) and
+[fresh](reports/filtered-precision-public-fresh.json) comparisons are separate
+from native worker scores.
+
+From this directory after building the worker run
+
+```sh
+python filtered_precision_history.py --worker cobol ../implementations/cobol/build/worker --out /tmp/history.json
+python filtered_precision_history.py --seed 1494127 --subset negative_reject --worker cobol ../implementations/cobol/build/worker --out /tmp/reject.json
+python filtered_precision_public.py --seed 1494127
+python -m unittest test_filtered_history
+```
+
+To reproduce the control from implementations/cobol, compile a separate worker.
+
+```sh
+sed 's/function mod(ah-projected, divisor)/function mod(ah-value, divisor)/' worker.cob >/tmp/raw-parity.cob
+cobc -free -x -o /tmp/raw-parity /tmp/raw-parity.cob -lz
+cd ../../properties
+python filtered_precision_history.py --worker raw-parity /tmp/raw-parity --out /tmp/control.json
+```

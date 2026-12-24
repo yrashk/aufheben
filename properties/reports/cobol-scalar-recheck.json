@@ -1,0 +1,93 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1a91eb926587e817c208fe7ed4848c82959d874b",
+  "sources": {
+    "crossing-window-before.json": {
+      "count": 66,
+      "sha256": "eef22e07fab2fe5f02f1c8dfd0e25af60ff90a9e6289b608c54ee1ff2e69e28b",
+      "start": 480
+    },
+    "java-mapped-window.json": {
+      "count": 160,
+      "sha256": "ed5f44b0fb39bd2c474ed8f468c8d17a8f5504cb9e436895adb1bbe339c84336",
+      "start": 611
+    },
+    "java-scalar.json": {
+      "count": 480,
+      "sha256": "05dcfe77b244278f36031b09db2e9f8771b4b7528652a464c558b7224de13810",
+      "start": 0
+    },
+    "negative-window-before.json": {
+      "count": 65,
+      "sha256": "24c65d752ada7cf6d21e2f1cb54b23a36b3cb8dd643a4d27854e1ff859702ce2",
+      "start": 546
+    }
+  },
+  "workers": {
+    "cobol": {
+      "crossing-window-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 66
+      },
+      "java-mapped-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      },
+      "java-scalar.json": {
+        "differences": 0,
+        "error": {
+          "index": 291,
+          "message": "unsupported scalar request"
+        },
+        "errors": 2,
+        "matched": 478
+      },
+      "negative-window-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      }
+    },
+    "previous": {
+      "crossing-window-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 480,
+          "message": "unsupported scalar request"
+        },
+        "errors": 66,
+        "matched": 0
+      },
+      "java-mapped-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 611,
+          "message": "unsupported scalar request"
+        },
+        "errors": 160,
+        "matched": 0
+      },
+      "java-scalar.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported scalar request"
+        },
+        "errors": 416,
+        "matched": 64
+      },
+      "negative-window-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 546,
+          "message": "unsupported scalar request"
+        },
+        "errors": 65,
+        "matched": 0
+      }
+    }
+  }
+}

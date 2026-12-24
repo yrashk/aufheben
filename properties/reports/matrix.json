@@ -20144,7 +20144,7 @@
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "d1df63623beed46e121d53a88d9b38c3e101f7df",
+  "cobol": "1a91eb926587e817c208fe7ed4848c82959d874b",
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -26308,11 +26308,11 @@
    "bounded-integral": {
     "differences": 0,
     "error": {
-     "index": 636,
+     "index": 637,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "branch": {
     "differences": 0,
@@ -26671,12 +26671,8 @@
    },
    "crossing-window": {
     "differences": 0,
-    "error": {
-     "index": 384,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent": {
     "differences": 0,
@@ -26734,12 +26730,8 @@
    },
    "descending-map": {
     "differences": 0,
-    "error": {
-     "index": 390,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict": {
     "differences": 0,
@@ -26770,30 +26762,18 @@
    },
    "divisible": {
     "differences": 0,
-    "error": {
-     "index": 192,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "divisible-window": {
     "differences": 0,
-    "error": {
-     "index": 366,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "even": {
     "differences": 0,
-    "error": {
-     "index": 36,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "exhausted": {
     "differences": 0,
@@ -26988,11 +26968,11 @@
    "integer-byte-window": {
     "differences": 0,
     "error": {
-     "index": 630,
+     "index": 631,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-edges": {
     "differences": 0,
@@ -27131,30 +27111,18 @@
    },
    "mapped": {
     "differences": 0,
-    "error": {
-     "index": 84,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-even": {
     "differences": 0,
-    "error": {
-     "index": 90,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-window": {
     "differences": 0,
-    "error": {
-     "index": 486,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mixed-records": {
     "differences": 0,
@@ -27167,12 +27135,8 @@
    },
    "negative-window": {
     "differences": 0,
-    "error": {
-     "index": 378,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested": {
     "differences": 0,
@@ -27203,12 +27167,8 @@
    },
    "offset-threshold": {
     "differences": 0,
-    "error": {
-     "index": 372,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "palette": {
     "differences": 0,
@@ -27314,11 +27274,11 @@
    "shifted-window": {
     "differences": 0,
     "error": {
-     "index": 540,
+     "index": 541,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "signed-cardinality": {
     "differences": 0,
@@ -27332,11 +27292,11 @@
    "signed-endpoints": {
     "differences": 0,
     "error": {
-     "index": 972,
+     "index": 975,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 1,
+    "matched": 5
    },
    "signed-wide-tail": {
     "differences": 0,
@@ -27359,12 +27319,8 @@
    },
    "sparse-threshold": {
     "differences": 0,
-    "error": {
-     "index": 312,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "string-boundaries": {
     "differences": 0,
@@ -27503,12 +27459,8 @@
    },
    "threshold": {
     "differences": 0,
-    "error": {
-     "index": 30,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree": {
     "differences": 0,
@@ -27599,11 +27551,11 @@
    "unsigned-threshold": {
     "differences": 0,
     "error": {
-     "index": 264,
+     "index": 267,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 1,
+    "matched": 5
    },
    "unsigned64": {
     "differences": 0,
@@ -27657,12 +27609,8 @@
    },
    "window": {
     "differences": 0,
-    "error": {
-     "index": 186,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    }
   },
   "cpp": {

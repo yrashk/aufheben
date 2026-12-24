@@ -1,0 +1,287 @@
+{
+  "seed": 1476001,
+  "examples": [
+    {
+      "origin": 1,
+      "width": 24,
+      "divisor": 2,
+      "threshold": 2,
+      "seed": 0,
+      "budget": 4
+    },
+    {
+      "origin": 471,
+      "width": 31,
+      "divisor": 5,
+      "threshold": 11,
+      "seed": 7,
+      "budget": 7
+    },
+    {
+      "origin": 13,
+      "width": 158,
+      "divisor": 2,
+      "threshold": 12,
+      "seed": 246,
+      "budget": 6
+    },
+    {
+      "origin": 31,
+      "width": 151,
+      "divisor": 5,
+      "threshold": 8,
+      "seed": 1023,
+      "budget": 19
+    },
+    {
+      "origin": 79,
+      "width": 41,
+      "divisor": 2,
+      "threshold": 3,
+      "seed": 739,
+      "budget": 10
+    },
+    {
+      "origin": 199,
+      "width": 189,
+      "divisor": 2,
+      "threshold": 11,
+      "seed": 227,
+      "budget": 14
+    },
+    {
+      "origin": 265,
+      "width": 114,
+      "divisor": 5,
+      "threshold": 10,
+      "seed": 631,
+      "budget": 20
+    },
+    {
+      "origin": 631,
+      "width": 100,
+      "divisor": 2,
+      "threshold": 10,
+      "seed": 8191,
+      "budget": 12
+    },
+    {
+      "origin": 64,
+      "width": 140,
+      "divisor": 3,
+      "threshold": 8,
+      "seed": 8191,
+      "budget": 9
+    },
+    {
+      "origin": 125,
+      "width": 91,
+      "divisor": 3,
+      "threshold": 11,
+      "seed": 1024,
+      "budget": 17
+    },
+    {
+      "origin": 450,
+      "width": 128,
+      "divisor": 3,
+      "threshold": 14,
+      "seed": 4815019,
+      "budget": 13
+    },
+    {
+      "origin": 5,
+      "width": 170,
+      "divisor": 5,
+      "threshold": 4,
+      "seed": 63,
+      "budget": 18
+    },
+    {
+      "origin": 3,
+      "width": 117,
+      "divisor": 3,
+      "threshold": 3,
+      "seed": 64,
+      "budget": 8
+    },
+    {
+      "origin": 256,
+      "width": 126,
+      "divisor": 5,
+      "threshold": 12,
+      "seed": 51595,
+      "budget": 9
+    },
+    {
+      "origin": 227,
+      "width": 86,
+      "divisor": 2,
+      "threshold": 14,
+      "seed": 512,
+      "budget": 4
+    },
+    {
+      "origin": 528,
+      "width": 160,
+      "divisor": 5,
+      "threshold": 11,
+      "seed": 11983079,
+      "budget": 18
+    }
+  ],
+  "sha256": "48898bf8c8b677b5ec145c36b4d38569624e68d72e995b116f326b513f0c6c74",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "lower": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_53": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "lower_53_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_53_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_60": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "lower_60_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "lower_60_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_53": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "upper_53_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_53_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_60": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "upper_60_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "upper_60_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "1a91eb926587e817c208fe7ed4848c82959d874b"
+}

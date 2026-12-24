@@ -2688,6 +2688,13 @@
       "title": "Rounding a transfer changes the accepted signed pair",
       "case": "Seed 20, bounds −2⁵⁹ through 2⁵⁸+1. Fail on the sum 1−2⁵⁸. Allow six draws or keep only multiples of three and allow four valid draws.",
       "body": "Both searches shrink to [0, 1−2⁵⁸]. The same recording passes when the target rounds to −2⁵⁸. A [deliberately rounded C transfer](properties/reports/signed-pair-precision-control.json) changed all six raw and six filtered searches. The [exact implementation](properties/reports/signed-pair-precision.json) and the [fresh batch](properties/reports/signed-pair-precision-fresh.json) matched in seven workers. This mutation tests sensitivity to rounding. The earlier C worker returned errors before searching."
+    },
+    {
+      "id": "F315",
+      "category": "Replay",
+      "title": "One unit changes rejection inside the same raw interval",
+      "case": "Seed 2135, budget five, raw interval −38 through 38. Add 36028797018963975, keep even readings and fail from 36028797018963977 through 36028797018964013.",
+      "body": "The recording AAEAAAAACgEAAAAD holds 3. Increase the offset and both limits by one. The reading 36028797018963979 is still inside the failure window but the filter must reject it. The [earlier COBOL worker](properties/reports/filtered-precision-history-before.json) returned errors on 48 searches and 24 rejected replays. The [rerun](properties/reports/filtered-precision-history.json) and [fresh batch](properties/reports/filtered-precision-history-fresh.json) each matched 120 requests on eight native paths. A [raw parity mutation](properties/reports/filtered-precision-history-control.json) changed 24 generation verdicts while retaining the replay results. The [original and native Python APIs](properties/reports/filtered-precision-public.json) both tried the rejected recording four times before reporting a missed reproduction."
     }
   ]
 }
