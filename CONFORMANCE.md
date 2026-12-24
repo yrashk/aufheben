@@ -5665,3 +5665,39 @@ matched all five repaired paths on 96 generated programs across seeds
 [1490397](properties/reports/signed-pair-sweep-1490397.json), plus the
 reduction. Its 145 comparisons per path include 48 repeated inputs.
 Variable lengths and arbitrary predicates remain open.
+
+### Removing a signed sum filter
+
+Lua 5.4.7 now matches all 60 signed-pair checks on both the
+[original](properties/reports/lua-signed-pair-history.json) and
+[fresh](properties/reports/lua-signed-pair-history-fresh.json) inputs.
+Its ranked score remains 474/1020. For the new
+[filter removal law](properties/README.md#filter-removal-on-signed-pairs),
+compare [before](properties/reports/signed-pair-relax-before.json),
+[after](properties/reports/signed-pair-relax.json) and
+[fresh](properties/reports/signed-pair-relax-fresh.json). Each batch
+contains 40 executions, with 72 distinct requests across the two.
+Lua advanced from 20 to 40. C matched 20 and returned errors on search
+and rejection observation. Java, Kotlin, Racket and both Python workers
+matched 30 each and returned errors on rejection observation. The
+[original and native Python public calls](properties/reports/list-relax-public.json)
+matched all 40 on both seeds, including the [second batch](properties/reports/list-relax-public-fresh.json).
+Both rejection and a repaired predicate produce nonreproduction there.
+
+The [inspection replay](properties/reports/signed-pair-inspection.json)
+combines the previous signed sweep with [32 cases per family](properties/reports/lua-signed-1491187.json)
+and a [second seed](properties/reports/lua-signed-1491397.json). Across
+274 comparisons per path there are 226 distinct requests. Lua matched
+274. Java, Kotlin, Racket and both Python workers matched 272 each.
+The first divergence and its reduction exercise distinct causes
+([F313](docs/findings.json)). C matched 12 and returned 262 errors.
+These comparisons remain outside the ranked matrix.
+
+A [single-pass experiment](properties/reports/lua-signed-single-pass.json)
+ran individual inspection before bisection had stabilized. It reduced
+the choice difference to seed 5868043997076835850, budget one. Repeating
+bisection until stable restored the missing probes. The
+[separate replay](properties/reports/signed-pair-single-pass-recheck.json)
+covers the same 64 inputs plus this distinct reduction. Lua matched 65,
+C matched three and the other five paths matched 63 each. Only the
+reduction adds a request to the preceding evidence.

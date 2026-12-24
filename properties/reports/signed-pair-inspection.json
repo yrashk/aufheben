@@ -1,0 +1,343 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c27ed3b06fe3c37c8892e5976fa4d5f537e31c28",
+  "sources": {
+    "lua-signed-1491187.json": {
+      "count": 65,
+      "sha256": "7097b4bda8a7deca31e31f954cf656819599db293ad137c3c66aab42383ced00",
+      "start": 145
+    },
+    "lua-signed-1491397.json": {
+      "count": 64,
+      "sha256": "9b5ca8260afbd707bc31b831503b730ece9ed96c0233b9c3709c2504bbb07c24",
+      "start": 210
+    },
+    "signed-pair-intermediate.json": {
+      "count": 49,
+      "sha256": "a9af69671b3511813e1620fb35d8f124a70fff5901677156e9a34de89ee9758f",
+      "start": 96
+    },
+    "signed-pair-sweep-1490187.json": {
+      "count": 48,
+      "sha256": "57d9bb0e94766777fa13f633c972679aea81c8b01c4ca00af97a664e615c0399",
+      "start": 0
+    },
+    "signed-pair-sweep-1490397.json": {
+      "count": 48,
+      "sha256": "3ab994408f03f4381de9ee7dc347da4e64c09826984ee4c66e9244be3a5c1f51",
+      "start": 48
+    }
+  },
+  "workers": {
+    "c": {
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "error": {
+          "index": 145,
+          "message": "unsupported"
+        },
+        "errors": 62,
+        "matched": 3
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "error": {
+          "index": 210,
+          "message": "unsupported"
+        },
+        "errors": 61,
+        "matched": 3
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "error": {
+          "index": 96,
+          "message": "unsupported"
+        },
+        "errors": 47,
+        "matched": 2
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 46,
+        "matched": 2
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "unsupported"
+        },
+        "errors": 46,
+        "matched": 2
+      }
+    },
+    "java": {
+      "lua-signed-1491187.json": {
+        "difference": {
+          "call": 13,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              1,
+              0
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 177,
+          "rust": true,
+          "rust_draws": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "kotlin": {
+      "lua-signed-1491187.json": {
+        "difference": {
+          "call": 13,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              1,
+              0
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 177,
+          "rust": true,
+          "rust_draws": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "lua": {
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python": {
+      "lua-signed-1491187.json": {
+        "difference": {
+          "call": 13,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              1,
+              0
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 177,
+          "rust": true,
+          "rust_draws": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python-frontend": {
+      "lua-signed-1491187.json": {
+        "difference": {
+          "call": 13,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              1,
+              0
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 177,
+          "rust": true,
+          "rust_draws": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "racket": {
+      "lua-signed-1491187.json": {
+        "difference": {
+          "call": 13,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              1,
+              0
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 177,
+          "rust": true,
+          "rust_draws": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    }
+  }
+}

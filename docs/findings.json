@@ -2674,6 +2674,13 @@
       "title": "A missed zero probe survives a minimum-only check",
       "case": "Seed 5868043997076835003, budget 8. Draw two integers from −15 through 15, keep sums divisible by three and fail from 1 through 6.",
       "body": "The [intermediate Racket search](properties/reports/signed-pair-intermediate.json) and Python both tried [−2, 5] where the reference tried [0, 6] at trace index 60. After changing one coordinate the search needs to retry zero on the other. Two of 24 filtered programs exposed this difference. Both reduced to the same witness across engines. The [recheck](properties/reports/signed-pair-recheck.json) includes both original inputs and the reduction. A separate [transfer mutation](properties/reports/signed-pair-history-control.json) changed 27 search traces while preserving all replay checks."
+    },
+    {
+      "id": "F313",
+      "category": "Replay",
+      "title": "Two missed pair callbacks share one discrepancy category",
+      "case": "Seed 5868043997076835851, budget 8. Draw twice from −147 through 147 and keep multiples of seven from 23 through 65 as failures.",
+      "body": "The [first run](properties/reports/lua-signed-1491187.json) skipped inspection of [−62, 91] at index 119. The reduction to seed 3355328039777939958 and budget one exposed another cause. After flipping [−1, 3] to [1, 3], the engine should lower both values to [0, 2] immediately. Both differences change the acceptance flag. [Rechecking both witnesses](properties/reports/signed-pair-inspection.json) confirms the Lua repairs and retains both differences for Java, Kotlin, Racket and both Python paths."
     }
   ]
 }

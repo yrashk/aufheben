@@ -1,0 +1,167 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c27ed3b06fe3c37c8892e5976fa4d5f537e31c28",
+  "sources": {
+    "lua-signed-single-pass.json": {
+      "count": 65,
+      "sha256": "fb710472576f492d0a89994c1e6b6a3cdccfa5fafe5487423f57f116d7eabee2",
+      "start": 0
+    }
+  },
+  "workers": {
+    "c": {
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 62,
+        "matched": 3
+      }
+    },
+    "java": {
+      "lua-signed-single-pass.json": {
+        "difference": {
+          "call": 38,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              0,
+              3
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              -4,
+              8
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      }
+    },
+    "kotlin": {
+      "lua-signed-single-pass.json": {
+        "difference": {
+          "call": 38,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              0,
+              3
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              -4,
+              8
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      }
+    },
+    "lua": {
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      }
+    },
+    "python": {
+      "lua-signed-single-pass.json": {
+        "difference": {
+          "call": 38,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              0,
+              3
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              -4,
+              8
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      }
+    },
+    "python-frontend": {
+      "lua-signed-single-pass.json": {
+        "difference": {
+          "call": 38,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              0,
+              3
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              -4,
+              8
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      }
+    },
+    "racket": {
+      "lua-signed-single-pass.json": {
+        "difference": {
+          "call": 38,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              0,
+              3
+            ]
+          ],
+          "category": "shrink:.accepted",
+          "field": ".accepted",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              -4,
+              8
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 63
+      }
+    }
+  }
+}

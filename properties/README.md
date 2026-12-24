@@ -8680,3 +8680,39 @@ The [control](reports/signed-pair-history-control.json) returns immediately
 from Python's transfer pass for signed lists. It changes nine of ten
 traces in each of raw, filtered and wide. The [prior zero-based
 law](reports/pair-filter-history.json) remains independently runnable.
+
+### Filter removal on signed pairs
+
+[signed-pair-relax](signed_pair_relax.py#L10-L41) starts at the wide
+step of signed-pair-history. The parent window contains one multiple t
+of d. Keep the bounds, seed and original generation budget. Check four
+subsets separately on seeds 1490001 and 1490127.
+
+* `relax` removes divisibility. Check every completed callback and require
+  the nearest endpoint to zero, with the right coordinate clamped and
+  the recorded bytes decoded independently.
+* `replay` reproduces that nearer failure.
+* `refilter` uses the same blob and restores divisibility. The request
+  includes `observe_rejection: true` to ask the worker for the rejected
+  callback, choices and re-encoded blob. A generic error earns no match.
+* `repair` removes divisibility and restores the original singleton
+  failure interval. The same recording must pass.
+
+Original Python exposes the same four attempts and DidNotReproduce on
+the last two replay variants. Distinguish these public observations from
+the internal callback verdict implied by the sum. The [control](reports/signed-pair-relax-control.json)
+changes reject to pass in the Lua worker and fails all ten refilter checks.
+
+```sh
+python signed_pair_relax.py --seed 1490001 --subset refilter --out refilter.json \
+  --worker lua 'lua ../implementations/lua/worker.lua'
+python list_shrink_public.py relax --seed 1490127
+python -m unittest test_signed_pair_history
+```
+
+The independent [inspection regressions](reports/signed-pair-inspection.json)
+exercise [sign replacement](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L142-L165)
+and [stalled individual search](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211).
+Use the pair sweep command above with 32 cases and seeds 1491187 and
+1491397. Replay [the saved reduction](reports/lua-signed-1491187.json)
+as well as the generated inputs with `report_matrix.py`.

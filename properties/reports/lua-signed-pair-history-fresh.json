@@ -1,0 +1,113 @@
+{
+  "seed": 1490127,
+  "examples": [
+    {
+      "lo": -9,
+      "hi": 9,
+      "seed": 0,
+      "budget": 7,
+      "divisor": 2
+    },
+    {
+      "lo": -9,
+      "hi": 9,
+      "seed": 0,
+      "budget": 8,
+      "divisor": 2
+    },
+    {
+      "lo": -255,
+      "hi": 127,
+      "seed": 4095,
+      "budget": 7,
+      "divisor": 5
+    },
+    {
+      "lo": -127,
+      "hi": 127,
+      "seed": 110879,
+      "budget": 7,
+      "divisor": 2
+    },
+    {
+      "lo": -128,
+      "hi": 9,
+      "seed": 207,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "lo": -9,
+      "hi": 256,
+      "seed": 58599,
+      "budget": 10,
+      "divisor": 5
+    },
+    {
+      "lo": -128,
+      "hi": 9,
+      "seed": 4194305,
+      "budget": 9,
+      "divisor": 2
+    },
+    {
+      "lo": -127,
+      "hi": 9,
+      "seed": 4640,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "lo": -256,
+      "hi": 255,
+      "seed": 1974326,
+      "budget": 8,
+      "divisor": 3
+    },
+    {
+      "lo": -255,
+      "hi": 128,
+      "seed": 9281,
+      "budget": 4,
+      "divisor": 2
+    }
+  ],
+  "sha256": "6b415580995f66f6d97011ec7bf2f3839eef177a6b432683c48efece6dec2f56",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "c27ed3b06fe3c37c8892e5976fa4d5f537e31c28"
+}

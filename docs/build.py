@@ -1205,7 +1205,7 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    extras = {'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
+    extras = {'signed-pair-history': ['lua'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
               'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
@@ -1371,6 +1371,11 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('relax', ['relax','replay','refilter','repair'], 72,
+         'Can the same pair fail, be rejected and pass?',
+         'Drop the even-sum requirement while failing from −7 through −5. The search '
+         'moves from [0, −6] to [0, −5]. Replay the nearer pair, restore the filter, '
+         'then require exactly −6 without a filter. The three verdicts use identical choices.'),
         ('signed', ['raw','short','filtered','wide','replay','repair'], 108,
          'Can a negative pair transfer its entire sum?',
          'Draw twice from −9 through 9. At seed 0 the seventh pair [−3, −3] shrinks to '
@@ -1420,21 +1425,23 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = {'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
+        count = {'relax': 10, 'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
         executions = sum(count) if isinstance(count, tuple) else 2*count
-        slug = {'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
+        slug = {'relax': 'signed-pair-relax', 'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
                 'health': 'pair-health-history', 'singleton': 'singleton-history',
                 'stalled': 'singleton-stalled'}.get(
             name, f'list-{name}-history')
-        earlier = ('C still returns errors for all four searches. Lua handles the short search '
-                   'and returns errors for the other three.' if name == 'signed'
+        earlier = ('Only Lua returns the rejected event on request. The other workers report '
+                   'errors. Public Python reports nonreproduction for both rejection and repair.'
+                   if name == 'relax' else 'C still returns errors for all four searches. '
+                   'Lua now matches all six steps.' if name == 'signed'
                    else 'C, Java and Kotlin rejected singleton searches. Racket stopped early and '
                    'Python added list flags to shrink attempts.' if name in ('singleton', 'stalled')
                    else 'C and Java previously returned errors on empty and blocked runs.' if name == 'health'
                    else 'C previously returned errors on raw, short and filtered runs.' if name == 'pair'
                    else 'Java and Lua previously returned errors on both searches.' if name == 'filtered'
                    else 'Kotlin and Lua previously returned errors on the searches.')
-        rerun = '' if name not in ('cap', 'transfer') else (
+        rerun = '' if name not in ('cap', 'transfer', 'signed') else (
             f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
             f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
         if name == 'health':
@@ -1443,6 +1450,8 @@ def list_shrink_laws(data):
             <a href="{BLOB}/properties/reports/pair-filter-edges.json">16/16</a> between
             multiples. Including the left or right multiple still gives 16 unsupported
             requests per side and path. <a href="{BLOB}/properties/pair_filter_edges.py">Endpoint law</a>"""
+        control_result = ('exposes all ten rejected events mislabeled as passes' if name == 'relax'
+                          else 'preserves all replay results')
         matched, rows, code = history_results(data, slug, count, steps)
         headers = ''.join(f'<th>{esc(s.replace("_", " "))}</th>' for s in steps)
         public = []
@@ -1459,7 +1468,7 @@ def list_shrink_laws(data):
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>Each column counts {executions} executions. The two batches contain {size} distinct requests per
         path outside the ranking. {earlier} The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
-        preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}{rerun}</p>
+        {control_result}.</p><p>{history_links(slug, 'Worker reports')}{rerun}</p>
         <h3>Original and native Python public calls</h3>
         <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(public)}</tbody></table>
         <p>Compare callback entries, delivered values and exception outcomes on the same inputs.

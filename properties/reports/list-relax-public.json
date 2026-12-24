@@ -1,0 +1,25 @@
+{
+  "law": "list-relax-public",
+  "seed": 1490001,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "6b70abe74195a9c35a2870305088bd112ee9a3bbd5bcea82bfcdd4d00ec4384d",
+  "subsets": {
+    "relax": {
+      "exact": 10,
+      "total": 10
+    },
+    "replay": {
+      "exact": 10,
+      "total": 10
+    },
+    "refilter": {
+      "exact": 10,
+      "total": 10
+    },
+    "repair": {
+      "exact": 10,
+      "total": 10
+    }
+  }
+}

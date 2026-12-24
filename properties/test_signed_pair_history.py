@@ -100,8 +100,10 @@ class SignedPair(unittest.TestCase):
                                       for k,v in sources.items()})
 
     def test_parent_streams(self):
-        for seed in (1490187,1490397):
-            data = report(f'signed-pair-sweep-{seed}')
+        for seed in (1490187,1490397,1491187,1491397):
+            lua = seed >= 1491000
+            count = 32 if lua else 24
+            data = report(f'lua-signed-{seed}' if lua else f'signed-pair-sweep-{seed}')
             self.assertEqual(data['seed'], seed)
             self.assertEqual({b['family'] for b in data['batches']}, set(SIGNED_PAIRS))
             for batch in data['batches']:
@@ -112,12 +114,100 @@ class SignedPair(unittest.TestCase):
                     case = draw(tc, family, salt, vary_budget=True)
                     case['program'].update(kind='list', minimum=2, maximum=2)
                     inputs.append(case)
-                h.run(wrap, seed=salt, test_cases=24, phases=[h.Phase.generate],
+                h.run(wrap, seed=salt, test_cases=count, phases=[h.Phase.generate],
                       database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
                 actual = []
                 h.run(lambda tc: actual.append(draw(tc, batch['family'], salt, vary_budget=True)),
-                      seed=salt, test_cases=24, phases=[h.Phase.generate],
+                      seed=salt, test_cases=count, phases=[h.Phase.generate],
                       database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
                 self.assertEqual(actual, inputs)
-                self.assertEqual((batch['inputs'],batch['failures'],batch['findings']), (inputs,0,[]))
+                self.assertEqual(batch['inputs'], inputs)
+                if seed == 1491187 and family == 'divisible-window':
+                    item, = batch['findings']
+                    self.assertEqual((batch['failures'], item['occurrences']), (1, 1))
+                    self.assertEqual(item['first']['seed'], 5868043997076835851)
+                    self.assertEqual(item['reduced']['seed'], 3355328039777939958)
+                    self.assertEqual(item['difference']['category'], 'shrink:.accepted')
+                else:
+                    self.assertEqual((batch['failures'],batch['findings']), (0,[]))
                 self.assertGreater(len({x['budget'] for x in inputs}), 1)
+
+    def test_lua_rerun(self):
+        for suffix in ('', '-fresh'):
+            original = report('signed-pair-history'+suffix)
+            rerun = report('lua-signed-pair-history'+suffix)
+            for key in ('seed', 'sha256', 'examples', 'libhegel', 'hegeltest'):
+                self.assertEqual(rerun[key], original[key])
+            self.assertEqual(rerun['workers'], {'lua': original['workers']['python']})
+
+    def test_filter_removal(self):
+        import signed_pair_relax
+        seen = set()
+        steps = {'relax', 'replay', 'refilter', 'repair'}
+        for seed, suffix in [(1490001, ''), (1490127, '-fresh')]:
+            rows, histories, digest = signed_pair_relax.campaign(seed)
+            self.assertEqual(rows, report('signed-pair-history'+suffix)['examples'])
+            for history in histories:
+                seen.update(json.dumps(req, sort_keys=True) for _, req, _ in history)
+                _, replay, refilter, repair = history
+                self.assertEqual([probe[2]['trace'][0]['verdict']
+                                  for probe in (replay, refilter, repair)], ['fail', 'reject', 'pass'])
+                self.assertEqual(len({req['blob'] for _, req, _ in history[1:]}), 1)
+            self.assertEqual(histories[0][0][2]['result']['draws'], [[0, -5]])
+            for tag in ([suffix] if suffix else ['', '-before', '-control']):
+                data = report('signed-pair-relax'+tag)
+                self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, rows, digest))
+                workers = {'lua-reject-as-pass'} if tag == '-control' else MATCHED | {'c', 'lua'}
+                self.assertEqual(set(data['workers']), workers)
+                for worker, groups in data['workers'].items():
+                    self.assertEqual(set(groups), steps)
+                    for step, group in groups.items():
+                        expected = 'exact'
+                        if step == 'refilter' and (worker != 'lua' or tag == '-before'):
+                            expected = 'replay:error'
+                            if tag == '-control':
+                                expected = 'replay:event'
+                                self.assertEqual(group['first']['difference']['field'], '.verdict')
+                        if step == 'relax' and (worker == 'c' or (worker == 'lua' and tag == '-before')):
+                            expected = 'worker'
+                        self.assertEqual(group['counts'], {expected: 10})
+            public = list_shrink_public.run('relax', seed)
+            self.assertEqual(public, report('list-relax-public'+suffix))
+            self.assertEqual(public['subsets'], {s: dict(exact=10, total=10) for s in steps})
+        self.assertEqual(len(seen), 72)
+
+    def test_inspection_reports(self):
+        data = report('signed-pair-inspection')
+        sources = report('signed-pair-recheck')['sources']
+        for seed, start, count in [(1491187, 145, 65), (1491397, 210, 64)]:
+            file = f'lua-signed-{seed}.json'
+            sources[file] = dict(start=start, count=count,
+                                 sha256=hashlib.sha256((DIRECTORY/file).read_bytes()).hexdigest())
+        self.assertEqual(data['sources'], sources)
+        self.assertEqual(set(data['workers']), MATCHED | {'lua', 'c'})
+        for worker, groups in data['workers'].items():
+            self.assertEqual(groups.keys(), sources.keys())
+            for file, row in groups.items():
+                n = sources[file]['count']
+                errors = n-(3 if n > 50 else 2) if worker == 'c' else 0
+                differences = 2 if worker in MATCHED and file == 'lua-signed-1491187.json' else 0
+                self.assertEqual((row['matched'],row['errors'],row['differences']),
+                                 (n-errors-differences, errors, differences))
+
+    def test_single_pass_regression(self):
+        file = 'lua-signed-single-pass.json'
+        prior = report('lua-signed-1491187')['batches']
+        intermediate = report('lua-signed-single-pass')['batches']
+        for a, b in zip(prior, intermediate, strict=True):
+            self.assertEqual(a['inputs'], b['inputs'])
+        finding, = intermediate[1]['findings']
+        self.assertEqual(finding['difference']['category'], 'shrink:.choice_nodes')
+        self.assertEqual(finding['reduced']['seed'], 5868043997076835850)
+        data = report('signed-pair-single-pass-recheck')
+        self.assertEqual(data['sources'], {file: dict(start=0, count=65,
+            sha256=hashlib.sha256((DIRECTORY/file).read_bytes()).hexdigest())})
+        self.assertEqual(set(data['workers']), MATCHED | {'lua', 'c'})
+        for worker, groups in data['workers'].items():
+            row = groups[file]
+            expected = {'lua': (65,0,0), 'c': (3,62,0)}.get(worker, (63,0,2))
+            self.assertEqual((row['matched'],row['errors'],row['differences']), expected)

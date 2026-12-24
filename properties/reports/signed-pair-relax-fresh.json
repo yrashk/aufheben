@@ -1,0 +1,284 @@
+{
+  "seed": 1490127,
+  "examples": [
+    {
+      "lo": -9,
+      "hi": 9,
+      "seed": 0,
+      "budget": 7,
+      "divisor": 2
+    },
+    {
+      "lo": -9,
+      "hi": 9,
+      "seed": 0,
+      "budget": 8,
+      "divisor": 2
+    },
+    {
+      "lo": -255,
+      "hi": 127,
+      "seed": 4095,
+      "budget": 7,
+      "divisor": 5
+    },
+    {
+      "lo": -127,
+      "hi": 127,
+      "seed": 110879,
+      "budget": 7,
+      "divisor": 2
+    },
+    {
+      "lo": -128,
+      "hi": 9,
+      "seed": 207,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "lo": -9,
+      "hi": 256,
+      "seed": 58599,
+      "budget": 10,
+      "divisor": 5
+    },
+    {
+      "lo": -128,
+      "hi": 9,
+      "seed": 4194305,
+      "budget": 9,
+      "divisor": 2
+    },
+    {
+      "lo": -127,
+      "hi": 9,
+      "seed": 4640,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "lo": -256,
+      "hi": 255,
+      "seed": 1974326,
+      "budget": 8,
+      "divisor": 3
+    },
+    {
+      "lo": -255,
+      "hi": 128,
+      "seed": 9281,
+      "budget": 4,
+      "divisor": 2
+    }
+  ],
+  "sha256": "848ac3ff059232e3d2730deb1b77d3cca2ad0c1738dc58e725349e061555ec25",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "failure did not reproduce"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Failed requirement."
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: failure did not reproduce"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "relax": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Stored failures no longer reproduce"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "relax": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "refilter": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "c27ed3b06fe3c37c8892e5976fa4d5f537e31c28"
+}
