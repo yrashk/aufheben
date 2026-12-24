@@ -1,0 +1,197 @@
+{
+  "seed": 1477001,
+  "examples": [
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 1,
+        "maximum": 2,
+        "lo": -3,
+        "hi": 3
+      },
+      "seed": 0,
+      "budget": 11,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 2,
+        "maximum": 4,
+        "lo": -129,
+        "hi": 129
+      },
+      "seed": 132644,
+      "budget": 19,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 6,
+        "maximum": 10,
+        "lo": -3,
+        "hi": 3
+      },
+      "seed": 257,
+      "budget": 23,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 4,
+        "maximum": 5,
+        "lo": -3,
+        "hi": 3
+      },
+      "seed": 200,
+      "budget": 15,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 4,
+        "maximum": 9,
+        "lo": -129,
+        "hi": 129
+      },
+      "seed": 1576323,
+      "budget": 19,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 4,
+        "maximum": 6,
+        "lo": -127,
+        "hi": 127
+      },
+      "seed": 14629,
+      "budget": 16,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 3,
+        "maximum": 5,
+        "lo": -129,
+        "hi": 129
+      },
+      "seed": 2600,
+      "budget": 12,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 5,
+        "maximum": 6,
+        "lo": -3,
+        "hi": 3
+      },
+      "seed": 130,
+      "budget": 23,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 5,
+        "maximum": 8,
+        "lo": -127,
+        "hi": 127
+      },
+      "seed": 511,
+      "budget": 20,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 1,
+        "maximum": 6,
+        "lo": -32769,
+        "hi": 32769
+      },
+      "seed": 189035,
+      "budget": 23,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 7,
+        "maximum": 11,
+        "lo": -129,
+        "hi": 129
+      },
+      "seed": 1207187783,
+      "budget": 16,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "list",
+        "minimum": 6,
+        "maximum": 8,
+        "lo": -32769,
+        "hi": 32769
+      },
+      "seed": 17,
+      "budget": 13,
+      "divisor": 3
+    }
+  ],
+  "sha256": "f49a54d198309491acbb76c22affd9a2e8e13c51a4a3ca0084dd673bf9ced294",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "fixed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "variable": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "full": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "omit": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "6f6392368bf8de857c411a7fdd7a78b855a51a7c"
+}

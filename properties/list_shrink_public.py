@@ -6,6 +6,7 @@ import filtered_transfer_history
 import list_cap_history
 import list_transfer_history
 import list_total
+import list_copy_budget
 import list_order
 import list_total_budget
 import pair_filter_history
@@ -24,6 +25,8 @@ def run(law, seed, subset=None):
         return list_total_budget.public(seed,subset)
     if law == "order":
         return list_order.public(seed,subset)
+    if law == "copy-budget":
+        return list_copy_budget.public(seed,subset)
     if law == "total":
         return list_total.public(seed,subset)
     module = {'cap': list_cap_history, 'transfer': list_transfer_history,
@@ -61,7 +64,7 @@ def run(law, seed, subset=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law', choices=["order",'total','total-budget','cap', 'transfer', 'filtered', 'pair', 'health', 'singleton', 'stalled', 'signed', 'relax', 'passes', 'precision'])
+    parser.add_argument('law', choices=["copy-budget","order",'total','total-budget','cap', 'transfer', 'filtered', 'pair', 'health', 'singleton', 'stalled', 'signed', 'relax', 'passes', 'precision'])
     parser.add_argument('--seed', required=True, type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()

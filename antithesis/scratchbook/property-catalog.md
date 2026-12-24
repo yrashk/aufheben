@@ -1,5 +1,5 @@
 ---
-commit: 7bf04c286104fe9c9631464c1f5195d930a754b3
+commit: 6f6392368bf8de857c411a7fdd7a78b855a51a7c
 updated: 2026-12-24
 ---
 
@@ -50,3 +50,38 @@ observable in this serial, single-version protocol. No hosted workload ran.
 cover twelve paths. The [public comparison](../../properties/reports/list-order-public.json)
 excludes worker recovery. The [law index](../../properties/README.md#wide-list-totals-and-replay-order)
 maps the three obligations to independently runnable subsets.
+
+## List generation at 6f639236
+
+A second targeted pass covers scheduling and data integrity. The
+[copy budget law](../../properties/list_copy_budget.py) groups two distinct
+obligations. The health cutoff bounds the rejecting control. Replay and
+recovery are scored separately above. Concurrency, service boundaries,
+upgrades and distributed coordination remain outside this serial protocol.
+
+### list-budget-wildcard — An invisible copy can advance randomness
+
+| Field | Evidence |
+|---|---|
+| Priority and type | High, safety |
+| Property | Duplicate proposals on equal pairs do not issue a callback but affect the next fresh draw. |
+| Invariant | Require identical choices through valid case ten under the shadow filter, then check a different next pair. |
+| Fault | [Removing proposal attempts](../../properties/reports/list-copy-budget-control-disabled.json) changes the next callback. |
+| Impact | A longer run diverges even when all earlier callbacks match. [Witness](properties/list-budget-wildcard.md) |
+| Open questions | None |
+
+### list-budget-integrity — A fresh draw may repeat a copied row
+
+| Field | Evidence |
+|---|---|
+| Priority and type | High, safety |
+| Property | Copy attempts share one donor and fresh draws can repeat a cached list. |
+| Invariant | Require distinct one-position edits followed by repetition. Verify copied flags in the native regression. |
+| Fault | [Accepting duplicate proposals](../../properties/reports/list-copy-budget-control-uncached.json) changes both longer histories. |
+| Impact | Suppressing every duplicate would remove a valid callback. [Witness](properties/list-budget-integrity.md) |
+| Open questions | None |
+
+[Campaign](../../properties/reports/list-copy-budget.json) and
+[boundary](../../properties/reports/list-copy-budget-edge.json) include the
+Pascal repair. [Source tests](../../implementations/pascal/tests.pas) verify
+the internal copy path only for Pascal. Other results compare observable traces.

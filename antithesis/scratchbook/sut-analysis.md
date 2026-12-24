@@ -12,3 +12,10 @@ Scope is local serialized replay, including the next request on the same
 process. No concurrency, distributed coordination, authentication, durable
 storage or mixed-version negotiation is involved. The Python reference
 is pinned to hegeltest 0.6.1 and libhegel 0.53.8 for oracle production.
+
+## Fixed-list generation at 6f639236
+
+F351 isolates four generation refusals. Scope this pass to Pascal's
+JSON-lines worker. Signed lists share a case stream. After ten valid cases
+the pinned runner may propose a span copy. Check valid budgets, cumulative
+rejections and subsequent random choices even if proposals repeat old tapes.

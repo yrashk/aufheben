@@ -1,0 +1,171 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "lo": 4611686018427387904,
+      "n": 2,
+      "seed": 1,
+      "budget": 15
+    },
+    {
+      "lo": 4611686018427387904,
+      "n": 4,
+      "seed": 0,
+      "budget": 15
+    }
+  ],
+  "sha256": "862db41b6e236580cec27f3b7971f4e70e04642c66b46fce70ec0d110db11c94",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "pair-single": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "pair-ten": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "pair-next": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 23,
+            "field": ".choice_nodes[1].value",
+            "rust": 4611686018427387904,
+            "candidate": 4611686018427387905,
+            "rust_draws": [
+              [
+                4611686018427387905,
+                4611686018427387904
+              ]
+            ],
+            "candidate_draws": [
+              [
+                4611686018427387905,
+                4611686018427387905
+              ]
+            ]
+          }
+        }
+      },
+      "pair-extend": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 23,
+            "field": ".choice_nodes[1].value",
+            "rust": 4611686018427387904,
+            "candidate": 4611686018427387905,
+            "rust_draws": [
+              [
+                4611686018427387905,
+                4611686018427387904
+              ]
+            ],
+            "candidate_draws": [
+              [
+                4611686018427387905,
+                4611686018427387905
+              ]
+            ]
+          }
+        }
+      },
+      "pair-shadow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "four-single": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "four-ten": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "four-next": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387905,
+            "candidate": 4611686018427387904,
+            "rust_draws": [
+              [
+                4611686018427387905,
+                4611686018427387904,
+                4611686018427387904,
+                4611686018427387904
+              ]
+            ],
+            "candidate_draws": [
+              [
+                4611686018427387904,
+                4611686018427387905,
+                4611686018427387905,
+                4611686018427387904
+              ]
+            ]
+          }
+        }
+      },
+      "four-extend": {
+        "counts": {
+          "generate:.choice_nodes": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387905,
+            "candidate": 4611686018427387904,
+            "rust_draws": [
+              [
+                4611686018427387905,
+                4611686018427387904,
+                4611686018427387904,
+                4611686018427387904
+              ]
+            ],
+            "candidate_draws": [
+              [
+                4611686018427387904,
+                4611686018427387905,
+                4611686018427387905,
+                4611686018427387904
+              ]
+            ]
+          }
+        }
+      },
+      "four-shadow": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "6f6392368bf8de857c411a7fdd7a78b855a51a7c"
+}

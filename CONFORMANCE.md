@@ -6605,7 +6605,7 @@ maps the native histories, controls and original Python callback comparisons.
 |---|---|---|
 | [Wide replay](properties/reports/list-total.json) | 12/12 paths matched 104 checks each across two seeds and zero, up from four paths | 96 distinct requests. Zero repeats one history |
 | [Order and recovery](properties/reports/list-order-fresh.json) | 12/12 matched both 48-step batches and eight seed-zero steps | Recovery is a protocol sequence. The seven public subsets compare Python only |
-| [Wide generation](properties/reports/list-total-budget-fresh.json) | Eight paths matched 24/24 | Ada, COBOL, Fortran and Pascal refused 24/24 each |
+| [Wide generation](properties/reports/list-total-budget-fresh.json) | Eight initial paths and [Pascal](properties/reports/pascal-list-total-budget-fresh.json) matched 24/24 | Ada, COBOL and Fortran refused 24/24 each |
 | [Archive](properties/reports/list-total-replay.json) | Per path, 1,126 exact failures, 1,126 changed predicates, 101 upper-window checks | 632 nonfailures skipped per path |
 
 The paths are Ada, C, COBOL, both C++ workers, Fortran, Kotlin, Lua,
@@ -6615,3 +6615,27 @@ the [existing exhaustion](properties/reports/cpp-list-exhaustion.json) and
 on both seeds. The [earlier adapted worker](properties/reports/cpp-list-exhaustion-before.json)
 ignored the divisor. The from-scratch worker refused these programs.
 These results overlap previous probes and add no ranking points.
+
+### List copy scheduling (F352)
+
+The [copy budget law](properties/README.md#list-copy-budgets) checks both
+skipped and executed proposals across the tenth valid case. On hegeltest
+0.6.1 and libhegel 0.53.8 the original Python callbacks and native Python
+callbacks matched both generated batches and the two boundary histories.
+Nine of twelve native workers matched every step. Ada, COBOL and Fortran
+refused all 50 requests per worker. This evidence overlaps earlier list
+work and adds no ranking points.
+
+| Pascal subset | Earlier exact checks | After generation support |
+|---|---|---|
+| [Copy scheduling](properties/reports/list-copy-budget-before.json) | 0/50 | [20](properties/reports/list-copy-budget.json) + [20](properties/reports/list-copy-budget-fresh.json) + [10](properties/reports/list-copy-budget-edge.json) |
+| [Variable schedules](properties/reports/pascal-list-schedule-before.json) | 120/192, replay only | [96](properties/reports/pascal-list-schedule.json) + [96](properties/reports/pascal-list-schedule-fresh.json) |
+| [Filter exhaustion](properties/reports/pascal-list-exhaustion-before.json) | 0/36 | [18](properties/reports/pascal-list-exhaustion.json) + [18](properties/reports/pascal-list-exhaustion-fresh.json) |
+| [Adjacent values](properties/reports/pascal-list-precision-filter-before.json) | 0/24 | [12](properties/reports/pascal-list-precision-filter.json) + [12](properties/reports/pascal-list-precision-filter-fresh.json) |
+| [Wide totals](properties/reports/list-total-budget.json) | 0/24 | [12](properties/reports/pascal-list-total-budget.json) + [12](properties/reports/pascal-list-total-budget-fresh.json) |
+
+The [varied-budget run](properties/reports/pascal-list-random.json) matched
+640 generation requests. The [archive recheck](properties/reports/pascal-list-archive.json)
+matched 1,126 blobs, 1,126 changed predicates and 101 upper-bound checks
+after sharing event formatting. It skipped 632 nonfailures. Pascal list
+failure search and shrinking remain open.

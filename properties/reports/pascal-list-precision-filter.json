@@ -1,0 +1,119 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "index": 480,
+      "budget": 1,
+      "family": "list-precision",
+      "program": {
+        "hi": 9007199254740993,
+        "kind": "list",
+        "lo": 9007199254740992,
+        "maximum": 2,
+        "minimum": 2
+      },
+      "seed": [
+        "integer",
+        "12521411507044034542"
+      ]
+    },
+    {
+      "index": 481,
+      "budget": 2,
+      "family": "list-precision",
+      "program": {
+        "hi": -4611686018427387904,
+        "kind": "list",
+        "lo": -4611686018427388159,
+        "maximum": 5,
+        "minimum": 4
+      },
+      "seed": [
+        "integer",
+        "12521411507043010883"
+      ]
+    },
+    {
+      "index": 482,
+      "budget": 2,
+      "family": "list-precision",
+      "program": {
+        "hi": -9007199254740992,
+        "kind": "list",
+        "lo": -9007199254741248,
+        "maximum": 5,
+        "minimum": 5
+      },
+      "seed": [
+        "integer",
+        "12521411507044034188"
+      ]
+    },
+    {
+      "index": 483,
+      "budget": 31,
+      "family": "list-precision",
+      "program": {
+        "hi": 4611686018427387905,
+        "kind": "list",
+        "lo": 4611686018427387904,
+        "maximum": 2,
+        "minimum": 2
+      },
+      "seed": [
+        "integer",
+        "12521411507044037364"
+      ]
+    },
+    {
+      "index": 484,
+      "budget": 33,
+      "family": "list-precision",
+      "program": {
+        "hi": -9007199254740992,
+        "kind": "list",
+        "lo": -9007199254740995,
+        "maximum": 6,
+        "minimum": 5
+      },
+      "seed": [
+        "integer",
+        "12521411398466983953"
+      ]
+    },
+    {
+      "index": 485,
+      "budget": 64,
+      "family": "list-precision",
+      "program": {
+        "hi": 4611686018427387907,
+        "kind": "list",
+        "lo": 4611686018427387904,
+        "maximum": 4,
+        "minimum": 4
+      },
+      "seed": [
+        "integer",
+        "12521411507044063401"
+      ]
+    }
+  ],
+  "sha256": "b90e2d2b85e6bfc1f6e4487276e3bf6c8d086c34e9d09747894d716c13d577d0",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "accept": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "thirds": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "6f6392368bf8de857c411a7fdd7a78b855a51a7c"
+}

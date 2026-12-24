@@ -2946,7 +2946,14 @@
       "category": "Replay",
       "title": "Replaying a wide list leaves a generation gap",
       "case": "Generate two copies of −2⁶². Require divisibility by 2⁶³ + 1, suppress the filter check, then switch the divisor to 2⁶³.",
-      "body": "Ada, COBOL, Fortran and Pascal matched the [replay probes](properties/reports/list-total-edge.json) but refused every [generation probe](properties/reports/list-total-budget.json) and [fresh run](properties/reports/list-total-budget-fresh.json). Eight other workers matched the rejection counts and valid budgets. These four unsupported paths remain open."
+      "body": "Ada, COBOL, Fortran and Pascal matched the [replay probes](properties/reports/list-total-edge.json) but refused every [generation probe](properties/reports/list-total-budget.json) and [fresh run](properties/reports/list-total-budget-fresh.json). Eight other workers matched the rejection counts and valid budgets. [Pascal now matches all 24](properties/reports/pascal-list-total-budget-fresh.json). The other three refusals remain open."
+    },
+    {
+      "id": "F352",
+      "category": "Generation",
+      "title": "A skipped copy can change the next random list",
+      "case": "For seed 1 draw two values from 2⁶² and its successor. Accept even totals. Callback 23 produces the tenth valid pair. The elements agree, so every proposed copy duplicates the source.",
+      "body": "A filter rejecting all sums sees the same choices through callback 23. On callback 24 the accepting run draws the upper then lower value. The rejecting run draws two upper values. A [disabled copy loop](properties/reports/list-copy-budget-control-disabled.json) and [missing cache](properties/reports/list-copy-budget-control-uncached.json) both diverge. With four elements, seed zero, a fresh draw repeats a copied case. The [Pascal regression](implementations/pascal/tests.pas) identifies which draws came from copies. Nine workers match the [boundary histories](properties/reports/list-copy-budget-edge.json)."
     }
   ]
 }

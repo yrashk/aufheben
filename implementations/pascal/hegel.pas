@@ -44,6 +44,22 @@ type
     function CopyLeft: Boolean;
   end;
 
+  TListRow = array of Int64;
+  TListSeries = record
+  private
+    Root: TRunner;
+    Required, Limit, Remaining, Used: Integer;
+    Lower, Upper: Int64;
+    Source: TListRow;
+    Seen: array of TListRow;
+    WasCopy: Boolean;
+    Probability: Double;
+  public
+    procedure Init(Seed: QWord; Budget, Minimum, Maximum: Integer; Lo, Hi: Int64);
+    function Next(Valid: Integer; Accepted: Boolean; out Copied: Boolean): TListRow;
+    property ContinueProbability: Double read Probability;
+  end;
+
   TReadings = array of Byte;
   TCountedRow = array[0..MaxGeneratedCount] of Byte;
   TCountedProbe = record
@@ -518,6 +534,78 @@ end;
 function TCase.DrawUnsigned(Lo, Hi: QWord): QWord;
 begin
   Result := DrawWide(UnsignedWide(Lo),UnsignedWide(Hi)).Lo;
+end;
+
+procedure TListSeries.Init(Seed: QWord; Budget, Minimum, Maximum: Integer; Lo, Hi: Int64);
+var Extra: Double;
+begin
+  if (Minimum < 0) or (Minimum > Maximum) or (Maximum > 64)
+     or (Lo > Hi) or (Budget < 1) or (Budget > 1000) then
+    raise ERangeError.Create('list settings');
+  Self := Default(TListSeries);
+  Root.Init(Seed,Budget);
+  Required := Minimum;
+  Limit := Maximum;
+  Lower := Lo;
+  Upper := Hi;
+  Extra := Min(Double(Max(Minimum,5)), (Maximum-Minimum)/2);
+  Probability := 1.0 - 1.0/(2.0+Extra);
+end;
+
+function TListSeries.Next(Valid: Integer; Accepted: Boolean; out Copied: Boolean): TListRow;
+var
+  I, J, K, N: Integer;
+  TC: TCase;
+  Trial: TListRow;
+
+  function Known: Boolean;
+  var H: Integer;
+  begin
+    for H := 0 to Used-1 do
+      if (Length(Seen[H]) = N) and CompareMem(@Seen[H][0],@Trial[0],N*SizeOf(Int64)) then
+        Exit(True);
+    Result := False;
+  end;
+begin
+  { Only a fresh valid case starts a batch. Each proposal uses the same
+    source, including after an accepted or rejected copy. }
+  N := Length(Source);
+  if Accepted and not WasCopy and (Valid >= 10) and (N >= 2) then Remaining := 5;
+  Copied := False;
+  while Remaining > 0 do begin
+    Dec(Remaining);
+    Root.IndexOf(2);
+    I := Root.IndexOf(N);
+    J := Root.IndexOf(N-1);
+    if J >= I then Inc(J);
+    if I > J then begin K := I; I := J; J := K; end;
+    Trial := Copy(Source);
+    if Root.CopyLeft then Trial[J] := Trial[I] else Trial[I] := Trial[J];
+    if Known then Continue;
+    Copied := True;
+    Break;
+  end;
+  { A cache hit consumes the proposal words but no child stream. }
+  TC := Root.NextCase;
+  if not Copied then begin
+    SetLength(Trial,Limit);
+    N := 0;
+    while N < Limit do begin
+      if (N >= Required) and (TC.Simplest or
+        ((NextWord(TC.State) and 255) < Trunc(256*(1-Probability)))) then Break;
+      Trial[N] := TC.DrawInteger(Lower,Upper);
+      Inc(N);
+    end;
+    SetLength(Trial,N);
+    Source := Trial;
+  end;
+  WasCopy := Copied;
+  if (N >= 2) and not Known then begin
+    if Used = Length(Seen) then SetLength(Seen,2*Used+16);
+    Seen[Used] := Trial;
+    Inc(Used);
+  end;
+  Result := Copy(Trial);
 end;
 
 procedure TCountedSeries.Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64; UseTotal: Boolean);

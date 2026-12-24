@@ -1560,8 +1560,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
               'shifted-filter': ['fortran', 'pascal'], 'joint-filter': ['pascal'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
-              'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
-              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol', 'fortran', 'pascal'],
+              'list-schedule': ['c', 'kotlin','pascal'], 'list-exhaustion': ['kotlin','pascal'],
+              'list-total-budget': ['pascal'],
+              'list-precision-filter': ['kotlin','pascal'], 'affine-history': ['lua', 'kotlin', 'cobol', 'fortran', 'pascal'],
               'filtered-history': ['lua', 'kotlin', 'cobol', 'fortran', 'pascal'], 'anchored-history': ['kotlin', 'cobol'],
               'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
               'wide-flag-runs': ['lua', 'c', 'cobol'],
@@ -1931,19 +1932,34 @@ def list_filter_laws(data):
          'Recover checks a valid replay on both sides of a short tape in one worker. '
          'This protocol check has no public callback score.',
          [('-edge','Seed zero'),('-public-edge','Python zero'),('-control-c','Reversed C values')]),
+        ('list-copy-budget', 2, 'pair-single pair-ten pair-next pair-extend pair-shadow '
+         'four-single four-ten four-next four-extend four-shadow',
+         'When can a repeated list count toward the budget?',
+         'At ten valid pairs the two elements agree. Copy attempts consume randomness '
+         'without issuing a duplicate callback. For four elements, two changes to the '
+         'same donor can be followed by a fresh draw repeating one of them. The shadow '
+         'filter rejects everything and never reaches ten valid cases. Ada, COBOL and '
+         'Fortran refused these programs.',
+         [('-before','Before'),('-before-fresh','Before second seed'),('-before-edge','Before zero'),
+          ('-edge','Seed zero'),('-public-edge','Python zero'),('-control-disabled','No copies'),
+          ('-control-uncached','No cache')]),
         ('list-total-budget', 4, 'health exhaust release',
          'Can the same paths generate wide lists?',
          'An impossible divisor stops generation after 50 rejections or 459 with suppression. '
-         'The exact magnitude releases the budget. Ada, Pascal, Fortran and COBOL refused '
-         'all 24 generation requests. Their zeros represent unsupported operations.', []),
+         'The exact magnitude releases the budget. Ada, Fortran and COBOL refused '
+         'all 24 generation requests. Pascal now matches all 24.', []),
     ]:
         steps = steps.split()
-        matched, rows, code = history_results(data, slug, count, steps, has_before=slug=='list-total')
+        matched, rows, code = history_results(data, slug, count, steps,
+                                             has_before=slug in ('list-total','list-copy-budget'))
         headers = ''.join(f'<th>{step}</th>' for step in steps)
         public = [s for s in steps if s != 'recover']
         public_headers = ''.join(f'<th>{step}</th>' for step in public)
         links = ' · '.join(f'<a href="{BLOB}/properties/reports/{slug}{suffix}.json">{label}</a>'
                            for suffix,label in [('', 'First'),('-fresh','Fresh'),*reports])
+        if slug=='list-total-budget':
+            links += ' · ' + ' · '.join(f'<a href="{BLOB}/properties/reports/pascal-list-{name}.json">{name}</a>'
+                                        for name in ('total-budget','total-budget-fresh','random'))
         sections.append(f'''<details class="prose" id="{slug}">
         <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
         <p>{description}</p><p>Exact native results out of {2*count} per step, outside the ranking.</p>
@@ -1977,6 +1993,8 @@ def list_filter_laws(data):
         <p>Each cell counts exact matches out of twelve trials against the pinned Python oracle.
         The table covers {len(rows)} measured paths and contributes no ranking points.</p>
         <p>{links} · {history_links("kotlin-"+slug, "Kotlin")} · {history_links("cpp-"+slug,"C++")}
+        · {history_links("pascal-"+slug,"Pascal")}
+        · <a href="{BLOB}/properties/reports/pascal-{slug}-before-fresh.json">Pascal before second seed</a>
         · <a href="{BLOB}/properties/reports/cpp-{slug}-before-fresh.json">C++ before second seed</a></p>
         <details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
@@ -2000,12 +2018,14 @@ def list_schedule_law(data):
     <p>Each cell counts exact matches in 24 trials across two seeds.
     The batches share one history and contain 184 distinct requests.
     C originally returned errors throughout. The table includes its later rerun. These checks leave matrix
-    scores unchanged. Only the six paths shown were measured.</p>
+    scores unchanged. The table covers {len(rows)} paths.</p>
     <p><a href="{BLOB}/properties/reports/list-schedule-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-raw.json">Intermediate Lua writer</a> ·
     <a href="{BLOB}/properties/reports/list-schedule.json">Recheck</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-fresh.json">Fresh</a> ·
     {history_links("kotlin-list-schedule", "Kotlin")} ·
+    {history_links("pascal-list-schedule", "Pascal")} ·
+    <a href="{BLOB}/properties/reports/pascal-list-schedule-before-fresh.json">Pascal before second seed</a> ·
     <a href="{BLOB}/properties/reports/c-list-schedule.json">C recheck</a> ·
     <a href="{BLOB}/properties/reports/c-list-schedule-fresh.json">C fresh</a> ·
     <a href="{BLOB}/properties/reports/list-matrix-regressions.json">Earlier trace differences</a></p>

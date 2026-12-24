@@ -259,3 +259,15 @@ and divisibility on the third choice before the assertion. With
 `observe_rejection: true` a rejected callback returns the consumed
 prefix and all three choice nodes. Ordinary failure replay still
 reports an error on rejection.
+
+### Generating integer lists
+
+The Pascal engine schedules fresh cases and up to five span-copy attempts
+after a fresh accepted case reaches ten valid examples. The cache keys
+are complete ordered integer arrays. A proposal hit consumes the selection
+words but skips child creation. Fresh cases can repeat a cached sequence.
+Variable length draws use the low byte of a random word for an optional
+continuation. Forced markers consume no randomness. The worker shares
+decimal sums and choice formatting with replay. Generation supports signed
+64-bit bounds, lengths 0 through 64, budgets 1 through 1,000 and sum filters.
+List failure search and shrinking remain unsupported.

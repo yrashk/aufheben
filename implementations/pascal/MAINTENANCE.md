@@ -339,3 +339,24 @@ Free Pascal 3.2.2 passed build.sh, build/tests, balance and boxes. Single negati
 From properties run
 `python list_total.py --worker pascal ../implementations/pascal/build/worker --out /tmp/total.json`.
 Elements remain signed 64-bit. Decimal accumulation avoids overflow on cancelling prefixes.
+
+### F351 and F352 generation
+
+Free Pascal 3.2.2 passed `sh build.sh`, `build/tests`, `build/balance`
+and `build/boxes`. Single negation failed. Dropping +11 failed at one egg
+and failed again with AAEAAAAACgEAAAAB. The restored boxes program passed
+that recording. The native regression checks the copied flag and fresh
+repeat separately, and changes the returned row to test cache ownership.
+
+From properties run the following after the build.
+
+```sh
+TOTAL_PASCAL=../implementations/pascal/build/worker python -m unittest test_list_total
+sh check_list_copy.sh
+python differential.py --replay-all reports/pascal-list-random.json --worker ../implementations/pascal/build/worker
+```
+
+The 640 generation requests matched across five families at seed 1528337.
+Both mutations lost four of ten boundary checks. Generation with a failure
+window remains outside the supported list subset. No shrink result follows
+from the generation matches.

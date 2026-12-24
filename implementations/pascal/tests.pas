@@ -3,6 +3,43 @@ program Tests;
 {$modeswitch nestedprocvars}
 uses Hegel, Products, WideInts, IntegerTapes, ScalarWindows, DecimalMaps;
 
+procedure CheckListCopies;
+const Base: Int64 = 4611686018427387904;
+var
+  Series: TListSeries;
+  Row: TListRow;
+  Accepted, Copied: Boolean;
+  I, Valid, Calls: Integer;
+  Bits: String;
+begin
+  Series.Init(0,15,4,4,Base,Base+1);
+  for Valid := 0 to 14 do begin
+    Row := Series.Next(Valid,Valid>0,Copied);
+    Bits := '';
+    for I := 0 to High(Row) do Bits := Bits + Chr(48 + Row[I] - Base);
+    case Valid+1 of
+      10: Assert((Bits='1100') and not Copied);
+      11: Assert((Bits='1000') and Copied);
+      12: Assert((Bits='1110') and Copied);
+      13: Assert((Bits='1000') and not Copied);
+    end;
+    Row[0] := 0; { The caller does not own the proposal cache. }
+  end;
+  Series.Init(1,11,2,2,Base,Base+1);
+  Valid := 0;
+  Calls := 0;
+  Accepted := False;
+  repeat
+    Row := Series.Next(Valid,Accepted,Copied);
+    Inc(Calls);
+    Assert(not Copied);
+    Accepted := Row[0]=Row[1];
+    if Accepted then Inc(Valid);
+    if Calls=24 then Assert((Row[0]=Base+1) and (Row[1]=Base));
+  until (Valid=11) or (Calls>25);
+  Assert(Calls=25);
+end;
+
 procedure CheckDecimalMaps;
 const
   D = '170141183460469231731687303715884105727';
@@ -699,6 +736,7 @@ begin
   CheckWideProduct;
   CheckPrefix;
   CheckCallbacks;
+  CheckListCopies;
   CheckDecimalMaps;
   CheckScalarWindow;
   CheckReplay;

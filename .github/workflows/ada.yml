@@ -57,3 +57,5 @@ jobs:
           python -m unittest test_dependent_health test_dependent_gate
           sh check_dependent_health.sh
           TOTAL_ADA="$ADA_WORKER" TOTAL_PASCAL="$PASCAL_WORKER" python -m unittest test_list_total
+          sh check_list_copy.sh
+          python differential.py --replay-all reports/pascal-list-random.json --worker "$PASCAL_WORKER"

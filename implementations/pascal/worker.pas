@@ -58,26 +58,13 @@ begin
 end;
 
 {$push}{$Q+}
-function ReplayList(P: TJSONObject; const Blob: String; Observe: Boolean): String;
-var
-  Tape: TRecordedList;
-  A, B, Values, Nodes, Constraints, Verdict, Value: String;
-  N, I, Minimum, Maximum: Integer;
-  Sum: String;
-  Probability: String;
-
-  function Marker(Index: Integer): String;
-  const Bool: array[Boolean] of String = ('false', 'true');
-  begin
-    Result := '{"type":"boolean","value":' + Bool[Index < N]
-      + ',"was_forced":' + Bool[(Index < Minimum) or (Index = Maximum)]
-      + ',"constraints":{"p":' + Probability + '}}';
-  end;
+procedure ListBounds(P: TJSONObject; out A,B: String; out Minimum,Maximum: Integer);
+var I: Integer;
 begin
   for I := 0 to P.Count-1 do
     case P.Names[I] of
       'kind','lo','hi','minimum','maximum','fail_at','fail_through','even_only','multiple_of','suppress_filter': ;
-      else raise EUnsupported.Create('list replay modifier');
+      else raise EUnsupported.Create('list modifier');
     end;
   Minimum := StrToInt(Digits(P.Elements['minimum']));
   Maximum := StrToInt(Digits(P.Elements['maximum']));
@@ -86,7 +73,21 @@ begin
     raise EUnsupported.Create('list length');
   A := Digits(P.Elements['lo']);
   B := Digits(P.Elements['hi']);
-  Tape := ReplayIntegerList(Blob, A, B, Minimum, Maximum);
+end;
+
+function ListEvent(P: TJSONObject; const Tape: TRecordedList; const A,B: String;
+                   Minimum,Maximum: Integer; const Phase: String; out Verdict: String): String;
+var
+  Values, Nodes, Constraints, Value, Sum, Probability: String;
+  N, I: Integer;
+  function Marker(Index: Integer): String;
+  const Bool: array[Boolean] of String = ('false', 'true');
+  begin
+    Result := '{"type":"boolean","value":' + Bool[Index < N]
+      + ',"was_forced":' + Bool[(Index < Minimum) or (Index = Maximum)]
+      + ',"constraints":{"p":' + Probability + '}}';
+  end;
+begin
   N := Length(Tape.Values);
   Probability := FloatToStrF(Tape.ContinueProbability, ffFixed, 18, 18);
   Constraints := ',"was_forced":false,"constraints":{"min_value":' + Tagged(A)
@@ -115,11 +116,23 @@ begin
   end;
   if ((P.Find('multiple_of') <> nil) and not IsMultiple(Sum, Digits(P.Elements['multiple_of'])))
       or (P.Get('even_only',False) and Odd(Ord(Sum[Length(Sum)]))) then begin
-    if not Observe then raise EUnsupported.Create('filtered list');
     Verdict := 'reject';
   end else Verdict := ReplayVerdict(P, Sum);
-  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict
-    + '","draws":[[' + Values + ']],"choice_nodes":[' + Nodes + ']}}';
+  Result := '{"phase":"' + Phase + '","verdict":"' + Verdict
+    + '","draws":[[' + Values + ']],"choice_nodes":[' + Nodes + ']}';
+end;
+
+function ReplayList(P: TJSONObject; const Blob: String; Observe: Boolean): String;
+var
+  Tape: TRecordedList;
+  A, B, Verdict, Event: String;
+  Minimum, Maximum: Integer;
+begin
+  ListBounds(P,A,B,Minimum,Maximum);
+  Tape := ReplayIntegerList(Blob,A,B,Minimum,Maximum);
+  Event := ListEvent(P,Tape,A,B,Minimum,Maximum,'final',Verdict);
+  if (Verdict='reject') and not Observe then raise EUnsupported.Create('filtered list');
+  Result := '{"blob":"' + Tape.Blob + '","event":' + Event + '}';
 end;
 
 function CountedEvent(P: TJSONObject; const Blob: String): String;
@@ -249,6 +262,9 @@ var
   ParentLo, ParentHi: TWide;
   LastRejected: Boolean;
   Counts: TCountedSeries;
+  Lists: TListSeries;
+  ListLo, ListHi: String;
+  MinSize, MaxSize: Integer;
   Share, Failed, UseTotal, Counted, Window: Boolean;
   Scale, Offset, Divisor: String;
   MinimumCount, Through: Integer;
@@ -338,6 +354,25 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"' + Verdict + '"}';
+  end;
+
+  procedure EmitList;
+  var
+    Row: TListRow;
+    Tape: TRecordedList;
+    Event, Verdict: String;
+    Copied: Boolean;
+    J: Integer;
+  begin
+    Row := Lists.Next(Valid,not LastRejected,Copied);
+    SetLength(Tape.Values,Length(Row));
+    for J := 0 to High(Row) do Tape.Values[J] := IntToStr(Row[J]);
+    Tape.ContinueProbability := Lists.ContinueProbability;
+    Event := ListEvent(P,Tape,ListLo,ListHi,MinSize,MaxSize,'generate',Verdict);
+    LastRejected := Verdict='reject';
+    if LastRejected then Inc(Invalid) else Inc(Valid);
+    if Trace <> '' then Trace := Trace + ',';
+    Trace := Trace + Event;
   end;
 
   procedure CountedFields(const Row: TReadings; out Draws, Nodes: String);
@@ -617,7 +652,7 @@ begin
     Through := P.Get('fail_through', High(Integer));
     if Through < MinimumCount then raise EUnsupported.Create('invalid upper threshold');
   end;
-  if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and not Counted)
+  if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'list') and not Counted)
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
@@ -650,6 +685,12 @@ begin
   Invalid := 0;
   Trace := '';
   Status := '{"status":"pass"}';
+  if Kind = 'list' then begin
+    ListBounds(P,ListLo,ListHi,MinSize,MaxSize);
+    Lists.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,MinSize,MaxSize,
+               StrToInt64(ListLo),StrToInt64(ListHi));
+    LastRejected := True;
+  end;
   if Kind = 'dependent' then SetLength(History,Budget);
   if Counted then begin
     if Digits(P.Elements['lo']) <> '0' then raise EUnsupported.Create('count lower bound');
@@ -677,7 +718,7 @@ begin
   else if (Kind = 'integer') and not Window and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar
   else while Valid < Budget do begin
-    if not Counted then TC := R.NextCase;
+    if not Counted and (Kind <> 'list') then TC := R.NextCase;
     if (Kind = 'integer') or (Kind = 'affine') then begin
       V := Draw(Lo,Hi);
       Rejected := False;
@@ -697,6 +738,9 @@ begin
           if (Valid >= Budget) or (Invalid > 458 + 100*Valid) then Break;
           Mutate;
         end;
+    end else if Kind='list' then begin
+      EmitList;
+      if MaxSize = 0 then Break;
     end else if Counted then EmitCounted;
     if Failed then Break;
     if (Invalid >= 50) and (Valid < 10) and not Suppressed then begin

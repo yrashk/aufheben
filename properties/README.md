@@ -10652,3 +10652,45 @@ python list_shrink_public.py total-budget --seed 1526101
 python -m unittest test_list_total test_list_exhaustion
 for mode in c lua order; do LUA=lua5.4 sh check_list_total.sh "$mode"; done
 ```
+
+## List copy budgets
+
+F352 extends the [generation laws](list_copy_budget.py#L8-L73) using two
+[Antithesis discovery reviews](../antithesis/scratchbook/property-catalog.md#list-generation-at-6f639236).
+The pinned [valid-case gate](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L716-L721)
+and [span attempts](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3706)
+determine when new cases may appear. Each shape draws adjacent signed
+integers. For each prefix use single (budget one), ten, next (eleven),
+extend (13–21) and shadow (same extended budget with an impossible divisor).
+The shadow must reject exactly 50 times. Compare the choices to the accepting
+run through its tenth valid case. A single-case run skips the simple first
+draw. Every longer budget here must extend the shorter trace exactly.
+
+| ID and subset prefix | Required observation | Boundary witness |
+|---|---|---|
+| [list-budget-wildcard](../antithesis/scratchbook/properties/list-budget-wildcard.md), pair- | Even totals require equal elements. Copying onto an equal value creates no callback. Require a rejected next draw differing from the shadow draw | Seed 1, two elements, lower bound 2⁶². The tenth valid pair is callback 23. Callback 24 has offsets 10 versus 11 |
+| [list-budget-integrity](../antithesis/scratchbook/properties/list-budget-integrity.md), four- | Accept every sum. Two unseen one-slot edits of the same donor differ in two positions, then one repeats | Seed 0, four elements, lower bound 2⁶². Cases 10–13 have offsets 1100, 1000, 1110, 1000 |
+
+[Pascal tests](../implementations/pascal/tests.pas#L6-L41) also assert the
+copy flags. Elsewhere the comparison observes callbacks and exact nodes.
+[Disabling copying](reports/list-copy-budget-control-disabled.json) and
+[ignoring cached proposals](reports/list-copy-budget-control-uncached.json)
+each lose next and extend for both shapes. Neither changes the six controls.
+All scores are separate from matrix totals.
+
+| Seed | Before | Rerun | Original and native Python callbacks |
+|---|---|---|---|
+| 0 | [10](reports/list-copy-budget-before-edge.json) | [10](reports/list-copy-budget-edge.json) | [10](reports/list-copy-budget-public-edge.json) |
+| 1528101 | [20](reports/list-copy-budget-before.json) | [20](reports/list-copy-budget.json) | [20](reports/list-copy-budget-public.json) |
+| 1528259 | [20](reports/list-copy-budget-before-fresh.json) | [20](reports/list-copy-budget-fresh.json) | [20](reports/list-copy-budget-public-fresh.json) |
+
+From properties after building the Pascal worker, omit --subset for all ten steps.
+
+```sh
+export TOTAL_PASCAL=../implementations/pascal/build/worker
+python list_copy_budget.py --seed 0 --subset pair-next --worker pascal "$TOTAL_PASCAL" --out /tmp/pair.json
+python list_shrink_public.py copy-budget --seed 1528259 --subset four-extend
+python -m unittest test_list_total test_list_schedule test_list_exhaustion
+sh check_list_copy.sh
+python differential.py --seed 1528337 --vary-budget --cases 128 --family list --family list-precision --family list-saturation --family list-boundaries --family fixed-vector-copies --out /tmp/pascal-lists.json --worker "$TOTAL_PASCAL"
+```

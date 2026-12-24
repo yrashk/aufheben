@@ -9,3 +9,7 @@
   exhaustion and release. It cannot establish replay state isolation.
 - properties/list_schedule.py checks reopening a cut. No SDK workload is
   involved. Exact JSON events and public callback reach are observable locally.
+
+At 6f639236 list-total-budget has constant elements. list-precision-filter
+checks length and precision with budget 11. Neither proves which copied
+choices are suppressed as duplicates across budgets in Pascal.

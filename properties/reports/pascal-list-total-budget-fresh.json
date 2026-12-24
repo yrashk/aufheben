@@ -1,0 +1,64 @@
+{
+  "seed": 1526259,
+  "examples": [
+    {
+      "minimum": 2,
+      "maximum": 2,
+      "lo": 4611686018427387904,
+      "hi": 4611686018427387904,
+      "release": 9223372036854775808,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "minimum": 3,
+      "maximum": 3,
+      "lo": -4611686018427387989,
+      "hi": -4611686018427387989,
+      "release": 13835058055282163967,
+      "seed": 341,
+      "budget": 5
+    },
+    {
+      "minimum": 4,
+      "maximum": 4,
+      "lo": 4611686018427387904,
+      "hi": 4611686018427387904,
+      "release": 18446744073709551616,
+      "seed": 4294967294,
+      "budget": 13
+    },
+    {
+      "minimum": 7,
+      "maximum": 7,
+      "lo": -4611686018427387951,
+      "hi": -4611686018427387951,
+      "release": 32281802128991715657,
+      "seed": 929109,
+      "budget": 13
+    }
+  ],
+  "sha256": "bb714fd2aec26d43eda20d0d47a665a4b3c4d47a6d6e869d753d5266cb91e89f",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "pascal": {
+      "health": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "exhaust": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "6f6392368bf8de857c411a7fdd7a78b855a51a7c"
+}

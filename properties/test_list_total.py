@@ -7,6 +7,8 @@ import subprocess
 import unittest
 
 import list_exhaustion
+import list_copy_budget
+import list_schedule
 import list_precision_filter
 import list_total
 import list_total_budget
@@ -105,6 +107,11 @@ class Total(unittest.TestCase):
                 self.assertEqual(set(g),set(steps))
                 for group in g.values():
                     self.assertEqual(group['counts'],{'worker' if path in REPLAY_ONLY else 'exact':4})
+                if path=='pascal':
+                    update = report('pascal-list-total-budget'+suffix)
+                    self.check_inputs(update,seed,rows,digest,{path})
+                    g = update['workers'][path]
+                    self.assertEqual(g,{s:dict(counts={'exact':4}) for s in steps})
                 if path in LIVE:
                     self.assertEqual(measure(LIVE[path],cases),g,path)
             comparison = list_total_budget.public(seed)
@@ -217,3 +224,58 @@ class Total(unittest.TestCase):
         with patch('affine_history.request',side_effect=[valid,dict(error='short'),poisoned]):
             diff = check_step(None,short,expected)
         self.assertEqual(diff['category'],'retry:replay:event')
+
+    def test_copy_budget(self):
+        steps = [shape+'-'+part for shape in ('pair','four')
+                 for part in ('single','ten','next','extend','shadow')]
+        for seed,suffix in [(0,'-edge'),(1528101,''),(1528259,'-fresh')]:
+            rows,cases,digest = list_copy_budget.campaign(seed)
+            self.assertTrue(all(list_copy_budget.reached(row) for row in rows))
+            n = 2 if seed else 1
+            for tag,unsupported in [('-before',REPLAY_ONLY),('',REPLAY_ONLY-{'pascal'})]:
+                batch = report('list-copy-budget'+tag+suffix)
+                self.check_inputs(batch,seed,rows,digest,PATHS)
+                for path,groups in batch['workers'].items():
+                    self.assertEqual(set(groups),set(steps))
+                    for group in groups.values():
+                        self.assertEqual(group['counts'],{'worker' if path in unsupported else 'exact':n})
+                    if not tag and path in LIVE:
+                        self.assertEqual(measure(LIVE[path],cases),groups,path)
+            comparison = list_copy_budget.public(seed)
+            self.assertEqual(comparison,report('list-copy-budget-public'+suffix))
+            self.assertEqual(comparison['subsets'],{s:dict(exact=n,total=n) for s in steps})
+        for mode in ('disabled','uncached'):
+            control = report('list-copy-budget-control-'+mode)
+            self.assertEqual(control['sha256'],report('list-copy-budget-edge')['sha256'])
+            for s in steps:
+                verdict = 'generate:.choice_nodes' if s.endswith(('-next','-extend')) else 'exact'
+                self.assertEqual(control['workers']['pascal'][s]['counts'],{verdict:1})
+
+    def test_pascal_generation(self):
+        for module,seeds in [(list_schedule,[1477001,1477119]),(list_exhaustion,[1478001,1478149]),
+                             (list_precision_filter,[0,1478161])]:
+            slug = module.__name__.replace('_','-')
+            for seed,suffix in zip(seeds,['','-fresh']):
+                rows,cases,digest = module.campaign(seed)
+                prior = report(slug+suffix)
+                self.assertEqual(prior['sha256'],digest)
+                for tag in ('-before',''):
+                    batch = report('pascal-'+slug+tag+suffix)
+                    self.check_inputs(batch,seed,rows,digest,{'pascal'})
+                    groups = batch['workers']['pascal']
+                    self.assertEqual(groups.keys(),prior['workers']['python'].keys())
+                    for step,g in groups.items():
+                        fail = tag and step not in ('full','cut','reopen','repair','omit')
+                        self.assertEqual(g['counts'],{'worker' if fail else 'exact':len(rows)})
+                    if not tag and 'pascal' in LIVE:
+                        self.assertEqual(measure(LIVE['pascal'],cases),groups)
+        archive = report('pascal-list-archive')
+        prior = report('list-total-replay')
+        self.assertTrue(archive['exact_blob'])
+        self.assertEqual(archive['sources'],prior['sources'])
+        self.assertEqual(archive['workers'],{'pascal':prior['workers']['pascal']})
+        batch = report('pascal-list-random')
+        self.assertEqual(batch['seed'],1528337)
+        self.assertEqual([(b['family'],len(b['inputs']),b['failures']) for b in batch['batches']],
+                         [(name,128,0) for name in ('list','list-precision','list-saturation',
+                                                   'list-boundaries','fixed-vector-copies')])
