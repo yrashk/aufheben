@@ -108,7 +108,9 @@ local function run(request)
             return list_verdict(p, values)
         elseif p.kind == "dependent" then
             local a, b = tc:integer(p.lo,p.hi), tc:integer(p.lo,p.hi)
-            x = tc:integer(math.min(a,b), math.max(a,b), true)
+            local lo, hi = a,b
+            if compare(lo,hi) > 0 then lo,hi = hi,lo end
+            x = tc:integer(lo,hi,true)
             tc.draws = {a,b,x}
         elseif p.kind == "counted" or p.kind == "counted-sum" then
             assert(0 <= p.lo and p.hi <= 10000, "unsupported count range")
@@ -131,7 +133,7 @@ local function run(request)
             return compare(x, p.fail_at) < 0 or
                 (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
         end
-        if p.kind == "affine" then
+        if p.kind == "affine" or p.kind == "dependent" or p.kind == "integer" then
             if (p.even_only and not projection.divisible(x, 2)) or
                 (p.multiple_of and not projection.divisible(x, p.multiple_of)) then
                 return "reject"
@@ -183,7 +185,7 @@ local function run(request)
     return {trace=trace, result=result}
 end
 
--- Only the sentinel at the signed lower endpoint needs an integer tag.
+-- Larger magnitudes are already tagged. The signed minimum also needs a tag.
 local function encode(x)
     if x == math.mininteger then return {"integer", tostring(x)} end
     if type(x) == "table" and x ~= json.null then

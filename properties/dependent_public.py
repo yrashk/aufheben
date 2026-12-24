@@ -6,7 +6,15 @@ from dependent_history import campaign, canonical
 from stacked_replay import compare_rows
 
 
-def requests(seed, switch=False, health=False, failure=False):
+def requests(seed, switch=False, health=False, failure=False, width=False):
+    if width:
+        from dependent_width import examples, history
+        for row in examples(seed):
+            for name,req,run in history(**row):
+                xs = run['trace'][0]['draws']
+                miss = name=='repair'
+                yield name,req,dict(calls=[xs]*(4 if miss else 1),status='miss' if miss else 'failure')
+        return
     if failure:
         from dependent_failure import campaign as search
         _, histories, _ = search(seed, wire=False)
@@ -53,9 +61,9 @@ def requests(seed, switch=False, health=False, failure=False):
         yield 'stale', stale, dict(calls=[[y, y]]*4, status='miss')
 
 
-def run(seed, subset=None, switch=False, health=False, failure=False):
+def run(seed, subset=None, switch=False, health=False, failure=False, width=False):
     rows, predictions = [], {}
-    for name, request, expected in requests(seed, switch, health, failure):
+    for name, request, expected in requests(seed, switch, health, failure, width):
         if subset is None or name == subset:
             rows.append((name, request))
             predictions[json.dumps(request, sort_keys=True)] = expected
@@ -64,6 +72,8 @@ def run(seed, subset=None, switch=False, health=False, failure=False):
     law = 'dependent-health-public' if health else ('dependent-switch-public' if switch else 'dependent-public')
     if failure:
         law = 'dependent-failure-public'
+    if width:
+        law = "dependent-width-public"
     data = compare_rows(law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
@@ -91,11 +101,12 @@ if __name__ == '__main__':
     group.add_argument('--switch', action='store_true')
     group.add_argument('--health', action='store_true')
     group.add_argument('--failure', action='store_true')
+    group.add_argument("--width", action="store_true")
     group.add_argument("--gate", action="store_true")
     args = parser.parse_args()
     if args.gate:
         from dependent_gate import public
         data = public(args.seed,args.subset)
     else:
-        data = run(args.seed, args.subset, args.switch, args.health, args.failure)
+        data = run(args.seed, args.subset, args.switch, args.health, args.failure, args.width)
     print(json.dumps(data,indent=2))

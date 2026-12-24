@@ -1,4 +1,5 @@
 -- Write raw V1 choices or a shorter compressed recording.
+local projection = require "projection"
 local compress = require "short_deflate"
 local inflate = require "inflate"
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -37,6 +38,9 @@ local function raw_bytes(values)
     for _, x in ipairs(values) do
         if type(x) == "boolean" then
             out[#out+1] = string.char(1, x and 1 or 0)
+        elseif projection.tagged(x) then
+            local bytes = projection.signed_bytes(x)
+            out[#out+1] = string.pack("<BBI4", 0, 10, #bytes)..bytes
         else
             local n, v = 1, x < 0 and ~x or x
             while v >= 128 do n, v = n+1, v >> 8 end
@@ -80,14 +84,10 @@ local function decode(s)
         skip(size)
         if size == 0 then return 0 end
         local unsigned = code >= 5 and code <= 9
-        local width = math.min(size, 8)
-        local x = string.unpack((unsigned and "<I" or "<i") .. width, data, start)
-        if unsigned and x < 0 then return unsupported end
-        local extension = x < 0 and 255 or 0
-        for j = start + width, pos - 1 do
-            if data:byte(j) ~= extension then return unsupported end
+        if size > 8 or (unsigned and size == 8 and data:byte(pos-1) >= 128) then
+            return projection.from_bytes(data, start, pos-1, unsigned)
         end
-        return x
+        return (string.unpack((unsigned and "<I" or "<i") .. size, data, start))
     end
     local function read_list(depth)
         assert(depth <= 100, "clone depth exceeded")

@@ -44,8 +44,20 @@ Forced Boolean replay consumes one source slot when present. A missing forced ta
 ## Mapped values and narrow pools
 
 The worker computes affine projections with signed decimal columns
-in [projection.lua](projection.lua). The input choice remains a Lua
+in [projection.lua](projection.lua). The generated input choice remains a Lua
 integer. Coefficients and results can use the tagged wire format.
 The narrow sampler draws from a sorted union of the two landmark
 sets. Wider intervals keep the two categories separate. See
 [maintenance](MAINTENANCE.md#wide-projections-and-overlapping-integer-pools).
+
+## Wide replay
+
+[Recording](recording.lua) reads fixed-width signed and unsigned choices
+and length-prefixed two’s-complement integers. [Projection](projection.lua)
+uses base 10⁹ limbs for conversion between bytes and decimal magnitudes.
+A replayed integer outside Lua's signed range has the form
+`{"integer", decimal_string}`. Use `projection.compare(a,b)` to order a
+mixed pair. The engine checks the next choice against the current bounds
+and writes the consumed prefix with minimal signed widths.
+See the [mixed-width histories](../../properties/dependent_width.py).
+Random generation and shrink ranks retain their previous limits.

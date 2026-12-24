@@ -1,5 +1,4 @@
--- A mapped value may exceed the signed choice range. Keep the wire
--- decimal digits throughout multiplication, addition and comparison.
+-- Keep wide recorded choices and mapped values exact in decimal form.
 local M = {}
 
 function M.tagged(x)
@@ -17,6 +16,63 @@ local function decimal(x)
     return s
 end
 
+-- Convert magnitudes in base 10^9. Each intermediate fits a signed
+-- Lua integer, including the carry from a full byte.
+local base = 1000000000
+
+function M.from_bytes(data, first, last, unsigned)
+    local negative = not unsigned and data:byte(last) >= 128
+    local limbs = {0}
+    for i = last, first, -1 do
+        local carry = data:byte(i)
+        if negative then
+            -- Invert the magnitude and add one at the low end.
+            carry = 255 - carry + (i == first and 1 or 0)
+        end
+        for j = 1, #limbs do
+            local n = 256 * limbs[j] + carry
+            limbs[j], carry = n % base, n // base
+        end
+        if carry > 0 then limbs[#limbs+1] = carry end
+    end
+    local parts = {negative and "-" or "", tostring(limbs[#limbs])}
+    for j = #limbs-1, 1, -1 do
+        parts[#parts+1] = string.format("%09d", limbs[j])
+    end
+    local s = table.concat(parts)
+    local n = tonumber(s)
+    if math.type(n) == "integer" then return n end
+    return {"integer",s}
+end
+
+function M.signed_bytes(x)
+    local s = decimal(x)
+    local negative = s:sub(1,1) == "-"
+    local limbs, bytes = {}, {}
+    local first = negative and 2 or 1
+    for i = #s, first, -9 do
+        limbs[#limbs+1] = tonumber(s:sub(math.max(i-8,first),i))
+    end
+    local carry = negative and 1 or 0
+    repeat
+        local r = 0
+        for j = #limbs, 1, -1 do
+            local n = base*r + limbs[j]
+            limbs[j], r = n // 256, n % 256
+        end
+        if limbs[#limbs] == 0 then limbs[#limbs] = nil end
+        if negative then
+            local n = 255 - r + carry
+            r, carry = n % 256, n // 256
+        end
+        bytes[#bytes+1] = string.char(r)
+    until #limbs == 0
+    if (bytes[#bytes]:byte() >= 128) ~= negative then
+        bytes[#bytes+1] = string.char(negative and 255 or 0)
+    end
+    return table.concat(bytes)
+end
+
 local function digits(x)
     local s, out = decimal(x), {}
     local sign = s:sub(1,1) == "-" and -1 or 1
@@ -28,7 +84,7 @@ end
 
 function M.map(scale, x, offset)
     local a, b, sums = digits(scale), digits(x), digits(offset)
-    -- x is one signed raw choice, so at most 19 terms meet in a column.
+    -- Accumulate the signed products before normalizing each column.
     for i, left in ipairs(a) do
         for j, right in ipairs(b) do
             local k = i + j - 1
@@ -55,6 +111,10 @@ function M.map(scale, x, offset)
 end
 
 function M.compare(a, b)
+    if math.type(a) == "integer" and math.type(b) == "integer" then
+        if a == b then return 0 end
+        return a < b and -1 or 1
+    end
     local x, y = decimal(a), decimal(b)
     if x == y then return 0 end
     local neg = x:sub(1,1) == "-"

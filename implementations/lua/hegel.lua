@@ -1,3 +1,4 @@
+local projection = require "projection"
 local stream = require "stream"
 local recording = require "recording"
 local shrink = require "shrink"
@@ -68,11 +69,15 @@ function Case:_integer(lo, hi, dependent)
 end
 
 function Case:_integer_choice(lo, hi, dependent)
-    assert(math.type(lo) == "integer" and math.type(hi) == "integer" and lo <= hi,
-           "expected ordered integer bounds")
+    -- The random sampler and shrink ranks still require signed Lua words.
+    if not self.saved or self.shrinking then
+        assert(math.type(lo) == "integer" and math.type(hi) == "integer",
+               "expected ordered integer bounds")
+    end
+    assert(projection.compare(lo,hi) <= 0, "expected ordered integer bounds")
     local x = choice(self, "integer", {min_value=lo, max_value=hi, shrink_towards=0},
         function() return stream.integer(self.rng, lo, hi) end, nil, dependent)
-    assert(math.type(x) == "integer" and lo <= x and x <= hi, "invalid integer replay")
+    assert(projection.compare(lo,x) <= 0 and projection.compare(x,hi) <= 0, "invalid integer replay")
     return x
 end
 

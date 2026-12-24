@@ -190,3 +190,21 @@ copy of 2147483647 in the narrow pool. The one-draw regression uses
 seed 45. All 84 historical pool programs now match, up from 67.
 Run `python wide_flag_runs.py --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/flags.json`
 from properties.
+
+### Mixed signed and unsigned replay
+
+Lua 5.4.7 and dkjson 2.8. Manual edition 2. Both examples passed.
+Removing the last increment failed at position one. Rounding pages down
+failed at one row, failed again on AAEAAAAACgEAAAAB, then passed with
+the original formula. `lua test.lua` includes a changed-predicate replay
+with opposite endpoints at ±2^63 and checks sign transitions through
+2^319. `lua verify.lua` matched 522 generation traces and 174 replays
+with no skips in its selected families. `PYTHONPATH=../../properties
+python compare.py` matched 67 searches and 12 replay verdicts.
+
+From properties run `LUA_WORKER='lua ../implementations/lua/worker.lua'
+python -m unittest test_dependent_width`. The replay tests exercise
+legacy fixed-width choices and tagged decimal values. Generation beyond
+signed Lua integers, divisors larger than a signed word and exact
+dependent shrinking remain unsupported. Large recordings above the
+8192-byte compressor limit can differ in envelope bytes.

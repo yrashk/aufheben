@@ -1,0 +1,562 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "a": -9223372036854775808,
+      "b": 9223372036854775808,
+      "inner": 0,
+      "width": 8,
+      "extra": 1,
+      "tail": [],
+      "compressed": false
+    }
+  ],
+  "sha256": "745b714aaaceeee4c34efca92c01a092dc4be00c4e1d233cd7d0ec3d4f7467ea",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "canonical": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "canonical": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "legacy": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "extended": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "canonical": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "legacy": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "extended": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "a0a74481db34d1f346ffa148e59471cf43a07b07"
+}

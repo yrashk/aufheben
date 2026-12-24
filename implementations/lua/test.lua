@@ -224,7 +224,6 @@ local completed, reason = pcall(h.check,{seed=1,cases=16,shrink=true},function(t
     return pair(tc)
 end)
 assert(not completed and reason == deliberate)
-print("Lua checks passed")
 
 local function replace_first(tc)
     assert(tc:boolean(1))
@@ -255,3 +254,48 @@ run(45, 1, function(tc)
     return true
 end)
 assert(first == 2147483646)
+
+-- Opposite signed and unsigned endpoints share the same low eight bytes.
+local legacy = "AAMAAAAAAwAAAAAAAACAAAgAAAAAAAAAgAAAAA=="
+local function interval(limit)
+    return function(tc)
+        local a = tc:integer(math.mininteger,wide)
+        local b = tc:integer(math.mininteger,wide)
+        assert(a == math.mininteger and projection.compare(b,wide) == 0)
+        local x = tc:integer(a,b,true)
+        return projection.compare(x,limit) < 0
+    end
+end
+local replayed = h.replay(legacy,interval(0))
+assert(replayed.verdict == "fail" and replayed.blob == "AXicY2YAAi4OBjhoYODiROYxcDGCGAAU1QE0")
+assert(h.replay(replayed.blob,interval(1)).verdict == "pass")
+assert(not pcall(h.replay,legacy,function(tc)
+    tc:integer(math.mininteger,wide)
+    return tc:integer(math.mininteger,math.maxinteger) == 0
+end))
+local function collapsed(tc)
+    local a = tc:integer(0,wide)
+    local b = tc:integer(0,wide)
+    return projection.compare(tc:integer(a,b,true),a) == 0
+end
+assert(h.replay(codec.encode({wide,wide,wide}),collapsed).verdict == "pass")
+assert(not pcall(h.replay,codec.encode({wide,wide,0}),collapsed))
+assert(not pcall(h.replay,codec.encode({math.mininteger,wide}),interval(1)))
+assert(not pcall(run,42,1,interval(0)))
+-- A full high byte needs a sign byte on output, including negative
+-- powers of two immediately below a signed boundary.
+for _, sign in ipairs({-1,1}) do
+    local value = projection.map(sign,wide,0)
+    for _ = 1,32 do
+        value = projection.map(256,value,0)
+        for offset = -1,1 do
+            local n = projection.map(1,value,offset)
+            local blob = codec.encode({n})
+            assert(projection.compare(codec.decode(blob)[1],n) == 0)
+            assert(h.replay(blob,function(tc)
+                return projection.compare(tc:integer(n,n),n) == 0
+            end).blob == blob)
+        end
+    end
+end
+print("Lua checks passed")
