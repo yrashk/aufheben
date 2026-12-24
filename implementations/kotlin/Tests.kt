@@ -1,6 +1,36 @@
 import aufheben.*
 
 fun main() {
+    check(forAll(1593101u, cases = 128, shrink = false) {
+        val lo = integer(-100, 100).toDouble()
+        val hi = lo + integer(1, 100)
+        floating(32, lo, hi) in lo..hi && floating(64, lo, hi) in lo..hi
+    } == null)
+    val upper = 1.0 + Math.scalb(1.0, -23)
+    val copies = mutableListOf<String>()
+    check(forAll(0u, cases = 12, shrink = false) {
+        val x = floating(32, 1.0, upper)
+        val y = floating(32, 1.0, upper)
+        val tail = boolean()
+        copies.add(Recording.encode(choices.map { it.value }))
+        copies.size < 10 || (x == 1.0 && y == 1.0 && !tail)
+    } == null)
+    check(copies.takeLast(3).distinct().size == 3)
+    check(copies[10] == "AAMAAAAC2hwtCgAA8D8C2hwtCgAA8D8BAA==")
+    check(copies[11] == "AAMAAAACjToEAQAA8D8CjToEAQAA8D8BAA==")
+    val wider: Trial.() -> Boolean = {
+        val x = floating(64, 1.0, upper)
+        val y = floating(64, 1.0, upper)
+        val tail = boolean()
+        x != y || tail || x < 1.00000001
+    }
+    check(replay(copies[10], wider)?.blob == copies[10])
+    check(replay(copies[11], wider) == null)
+    check(replay(copies[10]) { !wider() } == null)
+    val generated = checkNotNull(forAll(42u, cases = 1, shrink = false) { floating(32, 1.0, upper) < 1.0 })
+    check(replay(generated.blob) { floating(32, 1.0, upper) < 1.0 } == generated)
+    check(replay(generated.blob) { floating(32, 1.0, upper) >= 1.0 } == null)
+
     val half = Float.MAX_VALUE.toDouble() / 2
     val tape = "AAEAAAACVVVVVVVV9Uc="
     val cancellation = checkNotNull(replay(tape) { replayFloat(32, lo = -half) < 0 })

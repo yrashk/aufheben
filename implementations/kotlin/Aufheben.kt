@@ -54,11 +54,146 @@ internal class Stream(private val state: LongArray) {
         val raw = listOf(0.08, 0.8, 0.12, 2.2).map(::gamma)
         val total = raw.sum()
         weights = raw.map { it / total }
-        // Preserve the float parameter draws even for integer-only properties.
-        repeat(9) { gamma(0.25) }
-        repeat(5) { gamma(0.125) }
-        repeat(2) { gamma(0.25) }
-        gamma(4.0)
+        floatWeights = DoubleArray(17) {
+            gamma(when (it) {
+                in 9..13 -> 0.125
+                16 -> 4.0
+                else -> 0.25
+            })
+        }
+        val scale = floatWeights.sum()
+        for (i in floatWeights.indices) floatWeights[i] /= scale
+    }
+
+    private lateinit var floatWeights: DoubleArray
+
+    // The high half of an unsigned product maps a stream word to an inclusive
+    // range. A borderline remainder can consume one extra word (rand 0.9).
+    private fun between(a: Long, b: Long): Long {
+        require(a in 0..b)
+        val n = b - a + 1
+        fun high(x: Long) = Math.multiplyHigh(x, n) + if (x < 0) n else 0L
+        val x = word()
+        val low = (x * n).toULong()
+        val correction = low > (-n).toULong() && low + high(word()).toULong() < low
+        return a + high(x) + if (correction) 1 else 0
+    }
+
+    fun floating(small: Boolean, lo: Double, hi: Double, minimum: Double,
+                 allowNaN: Boolean, valid: (Double) -> Boolean): Double? {
+        val e = if (small) 127 else 1023
+        val m = if (small) 23 else 52
+        val largest = if (small) Float.MAX_VALUE.toDouble() else Double.MAX_VALUE
+        fun power(k: Int) = Math.scalb(1.0, k)
+        val normal = power(1-e)
+        val tiny = power(1-e-m)
+        fun flip() = word() < 0
+        fun pick(vararg candidates: Double): Double? {
+            val pool = candidates.filter(valid).distinctBy { it.toRawBits() }
+            return if (pool.isEmpty()) null else pool[index(pool.size)]
+        }
+        fun signed(sample: (Double,Double) -> Double?): Double? {
+            val first = flip()
+            for (negative in booleanArrayOf(first,!first)) {
+                val lower = max(minimum, if (negative) -hi else lo)
+                val upper = min(Double.MAX_VALUE, if (negative) -lo else hi)
+                if (lower <= upper) {
+                    val x = sample(lower,upper) ?: continue
+                    return if (negative) -x else x
+                }
+            }
+            return null
+        }
+        // Magnitudes are sampled in binary64 even when the callback is binary32.
+        fun band(start: Double, end: Double) = signed { a,b ->
+            val l = max(start,a).toRawBits()
+            val h = min(end,b).toRawBits()
+            if (l > h) return@signed null
+            val base = between(l shr 52,h shr 52) shl 52
+            Double.fromBits(between(max(l,base),min(h,base + (1L shl 52) - 1)))
+        }
+        fun integral(half: Boolean) = signed { a,b ->
+            val shift = if (half) 0.5 else 0.0
+            val l = max(if (half) 0.0 else 1.0,ceil(a-shift)).toLong()
+            val h = min(if (half) power(m)-1 else power(m+1),floor(b-shift)).toLong()
+            if (l > h) return@signed null
+            val bits = 64 - l.countLeadingZeroBits()
+            val k = bits + index(65 - h.countLeadingZeroBits() - bits)
+            val top = 1L shl k
+            between(max(l,top shr 1),min(h,top-1)) + shift
+        }
+        fun edge(nearOne: Boolean) = signed { a,b ->
+            fun bits(x: Double) = if (small) x.toFloat().toRawBits().toLong() else x.toRawBits()
+            fun value(x: Long) = if (small) Float.fromBits(x.toInt()).toDouble() else Double.fromBits(x)
+            val l = bits(a)
+            val h = bits(min(b,largest))
+            if (nearOne) {
+                val one = e.toLong() shl m
+                val span = 1L shl (m-index(m)-1)
+                val sides = listOf(one..one+span-1, one-2*span+1 until one)
+                for (side in if (flip()) sides.reversed() else sides) {
+                    val first = max(l,side.first)
+                    val last = min(h,side.last)
+                    if (first <= last) return@signed value(between(first,last))
+                }
+                return@signed null
+            }
+            val first = max(1L,(l+(1L shl m)-1) shr m)
+            val last = h shr m
+            if (first > last) return@signed null
+            val x = between(first,last) shl m
+            value(if (flip() && x > l) x-1 else x)
+        }
+        fun fraction(): Double? {
+            fun odd() = 2*between(1,500)+1
+            val decimal = flip()
+            val q = if (decimal) 10.0.pow(index(8)+1).toLong() else odd()
+            var n = between(1,if (decimal) 100*q else 300)
+            if (n % (if (decimal) 5L else q) == 0L) n++
+            val x = (if (flip()) -n else n).toDouble()/q
+            if (valid(x)) return x
+            if (valid(-x)) return -x
+            if (!(hi-lo).isFinite()) return null
+            val d = odd()
+            return lo + (hi-lo)*(between(1,d-1).toDouble()/d)
+        }
+        fun successor(x: Double) = when {
+            small -> x.toFloat().nextUp().toDouble()
+            x.toRawBits() == Long.MIN_VALUE -> 0.0
+            else -> x.nextUp()
+        }
+        val u = unit()
+        var sum = 0.0
+        for (i in 0 until 16) {
+            sum += floatWeights[i]
+            if (u >= sum) continue
+            val x = when (i) {
+                0 -> pick(lo,hi,successor(lo),lo+1,hi-1,-successor(-hi))
+                1 -> band(normal,0.1.nextDown())
+                2 -> band(tiny,normal-tiny)
+                3 -> edge(true)
+                4,5 -> integral(i == 5)
+                6 -> band(power(e),largest)
+                7 -> band(power((1+e)/2-1),power((1+e)/2+1).nextDown())
+                8 -> band(power((1-e)/2-2),power((1-e)/2+1).nextDown())
+                9 -> if (!allowNaN) null else {
+                    val sign = if (flip()) Long.MIN_VALUE else 0L
+                    val payload = if (flip()) 1L shl 51 else between(1,(1L shl 52)-1)
+                    Double.fromBits(sign or 0x7ff0000000000000L or payload)
+                }
+                10 -> pick(Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY)
+                11 -> pick(largest,-largest)
+                12 -> pick(power(m+1),-power(m+1))
+                13 -> pick(0.0,-0.0)
+                14 -> edge(false)
+                else -> fraction()
+            }
+            if (x != null && valid(x)) return x
+            break
+        }
+        if (flip()) band(minimum,Double.MAX_VALUE)?.let { return it }
+        val t = unit()
+        return (max(lo,-Double.MAX_VALUE)*(1-t) + min(hi,Double.MAX_VALUE)*t).takeIf(valid)
     }
 
     private fun pick(values: List<BigInteger>): BigInteger = values[index(values.size)]
@@ -228,11 +363,23 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
     } ?: proposal?.getOrNull(choices.size)
 
     /** Read a raw binary64 replay slot and expose the requested callback precision.
-     * Random generation and shrinking of floats are not supported yet. */
+     * Use floating for properties that also generate new cases. */
     fun replayFloat(width: Int = 64, lo: Double = Double.NEGATIVE_INFINITY,
                     hi: Double = Double.POSITIVE_INFINITY, loOpen: Boolean = false,
                     hiOpen: Boolean = false): Double {
         require(saved != null) { "float draws require replay" }
+        return floating(width, lo, hi, loOpen, hiOpen)
+    }
+
+    /** Draw a binary64 choice, projecting to binary32 only after recording. */
+    fun floating(width: Int = 64, lo: Double = Double.NEGATIVE_INFINITY,
+                 hi: Double = Double.POSITIVE_INFINITY, loOpen: Boolean = false,
+                 hiOpen: Boolean = false): Double = span("float") {
+        floatChoice(width,lo,hi,loOpen,hiOpen)
+    }
+
+    private fun floatChoice(width: Int, lo: Double, hi: Double,
+                            loOpen: Boolean, hiOpen: Boolean): Double {
         require(width == 32 || width == 64)
         val small = width == 32
         require(!lo.isNaN() && !hi.isNaN())
@@ -246,11 +393,33 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         val minimum = if (lower >= normal || upper <= -normal) normal
                       else if (small) Float.MIN_VALUE.toDouble() else Double.MIN_VALUE
         val allowNaN = lower == Double.NEGATIVE_INFINITY && upper == Double.POSITIVE_INFINITY
-        val raw = next() as? Double ?: throw InvalidChoice("expected float")
-        val valid = if (raw.isNaN()) allowNaN else
+        fun valid(raw: Double) = if (raw.isNaN()) allowNaN else
             lower.compareTo(raw) <= 0 && raw.compareTo(upper) <= 0 &&
                 (raw == 0.0 || abs(raw) >= minimum)
-        if (!valid) throw InvalidChoice("incompatible float")
+        fun simplest(): Double {
+            if (lower <= 0 && upper >= 0) return if (upper == 0.0) upper else 0.0
+            val negative = upper < 0
+            val first = max(minimum, if (negative) -upper else lower)
+            val last = if (negative) -lower else upper
+            var x = ceil(first)
+            if (x > last) {
+                var bits = last.toRawBits()
+                while (bits and ((1L shl 52)-1) != 0L) {
+                    val shorter = bits and (bits-1)
+                    if (shorter < first.toRawBits()) break
+                    bits = shorter
+                }
+                x = Double.fromBits(bits)
+            }
+            return if (negative) -x else x
+        }
+        val slot = next()
+        val raw = when {
+            slot == null -> stream?.floating(small,lower,upper,minimum,allowNaN,::valid) ?: simplest()
+            slot is Double && valid(slot) -> slot
+            proposal != null -> simplest()
+            else -> throw InvalidChoice("incompatible float")
+        }
         choices.add(Choice("float", raw, mapOf(
             "min_value" to lower, "max_value" to upper, "allow_nan" to allowNaN,
             "allow_infinity" to (lower.isInfinite() || upper.isInfinite()),
@@ -423,6 +592,11 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
 
 internal class Schedule(seed: ULong, private val budget: Int) {
     val parent = Stream(seed)
+    // Double.equals merges different NaN payloads. Keep their raw tape identity.
+    private data class FloatWord(val bits: Long)
+    private fun key(values: List<Any>) = values.map {
+        if (it is Double) FloatWord(it.toRawBits()) else it
+    }
     private val seen = mutableSetOf<List<Any>>()
     private var copies = emptySequence<List<Any>>().iterator()
     private var initial = budget > 1
@@ -435,7 +609,7 @@ internal class Schedule(seed: ULong, private val budget: Int) {
         }
         while (copies.hasNext()) {
             val prefix = copies.next()
-            if (prefix !in seen) {
+            if (key(prefix) !in seen) {
                 copying = true
                 return Trial(parent.trial(), proposal = prefix)
             }
@@ -445,7 +619,7 @@ internal class Schedule(seed: ULong, private val budget: Int) {
     }
 
     fun finish(trial: Trial, passed: Boolean, valid: Int) {
-        seen.add(trial.choices.map { it.value })
+        seen.add(key(trial.choices.map { it.value }))
         if (!copying && passed && valid in 10 until budget)
             copies = trial.copies(parent).iterator()
     }

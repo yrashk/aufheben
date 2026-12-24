@@ -271,3 +271,22 @@ set. [Both cohorts](../../properties/reports/kotlin-floats.json) matched
 in the two mixed campaigns still reported worker errors. The public
 replayFloat call requires a supplied tape. Native float sampling,
 shrinking and arbitrary nonnumeric tuple predicates remain open.
+
+## Floating-point generation
+
+The new floating call supports generation and replay. replayFloat
+remains available for supplied tapes. Native Kotlin 2.1.21, JDK 21 and
+Gson 2.11.0 passed test.sh, including 128 generated bounded pairs, the
+hidden raw donor regression, a deliberately failing property and
+changed-predicate replay. The verifier matched 522 traces and 174 final
+replays, zero skipped. Days and Delivery passed. The manual defects
+failed at 10 and 5. Replaying the delivery tape failed before repair
+and passed after repair.
+
+From properties run `python check_kotlin_floats.py` with GSON_JAR set.
+[Updated comparisons](../../properties/README.md#kotlin-float-generation)
+retain the previous results. Float sampling matched 1,404 distinct
+requests at budgets 1 to 64. The 16 passing searches now match. The
+worker still rejects the 224 failing searches that require shrinking.
+The public reducer has no float-specific passes. Keep shrink disabled
+when retaining a raw float failure.

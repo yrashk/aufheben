@@ -32,7 +32,7 @@ private fun Trial.generate(p: JsonObject): Any {
         return if (mapped) integer(a.toLong(), b.toLong()) else primitive(a.toLong(), b.toLong())
     }
     return when (p.kind()) {
-        "float" -> replayFloat(p["width"].asInt,
+        "float" -> floating(p["width"].asInt,
             p["lo"]?.asDouble ?: Double.NEGATIVE_INFINITY,
             p["hi"]?.asDouble ?: Double.POSITIVE_INFINITY,
             p.flag("lo_open"), p.flag("hi_open"))
@@ -111,7 +111,7 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
         }
         else -> listOf(draw(p))
     }
-    val verdict = if (final && p.kind() in setOf("tuple", "float")) {
+    val verdict = if ((final || p.has("fail_at")) && p.kind() in setOf("tuple", "float")) {
         val value = draws.single()
         if (!p.has("fail_at") || (compareProduct(value, p["fail_at"]) in 0..1 &&
                 (!p.has("fail_through") || compareProduct(value, p["fail_through"]) in -1..0)))

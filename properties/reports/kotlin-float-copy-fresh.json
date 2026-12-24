@@ -1,0 +1,142 @@
+{
+  "seed": 1593259,
+  "examples": [
+    {
+      "exponent": 0,
+      "depth": 0,
+      "reverse": false,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "exponent": 6,
+      "depth": 0,
+      "reverse": false,
+      "seed": 16,
+      "budget": 24
+    },
+    {
+      "exponent": 85,
+      "depth": 1,
+      "reverse": false,
+      "seed": 169,
+      "budget": 24
+    },
+    {
+      "exponent": -100,
+      "depth": 2,
+      "reverse": true,
+      "seed": 7282,
+      "budget": 1
+    },
+    {
+      "exponent": -85,
+      "depth": 2,
+      "reverse": false,
+      "seed": 2148,
+      "budget": 13
+    },
+    {
+      "exponent": 8,
+      "depth": 0,
+      "reverse": false,
+      "seed": 107414,
+      "budget": 11
+    },
+    {
+      "exponent": -47,
+      "depth": 2,
+      "reverse": false,
+      "seed": 8549,
+      "budget": 10
+    },
+    {
+      "exponent": -5,
+      "depth": 1,
+      "reverse": false,
+      "seed": 247787,
+      "budget": 13
+    },
+    {
+      "exponent": -15,
+      "depth": 0,
+      "reverse": true,
+      "seed": 255,
+      "budget": 12
+    },
+    {
+      "exponent": -1,
+      "depth": 0,
+      "reverse": false,
+      "seed": 2,
+      "budget": 32
+    },
+    {
+      "exponent": 94,
+      "depth": 2,
+      "reverse": true,
+      "seed": 80621,
+      "budget": 12
+    },
+    {
+      "exponent": 2,
+      "depth": 1,
+      "reverse": true,
+      "seed": 357025530125,
+      "budget": 9
+    }
+  ],
+  "sha256": "de104902a3e3cb8394f793ff41a785d508dcced0ca80beb1afdbc39e36c12bf1",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "copy": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "second-hidden": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "second-visible": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "second-changed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "first-hidden": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "first-visible": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "first-changed": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "939e0431147520fcfc178dd2fc375ebef42689c7"
+}

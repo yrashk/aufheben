@@ -1574,7 +1574,14 @@ class CatalogTest(unittest.TestCase):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
                 self.assertRegex(section,r'10 of 15 (?:native paths|paths|workers) matched')
                 self.assertIn('properties/reports/kotlin-floats.json',section)
-            self.assertIn('9 of 15 paths matched',guide.split('id="float-copy"')[1].split('</details>')[0])
+            for slug in ('float-copy','float-stream'):
+                section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
+                self.assertIn('10 of 15 paths matched',section)
+                for suffix in ('','-fresh'):
+                    self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
+            for suffix in ('','-fresh','-expanded','-extra'):
+                self.assertIn(f'properties/reports/kotlin-sampling{suffix}.json',guide)
+            self.assertIn('properties/reports/kotlin-floats-generated.json',guide)
             self.assertIn('findings.html#F519"',guide)
             self.assertIn('properties.html#float-copy"',pages['findings.html'].split('id="F519"')[1].split('</details>')[0])
             self.assertIn('findings.html#F518"',guide)

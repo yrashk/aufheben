@@ -7200,3 +7200,9 @@ must preserve distinct serialized choices through copying and replay.
 The [F519 recheck](properties/README.md#raw-float-span-copies) moves both
 C++ paths, both Python paths and Lua to exact on both seeds. Nine of 15
 paths matched all steps. Kotlin matched the six replay subsets.
+
+[Kotlin sampling](properties/README.md#kotlin-float-generation) now
+matches both seeds for F505–506 and F519 and 1,404 distinct generated
+requests. The midpoint and shrink campaigns still have 224 Kotlin
+errors on failing searches. The 16 passing requests match. No new
+matrix run or credit is implied by these campaigns.

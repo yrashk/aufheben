@@ -1,0 +1,142 @@
+{
+  "seed": 1585101,
+  "examples": [
+    {
+      "exponent": 0,
+      "ceiling": 25,
+      "limit": 50,
+      "seed": 0,
+      "budget": 3
+    },
+    {
+      "exponent": -4,
+      "ceiling": 34,
+      "limit": 148,
+      "seed": 188483,
+      "budget": 11
+    },
+    {
+      "exponent": 100,
+      "ceiling": 26,
+      "limit": 125,
+      "seed": 983,
+      "budget": 32
+    },
+    {
+      "exponent": -5,
+      "ceiling": 29,
+      "limit": 94,
+      "seed": 152464,
+      "budget": 32
+    },
+    {
+      "exponent": 98,
+      "ceiling": 25,
+      "limit": 162,
+      "seed": 300232,
+      "budget": 4
+    },
+    {
+      "exponent": 66,
+      "ceiling": 34,
+      "limit": 173,
+      "seed": 8192,
+      "budget": 10
+    },
+    {
+      "exponent": -30,
+      "ceiling": 28,
+      "limit": 152,
+      "seed": 281474976710656,
+      "budget": 3
+    },
+    {
+      "exponent": 8,
+      "ceiling": 25,
+      "limit": 128,
+      "seed": 14996,
+      "budget": 4
+    },
+    {
+      "exponent": 4,
+      "ceiling": 29,
+      "limit": 79,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "exponent": -55,
+      "ceiling": 32,
+      "limit": 63,
+      "seed": 175649,
+      "budget": 4
+    },
+    {
+      "exponent": 10,
+      "ceiling": 27,
+      "limit": 185,
+      "seed": 978004,
+      "budget": 32
+    },
+    {
+      "exponent": 77,
+      "ceiling": 30,
+      "limit": 168,
+      "seed": 3069,
+      "budget": 12
+    }
+  ],
+  "sha256": "8bbc128a2f91c9e0cf5823b9bc700b7b778399ebbe82c5410a47d2bf2a901852",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "single": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "adjacent": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "last_half": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fallback": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "939e0431147520fcfc178dd2fc375ebef42689c7"
+}

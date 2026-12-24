@@ -12460,3 +12460,27 @@ CI uses `python check_float_verdict.py --worker lua 'lua ../implementations/lua/
 and the other worker commands above. `python check_lua_floats.py` removes
 the minimum magnitude comparison and requires a mismatch at the first raw
 slot. The regression also substitutes a previously seen donor.
+
+### Kotlin float generation
+
+At 939e0431 with the sampler changes, run `python check_kotlin_floats.py`
+after the [worker build](../implementations/kotlin/MAINTENANCE.md).
+CI regenerates the input programs with hegeltest 0.6.1 and libhegel
+0.53.8 and compares Kotlin responses. The [original replay evidence](reports/kotlin-floats.json)
+is retained. The [updated report](reports/kotlin-floats-generated.json)
+keeps 3,302 matching replay steps. The 240 other requests include 16
+exact passing runs and 224 worker errors on failing searches. No float
+shrink schedule is credited. The --write option updates the latter
+report after checking the old replay scores.
+
+* [Copy](reports/kotlin-float-copy.json) and [fresh copy](reports/kotlin-float-copy-fresh.json)
+  match all 216 F519 steps, including the previously unsupported generation
+  checks. Ten paths now match. Ada, C, COBOL, Fortran and Pascal still error.
+* [Stream](reports/kotlin-float-stream.json) and [fresh stream](reports/kotlin-float-stream-fresh.json)
+  match all 216 F505–506 steps.
+* Nine sampling families with varied budgets from 1 to 64 matched
+  1,404 distinct requests. Seeds [1584491](reports/kotlin-sampling.json),
+  [1585491](reports/kotlin-sampling-fresh.json) and
+  [1585683](reports/kotlin-sampling-expanded.json) reuse Lua's 1,116 inputs.
+  [1593433](reports/kotlin-sampling-extra.json) adds 288. No cross-campaign
+  totals or ranking credit are inferred.

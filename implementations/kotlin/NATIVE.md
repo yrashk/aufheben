@@ -99,3 +99,14 @@ fraction bits for finite overflow. The worker compares the projected
 number with integer thresholds exactly. This path supports supplied
 tapes only. See the [subset results](../../properties/reports/kotlin-floats.json)
 and [maintenance notes](MAINTENANCE.md#floating-point-replay).
+
+## Floating-point generation
+
+`Trial.floating` supports generation and replay at widths 32 and 64.
+The Kotlin sampler implements the weighted categories and fallback from
+[libhegel 0.53.8](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L1271-L1320)
+and follows the same sampling order as this repository's Python and
+Lua ports. The Kotlin engine draws fresh category weights for each
+trial. Span copying uses the raw binary64 tape, including NaN payloads.
+Float shrinking remains open. Use `shrink = false` to retain the first
+failure. See the [sampling reports](../../properties/README.md#kotlin-float-generation).

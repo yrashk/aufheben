@@ -1544,7 +1544,14 @@ KOTLIN_FLOAT_LAWS = set((
 
 
 def kotlin_float_scores(batch, slug, suffix):
-    evidence = json.loads((ROOT/'properties/reports/kotlin-floats.json').read_text())
+    if slug in ('float-copy-repaired','float-stream'):
+        name = slug.removesuffix('-repaired')
+        report = json.loads((ROOT/f'properties/reports/kotlin-{name}{suffix}.json').read_text())
+        require(all(report[k] == batch[k] for k in ('seed','examples','sha256','libhegel','hegeltest'))
+                and set(report['workers']) == {'kotlin'}, f'Stale Kotlin scores for {slug}')
+        batch['workers']['kotlin'] = report['workers']['kotlin']
+        return
+    evidence = json.loads((ROOT/'properties/reports/kotlin-floats-generated.json').read_text())
     update = evidence['laws'][slug+suffix]
     previous = batch['workers']['kotlin']
     require(all(evidence[k] == batch[k] for k in ('hegeltest','libhegel'))
@@ -1553,7 +1560,9 @@ def kotlin_float_scores(batch, slug, suffix):
             f'Stale Kotlin comparison for {slug}')
     for step, counts in update['counts'].items():
         if step not in update['replay']:
-            require(counts == previous[step]['counts'], f'Changed Kotlin search outcome for {slug}')
+            require(set(counts) <= {'exact','worker'} and
+                    sum(counts.values()) == sum(previous[step]['counts'].values()),
+                    f'Changed Kotlin search cohort for {slug}')
         previous[step] = {'counts': counts}
 
 
@@ -1563,7 +1572,7 @@ def history_results(data, slug, count, steps, *, has_before=True):
 
     original = report('-before') if has_before else None
     current, fresh = map(report, ('', '-fresh'))
-    if slug in KOTLIN_FLOAT_LAWS:
+    if slug in KOTLIN_FLOAT_LAWS or slug in ('float-copy-repaired','float-stream'):
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
     if slug == 'cancel-filter':
@@ -1658,7 +1667,7 @@ def history_results(data, slug, count, steps, *, has_before=True):
     code = ''.join(excerpt(lines, node, node.name, filename)
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
     if slug in KOTLIN_FLOAT_LAWS:
-        code = (f'<p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay update</a>'
+        code = (f'<p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay update</a> · <a href="{BLOB}/properties/reports/kotlin-floats-generated.json">After sampling</a>'
                 ' · Original reports retain the earlier errors.</p>' + code)
     return matched, rows, code
 
@@ -3036,10 +3045,12 @@ def float_copy_law(data):
     Replay each copy, widen both fields and change the failure threshold.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact
     outcomes in 24 trials including repeated controls. Both C++ paths, both Python paths and Lua now match
-    after diverging during generation. Kotlin matched replay only. Five paths returned errors
+    after diverging during generation. Kotlin now generates and replays the copies. Five paths returned errors
     throughout. These scores do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Kotlin sampling · <a href="{BLOB}/properties/reports/kotlin-float-copy.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-copy-fresh.json">Fresh run</a></p>
     <p>After repairs · <a href="{BLOB}/properties/reports/float-copy-repaired.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-copy-repaired-fresh.json">Fresh run</a></p>
     <p>Before repairs · <a href="{BLOB}/properties/reports/float-copy.json">Seed 1593101</a> ·
@@ -3301,6 +3312,15 @@ def float_stream_law(data):
     in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Kotlin matched <a href="{BLOB}/properties/reports/kotlin-float-stream.json">both</a>
+    <a href="{BLOB}/properties/reports/kotlin-float-stream-fresh.json">stream runs</a>.
+    Across nine float families it matched 1,404 distinct generation requests at budgets 1–64.
+    <a href="{BLOB}/properties/reports/kotlin-sampling.json">108 initial</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-sampling-fresh.json">108 fresh</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-sampling-expanded.json">900 expanded</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-sampling-extra.json">288 additional</a>.
+    Of 240 requests in the shrink and midpoint laws, 16 passed without shrinking.
+    The worker returned errors for all 224 that found a failure.</p>
     <p>Before Lua sampling · <a href="{BLOB}/properties/reports/float-stream-before.json">Seed 1585101</a> ·
     <a href="{BLOB}/properties/reports/float-stream-before-fresh.json">Seed 1585259</a></p>
     <p>Lua matched 1,116 distinct generation requests across nine float families.
