@@ -236,3 +236,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   end a run before the requested number of steps.
 * [F385–387 listener lifetimes](properties/listeners.md) share one high-priority
   law covering cross-thread cleanup, replacement and exception isolation.
+* [F388 nested replay](properties/listeners.md#nested-replay) extends the
+  recovery review to recording ownership across reentrant calls.

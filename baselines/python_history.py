@@ -444,7 +444,72 @@ def listeners(p):
     return dict(calls=calls,events=events,hints=hints,failures=failures)
 
 
+def reentrant(p):
+    calls, events, failures, hints = [], [], [], []
+    entered = False
+
+    def record(name,o):
+        if isinstance(o,h.TestCaseObservation):
+            kind = o.metadata.phase or 'final'
+            events.append([name,kind,o.status,o.metadata.choice_nodes])
+        else:
+            kind = 'summary'
+            events.append([name,kind,o.title])
+        return kind
+
+    def nested(o):
+        record('nested',o)
+
+    def observe(o):
+        nonlocal entered
+        if record('outer',o)==p['trigger'] and not entered:
+            entered = True
+            with h.observe(nested):
+                try:
+                    emit('inner')
+                finally:
+                    repair('inner')
+
+    def emit(name,blob=None):
+        def prop(tc):
+            xs = []
+            calls.append([name,blob is not None,xs])
+            for v in p[name]:
+                xs.append(tc.draw(g.integers(v,v)))
+            if blob is None and (name=='outer' or xs[-1]>=p['threshold']):
+                raise ValueError(name)
+        def save(b):
+            hints.append([name,b])
+            return 'saved '+b
+        h.run(prop,seed=p['seed'],test_cases=p['budget'],database='',
+              phases=[h.Phase.generate],stop_on_first_failure=True,
+              verbosity=h.Verbosity.quiet,reproducer=save,reproduce_blob=blob)
+
+    def repair(name):
+        for owner,blob in list(hints):
+            if owner==name:
+                try:
+                    emit(name,blob)
+                except h.DidNotReproduce:
+                    failures.append([name,'DidNotReproduce'])
+
+    hook = sys.unraisablehook
+    sys.unraisablehook = lambda e:events.append(['hook',e.exc_type.__name__,str(e.exc_value)])
+    try:
+        with h.observe(observe):
+            try:
+                emit('outer')
+            except Exception as e:
+                failures.append([type(e).__name__,str(e)])
+            repair('outer')
+    finally:
+        sys.unraisablehook = hook
+    return dict(calls=calls,events=events,hints=hints,failures=failures)
+
+
 def run(p, db):
+    if 'outer' in p:
+        return reentrant(p)
     if 'listeners' in p:
         return listeners(p)
     calls, events, hints, failures = [], [], [], []

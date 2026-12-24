@@ -3199,6 +3199,13 @@
       "title": "A listener error can mask the test failure",
       "case": "Replace the first listener during delivery and raise RuntimeError from it. Keep a second observer active.",
       "body": "Pinned Python reports the listener error once through the unraisable hook. The test still saves its ValueError and the repaired predicate runs four times during replay. Native Python [raises the listener error](properties/reports/public-listeners.json) before saving a recording. A passing test also raises."
+    },
+    {
+      "id": "F388",
+      "category": "Reports",
+      "title": "Two identical recordings can belong to different failures",
+      "case": "Fail on two. While observing the generated failure, run another test that fails on two. Repair and replay its recording before returning.",
+      "body": "The original saves the inner failure first, reports its exception through the unraisable hook and then saves the outer failure. Each repair makes four calls. Native Python [saves only the inner failure](properties/reports/public-reentrant.json). Moving the nested test to the statistics callback [prevents it from starting](properties/reports/public-reentrant-fresh.json) in native Python."
     }
   ]
 }

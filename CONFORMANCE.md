@@ -6793,3 +6793,10 @@ The second comparison is diagnostic and overlaps the first. Native Python
 captures recipients before the test, retains them through final failure and
 can propagate a listener error instead of saving the test failure. Joined
 producers exercise scope cleanup without requiring scheduler interleavings.
+
+| Law | 1544101 | 1544259 | Native limitation |
+| --- | --- | --- | --- |
+| F388 reentrant | [0/48](properties/reports/public-reentrant.json) | [0/48](properties/reports/public-reentrant-fresh.json) | 16 missing summary triggers, 16 inner errors replacing the outer failure and 16 otherwise matching histories missing summaries. |
+
+The two runs can save identical bytes. Compare owner, draw order, observed
+phases, unraisable exception and both repaired replays separately.

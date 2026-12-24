@@ -106,3 +106,7 @@ changed-predicate replay. Separate scheduler behavior from elapsed time.
 
 ### Observer registration lifetimes
 Pinned hegeltest 0.6.1 observability.py:124–196 wraps native listeners with local or all-thread scope. Probe duplicate registrations, removal priority, exceptional context exit, same-thread and joined producer delivery without comparing thread IDs. Focus on integrity, concurrency, recovery, protocol, lifecycle and replay. No distributed or security claims.
+
+The same thread can reenter runner.py:572–667 during observability.py:134–139.
+Observe exception ownership when that callback generates and replays its own
+failure before returning to the suspended runner.

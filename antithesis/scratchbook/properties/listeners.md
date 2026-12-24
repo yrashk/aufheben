@@ -30,3 +30,22 @@ On failure replay the actual hint under the passing predicate.
 Compare ordered streams per callback and scope, including producer identity
 agreement, choices, status, phase and summary title. Cross-sink ordering, timing,
 statistics text and simultaneous emissions remain outside this model.
+
+## Nested replay
+
+F388, high priority. During [delivery](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/observability.py#L134-L139)
+call [run](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/runner.py#L572-L667)
+again once. The [driver](../../../baselines/python_history.py#L447-L508)
+tags each recording by owner. The [law](../../../properties/public_history.py#L1192-L1228)
+compares the complete ordered stream of the two local observers on one thread.
+Unlike the scope law this includes registration order as observed on the pin.
+No claim about concurrent callbacks.
+
+At seed zero with budget one, fail on two in each run. Inside the observer,
+save and replay the inner recording with a passing predicate. Its original
+exception reaches the hook. Now save and repair the outer failure. Reversing
+the owner tags is detectable even when the bytes match. Adding a draw of
+five only to the inner case separates the bytes. Moving entry from final
+failure to statistics changes observation order without changing calls.
+Native Python never enters the statistics path. See [seed 1544101](../../../properties/reports/public-reentrant.json)
+and [seed 1544259](../../../properties/reports/public-reentrant-fresh.json).

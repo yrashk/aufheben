@@ -531,3 +531,33 @@ class Histories(unittest.TestCase):
         raised = cases['raise-fail'][1]
         self.assertEqual(raised['calls'][-4:],[['repair',2]]*4)
         self.assertEqual(raised['failures'],[['ValueError',['2']],['DidNotReproduce',[]]])
+
+    def test_nested_listener_histories(self):
+        for seed,suffix in [(1544101,''),(1544259,'-fresh')]:
+            batch = law.run(law.reentrant,seed)
+            self.assertEqual(batch,report('public-reentrant'+suffix))
+            self.assertEqual(len(batch['subsets']),12)
+            for name,r in batch['subsets'].items():
+                missed = '-summary-' in name
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                self.assertEqual(r.get('unreached',0),4 if missed else 0)
+                self.assertEqual(r['without_statistics'],4 if not missed and name.endswith('pass') else 0)
+
+    def test_nested_listener_ownership(self):
+        steps = list(law.reentrant(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        cases = {name:r for (name,_,_),r in zip(steps,outputs,strict=True)}
+        same = cases['same-generate-fail']
+        self.assertEqual(same['hints'][0][1],same['hints'][1][1])
+        self.assertEqual([h[0] for h in same['hints']],['inner','outer'])
+        longer = cases['longer-generate-fail']
+        self.assertNotEqual(longer['hints'][0][1],longer['hints'][1][1])
+        for change in ('same-final-fail','same-summary-fail','same-generate-pass','longer-generate-fail'):
+            self.assertNotEqual(same['calls'],cases[change]['calls'])
+        # Moving the nested call to the summary leaves the draw schedule unchanged.
+        final = cases['same-final-fail']
+        summary = cases['same-summary-fail']
+        self.assertEqual(final['calls'],summary['calls'])
+        self.assertNotEqual(final['events'],summary['events'])
+        edited = dict(same,hints=list(reversed(same['hints'])))
+        self.assertIsNotNone(law.difference(same,edited))

@@ -11024,3 +11024,16 @@ python public_history.py listeners --subset child-pass
 python public_history.py listeners --seed 1544259 --subset raise-fail
 python -m unittest test_public_history
 ```
+
+[F388 nested replay](../antithesis/scratchbook/properties/listeners.md#nested-replay)
+uses the same two seeds and budget mapping. Draw one to three consecutive
+singletons from k, selected by the inner seed modulo three. The inner
+test repeats that shape (same) or adds k+3 (longer). Choose generate,
+final or summary for entry, then fail or pass inside. See the
+[first](reports/public-reentrant.json) and [fresh](reports/public-reentrant-fresh.json)
+results. Full histories include observer order and recording ownership.
+
+```sh
+python public_history.py reentrant --subset same-generate-fail
+python public_history.py reentrant --seed 1544259 --subset longer-summary-pass
+```

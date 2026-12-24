@@ -1189,8 +1189,47 @@ def listeners(k,seed,budget):
                 failures=[['ValueError',[str(k)]],['DidNotReproduce',[]]] if fail else [])
 
 
+def reentrant(k,seed,budget):
+    outer = [k+i for i in range(1+seed%3)]
+    count = 1+(budget-1)%3
+    summary = ['summary','Hegel Statistics']
+
+    def case(phase,xs,status='failed'):
+        nodes = [observed(dict(lo=x,hi=x),[],[('generate',x)],[],None)['events'][0][3][0]
+                 for x in xs]
+        return [phase,status,nodes]
+
+    stages = [case('generate',outer),case('final',outer),summary,summary]
+    for shape,inner in [('same',outer),('longer',outer+[k+3])]:
+        for index,trigger in enumerate(['generate','final','summary']):
+            for fail in (True,False):
+                p = dict(outer=outer,inner=inner,trigger=trigger,seed=seed,budget=count,
+                         threshold=inner[-1]+int(not fail))
+                split = 1 if index==0 else 6
+                calls = [['outer',False,outer]]*split
+                calls += [['inner',False,inner]]*(6 if fail else count)
+                hints,failures = [],[]
+                if fail:
+                    calls += [['inner',True,inner]]*4
+                    hints.append(['inner',canonical(tuple(inner))])
+                    failures.append(['inner','DidNotReproduce'])
+                    visits = [case('generate',inner),case('final',inner),summary,summary]
+                else:
+                    visits = [case('generate',inner,'passed')]*count+[summary]
+                calls += [['outer',False,outer]]*(6-split)+[['outer',True,outer]]*4
+                hints.append(['outer',canonical(tuple(outer))])
+                failures += [['ValueError','outer'],['outer','DidNotReproduce']]
+                events = [['outer',*e] for e in stages[:index+1]]
+                events += [[sink,*e] for e in visits for sink in ('outer','nested')]
+                if fail:
+                    events.append(['hook','ValueError','inner'])
+                events += [['outer',*e] for e in stages[index+1:]]
+                name = shape+'-'+trigger+('-fail' if fail else '-pass')
+                yield name,p,dict(calls=calls,events=events,hints=hints,failures=failures)
+
+
 def without_statistics(r):
-    return dict(r,events=[e for e in r['events'] if e[3]!=['Hegel Statistics']])
+    return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
 
 def machine_witness(r):
@@ -1242,14 +1281,17 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
-            if law==listeners:
+            if law in (listeners,reentrant):
                 group['without_statistics'] = group.get('without_statistics',0)+int(
                     without_statistics(a)==without_statistics(b))
             # Empty callbacks alone cannot establish key isolation or deletion.
             missing = (law==database and name in ('isolate','empty') and not actual[1]['calls'])
             if law==persistence and name.endswith('-empty'):
                 missing = not actual[j-1]['calls']
-            if 'unreached' in b or missing:
+            if law==reentrant and not any(call[0]=='inner' for call in b['calls']):
+                group['unreached'] = group.get('unreached',0)+1
+                group.setdefault('first',dict(index=i,field=diff[0],original=a,native=b))
+            elif 'unreached' in b or missing:
                 group['unreached'] = group.get('unreached',0)+1
             elif diff:
                 if b['failures'] and (b['failures'][0][0] in ('AttributeError','InvalidArgument','NameError')
@@ -1276,7 +1318,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

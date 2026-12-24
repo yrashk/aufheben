@@ -76,3 +76,6 @@ control-flow, scheduling and output guarantees.
 
 ### Observer registration lifetimes
 baselines/python_history.py:399–434 compares emissions to one observer per step. A second observer with overlapping scope, or a different producer thread before and after removal, can reveal listener leaks and missed events that this cannot detect.
+
+F387 throws a listener exception directly. It cannot distinguish one saved
+failure from two byte-identical failures saved by nested runners.
