@@ -562,3 +562,17 @@ aborts cannot return replay data. The worker test uses a thrown failure
 and checks the changed predicate. Scalar affine operands use native
 integer bounds and GMP projections. Run `python residue_wide.py --worker cpp ../implementations/cpp/build/check --out /tmp/wide.json`
 from properties.
+
+### Scalar divisors
+
+G++ 14.2 passed `sh test.sh` with 739 runs, 25,261 calls and 198 failure
+replays. The manual timer and shipping examples printed their success
+messages. Removing `+ rest` and `+ 999` in temporary copies triggered
+the respective assertions. As documented, these assert-based mistakes
+abort before a tape is available.
+
+From properties, run `python cancel_boundary.py --worker cpp
+../implementations/cpp/build/check --out /tmp/cpp-boundary.json`.
+The scalar validator now accepts positive GMP divisors through the
+same parser as the callback. The counted and collection paths have
+separate validators. These results cover scalar windows only.

@@ -78,7 +78,7 @@ bool supported(const json& p) {
     static const std::set<std::string> keys{"kind","lo","hi","fail_at","fail_through","multiple_of",
                                             "even_only","suppress_filter","scale","offset"};
     for (const auto& item : p.items()) if (!keys.contains(item.key())) return false;
-    if (p.contains("multiple_of") && !bound(p.at("multiple_of"))) return false;
+    if (p.contains("multiple_of") && big_bound(p.at("multiple_of")) <= 0) return false;
     if (needs_big(p)) return big_bound(p.at("lo")) <= big_bound(p.at("hi"));
     try {
         Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));

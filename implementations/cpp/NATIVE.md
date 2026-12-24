@@ -233,3 +233,7 @@ The callback compares that value with the failure limits. The recording
 retains the underlying integer. The two frontends share the C++ engine.
 The scalar affine tests use signed 64-bit raw bounds. They do not establish
 support for arbitrary-width generator bounds or chained maps.
+
+The standalone scalar worker now validates positive filter divisors
+with the GMP parser used during evaluation. The adapted worker already
+accepted these large divisors. Both paths share the C++ engine.

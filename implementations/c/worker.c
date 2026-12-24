@@ -7,10 +7,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "projection.inc"
+
 typedef json_object json;
 
 typedef struct {
-    wide lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
+    wide lo, hi, divisor, floor, ceiling, raw, value;
+    scalar_projection *map;
+    const char *lower, *upper;
     double p;
     bool integer, first, even, list, dependent, bounded, threshold;
     wide values[64];
@@ -99,7 +103,16 @@ static bool evaluate(ah_case *tc, void *ctx) {
         return !p->threshold || sum < p->floor || (p->bounded && sum > p->ceiling);
     } else {
         p->raw = p->integer ? sample(tc, p->lo, p->hi) : ah_bool(tc, p->p);
-        p->value = p->raw * p->scale + p->offset;
+        if (p->map) {
+            scalar_projection *map = p->map;
+            project_into(map->scale, map->offset, p->raw, map->cols, map->width, map->image);
+            const char *y = p->map->image;
+            if ((p->even && (y[strlen(y)-1]-'0') % 2) ||
+                (p->divisor && !divisible(y, p->divisor))) return ah_reject(tc);
+            return !p->threshold || decimal_order(y, p->lower) < 0 ||
+                   (p->bounded && decimal_order(y, p->upper) > 0);
+        }
+        p->value = p->raw;
     }
     if (rejected(p)) return ah_reject(tc);
     return !p->threshold || p->value < p->floor || (p->bounded && p->value > p->ceiling);
@@ -147,10 +160,15 @@ static void boolean_node(const program *p) {
     printf("}}");
 }
 
+static void scalar_image(const program *p) {
+    if (p->map) print_image(p->map->image);
+    else integer(p->value);
+}
+
 static void emit(const program *p, const char *phase, const char *verdict, bool accepted) {
     printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase, verdict);
     if (!strcmp(phase, "unreported")) {
-        if (p->list) list_values(p); else integer(p->value);
+        if (p->list) list_values(p); else scalar_image(p);
         printf("],\"choice_nodes\":null}");
         return;
     }
@@ -167,7 +185,7 @@ static void emit(const program *p, const char *phase, const char *verdict, bool 
         program bounds = {.lo=a < b ? a : b, .hi=a < b ? b : a};
         integer_node(&bounds,p->value);
     } else if (p->integer) {
-        integer(p->value);
+        scalar_image(p);
         printf("],\"choice_nodes\":[");
         integer_node(p, p->raw);
     } else {
@@ -197,17 +215,9 @@ static bool filtered_window(const program *p) {
     return first > last;
 }
 
-static bool fits_map(const program *p) {
-    wide left, right;
-    return !__builtin_mul_overflow(p->lo,p->scale,&left) &&
-           !__builtin_mul_overflow(p->hi,p->scale,&right) &&
-           !__builtin_add_overflow(left,p->offset,&left) &&
-           !__builtin_add_overflow(right,p->offset,&right);
-}
-
 #include "tuple.inc"
 
-static bool request(json *input) {
+static bool request(json *input, scalar_projection *map) {
     json *obj = json_object_object_get(input, "program");
     json *kind = json_object_object_get(obj, "kind");
     json *option;
@@ -225,7 +235,7 @@ static bool request(json *input) {
     if (op && (!json_object_is_type(op, json_type_string) ||
                strcmp(json_object_get_string(op), "replay"))) return false;
     if (!strcmp(name,"tuple")) return !specified && tuple_request(input, obj, op != NULL);
-    program p = {.first=true, .p=.5, .scale=1, .ceiling=-1};
+    program p = {.first=true, .p=.5, .ceiling=-1};
     int fields = json_object_object_length(obj);
     bool suppress = false;
     bool affine = !strcmp(name, "affine");
@@ -243,8 +253,9 @@ static bool request(json *input) {
             fields -= 2;
         }
         if (affine) {
-            if (!number(json_object_object_get(obj, "scale"), &p.scale) ||
-                !number(json_object_object_get(obj, "offset"), &p.offset)) return false;
+            if (!prepare_projection(map, decimal(json_object_object_get(obj, "scale")),
+                                    decimal(json_object_object_get(obj, "offset")))) return false;
+            p.map = map;
             fields -= 2;
         }
         json *v;
@@ -263,13 +274,20 @@ static bool request(json *input) {
             fields--;
         }
         if (op || json_object_object_get(obj, "fail_at")) {
-            if (!number(json_object_object_get(obj, "fail_at"), &p.floor)) return false;
+            v = json_object_object_get(obj, "fail_at");
+            if (affine) {
+                p.lower = decimal(v);
+                if (!valid_decimal(p.lower, SIZE_MAX)) return false;
+            } else if (!number(v, &p.floor)) return false;
             fields--;
             p.threshold = true;
             p.ceiling = UINT64_MAX;
             if (json_object_object_get_ex(obj, "fail_through", &v)) {
                 p.bounded = true;
-                if (!number(v, &p.ceiling)) return false;
+                if (affine) {
+                    p.upper = decimal(v);
+                    if (!valid_decimal(p.upper, SIZE_MAX)) return false;
+                } else if (!number(v, &p.ceiling)) return false;
                 fields--;
             }
         }
@@ -282,7 +300,6 @@ static bool request(json *input) {
             (p.minimum != 1 || p.maximum != 1) &&
             (p.minimum != 2 || p.maximum != 2 || p.lo > 0 || p.hi < 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
-        if (affine && !fits_map(&p)) return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");
@@ -315,7 +332,7 @@ static bool request(json *input) {
     ah_result r = ah_check_traced(evaluate, &p, s, n, suppress, observe);
     if (r.status == AH_FAIL) {
         printf("],\"result\":{\"status\":\"fail\",\"draws\":[");
-        if (p.list) list_values(&p); else integer(p.value);
+        if (p.list) list_values(&p); else scalar_image(&p);
         printf("],\"blob\":\"%s\"}}\n", r.blob);
         return true;
     }
@@ -333,7 +350,10 @@ int main(void) {
     size_t cap = 0;
     while (getline(&line, &cap, stdin) >= 0) {
         json *input = json_tokener_parse(line);
-        if (!request(input)) puts("{\"error\":\"unsupported\"}");
+        scalar_projection map = {0};
+        if (!request(input, &map)) puts("{\"error\":\"unsupported\"}");
+        free(map.cols);
+        free(map.image);
         json_object_put(input);
         fflush(stdout);
     }

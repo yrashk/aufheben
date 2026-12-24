@@ -339,3 +339,18 @@ Seed 1500011 moved from 0 to 72 matches. With address and undefined
 behavior sanitizers the same worker also matched 60 wide_flag_runs,
 60 flag_runs and 80 forced_product probes. Changing carry to sum/10
 lost 54 exact events. These checks cover tuple images only.
+
+### Wide scalar projections
+
+With GCC 14.2, `make -B test build/worker build/verify` passed, followed
+by 348 generation runs and 174 replays using the verifier above. Temporary
+copies with `8 - i` and `rows / 10` failed. The second failed at one row
+and on AAEAAAAACgEAAAAB. The repaired executable passed that recording.
+
+From properties, run `python cancel_boundary.py --worker c
+../implementations/c/build/worker --out /tmp/c-boundary.json`. The same
+48 requests passed with the worker built using
+`-fsanitize=address,undefined -fno-sanitize-recover=all`. The limb subset
+requires 192-bit support. Compilers using the 128-bit fallback cannot
+parse that divisor. Scalar projections allocate space per request.
+Tuple projections retain their separate 512-digit coefficient limit.

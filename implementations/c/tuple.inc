@@ -1,4 +1,3 @@
-#include "projection.inc"
 /* Compile nested products once. Keep projections separate from the
    primitive tape used by the engine for proposal selection. */
 typedef struct {

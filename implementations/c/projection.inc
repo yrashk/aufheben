@@ -1,4 +1,4 @@
-/* Tuple maps change the displayed integer, never the raw choice. Keep
+/* Affine maps change the displayed integer, never the raw choice. Keep
    coefficients as borrowed decimal strings for the lifetime of the request. */
 enum { COEFF_DIGITS = 512, IMAGE_DIGITS = COEFF_DIGITS + 60 };
 typedef struct {
@@ -20,14 +20,14 @@ static int decimal_order(const char *a, const char *b) {
     return neg ? -cmp : cmp;
 }
 
-static void project(projection *p, wide raw) {
-    const char *a = p->scale, *b = p->offset;
+static void project_into(const char *a, const char *b, wide raw,
+                         int *cols, size_t width, char *image) {
     int sign = (raw < 0) == (*a == '-') ? 1 : -1;
     int bias = *b == '-' ? -1 : 1;
     a += *a == '-';
     b += *b == '-';
     /* Units first. At most 58 raw digits contribute to a column. */
-    int cols[IMAGE_DIGITS] = {0};
+    memset(cols, 0, width*sizeof *cols);
     for (size_t j=strlen(b), i=0; j; i++) cols[i] = bias*(b[--j]-'0');
     uwide x = raw < 0 ? -(uwide)raw : (uwide)raw;
     size_t n = strlen(a);
@@ -39,9 +39,9 @@ static void project(projection *p, wide raw) {
        negative. Normalize once more with reversed signs for its magnitude. */
     for (int polarity=1; polarity>=-1; polarity-=2) {
         int carry = 0;
-        char *s = p->image + IMAGE_DIGITS + 1;
+        char *s = image + width + 1;
         *s = 0;
-        for (size_t i=0; i<IMAGE_DIGITS; i++) {
+        for (size_t i=0; i<width; i++) {
             int sum = polarity*cols[i]+carry;
             int digit = (sum%10+10)%10;
             carry = (sum-digit)/10;
@@ -50,9 +50,35 @@ static void project(projection *p, wide raw) {
         if (carry < 0) continue;
         while (*s == '0' && s[1]) s++;
         if (polarity < 0) *--s = '-';
-        memmove(p->image,s,strlen(s)+1);
+        memmove(image,s,strlen(s)+1);
         return;
     }
+}
+
+static void project(projection *p, wide raw) {
+    int cols[IMAGE_DIGITS];
+    project_into(p->scale, p->offset, raw, cols, IMAGE_DIGITS, p->image);
+}
+
+/* Scalar requests reuse one scratch area across every shrink attempt. */
+typedef struct {
+    const char *scale, *offset;
+    size_t width;
+    int *cols;
+    char *image;
+} scalar_projection;
+
+static bool prepare_projection(scalar_projection *map, const char *scale, const char *offset) {
+    if (!valid_decimal(scale, SIZE_MAX) || !valid_decimal(offset, SIZE_MAX)) return false;
+    size_t n = strlen(scale), m = strlen(offset);
+    /* 58 digits for the signed raw value, plus carry and sign guard. */
+    if (n > SIZE_MAX/sizeof(int)-60 || m > SIZE_MAX/sizeof(int)-60) return false;
+    map->scale = scale;
+    map->offset = offset;
+    map->width = (n > m ? n : m) + 60;
+    map->cols = malloc(map->width * sizeof *map->cols);
+    map->image = malloc(map->width + 2);
+    return map->cols && map->image;
 }
 
 static void print_image(const char *s) {
@@ -60,4 +86,24 @@ static void print_image(const char *s) {
         decimal_order(s,"9223372036854775808") >= 0)
         printf("[\"integer\",\"%s\"]",s);
     else fputs(s,stdout);
+}
+
+/* A decimal image can be much wider than either the raw choice or the
+   divisor. Keep only its residue. Each sum of two residues fits uwide
+   because the divisor is a positive signed wide. */
+static bool divisible(const char *s, uwide divisor) {
+    uwide r = 0;
+    if (*s == '-') s++;
+    for (; *s; s++) {
+        unsigned digit = *s-'0';
+        if (divisor <= (uwide)-1/10) {
+            r = (10*r + digit) % divisor;
+        } else {
+            uwide twice = (r+r) % divisor;
+            uwide four = (twice+twice) % divisor;
+            uwide eight = (four+four) % divisor;
+            r = ((eight+twice) % divisor + digit) % divisor;
+        }
+    }
+    return r == 0;
 }

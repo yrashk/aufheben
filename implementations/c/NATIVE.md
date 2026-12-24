@@ -106,3 +106,9 @@ Tuple maps use [signed decimal arithmetic](projection.inc) in the C
 worker. Each coefficient can have up to 512 decimal digits plus a sign.
 The raw sampler still uses the compiler's 128 or 192 bit path. Scalar
 maps and public callbacks retain their existing limits.
+
+The scalar worker uses the [tuple decimal arithmetic](projection.inc)
+with scratch space sized from the coefficient strings. It computes
+residues a digit at a time and compares signed decimal window endpoints.
+Only the raw draw enters the tape. The sampler and divisors still use
+signed 192-bit integers where supported and 128 bits otherwise.
