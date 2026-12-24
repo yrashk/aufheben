@@ -53,3 +53,4 @@ jobs:
           sh check_dependent_modulus.sh lua
           TOTAL_LUA="$LUA_WORKER" python -m unittest test_list_total
           sh check_list_total.sh lua
+          python check_float_product.py --worker lua "$LUA_WORKER"

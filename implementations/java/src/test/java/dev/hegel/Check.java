@@ -3,6 +3,7 @@ package dev.hegel;
 import com.google.gson.*;
 import java.io.*;
 import java.math.BigInteger;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -409,19 +410,27 @@ public final class Check {
         return replayProgram(p,blob,false);
     }
 
-    private static int compareProduct(Object value, JsonElement bound) {
+    private static double compareProduct(Object value, JsonElement bound) {
         if (value instanceof List<?> items) {
             var limits = bound.getAsJsonArray();
             for (int i=0; i<Math.min(items.size(), limits.size()); ++i) {
-                int diff = compareProduct(items.get(i), limits.get(i));
+                double diff = compareProduct(items.get(i), limits.get(i));
                 if (diff!=0) return diff;
             }
             return Integer.compare(items.size(), limits.size());
         }
-        BigInteger x = value instanceof Boolean b ? BigInteger.valueOf(b ? 1 : 0) : (BigInteger)value;
+        boolean floating = value instanceof Float || value instanceof Double;
+        double x = floating ? ((Number)value).doubleValue() : 0;
+        if (floating && !Double.isFinite(x)) return x;
+        // Construct exact decimal values from the callback and binary64 bounds.
+        BigDecimal left = floating ? new BigDecimal(x) : new BigDecimal(
+            value instanceof Boolean bit ? BigInteger.valueOf(bit ? 1 : 0) : (BigInteger)value);
+        if (bound.isJsonPrimitive() && bound.getAsJsonPrimitive().isNumber()
+                && bound.getAsString().matches(".*[.eE].*"))
+            return left.compareTo(new BigDecimal(bound.getAsDouble()));
         BigInteger y = bound.isJsonPrimitive() && bound.getAsJsonPrimitive().isBoolean()
             ? BigInteger.valueOf(bound.getAsBoolean() ? 1 : 0) : number(bound);
-        return x.compareTo(y);
+        return left.compareTo(new BigDecimal(y));
     }
 
     static JsonObject replayProgram(JsonObject p, String blob, boolean observeRejection) {
@@ -459,8 +468,8 @@ public final class Check {
                     return;
                 }
                 if (p.get("kind").getAsString().equals("tuple") && p.has("fail_at") &&
-                    (compareProduct(draw,p.get("fail_at"))<0 ||
-                     p.has("fail_through") && compareProduct(draw,p.get("fail_through"))>0)) {
+                    (!(compareProduct(draw,p.get("fail_at"))>=0) ||
+                     p.has("fail_through") && !(compareProduct(draw,p.get("fail_through"))<=0))) {
                     output.getAsJsonObject("event").addProperty("verdict","pass");
                     return;
                 }
@@ -480,7 +489,8 @@ public final class Check {
                 }
                 throw failure;
             },new Settings().reproduceFailure(blob));
-            if (report.status()!=RunStatus.FAILED || !output.has("blob"))
+            if (report.status()!=RunStatus.FAILED || !output.has("blob") ||
+                    report.failures().size()!=1 || report.failures().get(0).exception()!=failure)
                 throw new IllegalArgumentException("Program replay failed");
         } catch (DidNotReproduceException e) {
             if (!output.has("event")) throw e;

@@ -18,7 +18,15 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
 
 
 def replay_failure(p, encoded, observe_rejection=False):
-    from mixed_campaign import generator
+    def product(spec):
+        def part(item):
+            if item["kind"] == "tuple":
+                return product(item)
+            if item["kind"] in oracle.VALUE_KINDS:
+                return oracle.generator(item)
+            return oracle.ref.compile_generator(item)
+        return oracle.g.tuples(*(part(item) for item in spec["parts"]))
+
     multi = p["kind"] in ("streams", "counted", "counted-sum", "dependent")
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
@@ -26,7 +34,7 @@ def replay_failure(p, encoded, observe_rejection=False):
     elif p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"):
         gen = oracle.generator(p)
     elif p["kind"] == "tuple":
-        gen = generator(p)
+        gen = product(p)
         p = tuple_thresholds(p)
     elif p["kind"] in ("integer", "affine"):
         gen = oracle.ref.compile_generator(p)

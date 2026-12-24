@@ -463,3 +463,12 @@ path. The worker compares the projected callback with the numeric
 failure window and preserves raw choice bits. A missing threshold
 keeps unconditional replay. The worker still lacks exact generation
 and shrinking across F507–510. Mixed tuple comparisons remain open.
+
+## Float tuple replay
+
+OpenJDK 21.0.13. Both edition 2 examples passed. The booking mutation lost minutes. The handover mutation caused a collision at 30.
+Run `sh test.sh` here. 92 tests, 739 corpus runs and 198 replays passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The comparator uses exact decimal expansions for finite binary values. An additional invalid threshold between two valid requests verifies that a comparator exception cannot stand in for the intended assertion. These checks do not establish general mixed tuple
+generation or shrink parity.

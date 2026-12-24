@@ -367,3 +367,12 @@ path. The worker compares the projected callback with the numeric
 failure window and preserves raw choice bits. A missing threshold
 keeps unconditional replay. The worker still lacks exact generation
 and shrinking across F507–510. Mixed tuple comparisons remain open.
+
+## Float tuple replay
+
+Go 1.26.12. Both edition 2 examples passed. Rejecting empty slices and removing the delivery cap each produced a replayable failure.
+Run `go test ./...` here. Package and example tests passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The comparator decodes the callback word and compares it with an exact integer using math/big. These checks do not establish general mixed tuple
+generation or shrink parity.

@@ -2997,6 +2997,8 @@ def shifted_tail_law(data):
 
 
 def float_product_law(data):
+    complete, searches, source = history_results(data, 'float-product-search', 64,
+                                                  ['recorded','flipped'], has_before=False)
     steps = 'tie suffix widen nested prefix zero integer skip lower upper'.split()
     matched, rows, code = history_results(data, 'float-product', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
@@ -3012,6 +3014,20 @@ def float_product_law(data):
     failure. Its 96 apparent matches receive no credit in the audited results.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <h4>Changing one field of a recorded product</h4>
+    <p>Permute a float, an integer and a Boolean. Use the last sample as
+    the exact failure window and record its first occurrence. Flip only
+    the Boolean threshold. {complete} paths matched all 128 replay pairs
+    over 127 distinct tapes. Six paths returned errors. Only the pinned
+    oracle generated these failures. Shrinking was off.</p>
+    <table><thead><tr><th>Native path</th><th>recorded</th><th>flipped</th></tr></thead>
+    <tbody>{''.join(searches)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-product-search.json">Seed 1589601</a> ·
+    <a href="{BLOB}/properties/reports/float-product-search-fresh.json">Seed 1589797</a></p>
+    <details><summary>Read the search checks</summary>{source}</details>
+    <p>After checking exception identity, before comparison repairs ·
+    <a href="{BLOB}/properties/reports/float-product-before/float-product.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-product-before/float-product-fresh.json">Fresh run</a></p>
     <p>Before checking exception identity ·
     <a href="{BLOB}/properties/reports/float-product-observed/float-product.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-product-observed/float-product-fresh.json">Fresh run</a></p>
@@ -6388,9 +6404,9 @@ def findings():
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
         if e['id'] in ('F513', 'F514'):
-            extra += '<p><a href="properties.html#float-product">See the shrink law and subset scores</a></p>'
+            extra += '<p><a href="properties.html#float-product">See the tuple replay law and subset scores</a></p>'
         if e['id'] in ('F511', 'F512'):
-            extra += '<p><a href="properties.html#float-verdict">See the shrink law and subset scores</a></p>'
+            extra += '<p><a href="properties.html#float-verdict">See the replay law and subset scores</a></p>'
         if e['id'] in ('F509', 'F510'):
             extra += '<p><a href="properties.html#float-midpoint">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F507', 'F508'):

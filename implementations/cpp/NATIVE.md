@@ -271,3 +271,6 @@ Round the scaled interval before adding the floor. Restore the signed
 endpoint on equality before narrowing. The tape retains the binary64
 choice. See the [paired replay evidence](../../properties/README.md#rechecking-the-endpoint-repair)
 and [native regression](MAINTENANCE.md). Both C++ frontends use this code.
+
+The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
+leaves, including reached and skipped NaNs. The two C++ workers share partial ordering in worker_codec.h.

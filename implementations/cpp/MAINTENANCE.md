@@ -650,3 +650,12 @@ Both README programs passed. Dropping the remainder broke the timer assertion an
 The [paired campaigns](../../properties/README.md#rechecking-the-endpoint-repair)
 matched both seeds on all 29 subsets for this path. These finite tests
 cover the selected replay boundaries. They leave general shrinking open.
+
+## Float tuple replay
+
+G++ 14.2.0. Both edition 2 examples passed. Omitting leftover seconds and removing shipping rounding both aborted at the assertion. Aborts do not yield replay data.
+Run `sh test.sh` here. 739 corpus runs and 198 replays passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The two C++ workers share partial ordering in worker_codec.h. These checks do not establish general mixed tuple
+generation or shrink parity.

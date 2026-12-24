@@ -7169,3 +7169,7 @@ complete F507–510 searches. Tuple predicates on floats remain separate.
 lexicographic comparison of projected floats inside products. A reached
 NaN makes an ordered comparison false. A skipped one has no effect.
 Check the failure origin before crediting a matching callback trace.
+
+Nine paths matched [float tuple replays](properties/README.md#float-tuple-replay-repairs).
+Six returned errors. The recorded search cases give no native generation
+or shrink credit. Exact tuple search and nonnumeric comparison remain open.

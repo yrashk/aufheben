@@ -47,3 +47,4 @@ jobs:
           TOTAL_CPP="$GIANT_CPP" TOTAL_CPP_ADAPTED="$GIANT_CPP_ADAPTED" python -m unittest test_list_total
           python check_endpoints.py --worker cpp "$GIANT_CPP" --worker cpp-adapted "$GIANT_CPP_ADAPTED"
           python check_float_verdict.py --worker cpp-adapted "$GIANT_CPP_ADAPTED"
+          python check_float_product.py --worker cpp "$GIANT_CPP" --worker cpp-adapted "$GIANT_CPP_ADAPTED"

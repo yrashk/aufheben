@@ -325,8 +325,10 @@ export function replayEvent(program: Program, blob: string) {
     throw new Error("Invalid replay");
   return { phase: "final", draws, verdict: out.verdict, choice_nodes: out.tc.nodes };
 }
-// Compare integer and Boolean leaves without routing bigint through Number.
+// Mixed numeric comparisons keep bigint exact. NaN propagates through
+// reached leaves, including when it occurs inside a nested product.
 function productOrder(a: unknown, b: unknown): number {
+  if (Array.isArray(a) && a[0] === "f64") a = real(BigInt("0x" + a[1]));
   if (Array.isArray(a) && Array.isArray(b)) {
     for (let i = 0; i < Math.min(a.length, b.length); ++i) {
       const order = productOrder(a[i], b[i]);
@@ -334,12 +336,13 @@ function productOrder(a: unknown, b: unknown): number {
     }
     return a.length - b.length;
   }
-  function integer(x: unknown) {
+  function numeric(x: unknown) {
     if (typeof x === "bigint" || typeof x === "boolean") return BigInt(x);
-    if (typeof x === "number" && Number.isSafeInteger(x)) return BigInt(x);
+    if (typeof x === "number") return x;
     throw Error("unsupported tuple comparison");
   }
-  const x = integer(a), y = integer(b);
+  const x = numeric(a), y = numeric(b);
+  if (Number.isNaN(x) || Number.isNaN(y)) return NaN;
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
@@ -366,8 +369,8 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
         return;
     }
     if (program.kind === "tuple" && program.fail_at !== undefined &&
-        (productOrder(value, program.fail_at) < 0 ||
-         (program.fail_through !== undefined && productOrder(value, program.fail_through) > 0)))
+        (!(productOrder(value, program.fail_at) >= 0) ||
+         (program.fail_through !== undefined && !(productOrder(value, program.fail_through) <= 0))))
       return;
     throw failure;
   }, blob);

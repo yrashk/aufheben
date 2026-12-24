@@ -46,6 +46,10 @@ draw = function(tc, p)
 end
 
 local function compare(a, b)
+    if type(a) == "table" and a[1] == "f64" then
+        a = string.unpack(">d", string.pack(">i8", tonumber(a[2], 16)))
+        if a ~= a then return a end
+    end
     if type(a) == "table" and not projection.tagged(a) then
         for i = 1, math.min(#a, #b) do
             local order = compare(a[i], b[i])
@@ -136,8 +140,8 @@ local function run(request)
         end
         if replay and p.kind == "tuple" then
             if not p.fail_at then return false end
-            return compare(x, p.fail_at) < 0 or
-                (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
+            return not (compare(x, p.fail_at) >= 0) or
+                (p.fail_through ~= nil and not (compare(x, p.fail_through) <= 0))
         end
         if p.kind == "affine" or p.kind == "dependent" or p.kind == "integer" then
             if (p.even_only and not projection.divisible(x, 2)) or
@@ -145,7 +149,7 @@ local function run(request)
                 return "reject"
             end
             return not p.fail_at or compare(x, p.fail_at) < 0 or
-                (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
+                (p.fail_through ~= nil and not (compare(x, p.fail_through) <= 0))
         end
         if type(x) == "boolean" then x = x and 1 or 0 end
         if (p.even_only and x%2 ~= 0) or (p.multiple_of and x%p.multiple_of ~= 0) then

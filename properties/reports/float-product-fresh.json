@@ -227,122 +227,52 @@
     "lua": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:50: attempt to get length of a number value (local 'b')"
-          }
+          "exact": 12
         }
       }
     },
@@ -416,26 +346,12 @@
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "{'kind': 'float', 'width': 32}"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "{'kind': 'float', 'width': 32}"
-          }
+          "exact": 12
         }
       },
       "zero": {
@@ -589,244 +505,104 @@
     "racket": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 0.0"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 9007199254740993"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 0.0"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 1.0"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "car: contract violation\n  expected: pair?\n  given: 0.0"
-          }
+          "exact": 12
         }
       }
     },
     "java": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigInteger (java.lang.Double and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigInteger (java.lang.Double and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: unexpected callback: java.lang.ClassCastException: class java.lang.Float cannot be cast to class java.math.BigInteger (java.lang.Float and java.math.BigInteger are in module java.base of loader 'bootstrap')"
-          }
+          "exact": 12
         }
       }
     },
@@ -955,488 +731,208 @@
     "go": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "interface conversion: interface {} is []string, not *big.Int"
-          }
+          "exact": 12
         }
       }
     },
     "typescript": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Error: unsupported tuple comparison"
-          }
+          "exact": 12
         }
       }
     },
     "cpp": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "expected tagged integer"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       }
     },
     "cpp-adapted": {
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "suffix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "nested": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "prefix": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "zero": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "integer": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "expected tagged integer"
-          }
+          "exact": 12
         }
       },
       "skip": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid unsigned integer"
-          }
+          "exact": 12
         }
       }
     },
@@ -1807,6 +1303,5 @@
       }
     }
   },
-  "revision": "da6dfd5f405c2a8f54234c762272dc6d9d065f0a",
-  "java_audit": "Require the reported exception to be the intended assertion"
+  "revision": "754a76150e0613164a7d2e8b85b8dd2c19331f89"
 }

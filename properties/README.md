@@ -12296,3 +12296,32 @@ that the first reported exception was the exact AssertionError instance
 thrown by the property. Each comparison instead raised ClassCastException.
 The audited reports keep these errors visible. Unmodified upstream
 bindings are outside this worker comparison. No ranking points.
+
+#### Float tuple replay repairs
+
+[Audited before](reports/float-product-before/) and current reports above
+share the same examples and expected traces. Base 754a7615 with local
+worker changes. Nine paths matched 24 trials across 23 distinct histories.
+The [generated search](reports/float-product-search.json) and its
+[fresh run](reports/float-product-search-fresh.json) cover 128 replay pairs
+from 127 distinct inputs and tapes. Hegel permutes a float, an integer and
+a Boolean and adds up to two wrappers. Replay the first occurrence of
+the last observed tuple and flip the Boolean threshold. Workers replay
+these cases without performing the oracle's generation phase.
+
+```sh
+python float_product_search.py --seed 1589601 --subset flipped --worker lua 'lua ../implementations/lua/worker.lua' --out flipped.json
+python check_float_product.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker java 'sh ../implementations/java/worker.sh' --worker go ../implementations/go/worker \
+  --worker typescript 'node ../implementations/typescript/dist/worker.js' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker cpp ../implementations/cpp/build/check --worker cpp-adapted ../implementations/cpp/build/adapted-worker
+python check_lua_floats.py
+```
+
+Repeat the first command with seed 1589797. Omit the subset to include
+recorded. CI checks 496 replay outcomes on each of these paths, plus a
+separate malformed threshold control for Java. C, COBOL, Kotlin, Pascal,
+Fortran and Ada returned errors. Scores do not enter family rankings.

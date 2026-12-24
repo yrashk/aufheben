@@ -143,3 +143,6 @@ and [native regression](MAINTENANCE.md).
 The [scalar float replay comparison](../../properties/README.md#replaying-generated-winners) uses this path's native
 draw and tape reader. It covers ordered windows, cancellation, signed
 zeros and unordered NaNs. Only the oracle produced the search winners.
+
+The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
+leaves, including reached and skipped NaNs. The comparator uses exact decimal expansions for finite binary values. An additional invalid threshold between two valid requests verifies that a comparator exception cannot stand in for the intended assertion.

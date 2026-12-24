@@ -83,3 +83,6 @@ callback receives a zero after narrowing.
 The [scalar float replay comparison](../../properties/README.md#replaying-generated-winners) uses this path's native
 draw and tape reader. It covers ordered windows, cancellation, signed
 zeros and unordered NaNs. Only the oracle produced the search winners.
+
+The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
+leaves, including reached and skipped NaNs. The comparator stops at the first unequal field and propagates an unordered result through nested products.

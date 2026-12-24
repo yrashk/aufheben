@@ -305,3 +305,12 @@ path. The worker compares the projected callback with the numeric
 failure window and preserves raw choice bits. A missing threshold
 keeps unconditional replay. The worker still lacks exact generation
 and shrinking across F507–510. Mixed tuple comparisons remain open.
+
+## Float tuple replay
+
+Node 24.22.3. Both edition 2 examples passed. Rejecting the lower endpoint and dropping an odd unit both failed.
+Run `npm test` here. 163 tests passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+Mixed number and bigint relations preserve the large integer bound. These checks do not establish general mixed tuple
+generation or shrink parity.

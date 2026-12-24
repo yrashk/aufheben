@@ -319,3 +319,12 @@ path. The worker compares the projected callback with the numeric
 failure window and preserves raw choice bits. A missing threshold
 keeps unconditional replay. The worker still lacks exact generation
 and shrinking across F507–510. Mixed tuple comparisons remain open.
+
+## Float tuple replay
+
+Racket 8.16 CS. Both edition 2 examples passed. Signed subtraction failed at (12, −2, 0) and remainder at −1. Tape AAEAAAAACgEAAAD/ changed from fail to pass after repair.
+Run `sh test.sh` here. The corpus, callback, worker and self-hosted checks passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The comparator stops at the first unequal field and propagates an unordered result through nested products. These checks do not establish general mixed tuple
+generation or shrink parity.

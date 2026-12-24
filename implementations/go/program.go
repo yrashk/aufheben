@@ -7,6 +7,7 @@ import (
 	"math/big"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -233,20 +234,48 @@ func projectInteger(p object, raw int64) any {
 	return y
 }
 
-func productOrder(a, b any) int {
+func projectedFloat(draw []string) float64 {
+	if len(draw) != 2 || draw[0] != "f64" {
+		panic("expected projected float")
+	}
+	word, err := strconv.ParseUint(draw[1], 16, 64)
+	if err != nil {
+		panic(err)
+	}
+	return math.Float64frombits(word)
+}
+
+// NaN must stop a comparison if reached. Earlier fields may decide first.
+func productOrder(a, b any) float64 {
 	if xs, ok := a.([]any); ok {
-		return slices.CompareFunc(xs, b.([]any), productOrder)
-	}
-	number := func(x any) *big.Int {
-		if bit, ok := x.(bool); ok {
-			if bit {
-				return big.NewInt(1)
+		ys := b.([]any)
+		for i := 0; i < min(len(xs), len(ys)); i++ {
+			if order := productOrder(xs[i], ys[i]); order != 0 {
+				return order
 			}
-			return big.NewInt(0)
 		}
-		return asBig(x)
+		return float64(cmp.Compare(len(xs), len(ys)))
 	}
-	return number(a).Cmp(number(b))
+	number := func(x any) *big.Float {
+		switch v := x.(type) {
+		case bool:
+			if v {
+				return big.NewFloat(1)
+			}
+			return big.NewFloat(0)
+		case float64:
+			return big.NewFloat(v)
+		}
+		return new(big.Float).SetInt(asBig(x))
+	}
+	if draw, ok := a.([]string); ok {
+		x := projectedFloat(draw)
+		if math.IsNaN(x) {
+			return x
+		}
+		a = x
+	}
+	return float64(number(a).Cmp(number(b)))
 }
 
 func verdict(p object, draws []any) string {

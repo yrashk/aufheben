@@ -40,3 +40,4 @@ jobs:
           python -m unittest test_zero_projection test_float_collision
           python check_racket_zeros.py
           python check_float_verdict.py --worker racket "racket ../implementations/racket/worker.rkt"
+          python check_float_product.py --worker racket "racket ../implementations/racket/worker.rkt"

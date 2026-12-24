@@ -282,3 +282,12 @@ the predicate change and reduced to one half on a new search.
 supersede the generation-only limitation. Multiple choices involving
 floats, nonfinite and large raw choices, shape changes and full search
 scheduling remain open.
+
+## Float tuple replay
+
+Lua 5.4.7 and dkjson 2.8. Both edition 2 examples passed. Omitting the final slot adjustment failed at position one. Rounding pages down failed with AAEAAAAACgEAAAAB.
+Run `lua test.lua && lua verify.lua` here. 554 generation traces and 174 final replays passed with no skips.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The protocol compares the decoded callback word. The mutation checks exercise unordered values, integer precision and proper prefixes. These checks do not establish general mixed tuple
+generation or shrink parity.

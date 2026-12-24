@@ -102,3 +102,6 @@ It follows the [finite float passes](https://github.com/hegeldev/hegel/blob/d5c3
 and [neighbor probes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L46-L98).
 The cache uses binary64 bits even for a binary32 callback.
 Scope is a stable single draw with finite failing magnitude below 2⁵³.
+
+The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
+leaves, including reached and skipped NaNs. The protocol compares the decoded callback word. The mutation checks exercise unordered values, integer precision and proper prefixes.

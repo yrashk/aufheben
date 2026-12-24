@@ -9,6 +9,7 @@ import float_plateau
 import float_slots
 import float_stream
 import float_shrink
+import float_product
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -56,3 +57,12 @@ if __name__ == '__main__':
     check(float_shrink, shrink, 'interior', 'float_shrink.lua',
           'for p = 10, 0, -1 do', 'for p = 9, 0, -1 do',
           'shrink:.choice_nodes', '.choice_nodes[0].value')
+    product = dict(exponent=0, tail=True, negative=False, payload=1, depth=1, wide=53)
+    check(float_product, product, 'lower', 'protocol.lua',
+          'if a ~= a then return a end', 'if a ~= a then return 0 end',
+          'replay:event', '.verdict')
+    check(float_product, product, 'prefix', 'protocol.lua',
+          'return #a - #b', 'return 0', 'replay:event', '.verdict')
+    check(float_product, product, 'integer', 'protocol.lua',
+          'if a == b then return 0 end', 'if a == b * 1.0 then return 0 end',
+          'replay:event', '.verdict')

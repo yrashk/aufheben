@@ -21,3 +21,14 @@ An exception identity check turned all apparent Java matches into errors.
 [1589259](../../../properties/reports/float-product-fresh.json) and
 the [observations](../../../properties/reports/float-product-observed/).
 Generation and shrinking of these products remain open.
+
+F513 recorded and flipped add [generated search histories](../../../properties/float_product_search.py)
+at budgets 1–32. Recreate the entire prefix to the first target, check
+the float projection independently and require the repaired replay to
+miss four times. [Seed 1589601](../../../properties/reports/float-product-search.json)
+and [1589797](../../../properties/reports/float-product-search-fresh.json)
+cover both widths and all six orders. The search uses generation only.
+The [Lua mutants](../../../properties/check_lua_floats.py) collapse a
+prefix, round a large integer and continue after NaN. Each changes the
+verdict. The [Java control](../../../properties/check_float_product.py)
+requires a malformed threshold to give an error between valid replays.

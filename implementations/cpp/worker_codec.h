@@ -1,4 +1,5 @@
 #pragma once
+#include <compare>
 // Shared by the two C++ JSON workers after selecting an engine namespace.
 uint64_t number(const json& value) {
     if (value.is_number_unsigned()) return value.get<uint64_t>();
@@ -98,22 +99,29 @@ json tuple_generator(json p) {
     return p;
 }
 
-// Compare integer and Boolean tuple leaves numerically, including
-// tagged decimal integers. A proper prefix precedes its extension.
-int tuple_order(const json& a, const json& b) {
-    auto tuple = [](const json& x) {
-        return x.is_array() && (x.empty() || x.at(0)!="integer");
-    };
-    if (tuple(a) && tuple(b)) {
-        for (size_t i=0; i<std::min(a.size(),b.size()); ++i)
-            if (int order=tuple_order(a.at(i),b.at(i))) return order;
-        return (a.size()>b.size()) - (a.size()<b.size());
-    }
+// A NaN is unordered only when the matching prefix reaches that leaf.
+std::partial_ordering tuple_order(const json& a, const json& b) {
     auto numeric = [](const json& x) -> Big {
         if (x.is_boolean()) return x.get<bool>() ? 1 : 0;
         return big_bound(x);
     };
-    return cmp(numeric(a),numeric(b));
+    if (a.is_array() && a.size()==2 && a[0]=="f64") {
+        auto word = std::stoull(a.at(1).get<std::string>(), nullptr, 16);
+        auto x = std::bit_cast<double>(static_cast<uint64_t>(word));
+        if (std::isnan(x)) return std::partial_ordering::unordered;
+        if (b.is_number_float()) return x <=> b.get<double>();
+        return 0 <=> mpz_cmp_d(numeric(b).get_mpz_t(), x);
+    }
+    if (a.is_array() && (a.empty() || a.at(0)!="integer")) {
+        if (!b.is_array()) throw std::invalid_argument("expected tuple threshold");
+        for (size_t i=0; i<std::min(a.size(),b.size()); ++i) {
+            auto order = tuple_order(a.at(i),b.at(i));
+            if (order != 0) return order;
+        }
+        return a.size() <=> b.size();
+    }
+    if (b.is_number_float()) return mpz_cmp_d(numeric(a).get_mpz_t(), b.get<double>()) <=> 0;
+    return cmp(numeric(a),numeric(b)) <=> 0;
 }
 
 bool tuple_failure(const json& p, const json& draw) {

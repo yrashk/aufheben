@@ -51,3 +51,4 @@ jobs:
           python check_float_verdict.py --worker go ../implementations/go/worker \
             --worker java 'sh ../implementations/java/worker.sh' \
             --worker typescript 'node ../implementations/typescript/dist/worker.js'
+          python check_float_product.py --worker go ../implementations/go/worker --worker java "sh ../implementations/java/worker.sh" --worker typescript "node ../implementations/typescript/dist/worker.js"

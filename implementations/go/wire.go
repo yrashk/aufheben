@@ -166,17 +166,13 @@ func ExecuteProgram(line []byte) (out []byte) {
 		err := tc.invoke(func(TestCase) {
 			draw = tc.draw(p)
 			if floating && !alwaysFail {
-				word, err := strconv.ParseUint(draw.([]string)[1], 16, 64)
-				if err != nil {
-					panic(err)
-				}
-				x := math.Float64frombits(word)
+				x := projectedFloat(draw.([]string))
 				if !(floatValue(p["fail_at"], 0) <= x && x <= floatValue(p["fail_through"], x)) {
 					status = "pass"
 				}
 			} else if product && !alwaysFail {
-				if productOrder(draw, p["fail_at"]) < 0 ||
-					(p["fail_through"] != nil && productOrder(draw, p["fail_through"]) > 0) {
+				if !(productOrder(draw, p["fail_at"]) >= 0) ||
+					(p["fail_through"] != nil && !(productOrder(draw, p["fail_through"]) <= 0)) {
 					status = "pass"
 				}
 			} else if !alwaysFail {

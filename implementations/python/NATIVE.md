@@ -148,3 +148,6 @@ at its requested width. See [LICENSE.hegel](LICENSE.hegel) and the
 Exact scalar reduction currently targets one unforced finite choice below
 2⁵³ in magnitude. Larger values and infinities retain the frontend's earlier
 magnitude search. NaNs and mixed draw histories have no such guarantee.
+
+The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
+leaves, including reached and skipped NaNs. The adapted worker now constructs nested product generators recursively. Both workers share the Python engine.

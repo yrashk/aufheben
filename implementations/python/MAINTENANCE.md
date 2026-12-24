@@ -331,3 +331,12 @@ seed 1 from budget 9 to 3 on [−20/256,−1/256] with failure window
 The rank regression catches that omission. Exact large, nonfinite and
 mixed float shrinking remains open. The direct reducer declines large
 and nonfinite starting values.
+
+## Float tuple replay
+
+CPython 3.12.14. Both edition 2 examples passed. The strict picker failed at (0, 0, 0). Adding a dollar failed at zero cents. Tape AAEAAAAACgEAAAAA reproduced before repair and raised DidNotReproduce after repair.
+Run `python -S -m unittest -q test_engine test_frontend` here. 76 tests passed.
+
+[Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The adapted worker now constructs nested product generators recursively. Both workers share the Python engine. These checks do not establish general mixed tuple
+generation or shrink parity.

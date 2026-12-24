@@ -1,19 +1,27 @@
 #lang racket/base
 (require json "wire.rkt" "hegel.rkt" "blob.rkt")
 ;; Tuple replay compares mapped values, including proper prefixes.
+(define (projected-float draw)
+  (floating-point-bytes->real
+   (integer->integer-bytes (string->number (cadr draw) 16) 8 #f #t) #t))
 (define (numeric x) (if (boolean? x) (if x 1 0) x))
-(define (product<? x y)
-  (cond [(not (list? x)) (< (numeric x) (numeric y))]
-        [(null? x) (pair? y)]
-        [(null? y) #f]
-        [(product<? (car x) (car y)) #t]
-        [(product<? (car y) (car x)) #f]
-        [else (product<? (cdr x) (cdr y))]))
+(define (product-order x y)
+  (cond [(and (pair? x) (equal? (car x) "f64"))
+         (product-order (projected-float x) y)]
+        [(not (list? x))
+         (define a (numeric x))
+         (define b (numeric y))
+         (cond [(= a b) 0] [(< a b) -1] [(> a b) 1] [else +nan.0])]
+        [(null? x) (if (null? y) 0 -1)]
+        [(null? y) 1]
+        [else
+         (define order (product-order (car x) (car y)))
+         (if (zero? order) (product-order (cdr x) (cdr y)) order)]))
 (define (outside? p x)
   (and (hash-has-key? p 'fail_at)
-       (or (product<? x (hash-ref p 'fail_at))
-           (and (hash-has-key? p 'fail_through)
-                (product<? (hash-ref p 'fail_through) x)))))
+       (not (and (>= (product-order x (hash-ref p 'fail_at)) 0)
+                 (or (not (hash-has-key? p 'fail_through))
+                     (<= (product-order x (hash-ref p 'fail_through)) 0))))))
 
 ;; One request per line. The oracle, fixtures and comparison live outside
 ;; this process. Each request constructs an entirely new engine state.
@@ -30,15 +38,7 @@
         [("replay")
          (define spec
            (case (hash-ref p 'kind)
-             [("tuple") (hash-set p 'predicate (lambda (x) (outside? p x)))]
-             [("float")
-              (hash-set p 'predicate
-                        (lambda (draw)
-                          ;; Compare the projected value. NaNs satisfy no ordered window.
-                          (define x (floating-point-bytes->real
-                                     (integer->integer-bytes (string->number (cadr draw) 16) 8 #f #t) #t))
-                          (and (hash-has-key? p 'fail_at)
-                               (not (<= (hash-ref p 'fail_at) x (hash-ref p 'fail_through x))))))]
+             [("tuple" "float") (hash-set p 'predicate (lambda (x) (outside? p x)))]
              [("tree" "ipv4" "ipv6" "uuid" "binary" "text" "characters") (hash-set p 'predicate (lambda (_) #f))]
              [("list" "integer" "affine" "dependent" "streams" "counted" "counted-sum") p]
              [else (error 'replay "unsupported replay program")]))

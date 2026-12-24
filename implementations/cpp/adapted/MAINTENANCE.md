@@ -216,3 +216,12 @@ path. The worker compares the projected callback with the numeric
 failure window and preserves raw choice bits. A missing threshold
 keeps unconditional replay. The worker still lacks exact generation
 and shrinking across F507–510. Mixed tuple comparisons remain open.
+
+## Float tuple replay
+
+G++ 14.2.0. Both edition 2 examples passed. The strict seating bound and removal of shipping rounding both aborted at the assertion. Aborts do not yield replay data.
+Run `sh test.sh` here. 18 upstream cases, 739 corpus runs and 198 replays passed.
+
+[Tuple comparisons](../../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
+The two C++ workers share partial ordering in worker_codec.h. These checks do not establish general mixed tuple
+generation or shrink parity.

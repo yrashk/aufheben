@@ -21,6 +21,12 @@ def check(name, fields, tail, low, high, fails, depth=0):
         p = dict(kind='tuple', parts=[p])
         low, high = (low,), (high,)
         event['draws'] = [event['draws']]
+    verify(name,req['blob'],gen,low,high,fails,event)
+    event['verdict'] = 'fail' if fails else 'pass'
+    return name, dict(req,program=dict(p,fail_at=low,fail_through=high)), expected
+
+
+def verify(name, blob, gen, low, high, fails, event):
     calls = []
 
     def prop(tc):
@@ -31,7 +37,7 @@ def check(name, fields, tail, low, high, fails, depth=0):
 
     with contextlib.redirect_stderr(io.StringIO()):
         try:
-            ref.h.run(prop, reproduce_blob=req['blob'], database=None)
+            ref.h.run(prop, reproduce_blob=blob, database=None)
         except ref.h.DidNotReproduce:
             if fails:
                 raise
@@ -42,8 +48,6 @@ def check(name, fields, tail, low, high, fails, depth=0):
             raise ValueError('missing replay outcome')
     if calls != event['draws']*(1 if fails else 4):
         raise ValueError((name, calls, event))
-    event['verdict'] = 'fail' if fails else 'pass'
-    return name, dict(req,program=dict(p,fail_at=low,fail_through=high)), expected
 
 
 def probes(exponent, tail, negative, payload, depth, wide):
