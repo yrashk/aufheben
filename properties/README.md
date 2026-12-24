@@ -9952,3 +9952,55 @@ sh check_giant_copy_mutations.sh
 python differential.py --seed 1508423 --vary-budget --cases 32 --family bigint --family wide-offset-failure --family wide-residue --family mapped-window --family tuple-copies --out /tmp/streams.json --worker "$GIANT_CPP"
 python recheck.py reports/giant-copy-streams.json --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids cpp cpp-adapted
 ```
+
+## Nested prefix replay
+
+[inner-prefix](inner_prefix.py) combines the pinned [forced Boolean path](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3452)
+with [ordinary replay indexing](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3489-L3538).
+Hegel varies run length, flag probability, nesting, source integer,
+interval and map. Cancel a scale near 2⁶⁴ or 2²⁵⁵ to a known signed
+output. Compare the raw choice at each position, the projected tuple,
+the verdict and canonical bytes. The replay subsets have no search
+budget. Separate generation runs vary the budget.
+
+| Stable subset under inner-prefix | Constraint and witness |
+|---|---|
+| overwrite | Start with integers at forced Boolean positions and reverse the stored tail. Verify the following ordinary Boolean and integer. |
+| extend | Stop the recording after the ordinary integer. Restore every forced tail position. |
+| discard | Append two extra choices. Require the same consumed tape as overwrite and extend. |
+| inside | The inner draw extends a lower bound and precedes an extended upper bound. The outer siblings order the other way. |
+| below, above | Collapse the window onto the longer or shorter inner bound. Both replays must pass. |
+| opposite, integer, empty, aligned (seed 0, F336) | A single forced false replaces true or an integer, fills a missing position or preserves false. |
+| repair (seed 0) | Keep the saved true and raise the failure threshold to true. The callback sees false and passes. |
+
+| Seed | Before | Current | Python original and native |
+|---|---|---|---|
+| 1509101 | [before](reports/inner-prefix-before.json) | [current](reports/inner-prefix.json) | [public](reports/inner-prefix-public.json) |
+| 1509257 | [before](reports/inner-prefix-before-fresh.json) | [current](reports/inner-prefix-fresh.json) | [public](reports/inner-prefix-public-fresh.json) |
+| 0 | [before](reports/inner-prefix-edge-before.json) | [current](reports/inner-prefix-edge.json) | [public](reports/inner-prefix-edge-public.json) |
+
+The [controls](reports/inner-prefix-control.json) replace Ada's tuple
+length comparison with equality or return the input blob. The former
+changes all twelve inside and twelve below verdicts. Above remains a
+pass because ignoring length also puts the draw outside that window.
+The latter changes all 72 returned tapes. The [drift tests](test_inner_prefix.py)
+verify both patterns and bind the three updated workers to existing
+program hashes for 877 distinct requests. Files named
+`inner-<earlier law>[-fresh].json` retain separate scores for each
+original subset. Only giant-copy already included these workers.
+
+Build Ada and both C++ workers first. Run from properties with
+hegeltest 0.6.1 and libhegel 0.53.8.
+
+```sh
+export ADA_WORKER=../implementations/ada/build/worker
+export GIANT_CPP=../implementations/cpp/build/check
+export GIANT_CPP_ADAPTED=../implementations/cpp/build/adapted-worker
+python inner_prefix.py --seed 0 --subset empty --worker ada "$ADA_WORKER" --out /tmp/empty.json
+python inner_prefix.py --seed 1509257 --subset inside --worker cpp "$GIANT_CPP" --out /tmp/inside.json
+python diffuse_copy_public.py --inner-prefix --seed 1509101
+python -m unittest test_inner_prefix
+sh check_inner_mutations.sh
+python differential.py --seed 1509423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/inner.json --worker "$ADA_WORKER"
+python recheck.py reports/inner-streams.json --worker "$ADA_WORKER" --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED" --replay-only --exact-blob --check-fixed --record /tmp/inner-replay.json --ids ada cpp cpp-adapted
+```

@@ -6296,9 +6296,9 @@ The shared C++ engine now serves both paths through signed, unsigned
 and GMP generators. C, Racket and both Python workers also matched all
 213 requests. The Python public comparisons cover the same inputs.
 
-Ada matched 18 then 10 of 96, Pascal 2 per seed, Kotlin and Lua 12
+The earlier Ada worker matched 18 then 10 of 96, Pascal 2 per seed, Kotlin and Lua 12
 each, Fortran and COBOL zero. On the [singleton checks](properties/reports/giant-copy-edge.json),
-Ada matched 7, Pascal 2, Kotlin 9, Lua 6, Fortran 1 and COBOL 3 of 21.
+the earlier Ada worker matched 7, Pascal 2, Kotlin 9, Lua 6, Fortran 1 and COBOL 3 of 21.
 Generation and replay errors remain in each denominator.
 
 Both C++ paths matched [496 archived rows](properties/reports/giant-copy-history.json)
@@ -6307,3 +6307,26 @@ with 492 distinct inputs and [160 new requests](properties/reports/giant-copy-sa
 blobs and their changed predicates per path. The other 83 rows had no
 failure recording. The 1,020-program matrix is scored separately.
 Tuple failure search and heterogeneous ordering remain open.
+
+### Replacing forced choices and comparing nested prefixes
+
+Ten of twelve paths matched all 149 [inner-prefix requests](properties/README.md#nested-prefix-replay).
+Pascal and Fortran returned replay errors on all of them. F336 reduces
+the issue to an empty tape and one forced Boolean. Original and native
+Python callbacks agreed on the same 149 inputs. The two C++ frontends
+share one replay engine. Ada now replays through its recording callback.
+
+The same three workers reran 877 distinct earlier requests. Both C++
+paths matched every expected outcome. Ada matched the [singleton
+boundary](properties/reports/inner-giant-copy-edge.json) and 36 of 96
+on each [wide transfer seed](properties/reports/inner-giant-copy.json)
+including the [second seed](properties/reports/inner-giant-copy-fresh.json).
+Raw values beyond signed 128 bits remain unsupported by this Ada callback.
+The [ordinary type and exhaustion checks](properties/reports/inner-flag-errors.json)
+credit refusal only after a successful unedited replay.
+
+The [fresh campaign](properties/reports/inner-same.json) matched 200
+distinct requests per path. [Exact replay](properties/reports/inner-replay.json)
+matched 84 failure recordings and their changed predicates per worker.
+The 116 nonfailures supplied no replay blob. The separate 1,020-program
+matrix remains at 398 for Ada and 1,020 per C++ path.

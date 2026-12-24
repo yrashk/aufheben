@@ -1716,6 +1716,19 @@ def product_reports(slug):
 
 
 def extend_products(batch, slug, suffix):
+    if slug in ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
+                'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge'):
+        path = ROOT / f'properties/reports/inner-{slug}{suffix}.json'
+        update = json.loads(path.read_text())
+        require(all(batch[k] == update[k] for k in ('sha256','examples','seed','hegeltest','libhegel'))
+                and set(update['workers']) == {'ada','cpp','cpp-adapted'},
+                f'Changed transfer inputs in {path}')
+        # Only giant-copy has existing rows for these paths. Replace the
+        # observations on identical inputs without increasing the cohort.
+        overlap = batch['workers'].keys() & update['workers'].keys()
+        require(overlap == (set(update['workers']) if slug.startswith('giant-copy') else set()),
+                f'Unexpected overlapping paths for {slug}')
+        batch['workers'].update(update['workers'])
     if slug not in ('flag-runs', 'flag-errors', 'forced-product'):
         return
     update = json.loads((ROOT / f'properties/reports/go-ts-{slug}{suffix}.json').read_text())
@@ -1738,6 +1751,7 @@ def projection_law(data):
         batch = json.loads((ROOT / 'properties/reports' / name).read_text())
         size = len(batch['examples'])
         total = sum(row['budget'] for row in batch['examples'])
+        extend_products(batch, 'projection-release', '' if seed == 1500011 else '-fresh')
         require(batch['seed'] == seed and size == 12 and len(batch['workers']) == len(rows)
                 and all(g == {'release': {'counts': {'exact': size}}}
                         for g in batch['workers'].values()), f'Changed release results for {seed}')
@@ -2394,12 +2408,60 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def inner_prefix_law(data):
+    steps = 'overwrite extend discard inside below above'.split()
+    matched, rows, code = history_results(data, 'inner-prefix', 12, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    edge = json.loads((ROOT/'properties/reports/inner-prefix-edge.json').read_text())
+    boundary = []
+    names = 'opposite integer empty aligned repair'.split()
+    for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
+        require(set(groups) == set(names) and all(sum(groups[n]['counts'].values()) == 1
+                for n in names), f'Incomplete forced replay boundary for {key}')
+        cells = ''.join(f'<td>{groups[n]["counts"].get("exact",0)}</td>' for n in names)
+        boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    links = ' · '.join(
+        f'<a href="{BLOB}/properties/reports/inner-{slug}{suffix}.json">{slug}{suffix}</a>'
+        for slug in ('forced-product','flag-runs','flag-errors','wide-flag-runs',
+                     'projection-edges','projection-release','giant-copy','giant-copy-edge')
+        for suffix in ([''] if slug.endswith('-edge') else ['', '-fresh']))
+    return f"""<details class="prose" id="inner-prefix">
+    <summary>Can an outer field overturn an earlier tuple prefix?</summary>
+    <p>Replace old integers with forced flags. Read an ordinary flag and a
+    mapped integer, then restore the forced tail. Overwrite, Extend and
+    Discard must return identical bytes even when the input ends early
+    or has extra choices. Inside, Below and Above change the inner length
+    and give the outer sibling a conflicting value.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell scores
+    24 requests across two seeds. Zero includes refusals.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('inner-prefix','Native results')} ·
+    <a href="{BLOB}/properties/reports/inner-prefix-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/inner-prefix-control.json">Order and recording mutations</a></p>
+    <p>Original and native Python callback matches out of twelve per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('inner-prefix',steps,12)}</tbody></table>
+    <h3 id="inner-prefix-edge">Can an empty recording produce a forced false?</h3>
+    <p>Each cell scores one request. Change the old slot, then move the
+    threshold to true. Only Repair should pass the predicate.</p>
+    <table><thead><tr><th>Native path</th>{''.join(f'<th>{s.title()}</th>' for s in names)}</tr></thead>
+    <tbody>{''.join(boundary)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/inner-prefix-edge-before.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/inner-prefix-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/inner-prefix-edge-public.json">Python comparison</a></p>
+    <p>Ada and both C++ paths also reran 877 distinct requests from earlier
+    laws. Their scores appear under each original law. {links}</p>
+    {code}</details>"""
+
+
 def giant_copy_law(data):
     steps = 'identity mapped short replay repair longer'.split()
     matched, rows, code = history_results(data, 'giant-copy', 16, steps)
     headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
     labels, profiles = worker_labels(data), profile_links(data)
     edge = json.loads((ROOT/'properties/reports/giant-copy-edge.json').read_text())
+    extend_products(edge, 'giant-copy-edge', '')
     boundary = []
     for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
         names = ['cancel','inclusive','excluded']
@@ -4476,6 +4538,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {inner_prefix_law(data)}
     {giant_copy_law(data)}
     {giant_translation_law(data)}
     {distant_cutoff_law(data)}

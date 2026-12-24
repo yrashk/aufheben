@@ -1,0 +1,408 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "sha256": "5c1b9143d651d9ff05d11b4b20c06f3075bf82748ca441c8101533842d02dc6b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "opposite": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "integer": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "empty": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "aligned": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "opposite": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "integer": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "empty": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "aligned": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol": {
+      "opposite": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "aligned": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "d605c26e6ce982fc46cef455c8c4754206681aba"
+}

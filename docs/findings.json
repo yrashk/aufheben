@@ -2835,6 +2835,13 @@
       "title": "C++ refused a wide input even when the map returned zero",
       "case": "Seed zero, budget one. Draw 2⁶⁴ in a one-field tuple and subtract it from 2⁶⁴. Replay the raw choice with the projected value inside [−1, 0], then lower the upper limit to −1.",
       "body": "Both [earlier C++ workers](properties/reports/giant-copy-edge-before.json) refused the raw bound. Even zero as input exposed a separate refusal of tuple replay predicates. Both paths now draw through their own generator APIs and share GMP projection and tuple comparison. The [singleton checks](properties/reports/giant-copy-edge.json) separate these failures. The [generated transfers](properties/reports/giant-copy.json) also exercise nested tuples and opposite forced flags. [Two mutations](properties/reports/giant-copy-control.json) distinguish narrowing from ignoring tuple length. Tuple failure search remains open."
+    },
+    {
+      "id": "F336",
+      "category": "Replay",
+      "title": "A forced false needed no saved choice",
+      "case": "Seed zero. Replay one weighted Boolean at probability zero from AAAAAAA=, an empty tape. The callback must see false and record that choice. Replace the empty tape with true and raise the failure threshold to true. The same forced draw now passes.",
+      "body": "The [earlier C++ workers](properties/reports/inner-prefix-edge-before.json) required an existing matching Boolean outside collections. Ada refused the tuple and checked the old slot in its callback API. The [singleton cases](properties/reports/inner-prefix-edge.json) separate missing, wrong-type, opposite and aligned choices. The [nested law](properties/reports/inner-prefix.json) checks that ordinary draws after the overwritten slots still read the correct positions. Pascal and Fortran still refuse these programs. The [Python callback comparison](properties/reports/inner-prefix-public.json) checks original and native behavior on the same requests."
     }
   ]
 }

@@ -1,0 +1,212 @@
+{
+  "seed": 1498133,
+  "examples": [
+    {
+      "offset": 1498133,
+      "size": 2,
+      "x": 0,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1498133,
+      "size": 5,
+      "x": 330,
+      "width": 5,
+      "p": 0.5,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498133,
+      "size": 2,
+      "x": 2420,
+      "width": 8,
+      "p": 0.25,
+      "scale": 0,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 3,
+      "x": 413,
+      "width": 247,
+      "p": 0.25,
+      "scale": 0,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1498133,
+      "size": 4,
+      "x": 1795,
+      "width": 105,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 7,
+      "x": 30305,
+      "width": 12,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 3,
+      "x": 334,
+      "width": 72,
+      "p": 0.25,
+      "scale": 0,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498133,
+      "size": 4,
+      "x": -210,
+      "width": 49,
+      "p": 0.75,
+      "scale": 3,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 3,
+      "x": 7355,
+      "width": 113,
+      "p": 0.5,
+      "scale": 0,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1498133,
+      "size": 6,
+      "x": 48,
+      "width": 42,
+      "p": 0.5,
+      "scale": -7,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 6,
+      "x": 48,
+      "width": 42,
+      "p": 0.5,
+      "scale": -7,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498133,
+      "size": 6,
+      "x": 48,
+      "width": 42,
+      "p": 0.5,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    }
+  ],
+  "sha256": "57542319a3613bcc6a02770d5b889ee515b208e9b6947aff763e3fa483a65815",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "inside": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "inside": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "inside": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "d605c26e6ce982fc46cef455c8c4754206681aba"
+}

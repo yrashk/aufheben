@@ -1,0 +1,217 @@
+{
+  "seed": 1497001,
+  "examples": [
+    {
+      "lo": 65278,
+      "width": 149,
+      "scale": 3,
+      "offset": -21,
+      "seed": 1494841,
+      "budget": 18
+    },
+    {
+      "lo": 32768,
+      "width": 38,
+      "scale": 1,
+      "offset": -30,
+      "seed": 1497007,
+      "budget": 25
+    },
+    {
+      "lo": 65278,
+      "width": 175,
+      "scale": 5,
+      "offset": -64,
+      "seed": 34084201,
+      "budget": 25
+    },
+    {
+      "lo": 49152,
+      "width": 63,
+      "scale": 1,
+      "offset": 100,
+      "seed": 1498482,
+      "budget": 20
+    },
+    {
+      "lo": 49152,
+      "width": 140,
+      "scale": 1,
+      "offset": 7,
+      "seed": 1496472,
+      "budget": 12
+    },
+    {
+      "lo": 65000,
+      "width": 63,
+      "scale": 7,
+      "offset": -42,
+      "seed": 1453196,
+      "budget": 19
+    },
+    {
+      "lo": 65278,
+      "width": 39,
+      "scale": 1,
+      "offset": -32,
+      "seed": 1491077,
+      "budget": 22
+    },
+    {
+      "lo": 49152,
+      "width": 150,
+      "scale": 3,
+      "offset": -83,
+      "seed": 1496927,
+      "budget": 22
+    },
+    {
+      "lo": 32768,
+      "width": 244,
+      "scale": 3,
+      "offset": -88,
+      "seed": 1369391,
+      "budget": 16
+    },
+    {
+      "lo": 65000,
+      "width": 65,
+      "scale": 1,
+      "offset": -56,
+      "seed": 30332432,
+      "budget": 14
+    }
+  ],
+  "sha256": "faea81bcd539d03fb0b4ef3edfa3e60179f5b01fb13ce95abe3973ebefe1cd85",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "retype": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extend": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "exact": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "cpp": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "retype": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extend": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "exact": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "cpp-adapted": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "retype": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extend": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "exact": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "d605c26e6ce982fc46cef455c8c4754206681aba"
+}
