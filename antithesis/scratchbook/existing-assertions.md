@@ -132,3 +132,9 @@ covers size, order and minima. properties/oracle.py validate_selection
 already models repeated positions and exact decreasing bounds in ordinary
 generation. Probe identity under equal values and changed-shape replay
 with observable progress after selection.
+
+Through F415 public histories have no fixed_dicts or optional entries.
+tests/test_generators_collections.py:212–240 covers key overlap, optional
+presence and validation. Ordinary sampled dictionaries and repeated
+position histories do not settle typed key collisions in observations
+or distinguish a missing key from an explicit null during replay.

@@ -11240,3 +11240,27 @@ across four examples (80/92 exact). Both include the smallest example.
 Two shrink controls fix the seed and change the equal element value.
 Matching minima and recordings earn no additional credit. Public histories
 stay separate from the worker selection checks and their ranking.
+
+### Optional fields and observation collisions (F416–F418)
+
+From the pinned Python environment in this directory run
+
+```sh
+python public_history.py fields --subset present-flip
+python public_history.py fields --subset required-nested
+python public_history.py fields --seed 1555259 --subset shrink
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2121-L2199) checks typed entries before
+observation conversion and tests the presence bit separately from the
+nullable value and suffix. It varies key type order, integer bounds,
+dictionary depth, budgets and predicates. Keep the conditional absence
+of a field separate from the loss of its key in a JSON observation.
+The [primary](reports/public-fields.json) and
+[fresh](reports/public-fields-fresh.json) batches each have 64/68 exact
+comparisons across 17 subsets, including a common smallest input.
+All four shrink traces differ even though the minima and blobs match.
+The common observation loss is a pinned Python behavior, outside the
+portable worker ranking.

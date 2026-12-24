@@ -634,6 +634,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'fields' in p:
+            return fields(tc,p,calls)
         if 'picks' in p:
             return picks(tc,p,calls)
         if 'registry' in p:
@@ -901,6 +903,37 @@ def picks(tc,p,calls):
     else:
         hit = [positions,tail]==p['goal']
     if hit:
+        raise ValueError(tail)
+
+
+def fields(tc,p,calls):
+    row = []
+    calls.append(row)
+    x = p['fields']
+    a,b = x,str(x)
+    if p.get('reverse'):
+        a,b = b,a
+    if p['kind']=='integer':
+        value = g.integers(0,x)
+    else:
+        value = g.none() if p['kind']=='none' else g.just(x+1)
+    for _ in range(p['nullable']):
+        value = g.optional(value)
+    required = {a:g.none() if p.get('both_null') else g.just(x)}
+    extra = {} if p.get('omit') else {b:value}
+    if p['required']:
+        required.update(extra)
+        extra.clear()
+    gen = g.fixed_dicts(required,optional=extra)
+    for _ in range(p['wrap']):
+        gen = g.fixed_dicts({'child':gen})
+    result = tc.draw(gen,name='item')
+    for _ in range(p['wrap']):
+        result = result['child']
+    row.append([[key,v] for key,v in result.items()])
+    tail = tc.draw(g.booleans(),name='tail')
+    row.append(tail)
+    if row==p['goal']:
         raise ValueError(tail)
 
 

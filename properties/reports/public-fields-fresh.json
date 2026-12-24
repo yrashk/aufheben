@@ -1,0 +1,944 @@
+{
+  "law": "fields",
+  "seed": 1555259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 641,
+      "seed": 64,
+      "budget": 5
+    },
+    {
+      "k": 127,
+      "seed": 31,
+      "budget": 4
+    },
+    {
+      "k": 769,
+      "seed": 1338411,
+      "budget": 11
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9a116c200feb13e11f3b294a7a09ce2318eaa0fbca0e78e8b6ec3f9609f1b33b",
+  "subsets": {
+    "absent": {
+      "exact": 4,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4
+    },
+    "present": {
+      "exact": 4,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4
+    },
+    "nullable": {
+      "exact": 4,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4
+    },
+    "absent-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "absent-flip": {
+      "exact": 4,
+      "total": 4
+    },
+    "present-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "present-flip": {
+      "exact": 4,
+      "total": 4
+    },
+    "nullable-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer": {
+      "exact": 4,
+      "total": 4
+    },
+    "required": {
+      "exact": 4,
+      "total": 4
+    },
+    "required-nested": {
+      "exact": 4,
+      "total": 4
+    },
+    "constant": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift": {
+      "exact": 4,
+      "total": 4
+    },
+    "shrink": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[4][0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  3
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  3
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  3
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {
+                "item_1": {
+                  "2": 3
+                }
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {
+                "item_1": {
+                  "2": 3
+                }
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "item_1": {
+                  "2": 3
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAMAAAABAQEAAQE="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                [
+                  2,
+                  null
+                ],
+                [
+                  "2",
+                  null
+                ]
+              ],
+              true
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": false
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": {
+                  "2": null
+                },
+                "tail_1": true
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAMAAAABAQEAAQE="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "shrink-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "omit": {
+      "exact": 4,
+      "total": 4
+    },
+    "omit-hit": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

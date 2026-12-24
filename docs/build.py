@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'fields': ('F416','F417','F418'),
     'picks': ('F413','F414','F415'),
     'registry': ('F410','F411','F412'),
     'clocks': ('F407','F408','F409'),
@@ -1825,6 +1826,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('fields','Did the optional key appear, or did its value become null?',
+         'Compare typed entries with the observation after two keys collapse to the same text. '
+         'Move a presence decision from the key to its value and replay a Boolean continuation. '
+         'Both frontends lose the key distinction. Their shrink histories differ.'),
         ('picks','Can equal objects hide a different selection?',
          'Check identities after clearing the input list and changing a shared element. '
          'Replay a permutation as a subsequence and track the next integer. Native Python '
@@ -1968,7 +1973,7 @@ def public_history_laws():
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
                 if 'same_minimum' in r:
-                    label += f' ({r["same_minimum"]} minima, {r["same_blob"]} recordings match)'
+                    label += f' ({r["same_minimum"]} final failures, {r["same_blob"]} recordings match)'
                 if name in ('listeners','reentrant'):
                     label += f' ({r["without_statistics"]}/{r["total"]} without statistics)'
                 if r.get('unreached'):

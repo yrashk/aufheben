@@ -1909,7 +1909,7 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
-            if law in (spines,picks) and 'blob' not in p:
+            if law in (spines,picks,fields) and 'blob' not in p:
                 same = a['failures']==b['failures'] and a['calls'][-1:]==b['calls'][-1:]
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
@@ -2118,7 +2118,89 @@ def picks(k,seed,budget):
     yield replay('alias-two',dict(q,size=2,minimum=0),[0,1],0,False)
 
 
+def fields(k,seed,budget):
+    from tree_markers import blob, TRUE, FALSE
+    depth = (k-2)%4
+    reverse = bool(seed%2)
+    a,b = (str(k),k) if reverse else (k,str(k))
+    absent = [[a,None]]
+    present = absent+[[b,None]]
+    typed = [[a,k],[b,None]]
+    base = dict(fields=k,wrap=depth,reverse=reverse,required=False,kind='none',nullable=0,
+                both_null=True,budget=budget,seed=0,phases=['generate'])
+
+    def source(name,q,phases):
+        calls,events = [],[]
+        for phase,bits in phases:
+            pairs = [[a,None if q['both_null'] else k]]
+            used = 1
+            if bits[0]:
+                used += q['nullable']
+                value = k+1 if q['nullable'] and bits[1] else None
+                pairs.append([b,value])
+            item = {str(k):pairs[-1][1]}
+            for _ in range(depth):
+                item = {'child':item}
+            args = dict(item_1=item)
+            row = [pairs]
+            if len(bits)>used:
+                args['tail_1'] = bits[-1]
+                row.append(bits[-1])
+            status = 'gave_up' if len(row)==1 else 'failed' if row==q['goal'] else 'passed'
+            nodes = [dict(type='boolean',value=v,was_forced=False,constraints=dict(p=0.5)) for v in bits]
+            events.append([phase,status,args,nodes])
+            count = 1
+            if phase=='generate' and status=='failed':
+                count = 6 if 'shrink' in q['phases'] else 5
+            calls.extend([row]*count)
+        tape = blob([TRUE if bit else FALSE for bit in bits])
+        return name,q,dict(calls=calls,events=events,hints=[tape],failures=[['ValueError',[str(bits[-1])]]])
+
+    def replay(name,q,row,hit):
+        error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    off,on = [False,False],[True,False]
+    null = [True,False,True]
+    start = [('generate',off)] if budget>1 else []
+    missing = source('absent',dict(base,goal=[absent,False]),[('generate',off),(None,off)])
+    included = source('present',dict(base,goal=[present,False],seed=4),
+                      start+[('generate',on),(None,on)])
+    nullable = source('nullable',dict(base,goal=[typed,True],seed=4,both_null=False,
+                                      kind='integer',nullable=1),start+[('generate',null),(None,null)])
+    for step in (missing,included,nullable):
+        yield step
+    for step,here,other in [(missing,absent,present),(included,present,absent)]:
+        name,p,r = step
+        q = dict(p,blob=r['hints'][0])
+        yield replay(name+'-repeat',q,[here,False],True)
+        yield replay(name+'-flip',dict(q,goal=[other,False]),[here,False],False)
+
+    q = dict(nullable[1],blob=nullable[2]['hints'][0])
+    yield replay('nullable-repeat',q,[typed,True],True)
+    yield replay('integer',dict(q,nullable=0),[],False)
+    yield replay('required',dict(q,required=True),[],False)
+    yield replay('required-nested',dict(q,required=True,nullable=2),[typed,True],True)
+    fixed = dict(q,nullable=0,kind='none')
+    yield replay('constant',fixed,[typed,False],False)
+    yield replay('shift',dict(fixed,goal=[typed,False]),[typed,False],True)
+
+    # Pinned shrink probes, including two interruptions after the dictionary.
+    p = dict(base,kind='just',nullable=1,budget=32+budget-1,phases=['generate','shrink'],
+             goal=[present,True])
+    probes = [('generate',bits) for bits in [off,off,[False,True],null]]
+    probes += [('shrink',bits) for bits in [off,[False,True],[True,False,False],
+                                            [True,True],[True,True],[True,True,True]]]
+    step = source('shrink',p,probes+[(None,null)])
+    yield step
+    q = dict(p,blob=step[2]['hints'][0])
+    yield replay('shrink-repeat',q,[present,True],True)
+    yield replay('omit',dict(q,omit=True),[absent,True],False)
+    yield replay('omit-hit',dict(q,omit=True,goal=[absent,True]),[absent,True],True)
+
+
 seeds = {
+    1555101:(fields,),
     1554101:(picks,),
     1553101:(registry,),
     1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),

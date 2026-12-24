@@ -259,3 +259,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   alias cache ownership, failed label retries and constructor inference.
 * [F413–415 selection identity](properties/picks.md) distinguish shallow
   snapshots, changed bounds and equal-count shrink divergence.
+* [F416–418 optional fields](properties/fields.md) track typed key
+  collisions, nullable decisions and suffix exhaustion during shrinking.

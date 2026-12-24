@@ -6899,3 +6899,11 @@ on the second callback even with equal counts. The repeated reference
 witness also exposes interrupted selection. All three shrink subsets
 match the saved minimum and blob while missing exact traces. Generation
 and changed-predicate replay match in these batches. No worker score changes.
+
+### Optional field observations
+
+[F416–F418](properties/README.md#optional-fields-and-observation-collisions-f416f418)
+compare typed dictionary entries with their observation representation.
+Original Python and the native adaptation both lose colliding key types
+during observation conversion. Keep that shared reporting limitation
+separate from the native shrink trace discrepancy on nullable fields.

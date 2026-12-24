@@ -938,3 +938,39 @@ class Histories(unittest.TestCase):
             self.assertEqual(hit['calls'],[[[[2]],[1],0]])
             self.assertEqual(alias['calls'][0][1],[1,0,0])
             self.assertEqual(mark['calls'][0][0],[[2],[2,-1],[2,-1]])
+
+    def test_field_histories(self):
+        for seed,tail in [(1555101,''),(1555259,'-fresh')]:
+            batch = law.run(law.fields,seed)
+            self.assertEqual(batch,report('public-fields'+tail))
+            self.assertEqual(len(batch['subsets']),17)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(0 if name=='shrink' else 4,4),name)
+            shrink = batch['subsets']['shrink']
+            self.assertEqual((shrink['same_minimum'],shrink['same_blob']),(4,4))
+            original = shrink['first']['original']
+            self.assertEqual(len(original['calls']),16)
+            self.assertEqual(sum(e[1]=='gave_up' for e in original['events']),2)
+            self.assertEqual(len(shrink['first']['native']['calls']),11)
+
+    def test_field_mutations(self):
+        steps = list(law.fields(2,0,1))
+        p = dict(next(q for name,q,_ in steps if name=='present'),reverse=True)
+        # Swap the key types without changing the observed argument.
+        p['goal'] = [[['2',None],[2,None]],False]
+        steps.append(('reverse',p,None))
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+            for key in ('absent','present','reverse'):
+                self.assertEqual(rows[key]['events'][-1][2],{'item_1':{'2':None},'tail_1':False})
+            self.assertEqual(len(rows['absent']['calls'][0][0]),1)
+            self.assertEqual(rows['present']['calls'][0][0],[[2,None],['2',None]])
+            self.assertNotEqual(rows['reverse']['calls'],rows['present']['calls'])
+            self.assertEqual(rows['nullable']['hints'],['AAMAAAABAQEAAQE='])
+            self.assertEqual(rows['nullable']['events'][-1][2]['item_1'],{'2':None})
+            self.assertEqual(rows['integer']['calls'],[[]]*4)
+            self.assertEqual(rows['required']['calls'],[[]]*4)
+            self.assertEqual(rows['required-nested']['calls'],rows['nullable-repeat']['calls'])
+            self.assertEqual(rows['constant']['calls'],rows['shift']['calls']*4)
+            self.assertEqual(rows['shift']['calls'],[[[[2,2],['2',None]],False]])

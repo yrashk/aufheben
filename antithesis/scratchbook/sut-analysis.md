@@ -171,3 +171,12 @@ Probe equal but distinct objects, shallow snapshots, changed population
 length or bounds, and continuation consumption on replay. Focus on
 integrity, lifecycle, protocol, finite resource boundaries and recovery.
 Single process with local lists. No version changes or parallel clients.
+
+### Optional fields and observation keys
+
+Pinned Python generators/collections.py:477–547 walks required fields,
+then optional presence bits and selected values in insertion order.
+Cross optional values and optional keys. Test typed keys that print
+alike in observations. Focus on data integrity, failure recovery,
+observation protocol, lifecycle and replay. Bound nesting and exclude
+parallel clients, host version changes and external state.
