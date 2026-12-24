@@ -883,7 +883,15 @@ def float_history(p, run, budget):
     first = None
     for i, event in enumerate(trace):
         x, = event['draws']
-        failed = p['fail_at'] <= x <= p.get('fail_through', x)
+        lo, hi = p['fail_at'], p.get('fail_through', math.inf)
+        transform = p.get('fail_transform')
+        failed = lo <= x <= hi
+        if transform == 'negate':
+            failed = -hi <= x <= -lo
+        elif transform == 'abs':
+            failed = (x >= 0 and failed) or (x < 0 and -hi <= x <= -lo)
+        elif 'fail_transform' in p:
+            raise ValueError('unknown float transform')
         if failed != (event['verdict'] == 'fail') or event['verdict'] not in ('pass','fail'):
             raise ValueError('wrong float predicate')
         event['draws'] = portable(event['draws'])

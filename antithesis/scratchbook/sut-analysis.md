@@ -447,3 +447,6 @@ negative zero ceiling removes the later negative zero probe from the cache.
 Infinity entry follows the special ±MAX probes before the large finite
 pass in floats.rs. A predicate on the projected value may see a different
 endpoint from the raw candidate.
+
+Negative infinity can first improve to positive infinity. The pinned
+shrinker rereads the current sign before proposing binary64 maximum.

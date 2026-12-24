@@ -10,6 +10,7 @@ import float_thirds
 import float_copy
 import float_zero_search
 import float_infinity
+import float_sign
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -60,6 +61,7 @@ def main():
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
     signed = []
     infinity = []
+    signs = []
     copies = []
     for suffix in ('','-fresh'):
         saved = json.loads(Path(f'reports/float-copy{suffix}.json').read_text())
@@ -83,7 +85,16 @@ def main():
         if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
             raise ValueError('Python infinity cohort drift')
         infinity.append((cases,saved['workers'] | update['workers']))
+        saved = json.loads(Path(f'reports/float-sign{suffix}.json').read_text())
+        rows,cases,digest = float_sign.campaign(saved['seed'])
+        if (rows,digest) != (saved['examples'],saved['sha256']):
+            raise ValueError('infinity sign cohort drift')
+        signs.append((cases,saved['workers']))
     for name, command in args.worker:
+        for cases,workers in signs:
+            actual = measure(command,cases)
+            if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:
+                raise ValueError('infinity sign drift',name,actual)
         for cases,workers in infinity:
             actual = measure(command,cases)
             if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:

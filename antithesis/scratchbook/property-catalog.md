@@ -1,5 +1,5 @@
 ---
-commit: c7ff4d80
+commit: bab77225
 updated: 2026-12-24
 ---
 
@@ -353,3 +353,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   checks which raw zero is revisited while shrinking a negative fraction.
 * [F521 infinity entry](properties/float-infinity.md) (high priority)
   checks the first finite improvement and the width-dependent raw winner.
+* [F522 negative infinity](properties/float-sign.md) (high priority)
+  follows accepted and refused sign changes into finite projections and tape reuse.

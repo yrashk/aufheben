@@ -3041,6 +3041,26 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_sign_law(data):
+    steps = 'either negative positive-zero negative-zero reverse fold'.split()
+    matched, rows, code = history_results(data, 'float-sign', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-sign">
+    <summary>F522 · Which sign does the next probe use?</summary>
+    <p>Start at negative infinity. Let either sign fail, then restrict failure to negative values.
+    Compare the <a href="findings.html#F522">raw finite probes</a>, change the sign of a zero
+    ceiling and replay both winners with the opposite predicate.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
+    Only the Python frontend matched the four searches. No path matched both replays.
+    These trials do not affect rank.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-sign.json">Seed 1595101</a> ·
+    <a href="{BLOB}/properties/reports/float-sign-fresh.json">Seed 1595259</a> ·
+    <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_infinity_law(data):
     steps = 'narrow wide above-narrow above-wide exclude widen cap'.split()
     matched, rows, code = history_results(data, 'float-infinity', 12, steps, has_before=False)
@@ -6151,6 +6171,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_sign_law(data)}
     {float_infinity_law(data)}
     {float_zero_search_law(data)}
     {float_copy_law(data)}
@@ -6642,6 +6663,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F522':
+            extra += '<p><a href="properties.html#float-sign">See sign changes and subset scores</a></p>'
         if e['id'] == 'F521':
             extra += '<p><a href="properties.html#float-infinity">See infinity searches and subset scores</a></p>'
         if e['id'] == 'F520':

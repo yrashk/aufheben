@@ -367,3 +367,6 @@ fraction untested.
 
 F494–498 cover infinity permission. F520 starts with finite negative
 fractions. Neither requires accepting a finite candidate from infinity.
+
+F521 starts positive. Ordered finite thresholds cannot isolate negative
+infinity or accept both infinities while rejecting all finite values.

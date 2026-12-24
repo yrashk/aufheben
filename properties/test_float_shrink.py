@@ -230,3 +230,36 @@ class InfinitySearch(unittest.TestCase):
             for name,group in groups.items():
                 with self.subTest(script=script,step=name):
                     self.assertEqual(group,{'counts':{'exact':1}})
+
+
+class InfinitySign(unittest.TestCase):
+    def test_reports(self):
+        import float_sign as law
+        for suffix,seed in [('',1595101),('-fresh',1595259)]:
+            rows,cases,digest = law.campaign(seed)
+            report = json.loads(Path(f'reports/float-sign{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual({r['width'] for r in rows},{32,64})
+            self.assertEqual(len(report['workers']),15)
+            for path,groups in report['workers'].items():
+                self.assertEqual(set(groups),set(law.STEPS))
+                for k,g in groups.items():
+                    self.assertEqual(sum(g['counts'].values()),12)
+                    matched = path == 'python-frontend' and k in law.STEPS[:4]
+                    self.assertEqual(g['counts'].get('exact',0),12 if matched else 0)
+
+    def test_stale_sign(self):
+        import float_sign as law
+        for width in (32,64):
+            runs = {k:v for k,_,v in law.probes(width,203,1,0)}
+            expected = runs['either']
+            mutant = copy.deepcopy(expected)
+            # Use the pre-flip sign. At width 32 both raw maxima map to M.
+            trial = mutant['trace'][9]
+            trial['choice_nodes'][0]['value'] *= -1
+            self.assertEqual(compare(expected,mutant)['category'],'shrink:.choice_nodes')
+            with self.assertRaisesRegex(ValueError,'wrong finite sign'):
+                law.verify(mutant,width,law.MAX,'abs',None)
+            self.assertEqual(runs['negative']['result']['blob'],
+                             'AAEAAAACAAAAAAAA8P8=' if width == 32 else 'AAEAAAACAAAA4P//78c=')
+            self.assertEqual([runs[k]['trace'][0]['verdict'] for k in law.STEPS[-2:]],['pass','fail'])

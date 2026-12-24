@@ -1,0 +1,1565 @@
+{
+  "seed": 1595101,
+  "examples": [
+    {
+      "width": 32,
+      "seed": 203,
+      "budget": 1,
+      "offset": 0
+    },
+    {
+      "width": 32,
+      "seed": 697,
+      "budget": 16,
+      "offset": 1169
+    },
+    {
+      "width": 64,
+      "seed": 782,
+      "budget": 32,
+      "offset": 1
+    },
+    {
+      "width": 32,
+      "seed": 203,
+      "budget": 2,
+      "offset": 670
+    },
+    {
+      "width": 64,
+      "seed": 352,
+      "budget": 1,
+      "offset": 5
+    },
+    {
+      "width": 64,
+      "seed": 224,
+      "budget": 1,
+      "offset": 3275
+    },
+    {
+      "width": 64,
+      "seed": 224,
+      "budget": 16,
+      "offset": 2047
+    },
+    {
+      "width": 64,
+      "seed": 320,
+      "budget": 16,
+      "offset": 255
+    },
+    {
+      "width": 64,
+      "seed": 631,
+      "budget": 16,
+      "offset": 347
+    },
+    {
+      "width": 32,
+      "seed": 697,
+      "budget": 16,
+      "offset": 1271
+    },
+    {
+      "width": 64,
+      "seed": 224,
+      "budget": 1,
+      "offset": 408
+    },
+    {
+      "width": 32,
+      "seed": 320,
+      "budget": 1,
+      "offset": 163
+    }
+  ],
+  "sha256": "54e9fb5a406a71a142b07226b461c39dd3eba80664072e97910698d2f9497941",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "python": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "python-frontend": {
+      "either": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "kotlin": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "racket": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "java": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "c": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "typescript": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "cpp": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      }
+    },
+    "cpp-adapted": {
+      "either": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff0000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      }
+    },
+    "ada": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "either": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "fold": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    }
+  },
+  "revision": "bab77225b0af32e4e070218f6c10149b7e8eb29d"
+}

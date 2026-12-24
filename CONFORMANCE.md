@@ -7224,3 +7224,8 @@ expose the gap between search and replay on the same paths.
 [Python F521 reruns](properties/README.md#python-infinity-reruns) match
 both original cohorts through the direct and adapted paths. Initial NaN
 failures and negative infinity are outside these results.
+
+[F522](properties/README.md#negative-infinity-and-changed-predicates-f522)
+extends scalar float windows to absolute and negated public draws.
+It checks the sign of the raw finite probe after accepting or rejecting
+positive infinity and the effect of both zero ceilings.

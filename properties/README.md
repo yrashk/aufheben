@@ -12575,3 +12575,29 @@ The [native regressions](../implementations/python/test_engine.py) isolate
 the 64-bit growth limit and 128-bit numerator truncation. The
 [frontend regression](../implementations/python/test_frontend.py) replays
 the same blob with a changed threshold and width.
+
+### Negative infinity and changed predicates (F522)
+
+Scalar float programs may set `fail_transform` to `abs` or `negate`
+before comparing the public value with the inclusive `fail_at` and
+optional `fail_through` window. The callback draw, node and replay tape
+keep their original signs. Omit the transform for ordinary comparison.
+
+[float_sign.py](float_sign.py) selects a known negative-infinity seed,
+width, budget and offset of 0–4095 binary32 steps below binary32 maximum.
+It verifies the first failure and the next finite probe at each width.
+
+```sh
+python float_sign.py --seed 1595101 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/float-sign.json
+python -m unittest test_float_shrink.InfinitySign
+```
+
+Select `--subset either` for magnitude, `negative` for the negative tail,
+`positive-zero` or `negative-zero` for the capped searches. Replay the
+magnitude winner against the negative tail with `reverse` and the
+negative winner against magnitude with `fold`. [1595101](reports/float-sign.json)
+and [1595259](reports/float-sign-fresh.json) measure 12 histories each.
+The initial Python frontend matched the searches through the shared
+recorder. All 15 paths missed both replays. A wrong generation verdict
+can reflect an ignored predicate. Worker errors and replay errors remain
+separate in the JSON. Subset scores stay outside the family ranking.

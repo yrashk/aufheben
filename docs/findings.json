@@ -4137,6 +4137,13 @@
       "title": "A finite threshold can leave infinity as the smallest failure",
       "case": "At seed 25 and budget 1, fail at or above the largest finite binary32 value M. Both widths start at positive infinity and finish at M. Raise the threshold by one binary64 step.",
       "body": "Binary32 retains infinity. Binary64 reaches the new threshold. Replaying the old binary32 winner AAEAAAAC/P//+///D0g= now passes at width 32 and fails at width 64 because the tape stores a larger raw value. See the [law](properties/float_infinity.py) and [mutation](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F522",
+      "category": "Reports",
+      "title": "An accepted sign change determines the next finite probe",
+      "case": "Start at negative infinity with seed 203 and budget 1. Fail if the magnitude reaches binary32 maximum M. Then require a value at or below −M.",
+      "body": "Only the magnitude test accepts positive infinity. The following raw candidate is positive binary64 maximum in that search and negative binary64 maximum in the other. Both project to positive M at width 32. The negative-only search retains negative infinity at width 32 and reaches −M at width 64. See the [law](properties/float_sign.py) and [mutation](properties/test_float_shrink.py)."
     }
   ]
 }

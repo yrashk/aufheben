@@ -1589,6 +1589,10 @@ class CatalogTest(unittest.TestCase):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
+            section = guide.split('id="float-sign"')[1].split('</details>')[0]
+            self.assertIn('0 of 15 paths matched',section)
+            self.assertIn('findings.html#F522"',section)
+            self.assertIn('properties.html#float-sign"',pages['findings.html'].split('id="F522"')[1].split('</details>')[0])
             section = guide.split('id="float-infinity"')[1].split('</details>')[0]
             self.assertIn('2 of 15 paths matched',section)
             for suffix in ('','-fresh','-extra'):
