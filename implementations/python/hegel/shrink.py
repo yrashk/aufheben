@@ -20,9 +20,11 @@ def repeat_cuts(ns):
     return sorted(cuts, reverse=True)
 
 
-def search(attempt):
+def search(attempt, *, limit=None):
     k = 1
     while attempt(k):
+        if limit is not None and k > limit // 2:
+            return
         k = k + 1 if k < 5 else k * 2
     if k > 5:
         a, b = k // 2, k

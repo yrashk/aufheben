@@ -1,0 +1,145 @@
+{
+  "seed": 1594601,
+  "examples": [
+    {
+      "seed": 25,
+      "budget": 1,
+      "offset": 1
+    },
+    {
+      "seed": 25,
+      "budget": 2,
+      "offset": 80
+    },
+    {
+      "seed": 274,
+      "budget": 7,
+      "offset": 2328573
+    },
+    {
+      "seed": 489,
+      "budget": 1,
+      "offset": 8192
+    },
+    {
+      "seed": 274,
+      "budget": 7,
+      "offset": 5
+    },
+    {
+      "seed": 25,
+      "budget": 32,
+      "offset": 24505
+    },
+    {
+      "seed": 86,
+      "budget": 16,
+      "offset": 5148
+    },
+    {
+      "seed": 25,
+      "budget": 32,
+      "offset": 145
+    },
+    {
+      "seed": 414,
+      "budget": 1,
+      "offset": 12292
+    },
+    {
+      "seed": 274,
+      "budget": 1,
+      "offset": 348021
+    },
+    {
+      "seed": 86,
+      "budget": 2,
+      "offset": 278
+    },
+    {
+      "seed": 489,
+      "budget": 2,
+      "offset": 766
+    }
+  ],
+  "sha256": "006aa6374aa1558793f2cf7d9db3a80b78b8c983382c262e640c1a06eafca378",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above-narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above-wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cap": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above-narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above-wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cap": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "8a2682333989456c9df7d042b72f753a79009a22"
+}

@@ -79,7 +79,10 @@ def main():
         rows,cases,digest = float_infinity.campaign(saved['seed'])
         if (rows,digest) != (saved['examples'],saved['sha256']):
             raise ValueError('infinity cohort drift')
-        infinity.append((cases,saved['workers']))
+        update = json.loads(Path(f'reports/python-float-infinity{suffix}.json').read_text())
+        if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
+            raise ValueError('Python infinity cohort drift')
+        infinity.append((cases,saved['workers'] | update['workers']))
     for name, command in args.worker:
         for cases,workers in infinity:
             actual = measure(command,cases)

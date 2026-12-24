@@ -7220,3 +7220,7 @@ positive infinity failure through the binary64 maximum probe, a threshold
 change above binary32 range and three replays of the original tape.
 [Seven subsets](properties/README.md#infinity-to-finite-shrink-and-replay-f521)
 expose the gap between search and replay on the same paths.
+
+[Python F521 reruns](properties/README.md#python-infinity-reruns) match
+both original cohorts through the direct and adapted paths. Initial NaN
+failures and negative infinity are outside these results.

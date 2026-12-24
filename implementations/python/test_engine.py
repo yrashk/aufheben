@@ -20,6 +20,34 @@ class Conformance(unittest.TestCase):
         self.assertEqual([e["accepted"] for e in trace[-3:-1]], [False, False])
         self.assertEqual(replay(p, blob([1.]))["verdict"], "pass")
 
+    def test_infinity_shrink(self):
+        import math
+        edge = float.fromhex("0x1.fffffep127")
+        p = dict(kind="float", width=32, fail_at=edge)
+        trace, result = run_program(p, 25, 1)
+        self.assertEqual(result["blob"], "AAEAAAAC/P//+///D0g=")
+        self.assertEqual(trace[8]["choice_nodes"][0]["value"], float.fromhex("0x1.fffffffffffffp1023"))
+        self.assertEqual(sum(bool(e.get("accepted")) for e in trace), 19)
+        p["fail_at"] = math.nextafter(edge, math.inf)
+        self.assertEqual(replay(p, result["blob"])["verdict"], "pass")
+        trace, result = run_program(p, 25, 1)
+        self.assertEqual(result["blob"], blob([math.inf]))
+        self.assertFalse(any(e.get("accepted") for e in trace))
+        self.assertEqual([e["choice_nodes"][0]["value"][1] for e in trace[-6:-1]],
+                         [0xfff7ffffffffffff, 0x7ff8000000000000, 0xfff8000000000000,
+                          0x7ff8000000000001, 0xfff8000000000001])
+
+    def test_large_float_search_limits(self):
+        # The growth pass stops before doubling overflows usize. The
+        # ratio pass retains only the low 128 bits of a shifted mantissa.
+        for power, length, position, raw in [(80,244,60,0x4360fffec0000000),
+                                             (128,197,74,0x47c0000000000000)]:
+            threshold = 1.25 * 2.**power
+            trace, result = run_program(dict(kind="float", width=64, fail_at=threshold), 25, 1)
+            self.assertEqual(result["blob"], blob([threshold]))
+            self.assertEqual(len(trace), length)
+            self.assertEqual(trace[position]["draws"], [["f64", f"{raw:016x}"]])
+
     def test_float_rank_bisection(self):
         p = dict(kind="float", width=64, lo=-20/256, hi=-1/256,
                  fail_at=-9/256, fail_through=-6/256)

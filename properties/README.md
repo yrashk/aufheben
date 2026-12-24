@@ -12552,3 +12552,26 @@ path. Some histories share searches. Counts describe trials per subset.
 Ten paths match replay, five return replay errors. Racket, TypeScript and
 adapted C++ diverge during generation. The other twelve return search
 errors. No path matches the entire law. Scores are separate from rank.
+
+### Python infinity reruns
+
+Both Python paths matched all seven F521 subsets on the original inputs
+([1594601](reports/python-float-infinity.json),
+[1594759](reports/python-float-infinity-fresh.json)). These replace the two
+earlier search errors per trial in the displayed results. Ten other paths
+returned search errors. Three diverged during generation. The Python paths
+also matched [1594907](reports/python-float-infinity-extra.json) and a
+separate 84-search sweep over two widths, 21 exponents and two mantissas.
+The three cohorts contain 252 trials and 203 distinct requests per path.
+The extra trials are outside the scores. The two paths share one reducer.
+
+```sh
+python -m unittest test_float_shrink.InfinitySearch
+python check_float_verdict.py --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+```
+
+The [native regressions](../implementations/python/test_engine.py) isolate
+the 64-bit growth limit and 128-bit numerator truncation. The
+[frontend regression](../implementations/python/test_frontend.py) replays
+the same blob with a changed threshold and width.

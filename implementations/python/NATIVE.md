@@ -145,9 +145,11 @@ and the [Aufheben Lua reducer](../lua/float_shrink.lua). Neither is invoked
 at runtime. The engine compares raw binary64 choices and calls the property
 at its requested width. See [LICENSE.hegel](LICENSE.hegel) and the
 [paired evidence](../../properties/README.md#python-scalar-float-reruns).
-Exact scalar reduction currently targets one unforced finite choice below
-2⁵³ in magnitude. Larger values and infinities retain the frontend's earlier
-magnitude search. NaNs and mixed draw histories have no such guarantee.
+Both paths now reduce an unforced scalar through infinity and large
+magnitudes, including the 64-bit search growth limit and the truncated
+128-bit numerator. The [F521 reruns](../../properties/README.md#python-infinity-reruns)
+exercise positive infinity. Negative infinity, initially failing NaNs and
+mixed draw histories still lack equivalent evidence.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The adapted worker now constructs nested product generators recursively. Both workers share the Python engine.

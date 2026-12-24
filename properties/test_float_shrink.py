@@ -185,6 +185,18 @@ class InfinitySearch(unittest.TestCase):
                 self.assertEqual({k:g['counts'] for k,g in groups.items()},
                                  {k:{search if i<4 else replay:12} for i,k in enumerate(law.STEPS)})
 
+    def test_python_infinity(self):
+        import float_infinity as law
+        for suffix,seed in [('',1594601),('-fresh',1594759),('-extra',1594907)]:
+            report = json.loads(Path(f'reports/python-float-infinity{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            expected = {k:{'counts':{'exact':12}} for k in law.STEPS}
+            self.assertEqual(report['workers'],{'python':expected,'python-frontend':expected})
+            if suffix == '-extra':
+                for script in ('worker','frontend_worker'):
+                    self.assertEqual(measure(f'python -S ../implementations/python/{script}.py',cases),expected)
+
     def test_raw_max_probe(self):
         import float_infinity as law
         cases = {k:v for k,_,v in law.probes(25,1,1)}
@@ -198,3 +210,23 @@ class InfinitySearch(unittest.TestCase):
         self.assertEqual(compare(expected,mutant)['category'],'shrink:.choice_nodes')
         with self.assertRaisesRegex(ValueError,'wrong finite probe'):
             law.verify(mutant,32,law.MAX)
+
+    def test_large_search_boundaries(self):
+        """F521 exploratory sweep. Retain separate 64-bit growth and u128 regressions."""
+        import float_infinity as law
+        powers = (0,12,52,53,54,55,56,57,63,64,80,100,120,125,126,127,128,130,250,500,1023)
+        cases = []
+        for power in powers:
+            for width in (32,64):
+                for scale in (1.,1.25):
+                    p = dict(kind='float',width=width,fail_at=scale*2.**power)
+                    run = law.oracle.record(p,25,1)
+                    self.assertEqual(run['trace'][0]['draws'],[law.oracle.portable(math.inf)])
+                    name = f'w{width}-e{power}-m{scale}'
+                    cases.append([(name,dict(program=p,seed=25,budget=1),law.ref.encode(run))])
+        for script in ('worker','frontend_worker'):
+            groups = measure(f'python -S ../implementations/python/{script}.py',cases)
+            self.assertEqual(len(groups),84)
+            for name,group in groups.items():
+                with self.subTest(script=script,step=name):
+                    self.assertEqual(group,{'counts':{'exact':1}})

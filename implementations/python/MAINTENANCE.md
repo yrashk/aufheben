@@ -328,9 +328,8 @@ endpoint and bypassed rank bisection. The first two broke the fraction
 and midpoint tests. The third survived the midpoint example. Reducing
 seed 1 from budget 9 to 3 on [−20/256,−1/256] with failure window
 [−9/256,−6/256] preserved the final −1/32 but cut 46 attempts to four.
-The rank regression catches that omission. Exact large, nonfinite and
-mixed float shrinking remains open. The direct reducer declines large
-and nonfinite starting values.
+The rank regression catches that omission. At that revision the direct
+reducer declined large and nonfinite starting values. See F521 below.
 
 ## Float tuple replay
 
@@ -356,3 +355,25 @@ requests. Exact shrinking at the largest finite value remains open.
 The worker caches raw float tapes. The adapted runner now proposes copies after successful float cases and the frontend worker compiles nested products recursively.
 [Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
 The local suites passed 76 tests and the five selected upstream files passed 96. Both manual programs passed and their prescribed changes failed. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.
+
+## F521 infinity and large magnitudes
+
+CPython 3.12.14. Both edition 2 README tasks passed under `python -S`.
+Strict picker endpoints failed at (0,0,0). Adding a dollar failed at zero
+cents. AAEAAAAACgEAAAAA reproduced the defect and missed after repair.
+The adapted API and direct worker share the scalar reducer.
+`python -S -m unittest -q test_engine test_frontend` passed 79 tests.
+The six upstream files above passed 108 tests in the separate pytest
+environment. Each worker matched 739 frozen runs. Run the
+[three cohorts and boundary sweep](../../properties/README.md#python-infinity-reruns)
+from properties. Negative infinity, NaN canonicalization, forced values
+and mixed-choice reduction remain unverified.
+
+At seed 25, budget 1, binary64, fail at or above 1.25 × 2⁸⁰.
+Removing the 64-bit growth limit took 247 calls instead of 244.
+At exponent 128 omitting numerator truncation took 144 instead of 197.
+Skipping the maximum index removed the negative NaN probe when a
+binary32 search retained infinity. All three in-memory mutations failed
+the engine regressions. See pinned native/shrinker/search.rs 95–110,
+floats.rs 23–48 and 176–239, index_passes.rs 218–249 and
+native/core/choices.rs 799–913.

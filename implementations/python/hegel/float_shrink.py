@@ -1,8 +1,8 @@
-"""Reduce a single finite raw choice before callback precision conversion."""
+"""Reduce a single ordered raw choice before callback precision conversion."""
 import math
 
 from .engine import Case
-from .floats import MASK, bits, domain, real, simplest_positive, wire
+from .floats import MASK, MAX64, bits, domain, real, simplest_positive, wire
 from .wire import blob, node_values
 
 
@@ -39,6 +39,25 @@ def order(x):
     return 2*index(abs(x)) + (bits(x) >> 63)
 
 
+# The two infinities follow the last finite rank. NaN offsets toggle
+# the quiet bit so the canonical quiet NaN is first in the payload range.
+INFINITY_RANK = 2 * index(math.inf)
+MAX_RANK = INFINITY_RANK + 1 + (1 << 53)
+
+
+def from_rank(rank):
+    i, sign = divmod(rank, 2)
+    if i > INFINITY_RANK // 2:
+        offset = i - INFINITY_RANK // 2 - 1
+        payload = offset ^ (1 << 51)
+        if not payload or payload > MASK:
+            return None
+        return real((sign << 63) | bits(math.inf) | payload)
+    if not (0 <= i < 2**56 or 2**63 <= i):
+        return None
+    return -decode(i) if sign else decode(i)
+
+
 def bisect(high, probe):
     if probe(0):
         return
@@ -54,8 +73,8 @@ def bisect(high, probe):
 def shrink_float(program, trace, evaluate, report):
     node, = trace[-1]["choice_nodes"]
     best, = node_values([node])
-    if not abs(best) < 2**53 or node["was_forced"]:
-        raise ValueError("unsupported large, nonfinite or forced float shrink")
+    if math.isnan(best) or node["was_forced"]:
+        raise ValueError("unsupported NaN or forced float shrink")
     c = node["constraints"]
     low, high = (real(v[1]) if isinstance(v, list) else v for v in (c["min_value"], c["max_value"]))
     snm = c["smallest_nonzero_magnitude"]
@@ -96,22 +115,49 @@ def shrink_float(program, trace, evaluate, report):
         attempt(simplest)
         if best:
             attempt(min(nonzero, key=order))
+        if best == -math.inf:
+            attempt(math.inf)
+        if math.isinf(best):
+            attempt(math.copysign(MAX64, best))
         if bits(best) >> 63:
             attempt(-best)
         if not best:
             return
         sign = math.copysign(1., best)
         start = abs(best)
-        for power in range(10, -1, -1):
-            scale = 1 << power
-            for rounded in (math.floor(start*scale), math.ceil(start*scale)):
-                x = rounded/scale
-                if index(x) < index(start):
-                    attempt(sign*x)
+        if math.isfinite(start) and start >= 2**53:
+            from .shrink import search
+            # Large magnitudes use saturating signed 128-bit intermediates.
+            limit = (1 << 127) - 1
+            base = min(int(start), limit)
+            search(lambda k: k < 127 and attempt(sign * float(base >> k)))
+            base = min(int(abs(best)), limit)
+            floor = math.ceil(max(0., low if sign > 0 else -high))
+            for stride in (2, 1):
+                def subtract(n):
+                    value = base - stride*n
+                    return value >= floor and attempt(sign * float(value))
+                search(subtract, limit=(1 << 64) - 1)
+        elif math.isfinite(start):
+            for power in range(10, -1, -1):
+                scale = 1 << power
+                for rounded in (math.floor(start*scale), math.ceil(start*scale)):
+                    x = rounded/scale
+                    if index(x) < index(start):
+                        attempt(sign*x)
         rank = index(abs(best))
         if rank:
             bisect(rank, lambda i: attempt(sign*decode(i)))
+        if not math.isfinite(best):
+            return
         rest, whole = math.modf(abs(best))
+        # The integer-ratio pass shifts an odd mantissa in u128.
+        # A shift of 128 is unavailable. Smaller shifts discard high
+        # bits, then the search interprets the numerator as signed.
+        if whole >= 2**127:
+            whole = int(whole) % (1 << 128)
+            if whole >= 1 << 127:
+                return
 
         def integral(n):
             before = bits(best)
@@ -128,13 +174,20 @@ def shrink_float(program, trace, evaluate, report):
             continue
         # Higher adjacent ranks can fail without improving the current tape.
         base = order(best)
+        # The increment pass tries the successor and the maximum index
+        # before local mutations. An invalid successor stops that pass.
+        start = order(simplest)
+        successor = from_rank(base + 1)
+        if successor is not None and valid(successor):
+            attempt(successor, mutation=True)
+            maximum = from_rank(start + MAX_RANK)
+            if maximum is not None:
+                attempt(maximum, mutation=True)
         for distance in range(1, 6):
             for rank in (base+distance, base-distance):
-                i, sign = divmod(rank, 2)
-                if 0 <= i < 2**56 or 2**63 <= i < 2**64:
-                    x = -decode(i) if sign else decode(i)
-                    if order(x) >= order(simplest):
-                        attempt(x, mutation=True)
+                x = from_rank(rank)
+                if x is not None and rank >= start:
+                    attempt(x, mutation=True)
         if bits(best) == before:
             break
     final = event(best, "final")
