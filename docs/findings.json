@@ -2793,6 +2793,13 @@
       "title": "A C++ validator narrowed the divisor before the callback",
       "case": "Seed zero, budget one. Draw 3, subtract 3, require an even multiple of 2^127−1 and fail exactly at zero. Repeat with divisor 3. Replay the same recording with the window moved to 1.",
       "body": "At 404e714b the standalone C++ worker returned stoull for the large divisor. The [adapted worker](properties/reports/cancel-boundary-before.json) sharing its engine accepted both programs. Validating the positive divisor with the same GMP parser used by the callback resolved the [generation and replay differences](properties/reports/cancel-boundary.json). This comparison covers two native frontends."
+    },
+    {
+      "id": "F330",
+      "category": "Integers",
+      "title": "Pascal refused a large divisor even when the projection was zero",
+      "case": "Seed zero, budget one. Draw −3, add 3, require parity and divisibility, and fail only at zero. Change the divisor from 3 to 2^127−1. Replay the same raw choice with the window moved to 1.",
+      "body": "The [negative_divisor subset](properties/reports/cancel-boundary.json) exposed the signed 64-bit conversion in the Pascal worker. Its [decimal implementation](properties/reports/pascal-cancel-boundary.json) now tests projected values digit by digit. Separate [wide rejection histories](properties/reports/projected-health.json) check that the worker actually rejects nonmultiples, even when a shifted result would otherwise fail. Raw scalar search still uses 64-bit keys."
     }
   ]
 }

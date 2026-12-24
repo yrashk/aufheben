@@ -1,0 +1,416 @@
+{
+  "seed": 1504301,
+  "examples": [
+    {
+      "seed": 62401751,
+      "budget": 7,
+      "program": {
+        "kind": "affine",
+        "lo": -280,
+        "hi": -33,
+        "scale": -4271974071841820164790043412339104229180300637771758816841802599253897232068042049734953949724654,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 170141183460469231731687303715884105727,
+        "fail_at": 145247118442621885602861476019529543792130221684239799772621288374632505890313429690988434290638236,
+        "fail_through": 1196152740115709646141212155454949184170484178576092468715704727791091224979051773925787105922903120
+      }
+    },
+    {
+      "seed": 217,
+      "budget": 8,
+      "program": {
+        "kind": "affine",
+        "lo": 27,
+        "hi": 189,
+        "scale": 3705346855594118253529163113336466328249296351607667383599413858096081421729784,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 147573952589676412927,
+        "fail_at": 103749711956635311098816567173421057190980297845014686740783588026690279808433952,
+        "fail_through": 700310555707288349917011828420592136039117010453849135500289219180159388706929176
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 2,
+      "program": {
+        "kind": "affine",
+        "lo": -138,
+        "hi": -10,
+        "scale": -78804012392788958424558080200287227610159478540930893335959357825845310350632779117060609173930854836057896325742564,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 3138550867693340381917894711603833208051177722232017256447,
+        "fail_at": 866844136320678542670138882203159503711754263950239826695552936084298413856960570287666700913239403196636859583168204,
+        "fail_through": 10874953710204876262589015067639637410202008038648463280362391379966652828387323518154364066002457967375989692952473832
+      }
+    },
+    {
+      "seed": 87,
+      "budget": 3,
+      "program": {
+        "kind": "affine",
+        "lo": 2,
+        "hi": 52,
+        "scale": 3705346855594118253529163113336466328249296351607667383599118710190902068903930,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 147573952589676412927,
+        "fail_at": 11116040566782354760587489340009398984747889054823002150797356130572706206711790,
+        "fail_through": 192678036490894149183516481893496249068963410283598703947154172929926907583004360
+      }
+    }
+  ],
+  "sha256": "08ee1daeda56b84ae79332cc7b00e7806d2910dd034397bed89f2d00037d7754",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "pascal": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "fortran": {
+      "open": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python-frontend": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "c": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp-adapted": {
+      "open": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "90d252ab25b2958972eff543c42eff9d56271954"
+}

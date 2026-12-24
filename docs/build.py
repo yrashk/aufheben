@@ -1218,7 +1218,7 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
+    extras = {'cancel-filter': ['pascal'], 'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
               'shifted-filter': ['fortran', 'pascal'], 'joint-filter': ['pascal'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
@@ -2103,6 +2103,37 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def projected_health_law(data):
+    slug = 'projected-health'
+    steps = 'open replay repair odd_strict odd_empty residue_strict residue_empty'.split()
+    matched, rows, code = history_results(data, slug, 4, steps)
+    headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    return f'''<details class="prose" id="projected-health">
+    <summary>Which assumption stops the search?</summary>
+    <p>Multiply each draw by a large even multiple of an odd divisor.
+    Shrink a failure, replay it, then move the lower endpoint by one.
+    Next shift the image and both endpoints by the divisor or by two.
+    The first shift leaves only odd multiples. The second leaves even
+    nonmultiples. Both streams still reach the failure window.</p>
+    <p>Strict runs stop at 50 rejections. Suppressed runs exhaust the
+    budget at 459 with the same first 50 raw choices. {matched} of {len(rows)}
+    native paths matched every step. Each cell counts matches out of eight.
+    Fortran refused all 56 requests. Pascal previously refused the first 28.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links(slug, 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/projected-health-control.json">Pascal mutations</a> ·
+    <a href="findings.html#F330">Divisor regression</a></p>
+    <p>Each cell below compares four original and native Python callback
+    sequences and outcomes on the same inputs.</p>
+    <table><thead><tr><th>Public calls by seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows(slug, steps, 4)}</tbody></table>
+    <p>Pascal also matched <a href="{BLOB}/properties/reports/pascal-decimal-history.json">1,234
+    distinct archived requests</a> and <a href="{BLOB}/properties/reports/pascal-decimal-fresh.json">128
+    fresh programs</a>. All 93 failures matched on <a href="{BLOB}/properties/reports/pascal-decimal-replay.json">replay
+    and changed predicates</a>.</p>{code}</details>'''
+
+
 def cancel_filter_law(data):
     slug = 'cancel-filter'
     steps = ['mapped_short', 'mapped', 'replay', 'repair']
@@ -2110,6 +2141,10 @@ def cancel_filter_law(data):
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
     labels, profiles = worker_labels(data), profile_links(data)
     limits = json.loads((ROOT / 'properties/reports/cancel-boundary.json').read_text())
+    update = json.loads((ROOT / 'properties/reports/pascal-cancel-boundary.json').read_text())
+    require(all(limits[k] == update[k] for k in ('sha256','seed','hegeltest','libhegel'))
+            and set(update['workers']) == {'pascal'}, 'Different Pascal boundary inputs')
+    limits['workers'].update(update['workers'])
     cases = 'small divisor cancel carry image scale offset limb'.split()
     boundary_headers = ''.join(f'<th>{case.title()}</th>' for case in cases)
     boundary_rows = []
@@ -2130,14 +2165,16 @@ def cancel_filter_law(data):
     Stop one valid case early, run the whole search, replay the raw choice,
     then move the failure window beyond the recorded result.</p>
     <p>{matched} of {len(rows)} paths matched all four steps on both seeds.
-    Each cell counts matches out of 24. Pascal and Fortran refused every
-    request. C previously handled only the smallest scale group. Ada previously handled
+    Each cell counts matches out of 24. Fortran refused every request.
+    Pascal now matches all four steps. C previously handled only the smallest scale group. Ada previously handled
     only replay. The C++ frontends share an engine, as do the Python paths.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p>{history_links(slug, 'Earlier native scores')} ·
     <a href="{BLOB}/properties/reports/wide-cancel-filter.json">C and C++ rerun</a> ·
     <a href="{BLOB}/properties/reports/wide-cancel-filter-fresh.json">Second seed</a> ·
+    <a href="{BLOB}/properties/reports/pascal-cancel-filter.json">Pascal rerun</a> ·
+    <a href="{BLOB}/properties/reports/pascal-cancel-filter-fresh.json">Second seed</a> ·
     <a href="{BLOB}/properties/reports/cancel-filter-control.json">Ada mutations</a> ·
     <a href="findings.html#F328">Long replay regression</a></p>
     <p>Original and native Python callbacks and outcomes agree on the same
@@ -2154,7 +2191,8 @@ def cancel_filter_law(data):
     <tbody>{''.join(boundary_rows)}</tbody></table>
     <p><a href="{BLOB}/properties/cancel_boundary.py">Boundary law</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary-before.json">Before</a> ·
-    <a href="{BLOB}/properties/reports/cancel-boundary.json">Current</a> ·
+    <a href="{BLOB}/properties/reports/cancel-boundary.json">C and C++ rerun</a> ·
+    <a href="{BLOB}/properties/reports/pascal-cancel-boundary.json">Pascal rerun</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary-public.json">48 Python callbacks and outcomes</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary-control.json">Wrapping remainder</a> ·
     <a href="findings.html#F329">C++ divisor regression</a></p>
@@ -4223,6 +4261,7 @@ def guide(items, branches, source, data):
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {projected_health_law(data)}
     {cancel_filter_law(data)}
     {residue_laws(data)}
     {filtered_precision_law(data)}

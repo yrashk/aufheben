@@ -6182,3 +6182,19 @@ All 93 failure rows matched [exact replay and changed predicates](properties/rep
 The other 35 rows had no failure tape. These comparisons reuse input
 families and are scored separately. C still has fixed-width raw choices
 and divisors. Tuple coefficients have a separate limit.
+
+### Pascal decimal filters
+
+At 90d252ab the Pascal worker matched [56 projected health requests](properties/README.md#health-checks-on-wide-projections),
+[48 cancellation boundaries](properties/reports/pascal-cancel-boundary.json)
+and the two existing cancellation campaigns
+[1503601](properties/reports/pascal-cancel-filter.json) and
+[1503757](properties/reports/pascal-cancel-filter-fresh.json), each
+48 requests. The matrix remained at 395 of 1,020.
+
+The [archive](properties/reports/pascal-decimal-history.json) matched
+1,251 rows covering 1,234 distinct requests. All [128 fresh programs](properties/reports/pascal-decimal-fresh.json)
+matched. [Exact blob replay and changed predicates](properties/reports/pascal-decimal-replay.json)
+matched for 93 failures. The remaining 35 had no failure recording.
+These views overlap. The wider arithmetic applies to scalar projections
+and filters. Raw failure search remains limited to 64-bit keys.

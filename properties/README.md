@@ -9646,3 +9646,61 @@ sh check_cancel_width.sh
 python differential.py --seed 1504163 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/c-wide.json --worker "$CANCEL_C"
 python recheck.py reports/c-wide-fresh.json --worker "$CANCEL_C" --worker "$CANCEL_CPP" --replay-only --check-fixed --exact-blob --record /tmp/c-wide-replay.json --ids c cpp
 ```
+
+### Health checks on wide projections
+
+[projected-health](projected_health.py#L8-L78) composes the
+[joint assumptions](joint_filter.py#L51-L94) with wide arithmetic.
+The pinned runner checks [50 rejections before ten valid cases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L652-L671)
+and applies an independent [invalid-case budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1328-L1340).
+[reference.py](reference.py#L116-L167) captures the projected callback,
+filter result, raw choice constraints and terminal exception.
+
+For an odd divisor d, multiply signed raw choices by a signed multiple of
+2d. The chosen signs make the image positive. Exclude the closest endpoint
+from the failure window and require a successful reduction to the next
+choice. Translate the window and projection together. Each blocked stream
+must draw values inside the failure window, while the rejecting assumption
+must prevent failure. The programs vary interval, scale, seed and budget.
+The two saved campaigns used 67-, 127- and 191-bit divisors. The 173-bit
+option was available but did not occur.
+
+| Subset | Required observation |
+| --- | --- |
+| open | Both filters admit the projection. Observe an accepted shrink and the expected minimum. |
+| replay, repair | Replay the raw tape. Raising only the lower endpoint by one changes failure to pass. |
+| odd_strict, odd_empty | Add d. Every image remains divisible and fails parity. |
+| residue_strict, residue_empty | Add two. Every image remains even and fails divisibility. |
+
+Each strict history has 50 rejections and a filter health check. Each
+empty history suppresses it and runs out after 459 rejections. Both
+translations must retain the same underlying choices, including the
+strict prefix. [Before](reports/projected-health-before.json) Pascal
+and Fortran each refused 28 requests. [Seed 1504301](reports/projected-health.json)
+and [seed 1504417](reports/projected-health-fresh.json) cover 56 distinct
+requests. Seven paths matched all 56. Fortran refused all 56. The
+[original and native Python comparison](reports/projected-health-public.json)
+and [second seed](reports/projected-health-public-fresh.json) use the
+same requests. The [driver](../baselines/python_replay.py#L180-L212)
+now captures both termination exceptions for scalar properties.
+
+[Pascal mutations](reports/projected-health-control.json) omit parity,
+omit divisibility or ignore suppression. Each loses eight requests.
+These controls overlap. F330 retains the [one-choice divisor regression](cancel_boundary.py#L14-L47)
+under negative_divisor, negative_divisor_replay and negative_divisor_repair.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, run from properties after
+[building Pascal](../implementations/pascal/MAINTENANCE.md). Omit
+--subset for all steps. [CI](../.github/workflows/residue.yml) checks
+the scores, rebuilds the mutations and reruns the original cancellation
+histories on the new worker.
+
+```sh
+export PROJECTED_PASCAL=../implementations/pascal/build/worker
+python projected_health.py --seed 1504301 --subset odd_strict --worker pascal "$PROJECTED_PASCAL" --out /tmp/odd.json
+python filtered_precision_public.py --health --seed 1504417
+python -m unittest test_projected_health
+sh check_projected_mutations.sh
+python differential.py --seed 1504529 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/decimal.json --worker "$PROJECTED_PASCAL"
+python recheck.py reports/pascal-decimal-fresh.json --worker "$PROJECTED_PASCAL" --replay-only --check-fixed --exact-blob --record /tmp/decimal-replay.json --ids pascal
+```
