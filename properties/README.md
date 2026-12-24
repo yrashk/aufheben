@@ -10776,3 +10776,24 @@ python -m unittest test_public_history
 
 The reusable pool mutation loses distinctness and conservation. A target
 control promotes the rejected winner and violates the valid budget.
+
+### Editing a generator after shrinking
+
+The [edits law](public_history.py) builds raw and reduced recordings
+independently, checks both against actual reproducer arguments, and feeds
+the same bytes to the isolated Python processes. It compares the full
+callback and phase event sequence, including interrupted callbacks. Direct
+replay keeps four incomplete draws distinct from four completed misses.
+
+| Stable IDs | Subset names and reach checks |
+|---|---|
+| [F358 sample](../antithesis/scratchbook/properties/weight-boundary.md) | sample-raw and sample-small save indices two and one behind equal integers. Append -same, -edit, -flip or -cut for unchanged, split, changed-predicate and shortened samples. This tests multiplicity, with no claim about arbitrary integer weights. |
+| [F359 tree](../antithesis/scratchbook/properties/recursive-boundary.md) | tree-raw and tree-small require six and three Boolean nodes respectively. Append -same, -edit or -flip to replay with the same branch, unary branch or inverted trailing bit. Replacing the small tape with the raw tape must break both sample and tree edits. |
+| [F360 text](../antithesis/scratchbook/properties/unicode-boundary.md) | category and alphabet check equivalent scalar sets, including a combining accent. Enumerate all strings of length at most two to verify the minimum. text-same, text-repair, text-length and text-exclude distinguish reproduction, changed predicate, length cap and missing scalar. Normalizing inside the callback hides the failure. |
+
+```sh
+python public_history.py edits --seed 1532101 --subset sample-small-cut
+python public_history.py edits --seed 1532259 --subset tree-raw-flip
+python public_history.py edits --subset text-repair
+python -m unittest test_public_history
+```

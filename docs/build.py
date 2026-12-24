@@ -1748,6 +1748,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('edits','What changed when the same failure shrank?',
+         'Replay both recordings after changing a duplicate sample or recursive branch. '
+         'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
+         'draws differ from four successful calls to a repaired predicate.'),
         ('pool','When does a rejected step consume a pool item?',
          'Reject in a consuming predicate, just after the draw, or after all candidates fail. '
          'Compare the retry drain and intermediate pool sizes. The native handle lacks new_pool.'),

@@ -6672,3 +6672,15 @@ errors and remain outside the ranked matrix.
 |---|---|---|---|
 | Pool retry | [12/12](properties/reports/public-pool.json) | [12/12](properties/reports/public-pool-fresh.json) | 21 |
 | Target search | [24/24](properties/reports/public-search.json) | [24/24](properties/reports/public-search-fresh.json) | 42 |
+
+### Public recording edits (F358–F360)
+
+The [24 subsets](properties/README.md#editing-a-generator-after-shrinking)
+compare original and native Python. Each batch has four generated programs
+per subset. Seeds [1532101](properties/reports/public-edits.json) and
+[1532259](properties/reports/public-edits-fresh.json) share a boundary
+history, with 168 distinct requests between them. Per batch the native
+frontend matched 40/40 sample checks, 28/32 recursive checks and 16/24
+Unicode checks. The eight trace mismatches and four unsupported category
+requests remain visible. Both paths replayed the independently encoded
+recordings. A successful replay cannot establish shrink equivalence.

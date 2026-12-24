@@ -2989,6 +2989,27 @@
       "title": "The highest recorded score may be ineligible for search",
       "case": "At seed zero and budget 13, target an integer from 0 through one million before applying an assumption. Reject the warm-up maximum 220065 or its first improvement 220066.",
       "body": "The [original Python target trace](properties/reports/public-search.json) still records the rejected score. Rejecting the maximum makes 129978 the winner. Rejecting the first improvement sends the next probe down to 220064. The native Python handle raises AttributeError at target before any search."
+    },
+    {
+      "id": "F358",
+      "category": "Replay",
+      "title": "Equal sample values can hide different indices",
+      "case": "Sample from [0, 2, 2] with seed zero. Fail on 2. Generation saves index two. Shrinking saves index one.",
+      "body": "Changing the last element to 3 makes the [generated recording](properties/public_history.py) miss the original predicate on all four attempts. The shrunk recording still fails. Swapping the predicate reverses both outcomes. Both Python paths match. This tests multiplicity in sampled_from and leaves arbitrary integer weights open."
+    },
+    {
+      "id": "F359",
+      "category": "Replay",
+      "title": "A discarded recursive branch can move the next draw",
+      "case": "With seed four, permit one leaf and draw a Boolean after a recursive tree. The original and shrunk cases both deliver leaf 2 and true.",
+      "body": "With unary branches the original tape yields a tuple and false, while the smaller tape still yields leaf 2 and true. Both Python paths produce the same smaller recording, but the [original](properties/reports/public-edits.json) makes 75 callbacks including 64 interrupted attempts. Native Python makes ten."
+    },
+    {
+      "id": "F360",
+      "category": "Generation",
+      "title": "A decomposed accent distinguishes a short failure from an interrupted draw",
+      "case": "Admit e, é and the combining acute accent. Fail on text that changes under NFC normalization. The shortest witness is e followed by the combining mark.",
+      "body": "The original shrinks ee plus the accent to e plus the accent. Native Python keeps the longer text with an explicit alphabet and reports an unsupported category with the equivalent filtered alphabet. Both paths [replay the smaller tape](properties/reports/public-edits-fresh.json). Reducing the length cap to one interrupts all four draws."
     }
   ]
 }

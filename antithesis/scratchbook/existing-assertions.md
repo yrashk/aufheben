@@ -32,3 +32,8 @@ campaign fixes binary structure. The list and search checks leave
 recursive failure replay, weighted distributions, text normalization
 and exceptional floating boundaries open. Check existing probes before
 selecting each new interaction.
+
+The new public runner separates callbacks, phase-filtered observations,
+final reports and blobs. It checks one primary with a displaced secondary
+and two generated origins independently. It does not establish selective
+phase visibility, persistence across multiple origins, or float targeting.

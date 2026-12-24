@@ -126,3 +126,21 @@ High priority, safety and reachability. Check score registration before
 rejection, the valid warm-up budget and the next probe's direction.
 Promoting a rejected candidate changes the budget. [Evidence](properties/target-search.md).
 Native execution is blocked by missing target support.
+
+### weight-boundary — Equal values conceal distinct indices
+
+Safety. Keep both sample positions when shrinking. Splitting their
+values makes a substituted recording observable. [Witness](properties/weight-boundary.md).
+Explicit integer weights remain a separate capability.
+
+### recursive-boundary — A discarded attempt shifts the suffix
+
+Safety. Require both leaf retry and suffix outcomes after arity changes.
+Replacing the smaller tape with the original loses the unary replay.
+[Witness](properties/recursive-boundary.md). Native shrink attempts differ.
+
+### unicode-boundary — A decomposed accent survives shrinking
+
+Safety. Verify the shortest counterexample by enumeration. Normalizing
+the callback input hides it. [Witness](properties/unicode-boundary.md).
+Category generation and explicit alphabet shrink remain open natively.

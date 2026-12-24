@@ -47,3 +47,10 @@ Look beyond integers and list schedules at numeric distributions, Unicode
 and recursive draws. Study replay or rejection interactions involving
 multiple settings. Compare pinned API tests with the open matrix, avoiding
 time-dependent outcomes and duplicate claims. No implementation edits.
+
+## Interaction review at 32125f28
+
+Search for missed combinations of previously independent public laws.
+Use pinned local histories. Prioritize a distinct observable rather than
+another seed or size in an existing class. Check for competing explanations
+using paired controls. Keep any port repairs out of the discovery phase.

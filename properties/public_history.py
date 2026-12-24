@@ -177,6 +177,107 @@ def verify_search(history,results):
             raise ValueError('no return to generation')
 
 
+def edits(k,seed,budget):
+    """Edit a generator after shrinking and replay both tapes on identical inputs."""
+    import base64
+    from pair_replay import body
+    from itertools import product
+    import unicodedata
+
+    def raw(payload):
+        return base64.b64encode(b'\0'+payload).decode()
+
+    def attempt(p,blob,draws,failed):
+        expected = dict(calls=[draws]*(1 if failed else 4),events=[],hints=[],
+                        failures=[['ValueError',[str(tuple(x)) if isinstance(x,list) else str(x) for x in draws]]] if failed
+                                  else [['DidNotReproduce',[]]])
+        return dict(p,blob=blob,phases=['generate']),expected
+
+    sample = dict(items=[0,k,k],trigger=k,seed=0,budget=2+budget)
+    tree = dict(width=2+seed%3,leaf=k,trigger=True,seed=4,budget=1)
+    for shape,p in [('sample',sample),('tree',tree)]:
+        for stage,shrink in [('raw',False),('small',True)]:
+            phases = ['generate','shrink'] if shrink else ['generate']
+            if shape=='sample':
+                blob = raw(body([1 if shrink else 2]))
+                final = [k]
+            else:
+                tape = [0,0,1] if shrink else [1,0,0,0,0,1]
+                blob = raw(len(tape).to_bytes(4,'little')+b''.join(bytes([1,x]) for x in tape))
+                final = [k,True]
+            yield f'{shape}-{stage}',dict(p,phases=phases),dict(blob=blob,final=final)
+            yield f'{shape}-{stage}-same',*attempt(p,blob,final,True)
+            if shape=='sample':
+                edit = dict(p,items=[0,k,k+1])
+                changed = [k if shrink else k+1]
+                flip = k+1
+                cut = dict(p,items=[0,k])
+                yield f'sample-{stage}-cut',*attempt(cut,blob,[k] if shrink else [],shrink)
+            else:
+                edit = dict(p,width=1)
+                changed = final if shrink else [[k],False]
+                flip = False
+            yield f'{shape}-{stage}-edit',*attempt(edit,blob,changed,shrink)
+            yield f'{shape}-{stage}-flip',*attempt(dict(edit,trigger=flip),blob,changed,not shrink)
+
+    letter = 'eioua'[(k-2)%5]
+    accent = chr(0x301)
+    shortest = letter+accent
+    composed = unicodedata.normalize('NFC',shortest)
+    alphabet = composed+accent+letter
+    def decomposed(s):
+        return unicodedata.normalize('NFC',s)!=s
+    if [s for n in range(3) for chars in product(alphabet,repeat=n)
+            if decomposed(s:=''.join(chars))]!=[shortest]:
+        raise ValueError('expected exactly one shortest counterexample')
+    opts = dict(min_codepoint=767,max_codepoint=769,categories=['M'],
+                exclude_characters=chr(768),include_characters=letter+composed)
+    text = dict(options=opts,composed=composed,maximum=3,trigger=True,
+                seed=0,budget=1+budget,phases=['generate','shrink'])
+    explicit = dict(text,options=dict(alphabet=alphabet))
+    blob = raw(bytes([1,0,0,0,4,2,0,0,0])+shortest.encode('utf-32le'))
+    for step,q in [('category',text),('alphabet',explicit)]:
+        yield step,q,dict(blob=blob,final=[shortest])
+    replay = dict(explicit,maximum=2)
+    yield 'text-same',*attempt(replay,blob,[shortest],True)
+    yield 'text-repair',*attempt(dict(replay,trigger=False),blob,[shortest],False)
+    yield 'text-length',*attempt(dict(replay,maximum=1),blob,[],False)
+    yield 'text-exclude',*attempt(dict(replay,options=dict(alphabet=letter+composed)),blob,[],False)
+
+
+def verify_edits(history,results):
+    for (step,p,expected),r in zip(history,results,strict=True):
+        if 'blob' in p:
+            diff = difference(expected,r)
+            if diff:
+                raise ValueError((step,p,diff))
+            continue
+        final = expected['final']
+        if (r['hints']!=[expected['blob']] or r['calls'][-1]!=final or
+                r['failures']!=[['ValueError',[str(x) for x in final]]] or
+                r['events'][-1][:2]!=[None,'failed']):
+            raise ValueError((step,p,r['hints'],r['calls'][-1]))
+        nodes = r['events'][-1][2]
+        if step.startswith('sample'):
+            x = final[0]
+            values = [0]+[x]*6
+            if step=='sample-small':
+                values += [0,x,x]
+            if r['calls']!=[[v] for v in values] or nodes[0]['value']!=(2 if step=='sample-raw' else 1):
+                raise ValueError('wrong sample index')
+        if step.startswith('tree'):
+            completed = [entry for entry in r['calls'] if entry]
+            small = step=='tree-small'
+            bits = [True]*6+([True,False,False,False,True] if small else [])
+            if completed!=[[p['leaf'],bit] for bit in bits] or r['calls'].count([])!=(64 if small else 0):
+                raise ValueError('wrong recursive retry count')
+            if [i for i,node in enumerate(nodes) if node['was_forced']]!=([] if small else [1,2]):
+                raise ValueError('wrong forced branch')
+        if step=='category':
+            if difference(r,results[history.index((step,p,expected))+1]):
+                raise ValueError('explicit and category alphabets differ')
+
+
 def execute(histories,flag):
     data = ''.join(json.dumps([p for _,p,_ in history])+'\n' for history in histories)
     proc = subprocess.run([sys.executable,flag,DRIVER],input=data,capture_output=True,text=True,check=True)
@@ -191,10 +292,11 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
-        if law in (pool,search):
-            (verify_pool if law==pool else verify_search)(history,oracle)
+        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits}.get(law)
+        if verifier:
+            verifier(history,oracle)
         for (name,p,expected),a,b in zip(history,oracle,actual,strict=True):
-            diff = None if law in (pool,search) else difference(expected,a)
+            diff = None if verifier else difference(expected,a)
             if diff:
                 raise ValueError((name,p,diff))
             if subset and name!=subset:
@@ -206,7 +308,7 @@ def run(law,seed,subset=None):
             if 'unreached' in b or (law==database and name in ('isolate','empty') and not actual[1]['calls']):
                 group['unreached'] = group.get('unreached',0)+1
             elif diff:
-                if b['failures'] and b['failures'][0][0]=='AttributeError':
+                if b['failures'] and b['failures'][0][0] in ('AttributeError','InvalidArgument'):
                     group['errors'] = group.get('errors',0)+1
                 group.setdefault('first',dict(index=i,field=diff[0],original=a,native=b))
             else:
@@ -222,11 +324,11 @@ def run(law,seed,subset=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law',choices=['database','origins','pool','search'])
+    parser.add_argument('law',choices=['database','origins','pool','search','edits'])
     parser.add_argument('--seed',type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()
     seed = args.seed
     if seed is None:
-        seed = 1531101 if args.law in ('pool','search') else 1530101
+        seed = dict(pool=1531101,search=1531101,edits=1532101).get(args.law,1530101)
     print(json.dumps(run(globals()[args.law],seed,args.subset),indent=2))

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import os
+import unicodedata
 from tempfile import TemporaryDirectory
 
 os.environ["HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES"] = "1"
@@ -55,10 +56,36 @@ def machine(tc,p):
     return dict(candidates=candidates,taken=taken,sizes=sizes,drain=drain,attempts=attempts)
 
 
+def choice(tc,p,calls):
+    entry = []
+    calls.append(entry)
+    if 'items' in p:
+        value = tc.draw(g.sampled_from(p['items']),name='item')
+        entry.append(value)
+        fail = value==p['trigger']
+    elif 'width' in p:
+        gen = g.recursive(g.just(p['leaf']),lambda c:g.tuples(*([c]*p['width'])),
+                          max_depth=1,max_leaves=1)
+        entry.append(tc.draw(gen,name='tree'))
+        entry.append(tc.draw(g.booleans(),name='bit'))
+        fail = entry[1]==p['trigger']
+    else:
+        opts = p['options']
+        text = tc.draw(g.text(max_size=p['maximum'],**opts),name='text')
+        if p.get('normalize'):
+            text = unicodedata.normalize('NFC',text)
+        entry.append(text)
+        fail = unicodedata.normalize('NFC',text)!=text if p['trigger'] else text==p['composed']
+    if fail:
+        raise ValueError(*entry)
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'trigger' in p:
+            return choice(tc,p,calls)
         if 'items' in p:
             calls.append(machine(tc,p))
             return
@@ -78,7 +105,7 @@ def run(p, db):
 
     def observe(o):
         if isinstance(o,h.TestCaseObservation):
-            if 'items' in p:
+            if 'items' in p or 'trigger' in p:
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])

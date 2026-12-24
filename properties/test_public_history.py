@@ -86,3 +86,44 @@ class Histories(unittest.TestCase):
         event[4]['target:reading'] = 220065.0
         with self.assertRaisesRegex(ValueError,'budget'):
             law.verify_search(history,actual)
+
+    def test_edited_recordings(self):
+        import json
+        distinct = set()
+        for seed,suffix in [(1532101,''),(1532259,'-fresh')]:
+            batch = law.run(law.edits,seed)
+            self.assertEqual(batch,report('public-edits'+suffix))
+            for row in batch['examples']:
+                distinct.update(json.dumps(p,sort_keys=True) for _,p,_ in law.edits(**row))
+            self.assertEqual(len(batch['subsets']),24)
+            for name,r in batch['subsets'].items():
+                self.assertEqual(r['total'],4)
+                self.assertEqual(r['exact'],0 if name in ('tree-small','alphabet','category') else 4)
+                self.assertEqual(r.get('errors',0),4 if name=='category' else 0)
+        self.assertEqual(len(distinct),168)
+
+    def test_pre_shrink_tape_control(self):
+        history = list(law.edits(2,0,1))
+        probes = {step:p for step,p,_ in history}
+        for shape in ['sample','tree']:
+            changed = []
+            for step,p,expected in history:
+                if step==shape+'-small-edit':
+                    p = dict(p,blob=probes[shape+'-raw-edit']['blob'])
+                changed.append((step,p,expected))
+            observed, = law.execute([changed],'-I')
+            with self.assertRaisesRegex(ValueError,shape+'-small-edit'):
+                law.verify_edits(changed,observed)
+
+    def test_normalizing_hides_failure(self):
+        import unicodedata
+        history = list(law.edits(2,0,1))
+        outputs, = law.execute([history],'-I')
+        values = [x for (name,_,_),run in zip(history,outputs,strict=True)
+                  if name=='category' for x, in run['calls']]
+        self.assertEqual(values[-1],'e\u0301')
+        self.assertTrue(any(not unicodedata.is_normalized('NFC',v) for v in values))
+        category = next(p for name,p,_ in history if name=='category')
+        control, = law.execute([[('normalize',dict(category,normalize=True),None)]],'-I')
+        self.assertEqual(control[0]['calls'],[[''],['eé']])
+        self.assertEqual(control[0]['failures'],[])
