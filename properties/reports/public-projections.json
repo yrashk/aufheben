@@ -1,0 +1,99 @@
+{
+  "law": "projections",
+  "seed": 1535101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2048,
+      "seed": 5,
+      "budget": 9
+    },
+    {
+      "k": 1889,
+      "seed": 725,
+      "budget": 11
+    },
+    {
+      "k": 256,
+      "seed": 128,
+      "budget": 15
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "7b4c6227f49e3bde980ac7df3980e732c7e9e56580d2f064b68882f11bf70584",
+  "subsets": {
+    "ab": {
+      "exact": 4,
+      "total": 4
+    },
+    "ba": {
+      "exact": 4,
+      "total": 4
+    },
+    "joint": {
+      "exact": 4,
+      "total": 4
+    },
+    "a": {
+      "exact": 4,
+      "total": 4
+    },
+    "b": {
+      "exact": 4,
+      "total": 4
+    },
+    "minimal": {
+      "exact": 4,
+      "total": 4
+    },
+    "repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "short": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate-flip": {
+      "exact": 4,
+      "total": 4
+    },
+    "edit": {
+      "exact": 4,
+      "total": 4
+    },
+    "edit-flip": {
+      "exact": 4,
+      "total": 4
+    },
+    "delete": {
+      "exact": 4,
+      "total": 4
+    },
+    "cut": {
+      "exact": 4,
+      "total": 4
+    },
+    "edit-cut": {
+      "exact": 4,
+      "total": 4
+    },
+    "list-first": {
+      "exact": 4,
+      "total": 4
+    },
+    "dict-first": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

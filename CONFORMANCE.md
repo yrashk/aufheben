@@ -6708,3 +6708,14 @@ Health exceptions compare check identity and omit diagnostic prose.
 | F364 accounting | [0/20](properties/reports/public-accounting.json) | [0/20](properties/reports/public-accounting-fresh.json) | Missing statistics summary even when per-case observations agree. |
 | F365 health | [8/32](properties/reports/public-health.json) | [8/32](properties/reports/public-health-fresh.json) | Matches exhaustion and 1,000 spans. Overruns affect the filter budget and 1,001 spans still pass. |
 | F366 repeat | [0/24](properties/reports/public-repeat.json) | [0/24](properties/reports/public-repeat-fresh.json) | All 24 attempts error before a step runs. |
+
+### Collection consumption
+
+Public Python histories outside the ranking. Four programs per batch
+with a shared boundary. F367 and F368 share the projections law and
+the same two composition controls. Count the law only once.
+
+| Law | 1535101 | 1535259 | Scope |
+| --- | --- | --- | --- |
+| F367–368 projections | [68/68](properties/reports/public-projections.json) | [68/68](properties/reports/public-projections-fresh.json) | Fixed cardinality, separate bit keys or one joint key, dictionary key collisions and suffix consumption. |
+| F369 iterator | [20/24](properties/reports/public-iterator.json) | [20/24](properties/reports/public-iterator-fresh.json) | The four shrink traces differ in each batch. All five replay subsets match. |

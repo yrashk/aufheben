@@ -3052,6 +3052,27 @@
       "title": "State from a rejected repetition can survive shrinking",
       "case": "Set a balance of two on zero, reject that step and fail once the balance plus the next draw reaches four.",
       "body": "The [original](properties/reports/public-repeat.json) shrinks 0, 0, 2 to 0, 2. Moving the update past the assumption makes replay miss four times. Admitting zero preserves the failure and changes which steps passed the assumption. Native Python cannot start the loop."
+    },
+    {
+      "id": "F367",
+      "category": "Replay",
+      "title": "A rejected pair cannot reserve its unused component",
+      "case": "Draw a unique list of two numbers with separate keys for the high bit and the low bit. Offer 0, 2, 1, 3 and draw a suffix.",
+      "body": "Both projections reject one candidate each. Three still has both keys available. One joint key accepts 2 instead, leaving 1 for the suffix. The [two Python paths](properties/reports/public-projections.json) agree in either projection order."
+    },
+    {
+      "id": "F368",
+      "category": "Replay",
+      "title": "A dictionary key edit can move the suffix without changing either entry",
+      "case": "Map integer keys to their parity. Draw keys and values from 0 through 2. Change the third choice of 200112 to 1.",
+      "body": "The duplicate key on the original tape costs no value draw. Both [ordered dictionaries](properties/reports/public-projections-fresh.json) map 0 to 0 and 1 to 1. The suffix changes from 2 to 1. Cutting the last choice now leaves enough data to reach the assertion."
+    },
+    {
+      "id": "F369",
+      "category": "Replay",
+      "title": "A live iterator and its recorded argument can disagree",
+      "case": "Draw an iterator over two singleton lists. Append 99 to the first list and consume the rest. Fail on a positive suffix when one list remains.",
+      "body": "The final observation keeps the two original zeros. The live iterator shows the append. Both paths save the same recording in the [boundary example](properties/reports/public-iterator.json), with 31 callbacks in original Python and 13 in native Python. Replaying as a list restarts iteration and misses four times."
     }
   ]
 }

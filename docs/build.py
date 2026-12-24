@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'projections': ('F367','F368'), 'iterator': ('F369',),
     'rounding': ('F363',), 'accounting': ('F364',), 'health': ('F365',), 'repeat': ('F366',),
 }
 
@@ -1755,6 +1756,13 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('projections','When does a duplicate consume the next choice?',
+         'Reject a collision on either component of a key. Check whether the next candidate '
+         'can use both components. Compare the value calls and suffix after editing a dictionary '
+         'key. Run both collections on the same tape in either order.'),
+        ('iterator','Does a reported iterator change after its first item is mutated?',
+         'Compare the live representation with the original observation. Replay the actual '
+         'hint with a restartable list, a higher threshold and an unchanged first item.'),
         ('accounting','Which event readings count after a rejection?',
          'Reverse two numeric samples, reject before recording, share a label with a frequency '
          'or hide the observations. Native Python omits the statistics summary.'),

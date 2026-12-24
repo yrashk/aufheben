@@ -134,10 +134,67 @@ def account(tc,p,x):
     tc.event('accepted')
 
 
+def project(tc,p,calls):
+    trace = []
+    calls.append(trace)
+    lo = p['base']
+    def mark(name,x):
+        trace.append([name,x])
+        return x
+    seen = set()
+    def a(x):
+        high = (mark('a',x)-lo)//2
+        if p.get('premature'):
+            if high in seen:
+                return 0
+            seen.add(high)
+        return high
+    def b(x):
+        return (mark('b',x)-lo)%2
+    def joint(x):
+        return divmod(mark('joint',x)-lo,2)
+    for kind in p['chain']:
+        if kind=='dict':
+            g0 = g.integers(lo,lo+2)
+            keys = g0.map(lambda x:(mark('key',x)-lo)%2)
+            values = g0.map(lambda x:mark('value',x))
+            result = tc.draw(g.dicts(keys,values,min_size=2,max_size=2))
+            trace.append(['dict',[[k,v] for k,v in result.items()]])
+        else:
+            projectors = {'ab':(a,b),'ba':(b,a),'a':a,'b':b,'joint':joint}
+            xs = tc.draw(g.lists(g.integers(lo,lo+3),min_size=2,max_size=2,
+                                 unique_by=projectors[kind]))
+            trace.append(['list',xs])
+    x = mark('suffix',tc.draw(g.integers(lo,lo+3)))
+    if x==p['fail_at']:
+        raise ValueError(x)
+
+
+def consume(tc,p,calls):
+    entry = []
+    calls.append(entry)
+    item = g.lists(g.integers(0,5),min_size=1,max_size=1)
+    factory = g.iterables if p['stream'] else g.lists
+    source = tc.draw(factory(item,min_size=2,max_size=2),name='stream')
+    entry.append(repr(source))
+    first = next(iter(source))
+    if p.get('mutate',True):
+        first.append(p['marker'])
+    entry.extend([repr(source),first,list(source),list(source)])
+    suffix = tc.draw(g.integers(0,7),name='suffix')
+    entry.append(suffix)
+    if len(entry[3])==p['remaining'] and suffix>=p['minimum']:
+        raise ValueError(suffix)
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'stream' in p:
+            return consume(tc,p,calls)
+        if 'chain' in p:
+            return project(tc,p,calls)
         if 'limit' in p:
             return repetitions(tc,p,calls)
         if 'depth' in p:

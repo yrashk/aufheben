@@ -481,6 +481,94 @@ def verify_repeat(history,results):
         raise ValueError('wrong shrink recording')
 
 
+def projections(k,seed,budget):
+    from pair_replay import body
+    from wide_replay import envelope
+    base = (k-2)*(-1 if seed%2 else 1)
+    u = seed%4
+    v = u^2
+    # Each rejected candidate shares one key with u. Neither can reserve
+    # the other key. The last candidate needs both uncommitted keys.
+    quad = [u,v,u^1,u^3]
+    pair = [2,0,0,1,1]
+    def unique(mode):
+        stop = {'ab':4,'ba':4,'joint':2,'a':2,'b':3}[mode]
+        keys = [mode] if mode=='joint' else list(mode)
+        trace = [[key,x+base] for x in quad[:stop] for key in keys]
+        return trace+[['list',[u+base,quad[stop-1]+base]]]
+    def mapping(duplicate):
+        probes = [['key',2+base],['value',base]]
+        if duplicate:
+            probes.append(['key',base])
+        return probes+[['key',1+base],['value',1+base],['dict',[[0,base],[1,1+base]]]]
+    def case(name,chain,xs,trace,suffix,match=True):
+        failed = match and suffix is not None
+        if suffix is not None:
+            trace = trace+[['suffix',base+suffix]]
+        target = suffix if suffix is not None else 2
+        if not match:
+            target = 3-target if chain==['dict'] else target^1
+        p = dict(seed=seed,budget=budget,phases=['generate'],chain=chain,base=base,
+                 blob=envelope(body([base+x for x in xs]),compressed=not seed%2),fail_at=base+target)
+        failure = ['ValueError',[str(base+target)]] if failed else ['DidNotReproduce',[]]
+        return name,p,dict(calls=[trace]*(1 if failed else 4),events=[],hints=[],failures=[failure])
+    for mode,last in [('ab',u),('ba',u),('joint',u^1),('a',u^1),('b',u^3)]:
+        yield case(mode,[mode],quad+[u],unique(mode),last)
+    reduced = unique('ab')
+    del reduced[4:6]
+    yield case('minimal',['ab'],[u,v,u^3,u^1],reduced,u^1)
+    yield case('repair',['ab'],quad+[u],unique('ab'),u,False)
+    yield case('short',['ab'],quad,unique('ab'),None)
+    for name,xs,dup,last in [('duplicate',pair+[2],True,2),('edit',[2,0,1,1,1,2],False,1),
+                             ('delete',[2,0,1,1,2],False,2),('cut',pair,True,None),
+                             ('edit-cut',[2,0,1,1,1],False,1)]:
+        yield case(name,['dict'],xs,mapping(dup),last)
+        if name in ('duplicate','edit'):
+            yield case(name+'-flip',['dict'],xs,mapping(dup),last,False)
+    yield case('list-first',['ab','dict'],quad+pair+[2],unique('ab')+mapping(True),2)
+    yield case('dict-first',['dict','ba'],pair+quad+[u],mapping(True)+unique('ba'),u)
+
+
+def iterator(k,budget,**_):
+    p = dict(seed=0,budget=max(5,budget),marker=k+97,stream=True,
+             remaining=1,minimum=1,phases=['generate','shrink'])
+    yield 'shrink',p,None
+    for name,change in [('same',{}),('immutable',dict(mutate=False)),('higher',dict(minimum=2)),
+                        ('list',dict(stream=False)),('restart',dict(stream=False,remaining=2))]:
+        yield name,dict(p,recording=0,**change),None
+
+
+def verify_iterator(history,results):
+    for (name,p,_),r in zip(history,results,strict=True):
+        def entry(a,b,suffix):
+            before = [[a],[b]]
+            first = [a,p['marker']] if p.get('mutate',True) else [a]
+            after = [first,[b]]
+            if p['stream']:
+                return [f'iter({before})',f'iter({after})',first,[[b]],[],suffix]
+            return [str(before),str(after),first,after,after,suffix]
+        fail = name not in ('higher','list')
+        expected = [['ValueError',['1']]] if fail else [['DidNotReproduce',[]]]
+        if r['failures']!=expected:
+            raise ValueError((name,'failure',r['failures']))
+        if name=='shrink':
+            if (r['calls'][:2]!=[entry(0,0,0),entry(4,1,1)] or r['calls'][-1]!=entry(0,0,1)
+                    or r['hints']!=[canonical((0,0,1))]):
+                raise ValueError('wrong iterator minimum')
+            interruptions = 0
+            for phase,status,args,nodes in r['events']:
+                if (phase,status,args,len(nodes))==('shrink','gave_up',{},1):
+                    interruptions += 1
+                    continue
+                a,b,suffix = [n['value'] for n in nodes]
+                if args!={'stream_1':entry(a,b,suffix)[0],'suffix_1':suffix}:
+                    raise ValueError('observation lost the initial snapshot')
+            if interruptions!=3 or r['events'][-1][:2]!=[None,'failed']:
+                raise ValueError('missing iterator final')
+        elif r['calls']!=[entry(0,0,1)]*(1 if fail else 4) or r['hints'] or r['events']:
+            raise ValueError((name,'iterator versus restartable list'))
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -503,7 +591,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
-        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding,health:verify_health,repeat:verify_repeat}.get(law)
+        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding,health:verify_health,repeat:verify_repeat,iterator:verify_iterator}.get(law)
         if verifier:
             verifier(history,oracle)
         for j,((name,p,expected),a,b) in enumerate(zip(history,oracle,actual,strict=True)):
@@ -531,7 +619,7 @@ def run(law,seed,subset=None):
     if not groups:
         raise ValueError('unknown subset')
     digest = hashlib.sha256(json.dumps([histories,original,native],sort_keys=True).encode()).hexdigest()
-    if law==repeat:
+    if law in (repeat,iterator):
         rows = [dict(k=row['k'],budget=row['budget']) for row in rows]
     if law in (origins,persistence,visibility,rounding,health,accounting):
         rows = [dict(k=row['k']) for row in rows]
@@ -541,11 +629,15 @@ def run(law,seed,subset=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law',choices=['database','origins','pool','search','edits','visibility','persistence','rounding','health','repeat','accounting'])
+    seeds = {
+        1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
+        1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
+        1535101:(projections,iterator),
+    }
+    laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
+    parser.add_argument('law',choices=laws)
     parser.add_argument('--seed',type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()
-    seed = args.seed
-    if seed is None:
-        seed = dict(pool=1531101,search=1531101,edits=1532101,visibility=1533101,persistence=1533101,rounding=1533101,health=1534101,repeat=1534101,accounting=1534101).get(args.law,1530101)
-    print(json.dumps(run(globals()[args.law],seed,args.subset),indent=2))
+    law,default = laws[args.law]
+    print(json.dumps(run(law,default if args.seed is None else args.seed,args.subset),indent=2))

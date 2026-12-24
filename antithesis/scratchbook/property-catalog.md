@@ -166,3 +166,15 @@ High priority safety and reachability. [Reports](../../CONFORMANCE.md#rejection-
   invalid counts even when both observations report abandonment.
 * [repeated-steps](properties/repeated-steps.md) requires both the attempted
   and admitted histories. An assumption edit can preserve the failure.
+
+### Collection consumption, F367–F369
+
+High priority safety and reachability. [Reports](../../CONFORMANCE.md#collection-consumption).
+
+* [unique-commit](properties/unique-commit.md) and
+  [dictionary-collision](properties/dictionary-collision.md) share a law
+  for projecting accepted values and locating the next choice. Keep both
+  orders of composition.
+* [iterator-observation](properties/iterator-observation.md) checks
+  draw-time snapshots against the mutated live iterator. Matching replay
+  leaves differences in the shrink schedule open.

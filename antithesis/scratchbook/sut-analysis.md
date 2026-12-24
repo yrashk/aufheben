@@ -62,3 +62,11 @@ steps, failed steps, nested control flow and explicit cases differently.
 Look for observable histories that distinguish counters, callback state,
 and block boundaries. Check health limits and event accounting across
 rejection, replay and suppression. Omit nondeterministic timing.
+
+## Collection projection at d347243f
+
+Python collections.py 173–213 commits each unique projection only after
+all keys pass. Lines 397–427 draw a value only after accepting its key.
+Lines 357–378 promise a one-shot iterator with preserved presentation.
+Probe interrupted draws, edited recordings and consumer state, including
+a suffix draw. Keep pairing deterministic and check actual paths.

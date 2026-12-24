@@ -43,3 +43,10 @@ during targeting. The public histories have no repeat body, event_value
 or size suppression. Check pinned tests and the broader matrix for
 overlap before admitting candidates. Require an observed path and a
 distinguishing counterfactual.
+
+The matrix differential.py 883–921 covers position duplicates in
+permutation and subsequence, distinct dictionary key capacity, integer
+precision and minimum unique count. Python test_generators_collections.py
+checks accepted values and without-replacement behavior. Look beyond
+those guarantees for noninjective edits affecting a later draw, distinct
+key acceptance and one-shot reporting. No implementation changes.

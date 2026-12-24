@@ -1,0 +1,1879 @@
+{
+  "law": "iterator",
+  "seed": 1535101,
+  "examples": [
+    {
+      "k": 2,
+      "budget": 1
+    },
+    {
+      "k": 2048,
+      "budget": 9
+    },
+    {
+      "k": 1889,
+      "budget": 11
+    },
+    {
+      "k": 256,
+      "budget": 15
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "e2ca518f9cba91f91254d311e6483c5560797e45bcb6bc60179130ce8ed5493a",
+  "subsets": {
+    "shrink": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[2][0]",
+        "original": {
+          "calls": [
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [1]])",
+              "iter([[0, 99], [1]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [0]])",
+              "iter([[4, 99], [0]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              0
+            ],
+            [],
+            [
+              "iter([[4], [0]])",
+              "iter([[4, 99], [0]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [],
+            [],
+            [
+              "iter([[1], [0]])",
+              "iter([[1, 99], [0]])",
+              [
+                1,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[5], [0]])",
+              "iter([[5, 99], [0]])",
+              [
+                5,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [5]])",
+              "iter([[0, 99], [5]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  5
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              2
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              7
+            ],
+            [
+              "iter([[2], [0]])",
+              "iter([[2, 99], [0]])",
+              [
+                2,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[3], [0]])",
+              "iter([[3, 99], [0]])",
+              [
+                3,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [2]])",
+              "iter([[0, 99], [2]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  2
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [3]])",
+              "iter([[0, 99], [3]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  3
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [4]])",
+              "iter([[0, 99], [4]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  4
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              3
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              4
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              5
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              6
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "stream_1": "iter([[4], [1]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [1]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[4], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "stream_1": "iter([[4], [1]])",
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "stream_1": "iter([[4], [0]])",
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[1], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[5], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [5]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[2], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[3], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [2]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [3]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [4]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 4
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 5
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 6
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GBnSKEQACDwAm"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[4], [0]])",
+              "iter([[4, 99], [0]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[4], [1]])",
+              "iter([[4, 99], [1]])",
+              [
+                4,
+                99
+              ],
+              [
+                [
+                  1
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[1], [4]])",
+              "iter([[1, 99], [4]])",
+              [
+                1,
+                99
+              ],
+              [
+                [
+                  4
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [4]])",
+              "iter([[0, 99], [4]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  4
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              0
+            ],
+            [
+              "iter([[0], [0]])",
+              "iter([[0, 99], [0]])",
+              [
+                0,
+                99
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "stream_1": "iter([[4], [1]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "stream_1": "iter([[0], [0]])",
+                "suffix_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GBnSKEQACDwAm"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "same": {
+      "exact": 4,
+      "total": 4
+    },
+    "immutable": {
+      "exact": 4,
+      "total": 4
+    },
+    "higher": {
+      "exact": 4,
+      "total": 4
+    },
+    "list": {
+      "exact": 4,
+      "total": 4
+    },
+    "restart": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

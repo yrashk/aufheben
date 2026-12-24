@@ -222,3 +222,54 @@ class Histories(unittest.TestCase):
         self.assertEqual(sum(s.startswith('* reading:') for s in rows),2)
         rows.remove('* reading: 100.0% of test cases')
         self.assertIsNotNone(law.difference(history[3][2],results[3]))
+
+    def test_collections(self):
+        for campaign,count in [(law.projections,17),(law.iterator,6)]:
+            for seed,suffix in [(1535101,''),(1535259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for name,r in batch['subsets'].items():
+                    self.assertEqual(r['total'],4)
+                    self.assertEqual(r['exact'],0 if name=='shrink' else 4)
+                    if name=='shrink':
+                        a,b = (r['first'][side] for side in ('original','native'))
+                        self.assertEqual(a['hints'],b['hints'])
+                        self.assertEqual([len(a['calls']),len(b['calls'])],[31,13])
+
+    def test_key_edits(self):
+        history = list(law.projections(2,0,1))
+        results, = law.execute([history],'-I')
+        runs = {name:r['calls'][0] for (name,_,_),r in zip(history,results,strict=True)}
+        self.assertEqual(runs['ab'][-2:],[['list',[0,3]],['suffix',0]])
+        self.assertEqual(runs['joint'][-2:],[['list',[0,2]],['suffix',1]])
+        self.assertEqual(runs['duplicate'][-2],runs['edit'][-2])
+        self.assertNotEqual(runs['duplicate'][-1],runs['edit'][-1])
+        self.assertEqual(runs['cut'][-1][0],'dict')
+        self.assertEqual(runs['edit-cut'][-1][0],'suffix')
+        _,p,expected = history[0]
+        mutant, = law.execute([[('early',dict(p,premature=True),None)]],'-I')
+        self.assertEqual(mutant[0]['failures'],[['DidNotReproduce',[]]])
+        self.assertEqual(mutant[0]['calls'],[runs['ab'][:-2]+[['a',0],['b',0]]]*4)
+        self.assertIsNotNone(law.difference(expected,mutant[0]))
+        # Consume a value on the duplicate key.
+        broken = runs['duplicate'][:3]+[['value',1]]+runs['duplicate'][3:]
+        self.assertEqual(law.difference(runs['duplicate'],broken)[0],'[3][0]')
+
+    def test_live_iterator_snapshot(self):
+        history = list(law.iterator(2,5))
+        results, = law.execute([history],'-I')
+        r = results[0]
+        r['events'][-1][2]['stream_1'] = r['calls'][-1][1]
+        with self.assertRaisesRegex(ValueError,'snapshot'):
+            law.verify_iterator(history,results)
+
+    def test_generated_duplicate(self):
+        p = dict(chain=['dict'],base=0,seed=0,budget=1,phases=['generate'],fail_at=2)
+        duplicate = next(q for name,q,_ in law.projections(2,0,1) if name=='duplicate')
+        for flag in ['-I','-S']:
+            history = [('draw',p,None),('saved',dict(p,recording=0),None)]
+            (draw,saved), = law.execute([history],flag)
+            self.assertEqual(draw['hints'],[duplicate['blob']])
+            self.assertEqual(saved['calls'],draw['calls'][:1])
+            self.assertEqual(saved['failures'],[['ValueError',['2']]])

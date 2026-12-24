@@ -10849,3 +10849,32 @@ python public_history.py health --subset beyond --seed 1534259
 python public_history.py repeat --subset late
 python -m unittest test_public_history
 ```
+
+### Collection consumption
+
+The [collection reports](../CONFORMANCE.md#collection-consumption) compare
+original and native Python on seeds 1535101 and 1535259. Each projection
+program translates the domain, selects a starting corner of a two-bit
+square and chooses raw or compressed tapes.
+
+* [F367 unique keys](../antithesis/scratchbook/properties/unique-commit.md).
+  The ab and ba subsets enforce uniqueness on each component. Compare
+  joint, a and b. Minimal isolates one rejection, repair changes the
+  predicate and short interrupts the suffix. A premature reservation
+  prevents the last candidate from using both free components.
+* [F368 dictionary](../antithesis/scratchbook/properties/dictionary-collision.md).
+  Compare duplicate, edit, their -flip predicates, delete, cut and
+  edit-cut. List-first and dict-first compose both collections on one
+  recording. A seed-zero generation control captures and replays the
+  duplicate tape on each path.
+* [F369 iterator](../antithesis/scratchbook/properties/iterator-observation.md).
+  Shrink a failure after mutating the first item. Replay the saved hint
+  with same, immutable, higher, list and restart. Compare both scans,
+  the live representation and the original observation separately.
+
+```sh
+python public_history.py projections --subset minimal
+python public_history.py projections --subset dict-first --seed 1535259
+python public_history.py iterator --subset restart
+python -m unittest test_public_history
+```
