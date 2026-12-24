@@ -57,6 +57,12 @@ only the first digit. Restore the original expression.
 Change the range to `1, 9`. Would the broken parser still fail?
 What happens if you allow a single two-digit value as well?
 
+To check several days together, use `list(1, 4) { integer(1, 31) }`
+inside the trial. It draws one to four days. The element block can draw
+another list, so two rows can have different lengths. Use equal bounds
+for a fixed length. If the entire trial makes no choices, one successful
+call ends the run.
+
 ## Test a function
 
 Open [examples/Delivery.kt](examples/Delivery.kt). An order of five items qualifies for free

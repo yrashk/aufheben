@@ -33,20 +33,23 @@ fun main(args: Array<String>) {
             val kind = p["kind"].asString
             val result = item["result"].asJsonObject
             val request = JsonObject().apply { add("program", p) }
-            if (kind == "integer" && p.has("fail_at") && result["status"].asString == "fail") {
+            if (kind in setOf("integer", "list") && p.has("fail_at") && result["status"].asString == "fail") {
                 request.addProperty("op", "replay")
                 request.add("blob", result["blob"])
                 val replay = run(request)
                 check(exact(item["trace"].asJsonArray.last(), replay["event"]))
                 check(exact(result["blob"], replay["blob"]))
                 val changed = p.deepCopy()
-                changed.addProperty("fail_at", result["draws"].asJsonArray[0].asLong + 1)
+                val draw = result["draws"].asJsonArray[0]
+                val total = if (kind == "list") draw.asJsonArray.sumOf { it.asLong } else draw.asLong
+                changed.addProperty("fail_at", total + 1)
                 request.add("program", changed)
                 check(run(request)["event"].asJsonObject["verdict"].asString == "pass")
-                changed.addProperty("hi", result["draws"].asJsonArray[0].asLong - 1)
+                if (kind == "list") skipped++ // Only final replay is compared for list failures.
+                changed.addProperty("hi", (if (kind == "list") draw.asJsonArray[0].asLong else total) - 1)
                 check(runCatching { run(request) }.isFailure)
                 replayed++
-            } else if (kind in setOf("integer", "boolean", "dependent") && !p.has("fail_at")) {
+            } else if (kind in setOf("integer", "boolean", "dependent", "list") && !p.has("fail_at")) {
                 request.add("seed", item["seed"])
                 request.add("budget", corpus["settings"].asJsonObject["test_cases"])
                 val actual = run(request)

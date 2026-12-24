@@ -689,3 +689,18 @@
                (equal? (hash-ref (replay changed blob) 'verdict) "pass")
                (= (length all) 32) (equal? (hash-ref passed 'status) "pass"))
     (error 'counted-sum "first failure or full budget changed")))
+
+;; The forced continuation and stop still occupy their original positions.
+(let* ([row (sequence-of (integers -3 3) 1 2)]
+       [p (tuple (sequence-of row 2 2) (integers 101 119))]
+       [event (replay p (failure-blob '(#f -1 #t 3 -1 #t 3 #f 119)))])
+  (unless (and (equal? (hash-ref event 'draws) '((((-1 3) (3)) 119)))
+               (equal? (map (lambda (node) (hash-ref node 'value))
+                            (hash-ref event 'choice_nodes))
+                       '(#t -1 #t 3 #f #t 3 #f 119)))
+    (error 'forced "replacing a forced marker moved the next row"))
+  (unless (equal? (hash-ref (replay row (failure-blob '(#t -1 #t 3))) 'draws)
+                  '((-1 3)))
+    (error 'forced "missing forced stop"))
+  (must-reject (lambda () (replay row (failure-blob '(#t 3)))))
+  (must-reject (lambda () (replay row (failure-blob '(#t 3 -1))))))

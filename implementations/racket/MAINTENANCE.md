@@ -231,3 +231,14 @@ budget. The regression checks a maximum of 11 with 32 trials, including
 replay after raising the threshold. Shrinking retains its existing
 budget and predicate restrictions. Run sh implementations/racket/test.sh
 from the repository root for the standalone corpus and native properties.
+
+## Nested forced markers
+
+Racket CS 8.16 passed sh implementations/racket/test.sh, including
+the nested replacement and ordinary-marker negative controls. Both
+edition 2 examples passed 64 trials. Their mutations failed at (12 -2 0)
+and (-1). AAEAAAAACgEAAAD/ failed with remainder and passed with modulo.
+A forced nested stop may replace a mismatched choice or complete a
+tape. An ordinary stop still needs a Boolean. The regressions exercise
+nested sequences and following siblings, leaving general type-changing
+replay and reduction outside their scope.

@@ -30,6 +30,10 @@ internal class Stream(private val state: LongArray) {
     private fun unit() = (word() ushr 11) / 9007199254740992.0
     fun boolean(p: Double) = word().toULong() < (p * 18446744073709551616.0).toULong()
 
+    // Collection markers use a byte threshold, unlike explicit weighted booleans.
+    fun continuation(p: Double): Boolean =
+        (word() and 255L) >= (256 * (1-p)).toInt().coerceIn(1,255)
+
     private fun gamma(shape: Double): Double {
         if (shape < 1) return gamma(shape + 1) * unit().pow(1 / shape)
         val d = shape - 1.0 / 3
@@ -198,11 +202,40 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
     internal fun primitiveBoolean(p: Double): Boolean = span("primitive-boolean") {
         require(p in 0.0..1.0)
         val forced = p == 0.0 || p == 1.0
-        val x = if (forced && proposal != null) p == 1.0 else
-            next() ?: if (forced) p == 1.0 else stream?.boolean(p) ?: false
+        // A copied branch can leave an integer at a Boolean position.
+        // Repair proposals with the Boolean unit. Recorded input remains strict.
+        val x = when {
+            forced && proposal != null -> p == 1.0
+            proposal != null && choices.size < proposal.size -> proposal[choices.size] != false
+            else -> next() ?: if (forced) p == 1.0 else stream?.boolean(p) ?: false
+        }
         if (x !is Boolean || (forced && x != (p == 1.0))) throw InvalidChoice("incompatible boolean")
         choices += Choice("boolean", x, mapOf("p" to p), forced)
         x
+    }
+
+    /** Draw a list, invoking the element generator on this same trial. */
+    fun <T> list(minimum: Int, maximum: Int, element: Trial.() -> T): List<T> =
+        span("list:" + element.javaClass.name) { sequence(minimum, maximum, element) }
+
+    internal fun <T> sequence(minimum: Int, maximum: Int, element: Trial.() -> T): List<T> {
+        require(minimum >= 0 && maximum >= minimum) { "invalid list size" }
+        if (minimum == maximum) return List(minimum) { element() }
+        val p = 1.0 - 1.0 / (2 + min(max(minimum,5).toDouble(), (maximum-minimum)/2.0))
+        val items = mutableListOf<T>()
+        while (true) {
+            val forced = items.size < minimum || items.size == maximum
+            // Forced decisions consume a slot regardless of its saved type.
+            // A forced terminal marker can also complete an exhausted tape.
+            val more = if (forced) items.size < minimum else when (val x = next()) {
+                null -> stream?.continuation(p) ?: false
+                is Boolean -> x
+                else -> if (proposal != null) true else throw InvalidChoice("incompatible marker")
+            }
+            choices += Choice("boolean", more, mapOf("p" to p), forced)
+            if (!more) return items
+            items.add(element())
+        }
     }
 
     // Proposals are lazy. Running a fresh suffix consumes a child stream
@@ -407,6 +440,7 @@ fun forAll(seed: ULong, cases: Int = 100, shrink: Boolean = true, property: Tria
     repeat(cases) {
         val trial = schedule.next()
         if (!trial.property()) return if (shrink) reduce(trial, property) else trial.failure()
+        if (trial.choices.isEmpty()) return null
         schedule.finish(trial, true, it+1)
     }
     return null

@@ -1,6 +1,7 @@
 package aufheben
 
 import com.google.gson.*
+import java.math.BigInteger
 
 private fun JsonElement.number(): String {
     if (isJsonPrimitive) return asString
@@ -13,6 +14,7 @@ private fun JsonObject.flag(name: String) = get(name)?.asBoolean == true
 private fun JsonObject.kind() = get("kind").asString
 
 private fun JsonObject.label(): String = when {
+    kind() == "sequence" -> "sequence(" + getAsJsonObject("element").label() + ")"
     kind() == "weighted" -> "boolean"
     has("parts") -> getAsJsonArray("parts").joinToString(",", kind()+"(", ")") { it.asJsonObject.label() }
     else -> kind()
@@ -33,6 +35,10 @@ private fun Trial.generate(p: JsonObject): Any {
             val xs = p[if (sample) "values" else "parts"].asJsonArray
             val item = xs[primitive(0, xs.size() - 1L).toInt()]
             if (sample) item else draw(item.asJsonObject)
+        }
+        "sequence", "list" -> sequence(Math.toIntExact(p.long("minimum")), Math.toIntExact(p.long("maximum"))) {
+            if (p.kind() == "list") integer(p.long("lo"), p.long("hi"))
+            else draw(p["element"].asJsonObject)
         }
         "tuple" -> p["parts"].asJsonArray.map { draw(it.asJsonObject) }
         else -> error("unsupported generator")
@@ -58,16 +64,18 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
     }
     val verdict = if (final && p.kind() == "tuple") "fail"
     else if (p.has("fail_at") || p.has("multiple_of") || p.flag("even_only")) {
+        fun number(key: String) = p[key].number().toBigInteger()
         val x = when (p.kind()) {
-            "counted" -> draws.first()
-            "counted-sum" -> draws.drop(1).fold(0L) { sum, v -> Math.addExact(sum, v as Long) }
-            else -> draws.last()
-        } as Long
+            "list" -> (draws.single() as List<*>).fold(BigInteger.ZERO) { sum, v -> sum + (v as Long).toBigInteger() }
+            "counted" -> (draws.first() as Long).toBigInteger()
+            "counted-sum" -> draws.drop(1).fold(BigInteger.ZERO) { sum, v -> sum + (v as Long).toBigInteger() }
+            else -> (draws.last() as Long).toBigInteger()
+        }
         when {
-            p.flag("even_only") && x % 2 != 0L -> "reject"
-            p.has("multiple_of") && x % p.long("multiple_of") != 0L -> "reject"
-            p.has("fail_at") && x >= p.long("fail_at") &&
-                (!p.has("fail_through") || x <= p.long("fail_through")) -> "fail"
+            p.flag("even_only") && x.testBit(0) -> "reject"
+            p.has("multiple_of") && x % number("multiple_of") != BigInteger.ZERO -> "reject"
+            p.has("fail_at") && x >= number("fail_at") &&
+                (!p.has("fail_through") || x <= number("fail_through")) -> "fail"
             else -> "pass"
         }
     } else "pass"

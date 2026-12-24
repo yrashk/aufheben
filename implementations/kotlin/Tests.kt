@@ -54,5 +54,36 @@ fun main() {
     val stale = Recording.encode(listOf(1L,0L,1L))
     check(replay(stale, smallPacket(0))?.blob == Recording.encode(listOf(1L,0L)))
     check(runCatching { replay(Recording.encode(listOf(3L,1L,3L)), smallPacket(4)) }.isFailure)
+    check(forAll(72u, cases=150) {
+        val rows = list(2,4) { list(1,3) { integer(-128,128) } }
+        rows.size in 2..4 && rows.all { it.size in 1..3 && it.all { x -> x in -128..128 } }
+    } == null)
+    fun nested(limit: Long): Trial.() -> Boolean = {
+        val rows = list(2,2) { list(1,2) { integer(-3,3) } }
+        val tail = integer(101,119)
+        check(rows == listOf(listOf(-1L,3L),listOf(3L)) && tail == 119L)
+        rows.first().sum() < limit
+    }
+    val replaced = Recording.encode(listOf(false,-1L,true,3L,-1L,true,3L,false,119L))
+    val normalized = checkNotNull(replay(replaced, nested(2)))
+    check(normalized.blob == "AXic42RgYGBkZOBiBNL/YQxmRgYkJoRRDgAkoAG6")
+    check(replay(normalized.blob, nested(3)) == null)
+    fun row(tape: List<Any>) = replay(Recording.encode(tape)) {
+        list(1,2) { integer(-3,3) }.sum() < 2
+    }
+    check(row(listOf(true,-1L,true,3L))?.draws == listOf(true,-1L,true,3L,false))
+    check(runCatching { row(listOf(true,3L)) }.isFailure)
+    check(runCatching { row(listOf(true,3L,0L)) }.isFailure)
+    check(runCatching { forAll(0u) { list(3,2) { boolean() }.isEmpty() } }.isFailure)
+    val small = checkNotNull(forAll(42u) { list(1,4) { integer(1,8) }.sum() < 1 })
+    check(small.draws == listOf(true,1L,false))
+    check(replay(small.blob) { list(1,4) { integer(1,8) }.sum() < 2 } == null)
+    check(Trial(null, proposal=listOf(0L)).boolean())
+    check(runCatching { replay(Recording.encode(listOf(0L))) { boolean() } }.isFailure)
+    var emptyCalls = 0
+    check(forAll(0u, cases=10) {
+        emptyCalls++
+        list(0,0) { integer(1,2) }.isEmpty()
+    } == null && emptyCalls == 1)
     println("Kotlin checks passed")
 }

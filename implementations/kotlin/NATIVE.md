@@ -22,3 +22,9 @@ The Kotlin short recording encoder translates the algorithm in the
 up to 8192 bytes. It follows miniz_oxide 0.8.9, including the order of
 equal-weight Huffman nodes. See [LICENSE.miniz](LICENSE.miniz). No Java
 port classes are linked. Larger recordings use the JVM compressor.
+
+The list combinator uses a [byte threshold](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1392-L1409)
+for optional continuation. Required elements and the maximum length
+force decisions without sampling. As in the [Lua model](../lua/hegel.lua),
+fixed lengths omit those decisions entirely. The public combinator and
+the worker share the Kotlin sequence loop and choice tape.

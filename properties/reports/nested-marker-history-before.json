@@ -1,0 +1,352 @@
+{
+  "seed": 1483001,
+  "examples": [
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 0,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 4,
+        "rows": 3,
+        "bound": 128
+      },
+      "seed": 511,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 4,
+        "rows": 3,
+        "bound": 32768
+      },
+      "seed": 26184740,
+      "budget": 16
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 3,
+        "bound": 3
+      },
+      "seed": 31,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 3,
+        "bound": 128
+      },
+      "seed": 3218586324,
+      "budget": 15
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 4,
+        "rows": 3,
+        "bound": 129
+      },
+      "seed": 8847,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 2,
+        "bound": 32768
+      },
+      "seed": 15,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 5,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 16777216,
+      "budget": 16
+    },
+    {
+      "shape": {
+        "low": 3,
+        "high": 6,
+        "rows": 4,
+        "bound": 32768
+      },
+      "seed": 73642,
+      "budget": 14
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 2,
+        "bound": 128
+      },
+      "seed": 127,
+      "budget": 13
+    }
+  ],
+  "sha256": "3f69d37b592ef6db0808c72a707506895f68a9e1b994c4cd8a93565529f62fed",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "prefix": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "extended": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "nested": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "replace": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "project": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      }
+    },
+    "racket": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "5a17d9599c08bcf26c660f93ea93b026c4787c20"
+}

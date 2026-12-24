@@ -42,7 +42,7 @@ order can differ from libhegel. Removing interior choices and joint reductions d
 The worker explicitly rejects a discovered failure requiring a shrink schedule. Replay covers integer and Boolean choices with current
 integer subtype 10, including compressed recordings. Other types and
 legacy integer subtypes remain open. Above 8192 uncompressed bytes, JVM zlib can produce different compressed bytes. Signed integers use Long and seeds use ULong. Float
-generation, larger integers, general sequences and stateful testing remain
+generation, larger integers and stateful testing remain
 outside the current API. No native rankings should be inferred from these
 manual checks.
 
@@ -78,3 +78,21 @@ count that extends a packet and another that leaves unread choices. See
 [the generated histories](../../properties/README.md#copying-a-count).
 The historical recheck retains seven errors outside Long bounds. General
 list sampling, wider integers and exact failure reduction remain open.
+
+## List markers and nested sequences
+
+Kotlin/JVM 2.1.21 with JDK 21.0.13 and Gson 2.11.0. Reran the commands
+above and the edition 2 examples. Both passed, both mutations failed at
+[10] and [5], and AAEAAAAACgEAAAAF failed before repair and passed after.
+The verifier now compares 348 full generation histories and 174 final
+replays with changed predicates and invalid bounds. The 58 skipped
+generation histories all require list shrinking. The public callback
+reduces choices locally, but the worker still rejects those searches.
+
+Tests.kt checks nested bounds, an edited forced marker, a shortened tape,
+an incompatible ordinary marker and a repaired sum on the same recording.
+A trial with no choices stops after one successful invocation. Integer
+elements still require Long. The worker computes list sums with BigInteger.
+Public element blocks are grouped by their JVM class for copy selection.
+The worker has explicit structural labels. Arbitrary callback groupings
+and exact public shrink order remain open.
