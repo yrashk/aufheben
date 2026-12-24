@@ -132,7 +132,12 @@ internal class Stream(private val state: LongArray) {
             addAll(listOf(Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MAX_VALUE))
         }.sorted()
         private fun outer(x: Double): Double {
-            val z = log2(1 + abs(x)) / 13
+            // Keep the exact binary exponent out of the logarithm.
+            // ln(2^47 + delta) / ln(2) can move a CDF endpoint by an ulp.
+            val magnitude = 1 + abs(x)
+            val exponent = Math.getExponent(magnitude)
+            val mantissa = Math.scalb(magnitude, -exponent)
+            val z = (exponent + log2(mantissa)) / 13
             return 0.5 + 0.5 * sign(x) * z / sqrt(2 + z * z)
         }
         private val density = 0.35355339059327423 * (1 + (log2(257.0) / 13).pow(2) / 2).pow(-1.5) / (13 * 257 * ln(2.0))

@@ -77,3 +77,9 @@ order and records the consumed raw values.
 ## Wide affine products
 
 Kotlin computes affine maps in BigInteger and tags magnitudes from 2^63 in worker output. The raw affine input remains Long. See [maintenance](MAINTENANCE.md#wide-affine-products).
+
+For integer distribution windows the sampler splits each positive
+logarithm argument into a binary exponent and a mantissa in [1, 2).
+This keeps the exponent exact until the final addition. Near 2^47 an
+endpoint error can survive inversion as a different integer. JVM math
+rounding can still differ from the pinned implementation.

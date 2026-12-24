@@ -1,6 +1,14 @@
 import aufheben.*
 
 fun main() {
+    val tail = checkNotNull(forAll(15483723u, cases = 1, shrink = false) {
+        integer(-140737488420352L, -140737488354817L)
+        false
+    })
+    check(tail.draws == listOf(-140737488371052L))
+    check(replay(tail.blob) {
+        integer(-140737488420352L, -140737488354817L) == -140737488371052L
+    } == null)
     val trial: Trial.() -> Boolean = { integer(1, 31) < 10 }
     val day = checkNotNull(forAll(42u, property = trial))
     check(day.draws == listOf(10L))

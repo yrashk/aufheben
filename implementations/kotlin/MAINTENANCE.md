@@ -200,3 +200,22 @@ tuple shrinking.
 Kotlin 2.1.21 on JDK 21. `sh test.sh` and the verifier command above passed with 522 traces and 174 controlled replays, zero skipped. Days and Delivery passed. Keeping the first digit failed at 10. Moving the threshold failed at five, including replay on AAEAAAAACgEAAAAF. The repaired replay passed.
 
 Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.
+
+## Integer distribution tails
+
+Kotlin 2.1.21 and JDK 21 with Gson 2.11.0 passed Tests, Days,
+Delivery, Positions and Verify. The combined build included all five
+entry points and separate copies of the two manual mutations.
+Keeping one digit failed at 10. Moving the discount boundary failed at
+5. AAEAAAAACgEAAAAF reproduced the latter and passed after repair.
+Verify matched 522 traces and 174 final replays with controls.
+
+From properties run
+`python shifted_tail.py --seed 1501633 --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/tail.json`.
+The negative long interval in row 3 differed at the first random draw.
+Tests.kt repeats the failure with one case at seed 15483723, checks
+−140737488371052 and replays the blob with a repaired predicate.
+Both tail seeds matched after isolating the exponent. The wider
+tail_sweep.py seeds 1501777 and 1501973 matched all 502 distinct
+programs. Both builds matched 1,143 archived rows with 1,128 distinct
+inputs. This does not establish correctly rounded logarithms in general.
