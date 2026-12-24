@@ -1,0 +1,222 @@
+{
+  "seed": 1479137,
+  "examples": [
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 0,
+        "hi": 4
+      },
+      "seed": 0,
+      "budget": 11,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254740999,
+        "hi": -9007199254740743
+      },
+      "seed": 36145,
+      "budget": 16,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9007199254740977,
+        "hi": 9007199254740994
+      },
+      "seed": 2,
+      "budget": 17,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254740992,
+        "hi": -9007199254740988
+      },
+      "seed": 871938,
+      "budget": 20,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -128,
+        "hi": -111
+      },
+      "seed": 5978918,
+      "budget": 20,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -255,
+        "hi": 2
+      },
+      "seed": 3659948,
+      "budget": 11,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254741173,
+        "hi": -9007199254740916
+      },
+      "seed": 7,
+      "budget": 15,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9007199254740969,
+        "hi": 9007199254741096
+      },
+      "seed": 32767,
+      "budget": 21,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -178,
+        "hi": 79
+      },
+      "seed": 6579,
+      "budget": 17,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254741016,
+        "hi": -9007199254740760
+      },
+      "seed": 4294967295,
+      "budget": 13,
+      "divisor": 2
+    }
+  ],
+  "sha256": "cabe492462dea293784b48bb2c702c837a0dc545fdd384671aef285b121725fe",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cpp": {
+      "before_copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "cpp-adapted": {
+      "before_copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "before_copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "c52bfd4dde2736660e171d219e6f7e09a12f8b86"
+}

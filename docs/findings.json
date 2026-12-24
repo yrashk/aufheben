@@ -2863,6 +2863,13 @@
       "title": "Kotlin lost raw choices wider than Long",
       "case": "Seed 42, one trial. Draw between 2^191 and 2^191 + 65537. The first offset is 350. Fail from offset 100, shrink to 100 and replay with a strict greater-than failure predicate. The same choice now passes.",
       "body": "The [earlier worker](properties/reports/width-switch-before.json) could display large affine products but refused wide raw bounds. The decoder also discarded wide integers. [Kotlin](implementations/kotlin/Tests.kt) now preserves the raw choice through scalar search and replay. Moving a bound one unit past signed 128 bits selects a different sampler. The [mutations](properties/reports/width-switch-control.json) distinguish switching early from reading the wrong byte. [Five other paths](properties/reports/width-switch.json) still miss at least one subset."
+    },
+    {
+      "id": "F340",
+      "category": "Replay",
+      "title": "A dependent filter must test the third draw",
+      "case": "Seed 7, one accepted case. Choose two values in [−1, 0] and a third between them. Require the last one to be even. Reject [0, −1, −1] and accept [−1, 0, 0]. AXicY2YAAi5GIPEfQkF5DAAQ/wEk fails at zero and passes at one.",
+      "body": "The [earlier C++ workers](properties/reports/dependent-switch-before-edge.json) refused the filter or accepted the first callback. Neither could replay the triple. Moving both endpoints up by 2^63 also exposed Kotlin’s bound conversion. [All three now match](properties/reports/dependent-switch-edge.json). The [wider histories](properties/reports/dependent-switch.json) check changing bounds and copy collapse separately. Ada and Pascal still report some incorrect verdicts."
     }
   ]
 }

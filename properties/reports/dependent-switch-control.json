@@ -1,0 +1,263 @@
+{
+  "seed": 1513101,
+  "examples": [
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9223372036854775846,
+        "hi": -9223372036854775719
+      },
+      "seed": 1507351,
+      "budget": 15,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9223372036854775733,
+        "hi": 9223372036854775860
+      },
+      "seed": 1513330,
+      "budget": 20,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9223372036854775895,
+        "hi": -9223372036854775638
+      },
+      "seed": 1511466,
+      "budget": 11,
+      "divisor": 5
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9223372036854775582,
+        "hi": 9223372036854775838
+      },
+      "seed": 1512077,
+      "budget": 15,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -170141183460469231731687303715884105765,
+        "hi": -170141183460469231731687303715884105638
+      },
+      "seed": 1525510,
+      "budget": 13,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 170141183460469231731687303715884105699,
+        "hi": 170141183460469231731687303715884105730
+      },
+      "seed": 1521795,
+      "budget": 13,
+      "divisor": 5
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -170141183460469231731687303715884105855,
+        "hi": -170141183460469231731687303715884105599
+      },
+      "seed": 1512811,
+      "budget": 19,
+      "divisor": 5
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 170141183460469231731687303715884105519,
+        "hi": 170141183460469231731687303715884105776
+      },
+      "seed": 1512963,
+      "budget": 12,
+      "divisor": 2
+    }
+  ],
+  "sha256": "a33b6e28720b119f108fcc8d26145a4ad754b5f1f726b20bccd14e275e45133b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "filter": {
+      "before_copy": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "copy": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "filtered": {
+        "counts": {
+          "generate:.verdict": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 2,
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "reject",
+            "rust_draws": [
+              -9223372036854775757,
+              -9223372036854775767,
+              -9223372036854775762
+            ],
+            "candidate_draws": [
+              -9223372036854775757,
+              -9223372036854775767,
+              -9223372036854775762
+            ]
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "bounds": {
+      "before_copy": {
+        "counts": {
+          "generate:.choice_nodes": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[2].constraints.min_value",
+            "rust": -9223372036854775719,
+            "candidate": [
+              "integer",
+              "-9223372036854775846"
+            ],
+            "rust_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ],
+            "candidate_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ]
+          }
+        }
+      },
+      "copy": {
+        "counts": {
+          "generate:.choice_nodes": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[2].constraints.min_value",
+            "rust": -9223372036854775719,
+            "candidate": [
+              "integer",
+              "-9223372036854775846"
+            ],
+            "rust_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ],
+            "candidate_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ]
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "generate:.choice_nodes": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[2].constraints.min_value",
+            "rust": -9223372036854775719,
+            "candidate": [
+              "integer",
+              "-9223372036854775846"
+            ],
+            "rust_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ],
+            "candidate_draws": [
+              -9223372036854775719,
+              -9223372036854775719,
+              -9223372036854775719
+            ]
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "replay:event": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[2].constraints.max_value",
+            "rust": -9223372036854775759,
+            "candidate": -9223372036854775719
+          }
+        }
+      }
+    }
+  },
+  "revision": "abae6b718f04b682bbdb5c4437b2a16559f62dcc"
+}

@@ -10152,3 +10152,57 @@ python differential.py --seed 1512423 --vary-budget --cases 32 --family bigint -
 python report_matrix.py reports/width-switch-streams.json reports/giant-copy-streams.json reports/giant-fresh.json --worker kotlin "$KOTLIN_WORKER" --out /tmp/same.json
 python recheck.py reports/width-switch-streams.json reports/giant-copy-streams.json reports/giant-fresh.json --worker "$KOTLIN_WORKER" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids kotlin
 ```
+
+## Dynamic integer widths
+
+[dependent-switch](dependent_switch.py) specializes
+[dependent-history](#dependent-interval-histories). It uses the same
+[seven probes](dependent_history.py) with two parents drawn from a range
+crossing a signed 64-bit or 128-bit limit. The [pinned sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L866-L884)
+checks both bounds on each call. The 64-bit limit also exercises the
+[tagged integer encoding](reference.py). Before callback eleven each
+history needs two nonconstant derived intervals, one fitting the signed
+width and one exceeding it.
+
+| Stable subset | Additional condition |
+|---|---|
+| before_copy | Ten callbacks reach both sides of the dynamic bound check. |
+| copy | The [copy schedule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3680) collapses distinct endpoints and changes the last draw at callback eleven. |
+| filtered | At least one fresh callback distinguishes testing the first draw from testing the last. Divisors are 2, 3 or 5. Only passes count toward the budget of 11–21. |
+| original, reverse | Replay the tenth triple in both endpoint orders. Check the sorted third interval and the exact recording in each order. |
+| repair | Change only the failure threshold on the original tape. |
+| collapsed | Require the singleton bounds from the copied callback. |
+| stale | In the [public Python comparison](dependent_public.py) each of four attempts must stop after two values when the third is outside the singleton. |
+
+Seed zero runs F340 separately. With a budget of one, require two
+callbacks, a rejection then a pass. Replay the accepted triple through
+the original and repaired thresholds. The adjacent intervals end at
+zero, 2^63 and 2^127, with inner seeds 7, 7 and 64.
+
+| Seed | Before | After | Original and native Python |
+|---|---|---|---|
+| 1513101 | [workers](reports/dependent-switch-before.json) | [workers](reports/dependent-switch.json) | [callbacks](reports/dependent-switch-public.json) |
+| 1513257 | [workers](reports/dependent-switch-before-fresh.json) | [workers](reports/dependent-switch-fresh.json) | [callbacks](reports/dependent-switch-public-fresh.json) |
+| 0 | [workers](reports/dependent-switch-before-edge.json) | [workers](reports/dependent-switch-edge.json) | [callbacks](reports/dependent-switch-public-edge.json) |
+
+The [Kotlin mutations](reports/dependent-switch-control.json) change
+which draw is filtered or reuse the outer bounds for a singleton.
+The former loses eight filtered traces. The latter loses 24 generation
+traces and eight collapsed replays. The other subsets stay exact.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8 after
+the [Kotlin](../implementations/kotlin/MAINTENANCE.md) and both
+[C++ builds](../implementations/cpp/MAINTENANCE.md). Keep GSON_JAR absolute.
+
+```sh
+export KOTLIN_WORKER=../implementations/kotlin/worker.sh
+export CPP_WORKER=../implementations/cpp/build/check
+export CPP_ADAPTED_WORKER=../implementations/cpp/build/adapted-worker
+python dependent_switch.py --seed 0 --subset filtered --worker cpp "$CPP_WORKER" --out /tmp/filtered.json
+python dependent_switch.py --seed 1513101 --worker kotlin "$KOTLIN_WORKER" --worker cpp "$CPP_WORKER" --worker cpp-adapted "$CPP_ADAPTED_WORKER" --out /tmp/switch.json
+python dependent_public.py --switch --seed 1513257 --subset stale
+python -m unittest test_dependent_history test_dependent_switch
+sh check_dependent_switch.sh
+python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1513423 --out /tmp/streams.json --worker "$KOTLIN_WORKER"
+python report_matrix.py reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker kotlin "$KOTLIN_WORKER" --worker cpp "$CPP_WORKER" --worker cpp-adapted "$CPP_ADAPTED_WORKER" --out /tmp/same.json
+```

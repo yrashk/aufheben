@@ -20145,8 +20145,8 @@
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "cobol": "6323281277d61e03cba65bb26b2bf05028624d6f",
-  "cpp": "d605c26e6ce982fc46cef455c8c4754206681aba",
-  "cpp-adapted": "d605c26e6ce982fc46cef455c8c4754206681aba",
+  "cpp": "c52bfd4dde2736660e171d219e6f7e09a12f8b86",
+  "cpp-adapted": "c52bfd4dde2736660e171d219e6f7e09a12f8b86",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "dart": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "fortran": "d8db0e03cbe6ec17daee67a55ef6605b61ba93f0",
@@ -20155,7 +20155,7 @@
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "2b85492c6fb31a60381a66c8d6ccd73ef826171a",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "kotlin": "8927bb521975d3dd9ffa6899af09774cb7100dfd",
+  "kotlin": "c52bfd4dde2736660e171d219e6f7e09a12f8b86",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
@@ -39880,30 +39880,18 @@
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 985,
-     "message": "For input string: \"18446744073709551351\""
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 398,
-     "message": "For input string: \"18446744073709551612\""
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "For input string: \"9223372036854775808\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,

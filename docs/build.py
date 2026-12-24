@@ -973,6 +973,54 @@ def translated_law(data):
     {code}</details>"""
 
 
+def dependent_switch_law(data):
+    steps = 'before_copy copy filtered original reverse repair collapsed'.split()
+    matched, rows, code = history_results(data, 'dependent-switch', 8, steps)
+    headers = ''.join(f'<th>{esc(s.replace("_"," "))}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    directory = ROOT / 'properties/reports'
+    reduced = ['filtered','original','repair']
+    edge = json.loads((directory/'dependent-switch-edge.json').read_text())
+    small = []
+    for key, groups in sorted(edge['workers'].items(), key=lambda item: labels[item[0]]):
+        require(set(groups) == set(reduced) and all(sum(g['counts'].values()) == 3
+                for g in groups.values()), f'Incomplete adjacent intervals for {key}')
+        cells = ''.join(f'<td>{groups[s]["counts"].get("exact",0)}</td>' for s in reduced)
+        small.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    return f"""<details class="prose" id="dependent-switch">
+    <summary>Can the third draw switch back to a smaller integer range?</summary>
+    <p>The two parents straddle a signed 64-bit or 128-bit limit. The
+    interval between their values sometimes fits inside the limit and
+    sometimes extends beyond it. Every history exercises both outcomes
+    before a copy collapses the interval at callback eleven.</p>
+    <p>{matched} of {len(rows)} native paths matched every step.
+    Each cell scores 16 requests. Errors count as misses. These histories
+    use the <a href="#dependent-history">same seven checks</a> on new inputs.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('dependent-switch','Native results')} ·
+    <a href="{BLOB}/properties/reports/dependent-switch-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/dependent-switch-control.json">Filter and interval mutations</a></p>
+    <h3>Two adjacent integers</h3>
+    <p>Seed 7 rejects [0, −1, −1] and accepts [−1, 0, 0] when the last
+    value must be even. Each cell scores three intervals ending at zero,
+    2⁶³ or 2¹²⁷. Original and Repair use the same recording.</p>
+    <table><thead><tr><th>Path</th><th>Filtered</th><th>Original</th><th>Repair</th></tr></thead>
+    <tbody>{''.join(small)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/dependent-switch-before-edge.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-switch-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-switch-public-edge.json">Python comparison</a></p>
+    <h3>Original and native Python callbacks</h3>
+    <p>Each cell scores eight histories. Stale keeps the old last choice
+    when the first two choices collapse to the same value. All four
+    replay attempts must stop before returning that last choice.</p>
+    <table><thead><tr><th>Seed</th>{headers}<th>stale</th></tr></thead>
+    <tbody>{public_product_rows('dependent-switch',steps+['stale'],8)}</tbody></table>
+    <h3>Same inputs across the three updated workers</h3>
+    <p>192 new and 477 archived rows cover 663 distinct programs with their seeds and budgets.</p>
+    {supplemental_table('dependent-switch-same','dependent-switch-same.json',data)}
+    <details><summary>Read the executable law</summary>{code}</details></details>"""
+
+
 def dependent_history_law(data):
     steps = 'before_copy copy filtered original reverse repair collapsed'.split()
     matched, rows, code = history_results(data, 'dependent-history', 10, steps)
@@ -1018,7 +1066,10 @@ def dependent_history_law(data):
     and <a href="{BLOB}/properties/reports/racket-dependent-wide.json">Racket</a>
     matched all 477. Lua still has errors outside signed 64-bit bounds.</p>
     <p>{history_links('racket-dependent-history', 'Racket')}<br>
-    {history_links('kotlin-dependent-history', 'Kotlin')}</p>
+    {history_links('kotlin-dependent-history', 'Earlier Kotlin')}<br>
+    Both C++ paths and Kotlin ·
+    <a href="{BLOB}/properties/reports/retained-dependent-history.json">First seed</a> ·
+    <a href="{BLOB}/properties/reports/retained-dependent-history-fresh.json">Second seed</a></p>
     {supplemental_table('dependent-recheck', 'dependent-history-recheck.json', data, {
         'dependent-meetings.json': 'Generated intervals',
         'dependent-schedule.json': 'Seven budgets',
@@ -1242,6 +1293,14 @@ def history_results(data, slug, count, steps):
                     f'Different inputs in {path}')
             batch['workers'].update(update['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
+    if slug == 'dependent-history':
+        for batch, suffix in [(current,''),(fresh,'-fresh')]:
+            path = ROOT / f'properties/reports/retained-dependent-history{suffix}.json'
+            updated = json.loads(path.read_text())
+            require(all(batch[k] == updated[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
+                    and set(updated['workers']) == {'cpp','cpp-adapted','kotlin'},
+                    f'Changed dependent histories in {path}')
+            batch['workers'].update(updated['workers'])
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -4743,6 +4802,7 @@ def guide(items, branches, source, data):
     {choice_kind_law(data)}
     {dependent_law(data)}
     {dependent_history_law(data)}
+    {dependent_switch_law(data)}
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}

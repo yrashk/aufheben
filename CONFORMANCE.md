@@ -6406,3 +6406,27 @@ matched 160 fresh and 400 archived rows, with 559 distinct inputs.
 matched for all 338 failure rows. The other 222 supplied no failure blob.
 The worker still limits specialized list, dependent and counted generators
 to Long bounds. Arbitrary structured shrinking remains open.
+
+### Dynamic integer widths and F340
+
+The [dependent-switch law](properties/README.md#dynamic-integer-widths)
+adds 121 distinct requests beyond the 133 in dependent-history.
+The 137 public Python requests include those 121 and 16 stale tapes.
+Both Python APIs agreed on all of them. These results stay separate
+from the ranked matrix.
+
+Kotlin and both C++ workers joined C, Racket and both native Python
+paths in matching all 121. Ada and Fortran matched 16 each, Pascal
+matched eight, Lua matched three and COBOL matched none. Some Ada
+and Pascal filters return pass where the pinned callback rejects.
+The reports distinguish verdict differences, worker errors and replay
+errors. General shrinking of dependent failures remains open.
+
+The updated workers also matched the [first](properties/reports/retained-dependent-history.json)
+and [second](properties/reports/retained-dependent-history-fresh.json)
+older seeds. Their [same-input recheck](properties/reports/dependent-switch-same.json)
+matched 192 fresh and 477 archived rows each, covering 663 distinct
+inputs. Both C++ paths retained 1,020 of 1,020 ranked matches.
+Kotlin moved from 546 to 556 with gains in dependent-pool,
+dependent-span and dependent-unsigned. Specialized Kotlin list and
+counted bounds still use Long.
