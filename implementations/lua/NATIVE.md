@@ -61,3 +61,8 @@ mixed pair. The engine checks the next choice against the current bounds
 and writes the consumed prefix with minimal signed widths.
 See the [mixed-width histories](../../properties/dependent_width.py).
 Random generation and shrink ranks retain their previous limits.
+
+The inverse CDF sampler rounds the fractional part returned by
+`math.modf` away from zero on ties. Adding 0.5 to an odd integer in
+[2^52, 2^53) can round the intermediate sum up to the next even integer.
+See the [signed rounding law](../../properties/dependent_round.py).

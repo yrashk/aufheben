@@ -209,7 +209,12 @@ local function integer(r, lo, hi)
     local a, b = cdf(lo-0.5), cdf(hi+0.5)
     if b-a < 1e-13 then return lo + uniform(r, hi-lo+1) end
     local x = inverse(a + unit(r)*(b-a))
-    return math.max(lo, math.min(hi, x < 0 and math.ceil(x-0.5) or math.floor(x+0.5)))
+    -- At 2^52 even a half-unit adjustment can change an integral
+    -- binary64 value. Round ties away from zero on the fraction alone.
+    local whole, fraction = math.modf(x)
+    if fraction >= 0.5 then whole = whole+1
+    elseif fraction <= -0.5 then whole = whole-1 end
+    return math.max(lo, math.min(hi, whole))
 end
 
 return {index=index, new=stream, spawn=spawn, integer=integer, word=word}

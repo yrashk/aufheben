@@ -208,3 +208,13 @@ legacy fixed-width choices and tagged decimal values. Generation beyond
 signed Lua integers, divisors larger than a signed word and exact
 dependent shrinking remain unsupported. Large recordings above the
 8192-byte compressor limit can differ in envelope bytes.
+
+### Signed inverse CDF rounding
+
+Lua 5.4.7 passed test.lua and verify.lua after changing rounding. Both
+manual edition 2 examples passed. Removing +1 failed at position one.
+Removing +9 failed at one row, reproduced on AAEAAAAACgEAAAAB and passed
+after repair. From properties, run `python dependent_round.py --seed 0
+--worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/round.json`.
+The signed tests preserve odd draws through parity rejection. They
+do not cover arbitrary-precision generation or dependent shrinking.

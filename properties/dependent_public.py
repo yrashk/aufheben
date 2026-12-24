@@ -6,11 +6,17 @@ from dependent_history import campaign, canonical
 from stacked_replay import compare_rows
 
 
-def requests(seed, switch=False, health=False, failure=False, width=False):
-    if width:
-        from dependent_width import examples, history
+def requests(seed, switch=False, health=False, failure=False, width=False, rounding=False):
+    if width or rounding:
+        if rounding:
+            from dependent_round import examples, history
+        else:
+            from dependent_width import examples, history
         for row in examples(seed):
             for name,req,run in history(**row):
+                if 'blob' not in req:
+                    yield name,req,dict(calls=[e['draws'] for e in run['trace']],status='returned')
+                    continue
                 xs = run['trace'][0]['draws']
                 miss = name=='repair'
                 yield name,req,dict(calls=[xs]*(4 if miss else 1),status='miss' if miss else 'failure')
@@ -61,9 +67,9 @@ def requests(seed, switch=False, health=False, failure=False, width=False):
         yield 'stale', stale, dict(calls=[[y, y]]*4, status='miss')
 
 
-def run(seed, subset=None, switch=False, health=False, failure=False, width=False):
+def run(seed, subset=None, switch=False, health=False, failure=False, width=False, rounding=False):
     rows, predictions = [], {}
-    for name, request, expected in requests(seed, switch, health, failure, width):
+    for name, request, expected in requests(seed, switch, health, failure, width, rounding):
         if subset is None or name == subset:
             rows.append((name, request))
             predictions[json.dumps(request, sort_keys=True)] = expected
@@ -74,6 +80,8 @@ def run(seed, subset=None, switch=False, health=False, failure=False, width=Fals
         law = 'dependent-failure-public'
     if width:
         law = "dependent-width-public"
+    if rounding:
+        law = "dependent-round-public"
     data = compare_rows(law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
@@ -101,6 +109,7 @@ if __name__ == '__main__':
     group.add_argument('--switch', action='store_true')
     group.add_argument('--health', action='store_true')
     group.add_argument('--failure', action='store_true')
+    group.add_argument("--rounding", action="store_true")
     group.add_argument("--width", action="store_true")
     group.add_argument("--gate", action="store_true")
     args = parser.parse_args()
@@ -108,5 +117,5 @@ if __name__ == '__main__':
         from dependent_gate import public
         data = public(args.seed,args.subset)
     else:
-        data = run(args.seed, args.subset, args.switch, args.health, args.failure, args.width)
+        data = run(args.seed, args.subset, args.switch, args.health, args.failure, args.width, args.rounding)
     print(json.dumps(data,indent=2))

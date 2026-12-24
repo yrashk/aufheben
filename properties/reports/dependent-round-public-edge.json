@@ -1,0 +1,29 @@
+{
+  "law": "dependent-round-public",
+  "seed": 0,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "07c8d6781b8e01d0a431136285ad61b52661635fb94e8ec0ba9e9306391615a6",
+  "subsets": {
+    "single": {
+      "exact": 2,
+      "total": 2
+    },
+    "scheduled": {
+      "exact": 2,
+      "total": 2
+    },
+    "filtered": {
+      "exact": 2,
+      "total": 2
+    },
+    "replay": {
+      "exact": 2,
+      "total": 2
+    },
+    "repair": {
+      "exact": 2,
+      "total": 2
+    }
+  }
+}

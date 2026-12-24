@@ -1,0 +1,444 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "sign": 1,
+      "left": 0,
+      "right": 0,
+      "seed": 0,
+      "budget": 11
+    },
+    {
+      "sign": -1,
+      "left": 0,
+      "right": 0,
+      "seed": 0,
+      "budget": 11
+    }
+  ],
+  "sha256": "637e4e82e869d558982f6e6fce76ccebbe288d5edb0f929779873e5dfb59549c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "pascal": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "fortran": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "python": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "python-frontend": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "c": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp-adapted": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "racket": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "kotlin": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "lua": {
+      "single": {
+        "counts": {
+          "generate:.choice_nodes": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[0].value",
+            "rust": 7750217655511015,
+            "candidate": 7750217655511016,
+            "rust_draws": [
+              7750217655511015,
+              5264156613385309,
+              5591526835025817
+            ],
+            "candidate_draws": [
+              7750217655511016,
+              5264156613385310,
+              5591526835025818
+            ]
+          }
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "generate:.choice_nodes": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": 7750217655511015,
+            "candidate": 7750217655511016,
+            "rust_draws": [
+              7750217655511015,
+              5264156613385309,
+              5591526835025817
+            ],
+            "candidate_draws": [
+              7750217655511016,
+              5264156613385310,
+              5591526835025818
+            ]
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "generate:.choice_nodes": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value",
+            "rust": 7750217655511015,
+            "candidate": 7750217655511016,
+            "rust_draws": [
+              7750217655511015,
+              5264156613385309,
+              5591526835025817
+            ],
+            "candidate_draws": [
+              7750217655511016,
+              5264156613385310,
+              5591526835025818
+            ]
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cobol": {
+      "single": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0"
+}

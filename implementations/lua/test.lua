@@ -298,4 +298,19 @@ for _, sign in ipairs({-1,1}) do
         end
     end
 end
+
+-- libm round preserves integral odd values on both sides of zero.
+for _, row in ipairs({
+    {2^52,2^53-1,7750217655511015,5264156613385309,5591526835025817},
+    {1-2^53,-2^52,-5203206093550357,-7657913506498475,-7199428719953709}
+}) do
+    local lo,hi = math.tointeger(row[1]),math.tointeger(row[2])
+    local result = run(0,1,function(tc)
+        local a,b = tc:integer(lo,hi),tc:integer(lo,hi)
+        local x = tc:integer(math.min(a,b),math.max(a,b),true)
+        assert(a == row[3] and b == row[4] and x == row[5])
+        return x%2 == 1
+    end)
+    assert(result.status == "pass")
+end
 print("Lua checks passed")
