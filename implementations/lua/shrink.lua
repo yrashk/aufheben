@@ -73,6 +73,22 @@ local function rank(x)
     return 2*abs(x) - (x > 0 and 1 or 0)
 end
 
+-- Alternate signs within the paired part, then use the longer tail.
+local function indices(lo, hi)
+    local paired = math.min(-lo, hi)
+    local function position(x)
+        return abs(x) <= paired and rank(x) or abs(x)+paired
+    end
+    local function at(i)
+        if i < 0 or i > hi-lo then return end
+        if i <= 2*paired then
+            return i%2 == 1 and (i+1)//2 or -(i//2)
+        end
+        return hi > -lo and i-paired or paired-i
+    end
+    return position, at
+end
+
 local function scalar(node, evaluate, observe)
     local c = node.constraints
     local reflected = c.max_value < 0
@@ -127,19 +143,10 @@ local function scalar(node, evaluate, observe)
         until old == best
     end
 
-    -- Alternate signs within the paired part, then use the longer tail.
-    local paired = math.min(-lo, hi)
+    local position, at = indices(lo, hi)
     local function neighbor(x, delta)
-        local i = abs(x) <= paired and rank(x) or abs(x)+paired
-        if delta > hi-lo-i or delta < -i then return end
-        i = i + delta
-        local v
-        if i <= 2*paired then
-            v = i%2 == 1 and (i+1)//2 or -(i//2)
-        else
-            v = hi > -lo and i-paired or paired-i
-        end
-        candidate(v, "probe")
+        local v = at(position(x)+delta)
+        if v then candidate(v, "probe") end
     end
     local passes = {
         function() candidate(0) end,
@@ -172,4 +179,4 @@ local function scalar(node, evaluate, observe)
     end
 end
 
-return {scalar=scalar, search=search, minimize=minimize}
+return {indices=indices, rank=rank, scalar=scalar, search=search, minimize=minimize}

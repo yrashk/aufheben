@@ -178,6 +178,46 @@ local function pair(tc)
     return xs[1]+xs[2] < 9 or xs[1]+xs[2] > 12
 end
 assert(h.check({seed=1,cases=16,shrink=true},pair).blob == codec.encode({2,7}))
+-- The same recording fails, is rejected, or passes under three predicates.
+local function signed_pair(radius, filtered)
+    return function(tc)
+        local xs = tc:list(2,2,function(c) return c:integer(-9,9) end)
+        local total = xs[1]+xs[2]
+        if filtered and total%2 ~= 0 then return "reject" end
+        return math.abs(total+6) > radius
+    end
+end
+local signed = h.check({seed=0,cases=5,shrink=true}, signed_pair(1,true))
+assert(signed.blob == codec.encode({0,-6}))
+local relaxed = h.check({seed=0,cases=7,shrink=true}, signed_pair(1,false))
+assert(relaxed.blob == codec.encode({0,-5}))
+for _,test in ipairs{{1,false,"fail"},{1,true,"reject"},{0,false,"pass"}} do
+    local replay = h.replay(relaxed.blob,signed_pair(test[1],test[2]))
+    assert(replay.verdict == test[3] and replay.blob == relaxed.blob)
+end
+
+-- The two cases share a mismatch category but exercise different passes.
+local function probe(seed,budget,bound,divisor,first,last,index,left,right,adopted)
+    local calls = 0
+    local function observe(tc)
+        if calls == index then
+            assert(tc.phase == "shrink" and tc.accepted == adopted)
+            assert(tc.values[1] == left and tc.values[2] == right)
+        end
+        calls = calls+1
+    end
+    local result = h.check({seed=seed,cases=budget,suppress_filter=true,
+                            shrink=true,observe=observe}, function(tc)
+        local xs = tc:list(2,2,function(c) return c:integer(-bound,bound) end)
+        local sum = xs[1]+xs[2]
+        if sum%divisor ~= 0 then return "reject" end
+        return sum < first or sum > last
+    end)
+    assert(calls > index and result.status == "fail")
+end
+probe(5868043997076835851,8,147,7,23,65,119,-62,91,false)
+probe(3355328039777939958,1,10,2,1,4,13,0,2,true)
+
 local deliberate = {}
 local completed, reason = pcall(h.check,{seed=1,cases=16,shrink=true},function(tc)
     if tc.shrinking then error(deliberate) end

@@ -150,3 +150,19 @@ lower bound zero and upper bound at most 2⁶² − 1. Empty initial failures,
 other fixed lengths, nested and signed lists remain unsupported for
 general shrinking. The search caps improvements at 500. Wall-clock
 timeouts and arbitrary-size elements remain open.
+
+## Signed pair search and rejection observation
+
+Fixed lists of two integers now also support identical bounds spanning
+zero from −2⁶⁰ through 2⁶⁰. Variable signed lists, arbitrary sizes and
+changing draw shapes during shrinking remain open. The worker accepts
+`observe_rejection: true` on replay to return the public callback's reject
+verdict and tape. Ordinary replay still reports nonreproduction.
+
+On Lua 5.4.7 and dkjson 2.8 the commands above passed 522 traces, 174
+final replays, 67 searches and 12 replay verdicts. Both edition 2 tasks
+passed and both mutations failed on one. The broken pages calculation
+failed again on AAEAAAAACgEAAAAB and the repair passed. test.lua checks
+all three replay verdicts and the separate sign and individual inspection
+regressions at trace indices 13 and 119. See the
+[filter experiment](../../properties/signed_pair_relax.py).

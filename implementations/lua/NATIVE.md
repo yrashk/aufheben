@@ -32,3 +32,9 @@ It uses Lua's integer minimizer, generator stream, callback runner and
 recording encoder. A [bounded shrink prefix](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
 can interrupt before a forced marker. Explicit blob replay can still
 supply that marker. There is no JVM dependency.
+
+For a fixed signed pair, the list reducer shares Lua's scalar rank and
+index mapping. It follows the [Python pair passes](../python/hegel/shrink.py)
+and the pinned [sign replacement](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L142-L165)
+and [individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211).
+The ratio pass uses integer long division to avoid overflowing the product.

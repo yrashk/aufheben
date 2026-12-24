@@ -1,4 +1,4 @@
--- One list of nonnegative integer choices. Passes follow the Kotlin and
+-- One nonnegative list or a signed integer pair. Passes follow the Kotlin and
 -- Java ports. Use fresh tapes for callbacks and immutable accepted vectors.
 local stream = require "stream"
 local key = require("recording").key
@@ -11,7 +11,7 @@ end
 local function smaller(xs, best)
     if #xs ~= #best then return #xs < #best end
     for i, x in ipairs(xs) do
-        if x ~= best[i] then return x < best[i] end
+        if x ~= best[i] then return integer.rank(x) < integer.rank(best[i]) end
     end
     return false
 end
@@ -42,18 +42,22 @@ return function(tc, parent, evaluate, observe)
     local low, high = shape.low, shape.high
     local fixed = low == high
     assert(not fixed or low == 2, "fixed list search requires a pair")
-    local best, hi = {}, nil
+    local best, hi, lo = {}, nil, nil
     for i, node in ipairs(tc.nodes) do
         if fixed or i%2 == 0 then
+            lo = lo or node.constraints.min_value
             hi = hi or node.constraints.max_value
-            assert(node.type == "integer" and node.constraints.min_value == 0
-                and node.constraints.max_value == hi, "expected homogeneous nonnegative integers")
+            assert(node.type == "integer" and node.constraints.min_value == lo
+                and node.constraints.max_value == hi, "expected homogeneous integers")
             best[#best+1] = node.value
         else
             assert(node.type == "boolean" and node.value == (i < #tc.nodes), "invalid list marker")
         end
     end
     assert(hi and hi <= math.maxinteger//2, "unsupported list search distance")
+    local signed = fixed and lo < 0 and hi >= 0
+    assert(lo == 0 or (signed and lo >= -(1 << 60) and hi <= 1 << 60),
+           "unsupported list interval")
     local function tape(xs)
         if fixed then return copy(xs) end
         local slots = {}
@@ -66,6 +70,7 @@ return function(tc, parent, evaluate, observe)
     local seen, paths, partials = {[key(best)]=true}, {best}, {}
     local function attempt(xs, mode)
         if improvements >= 500 or #xs < low then return false end
+        if signed and (xs[1] < lo or xs[1] > hi or xs[2] < lo or xs[2] > hi) then return false end
         local better = smaller(xs, best)
         if not better and not mode then return false end
         local eligible = better and mode ~= "inspect"
@@ -88,43 +93,49 @@ return function(tc, parent, evaluate, observe)
 
     local function replace(i, x, mode)
         if best[i] == x then return true end
-        if x < 0 or x > hi then return false end
+        if x < lo or x > hi then return false end
         local xs = copy(best)
         xs[i] = x
         return attempt(xs, mode)
     end
 
     local function offset()
-        local base, active, limit = best, {}, hi
+        local base, active, limit = best, {}, math.max(-lo,hi)
         for i in pairs(changed) do
-            if base[i] > 0 then
+            if base[i] ~= 0 then
                 active[#active+1] = i
-                limit = math.min(limit, base[i])
+                limit = math.min(limit, math.abs(base[i]))
             end
         end
         if #active < 2 then return end
-        integer.search(function(k)
-            if k > limit then return false end
-            local xs = copy(base)
-            for _, i in ipairs(active) do xs[i] = xs[i]-k end
-            return attempt(xs)
-        end)
+        local function shift(sign)
+            integer.search(function(k)
+                if k > limit then return false end
+                local xs = copy(base)
+                for _, i in ipairs(active) do
+                    xs[i] = sign*(xs[i] + (xs[i] < 0 and k or -k))
+                end
+                return attempt(xs)
+            end)
+        end
+        shift(1)
+        if signed then shift(-1) end
         checkpoint, changed = best, {}
     end
 
     local binary = repeat_pass(current, function()
         for i=1,#best do
-            integer.minimize(function() return best[i] end, function(x)
-                if not replace(i, x) then return false end
+            integer.minimize(function() return math.abs(best[i]) end, function(x)
+                if not (replace(i,x) or (signed and x > 0 and replace(i,-x))) then return false end
                 offset()
                 return true
-            end, function(x) return replace(i, x) end)
+            end, function(x) return replace(i, best[i] < 0 and -x or x) end)
         end
     end)
 
     local function group(indices)
         local function lower(x)
-            if x < 0 then return false end
+            if x < lo then return false end
             local xs = copy(best)
             for _, i in ipairs(indices) do xs[i] = x end
             return attempt(xs)
@@ -132,9 +143,12 @@ return function(tc, parent, evaluate, observe)
         lower(0)
         local i = indices[1]
         local base = best[i]
-        integer.search(function(k) return lower(base >> k) end)
+        local direction = base < 0 and -1 or 1
+        integer.search(function(k) return lower(direction*(math.abs(base) >> k)) end)
         for _, step in ipairs{2,1} do
-            integer.search(function(k) return k <= best[i]//step and lower(best[i]-k*step) end)
+            if best[i] ~= 0 then
+                integer.search(function(k) return lower(best[i]-direction*k*step) end)
+            end
         end
     end
 
@@ -146,7 +160,7 @@ return function(tc, parent, evaluate, observe)
             old = best
             local visited = {}
             for _, x in ipairs(old) do
-                if x > 0 and not visited[x] then
+                if x ~= 0 and not visited[x] then
                     visited[x] = true
                     local indices = {}
                     for i, v in ipairs(old) do
@@ -305,11 +319,12 @@ return function(tc, parent, evaluate, observe)
     local function balance(i, j)
         local total = best[i]+best[j]
         if total <= hi and pair(i, 0, j, total) then return end
-        local a, b = 0, best[i]
+        local direction = best[i] < 0 and -1 or 1
+        local a, b = 0, math.abs(best[i])
         while b-a > 1 do
             local mid = (a+b)//2
-            local other = total-mid
-            if other <= hi and pair(i, mid, j, other) then b = mid else a = mid end
+            local other = total-direction*mid
+            if other <= hi and pair(i, direction*mid, j, other) then b = mid else a = mid end
         end
     end
 
@@ -403,15 +418,17 @@ return function(tc, parent, evaluate, observe)
         end
     end
 
-    local bisect = repeat_pass(current, function()
-        for i=1,#best do
-            local a, b = 0, best[i]
-            while b-a > 1 do
-                local mid = (a+b)//2
-                if replace(i,mid) then b = mid else a = mid end
-            end
+    local function bisect_one(i)
+        if signed then replace(i,0) end
+        local a, b = 0, best[i]
+        while b-a > 1 do
+            local mid = (a+b)//2
+            if replace(i,mid) then b = mid else a = mid end
         end
-    end)
+    end
+    local function bisect()
+        for i=1,#best do bisect_one(i) end
+    end
 
     local function probe()
         for i=1,#best do
@@ -452,12 +469,12 @@ return function(tc, parent, evaluate, observe)
         repeat
             old = best
             for i=1,#best do replace(i,0) end
-        until fixed or old == best
+        until (fixed and not signed) or old == best
     end
 
     local function delete_slots()
         if fixed then
-            for i=1,2 do replace(i,0) end
+            if not signed then for i=1,2 do replace(i,0) end end
             for _, xs in ipairs(paths) do if xs[1] == best[2] then return end end
             if improvements < 500 then
                 for _=1,2 do interrupted({best[2]}) end
@@ -465,7 +482,9 @@ return function(tc, parent, evaluate, observe)
         elseif #best > 1 then chunks() end
     end
 
-    for i=1,#best do if best[i] <= 10 then replace(i,0,"inspect") end end
+    if not signed then
+        for i=1,#best do if best[i] <= 10 then replace(i,0,"inspect") end end
+    end
     if fixed then attempt({0,0}) end
     local function sort()
         if #best > 1 then
@@ -474,8 +493,105 @@ return function(tc, parent, evaluate, observe)
             attempt(xs)
         end
     end
-    local passes = {duplicates, simplify, sort, delete_slots, binary, bisect,
+    local passes = {duplicates, simplify, sort, delete_slots, binary, repeat_pass(current,bisect),
                     offset, transfer, lower_together, probe}
+    if signed then
+        local abs = math.abs
+        local position, at = integer.indices(lo,hi)
+        local function trivial()
+            for i=1,2 do replace(i,0) end
+        end
+        local function signs()
+            for i=1,2 do
+                replace(i,0)
+                if best[i] < 0 and replace(i,-best[i]) then offset() end
+            end
+        end
+        -- A stalled individual search inspects one step toward zero
+        -- for changes in shape. Cache its verdict without adopting it.
+        local function individual()
+            for i=1,2 do
+                local x = best[i]
+                if x ~= 0 then
+                    bisect_one(i)
+                    if best[i] == x then replace(i,x+(x < 0 and 1 or -1),"inspect") end
+                end
+            end
+        end
+        local function reorder() attempt({best[2],best[1]}) end
+        local function together()
+            local x,y = best[1],best[2]
+            local d = x < 0 and 1 or -1
+            integer.search(function(k)
+                return k <= abs(x) and attempt({x+d*k,y+d*k})
+            end)
+        end
+        -- Compute floor(a*b/c) with b < c, without overflowing a*b.
+        local function ratio(a,b,c)
+            local q,r = 0,0
+            for bit=60,0,-1 do
+                r = 2*r + ((a >> bit) & 1)*b
+                q,r = 2*q+r//c, r%c
+            end
+            return q
+        end
+        local scale = repeat_pass(current, function()
+            local x,y = best[1],best[2]
+            if x == 0 or y == 0 or (x < 0 and attempt({-x,-y})) then return end
+            local direction = x < 0 and -1 or 1
+            local function try(target)
+                if target < lo or target > hi or abs(target) <= abs(y) then return false end
+                local q = ratio(abs(x),abs(y),abs(target))
+                return attempt({direction*q,target}) or
+                    (q+1 < abs(x) and attempt({direction*(q+1),target}))
+            end
+            if try(y > 0 and hi or lo) or try(y*2) then return end
+            if abs(y) <= math.maxinteger//10 then try(y*10) end
+        end)
+        local function trade()
+            local x,y = best[1],best[2]
+            if x == 0 then return end
+            if x < 0 then attempt({-x,-y}) end
+            for _,a in ipairs{0,at(position(x)-1)} do
+                attempt({a,y})
+                attempt({a,0})
+                local found = false
+                for _,delta in ipairs{1,2,4} do
+                    local b = at(position(y)+delta)
+                    if b and attempt({a,b}) then found = true; break end
+                end
+                if not found then
+                    local k = 1
+                    while k <= 128 and k <= hi-lo do
+                        attempt({a,at(k-1)})
+                        attempt({a,at(k)})
+                        k = k*2
+                    end
+                    attempt({a,at(hi-lo)})
+                end
+            end
+        end
+        local function shorten()
+            for i=1,2 do
+                local next_value = at(position(best[i])+1)
+                if next_value then replace(i,next_value,"probe") end
+                replace(i,at(hi-lo),"probe")
+            end
+        end
+        local function neighbors()
+            for i,x in ipairs(best) do
+                local j = position(x)
+                for delta=1,5 do
+                    local up,down = at(j+delta),at(j-delta)
+                    if up then replace(i,up,"probe") end
+                    if down then replace(i,down,"probe") end
+                end
+            end
+        end
+        passes = {duplicates, repeat_pass(current,trivial), reorder, delete_slots,
+                  simplify, signs, binary, repeat_pass(current,bisect), repeat_pass(current,individual), offset, transfer, together,
+                  reorder, scale, trade, shorten, neighbors}
+    end
     if not fixed then table.insert(passes, 1, delete_spans) end
     while true do
         local shorter, changed_values, idle = {}, {}, {}

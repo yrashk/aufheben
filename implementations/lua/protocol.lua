@@ -128,7 +128,8 @@ local function run(request)
     end
     if replay then
         local tc = h.replay(request.blob, property)
-        assert(tc.verdict == "fail" or (p.fail_at and tc.verdict == "pass"), "did not reproduce")
+        assert(tc.verdict == "fail" or (p.fail_at and tc.verdict == "pass")
+            or (request.observe_rejection == true and tc.verdict == "reject"), "did not reproduce")
         return {event=event(tc), blob=tc.blob}
     end
     local searchable = p.kind == "integer" or p.kind == "affine" or p.kind == "list"
