@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'dispatch': ('F425','F426','F427'),
     'wrappers': ('F422','F423','F424'),
     'representatives': ('F419','F420','F421'),
     'fields': ('F416','F417','F418'),
@@ -1828,6 +1829,11 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('dispatch','Which method runs in an inherited rule slot?',
+         'Replay one decorated body as both a rule and an invariant. Change its failure visit, '
+         'then retry a failed settings update through a class, instance or built machine. '
+         'Native Python matches only constructor and step validation. The remaining subsets '
+         'error at new_state_machine before any rule executes.'),
         ('wrappers','Which cases belong to a decorated method?',
          'Build sibling wrappers around one function. Change explicit cases and recordings '
          'before and during calls. Compare bound, positional and keyword receivers. Both '

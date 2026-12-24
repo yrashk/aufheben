@@ -151,3 +151,9 @@ test_runner.py:102–257,986,1216–1299 cover decorated failure replay
 and explicit cases separately. F374 and other public histories use
 run directly. Check stacked precedence and sibling isolation in the
 presence of bound methods and post-construction decorator changes.
+
+Through F424 test_stateful.py covers class validation, constructor arity
+and concurrent rules. F382–384 cover native registration errors and raw
+Machine histories. The public entry matrix has no state_machine_test,
+rule, invariant, build_machine or run_state_machine calls. Probe inherited
+metadata and bound bodies using the same recordings across entry points.

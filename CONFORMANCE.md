@@ -6924,3 +6924,12 @@ methods and unbound wrappers. Both frontends mishandle an unbound
 keyword receiver after accepting the call signature. Native statistics
 delivery remains open. Keep exact scores separate from the comparison
 that excludes statistics.
+
+### Decorated machine dispatch
+
+[F425–F427](properties/README.md#decorated-machines-and-settings-recovery-f425f427)
+extend the sequential checks through inherited methods, decorated tests,
+class construction and partial overrides. Original Python reaches the
+rule and invariant bodies. Native Python matches constructor and step
+validation but still lacks new_state_machine. The error counts overlap
+the underlying capability gap in F382–384 and earn no worker credit.

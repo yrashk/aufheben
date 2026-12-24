@@ -3458,6 +3458,27 @@
       "title": "A keyword receiver passes signature binding but fails before the test body",
       "case": "Pass self by keyword to the unbound wrapper of a method that also requires a keyword-only argument. Compare a positional receiver and a missing argument.",
       "body": "Both Python frontends accept the advertised signature and then supply self twice. The original emits statistics during replay despite never entering the body. A missing argument fails before replay and produces no observation. Passing the receiver positionally reaches the body. See the [binding controls](properties/reports/public-wrappers.json)."
+    },
+    {
+      "id": "F425",
+      "category": "Replay",
+      "title": "An invariant override can also run as its inherited rule",
+      "case": "Declare tick as rule advance in a parent. Override tick as an always-run invariant named verify. Use one step and move the failure from the first to the fourth invocation.",
+      "body": "Original Python calls the child body four times. The failure report identifies the initial invariant, inherited rule, intermediate invariant and final invariant in that order. Failing on visit five misses on four attempts. Native Python stops at new_state_machine. See [the dispatch histories](properties/reports/public-dispatch.json)."
+    },
+    {
+      "id": "F426",
+      "category": "Replay",
+      "title": "An undecorated method can keep the parent rule name",
+      "case": "Remove the invariant decorator from the child override. Replay the same choices with a failure at the first visit, then redecorate the method as rule changed.",
+      "body": "The original always invokes the child implementation. The first report still names advance. The second names changed. The [shadow and rename subsets](properties/reports/public-dispatch-fresh.json) check the failure text separately from the callback. Native execution stops before the body."
+    },
+    {
+      "id": "F427",
+      "category": "Generation",
+      "title": "An invalid override can leave a built machine with a shorter step limit",
+      "case": "Set a two-step limit. Request one step followed by an unknown option. Catch the error and retry without overrides. Reverse the option order as a control.",
+      "body": "Original Python retains the first update on a built machine. Classes and instances rebuild with two steps. Reversing the options also keeps two steps. The two-step recording interrupts after one step on the shortened machine. Both frontends agree on the [constructor and invalid-limit controls](properties/reports/public-dispatch.json). Native Python cannot execute the retry."
     }
   ]
 }

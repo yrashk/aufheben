@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'dispatch' in p:
+        return dispatch(p)
     if 'wrappers' in p:
         return wrappers(p)
     if 'outer' in p:
@@ -1031,6 +1033,80 @@ def wrappers(p):
             except Exception as exc:
                 failures.append([label,tree(exc)])
     return dict(calls=calls,events=events,failures=failures,hints=[])
+
+
+def dispatch(p):
+    calls,events,hints,failures,trailers = [],[],[],[],[]
+    active = None
+    class Parent(h.StateMachine):
+        steps = p['limit_steps']
+        def __init__(self,tc):
+            nonlocal active
+            if p['entry']=='test':
+                active = []
+                calls.append(active)
+            active.append('init')
+            self.n = 0
+            if p.get('broken'):
+                raise TypeError('constructor')
+        @h.rule(name='advance')
+        def tick(self,tc):
+            active.append('parent')
+
+    class Child(Parent):
+        def tick(self,tc):
+            self.n += 1
+            active.append(self.n)
+            if self.n==p.get('visit'):
+                raise ValueError(self.n)
+
+    if p['dispatch']=='dual':
+        h.invariant(always_run=True,name='verify')(Child.tick)
+    elif p['dispatch']=='rename':
+        h.rule(name='changed')(Child.tick)
+
+    def body(tc):
+        nonlocal active
+        active = []
+        calls.append(active)
+        obj = Child
+        if p['entry'] in ('instance','built'):
+            obj = Child(tc)
+            if p['entry']=='built':
+                obj = obj.build_machine(tc)
+        if p.get('retry'):
+            options = [('steps',1),('bogus',True)]
+            if p['retry']=='reverse':
+                options.reverse()
+            try:
+                h.run_state_machine(tc,obj,**dict(options))
+            except h.InvalidArgument as exc:
+                active.append(str(exc))
+        h.run_state_machine(tc,obj)
+        if 'suffix' in p:
+            x = tc.draw(g.integers(0,9),name='tail')
+            active.append(['suffix',x])
+            if x==p['suffix']:
+                raise ValueError(x)
+
+    def observe(o):
+        if isinstance(o,h.TestCaseObservation):
+            events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes,o.metadata.choice_spans])
+
+    settings = dict(seed=p['seed'],test_cases=p['budget'],database='',phases=[h.Phase.generate],
+                    report_multiple_failures=False,stop_on_first_failure=True,verbosity=h.Verbosity.quiet if p.get('retry') else h.Verbosity.normal)
+    try:
+        with h.observe(observe):
+            if p['entry']=='test':
+                fn = h.state_machine_test(Child,**settings)
+                h.reproduce_failure(p['blob'])(fn)()
+            else:
+                h.run(body,reproduce_blob=p.get('blob'),reproducer=lambda b:hints.append(b) or 'saved',**settings)
+    except Exception as exc:
+        failures.append([type(exc).__name__,[] if isinstance(exc,h.DidNotReproduce) else list(map(str,exc.args))])
+        for note in getattr(exc,'__notes__',[]):
+            trailers.extend(line.strip() for line in note.splitlines() if ' failed:' in line)
+    return dict(calls=calls,events=events,hints=hints,failures=failures,trailers=trailers)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

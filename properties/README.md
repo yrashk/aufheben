@@ -11311,3 +11311,27 @@ The [primary](reports/public-wrappers.json) and
 exact comparisons over 15 subsets. Each has 60/60 matches when statistics
 events are excluded. This diagnostic overlaps the exact comparison.
 Both include a common boundary example. Neither changes worker scores.
+
+### Decorated machines and settings recovery (F425–F427)
+
+Run here with the pinned Python environment.
+
+```sh
+python public_history.py dispatch --subset rule
+python public_history.py dispatch --subset shadow
+python public_history.py dispatch --seed 1558259 --subset partial
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2378-L2460) replays an inherited rule as an
+invariant through a decorated test, class, instance and built machine.
+It checks the role in the exception notes as well as each callback.
+A separate retry varies step limits from two through six, changes the
+order of valid and invalid overrides and replays both recordings.
+The [primary](reports/public-dispatch.json) and
+[fresh](reports/public-dispatch-fresh.json) batches each contain four
+examples across 21 subsets. Both include the same smallest example.
+Only the two validation controls match (8/84 comparisons). The other
+76 error before rule execution on the native path. These sequential
+Python comparisons do not affect worker ranks.

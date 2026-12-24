@@ -1054,3 +1054,36 @@ class Histories(unittest.TestCase):
             self.assertFalse(rows['missing']['calls'][0][2])
             self.assertEqual(visits('positional'),[[0]])
             self.assertEqual(visits('retry'),[[],[],[0]*4,[0]])
+
+    def test_machine_dispatch(self):
+        for seed,tail in [(1558101,''),(1558259,'-fresh')]:
+            batch = law.run(law.dispatch,seed)
+            self.assertEqual(batch,report('public-dispatch'+tail))
+            self.assertEqual(len(batch['subsets']),21)
+            for name,r in batch['subsets'].items():
+                if name in ('constructor','invalid-limit'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                self.assertIn('new_state_machine',error[1][0])
+
+    def test_machine_dispatch_mutations(self):
+        steps = list(law.dispatch(2,0,1))
+        params = {name:q for name,q,_ in steps}
+        self.assertEqual(params['initial']['blob'],'AXicY2MAAi5GEMnIyAhnAiEAAjkAIg==')
+        steps.append(('move',dict(params['rule'],visit=3),None))
+        steps.append(('remove-role',dict(params['rule'],dispatch='plain'),None))
+        steps.append(('reverse-instance',dict(params['instance-retry'],retry='reverse'),None))
+        actual, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,actual,strict=True)}
+        self.assertEqual(rows['rule']['trailers'],['Rule advance failed:'])
+        self.assertEqual(rows['move']['trailers'],['Invariant verify failed:'])
+        self.assertEqual(rows['remove-role']['calls'],[['init',1]]*4)
+        self.assertEqual(rows['shadow']['calls'],rows['rename']['calls'])
+        self.assertNotEqual(rows['shadow']['trailers'],rows['rename']['trailers'])
+        self.assertEqual(rows['reverse-instance'],rows['instance-retry'])
+        self.assertEqual(rows['reverse']['calls'][0][-1],['suffix',8])
+        self.assertEqual(rows['partial']['calls'],[rows['reverse']['calls'][0][:-2]]*4)
+        self.assertEqual(rows['early']['calls'],rows['early-hit']['calls']*4)

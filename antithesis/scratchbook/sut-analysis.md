@@ -199,3 +199,13 @@ different phases, explicit cases on either side and stacked recordings.
 Focus lifecycle, integrity, failure recovery, protocol and replay.
 Single process and synchronous callbacks. No external database,
 concurrency, security boundary or version changes.
+
+### Decorated machine dispatch
+
+Pinned Python stateful.py:792–914 gathers decorated methods in reverse
+MRO, binds by attribute, constructs with an optional test case, applies
+overrides, then starts a Machine. Check whether shadowing methods changes
+the slots replayed, whether a method can occupy two roles, and how
+constructor errors and settings affect execution. Sequential only.
+Focus integrity, dispatch protocol, failure recovery, lifecycle, replay
+and finite step limits. No shared services, threads or version changes.

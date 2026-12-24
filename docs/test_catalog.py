@@ -1812,3 +1812,16 @@ class HistoryEntriesTest(unittest.TestCase):
                         self.assertIn('hegel.'+decorator,calls)
                     self.assertEqual('hegel.run' in calls,step!='missing')
                     self.assertEqual('hegel.TestCase.draw' in calls,step in ('bound','positional'))
+
+    def test_machine_dispatch_reach(self):
+        law = self.data['laws']['dispatch']
+        for path in ('original','native'):
+            for step in ('constructor','invalid-limit','dual-class','rule'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.run_state_machine',calls)
+                    self.assertEqual('hegel.state_machine_test' in calls,step=='rule')
+                    self.assertEqual('hegel.StateMachine.build_machine' in calls,step!='constructor')
+                    runs = step in ('rule','dual-class')
+                    self.assertEqual('hegel.Machine.run' in calls,runs)
+                    self.assertEqual('hegel.TestCase.note' in calls,runs and path=='original')

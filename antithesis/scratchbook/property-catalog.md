@@ -265,3 +265,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   equal typed elements, sample replacement and interrupted shrink probes.
 * [F422–424 decorated methods](properties/wrappers.md) check sibling
   snapshots, changes during replay and keyword receiver binding.
+* [F425–427 decorated machines](properties/dispatch.md) check inherited
+  rule and invariant slots, reported names and retry after invalid settings.

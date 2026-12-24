@@ -2375,7 +2375,93 @@ def wrappers(k,seed,budget):
     yield step('retry',('d','missing',[]),('d','keyword',[]),('d','bound',[]),('d','bound',[lo]))
 
 
+def dispatch(k,seed,budget):
+    from mixed_campaign import payload
+    from pair_replay import body
+    from tree_markers import TRUE,FALSE
+
+    def number(x,hi,forced=False):
+        return dict(type='integer',value=x,was_forced=forced,
+                    constraints=dict(min_value=0,max_value=hi,shrink_towards=0,weights=None))
+
+    def flag(x,prob,forced):
+        return dict(type='boolean',value=x,was_forced=forced,constraints=dict(p=prob))
+
+    def verify(q,r,row,n,tail):
+        start = 0 if tail is None else 200
+        nodes = [number(start,254)]
+        spans = []
+        more = 1-2**-32
+        for i in range(n):
+            offset = len(nodes)
+            nodes.extend([flag(True,more,i==0),flag(False,0.02,False),number(0,0,True),
+                          flag(False,start/255,True)])
+            spans.extend([[label,offset+a,offset+b,False] for label,a,b in [
+                ('13628141335024534264',0,4),('3801989509734900596',1,2),('12925731602437354673',3,4)]])
+        offset = len(nodes)
+        nodes.append(flag(False,more,True))
+        spans.append(['13628141335024534264',offset,offset+1,False])
+        if tail is not None:
+            nodes.append(number(tail,9))
+            spans.extend([[label,offset+1,offset+2,False]
+                          for label in ('12151622342271564127','4292566895643532246')])
+        args = {} if tail is None else dict(tail_1=tail)
+        expected = [[phase,'failed',args,nodes,spans] for phase in ('generate',None)]
+        records = [body([x['value']])[4:] if x['type']=='integer' else TRUE if x['value'] else FALSE for x in nodes]
+        tape, = r['hints']
+        if payload(tape)!=len(nodes).to_bytes(4,'little')+b''.join(records):
+            raise ValueError('machine recording')
+        if (difference(expected,r['events']) or r['calls']!=[row]*6
+                or r['failures']!=[['ValueError',[str(4 if tail is None else tail)]]]
+                or r['trailers']!=(['Invariant verify failed:'] if tail is None else [])):
+            raise ValueError((q,'machine dispatch',difference(expected,r['events']),r['calls'][:1]))
+
+    def replay(name,q,row,error=None,trailer=None):
+        return name,q,dict(calls=[row]*(1 if error else 4),events=[],hints=[],
+                           failures=[error or ['DidNotReproduce',[]]],trailers=[trailer] if trailer else [])
+
+    def fail(x):
+        return ['ValueError',[str(x)]]
+
+    n = 2+(k-2)%5
+    tail = {2:8,3:1,4:1,5:3,6:4}[n]
+    dual = dict(dispatch='dual',entry='class',seed=seed,budget=budget+1,limit_steps=1,visit=4)
+    long = dict(dispatch='plain',entry='class',seed=0,budget=1,limit_steps=n,retry='forward',suffix=tail)
+    short = dict(long,entry='built',suffix=0)
+    prefix = ['init',"unknown state machine option 'bogus'"]
+    many = [*range(1,n+1),['suffix',tail]]
+    one = [1,['suffix',0]]
+    plans = [('dual',dual,['init',1,2,3,4],1,None),
+             ('class',long,prefix+['init']+many,n,tail),('built',short,prefix+one,1,0)]
+    captures, = execute([[(name,q,None) for name,q,*_ in plans]],'-I')
+    for (name,q,row,count,x),r in zip(plans,captures,strict=True):
+        verify(q,r,row,count,x)
+        yield name,q,r
+    p = dict(dual,blob=captures[0]['hints'][0])
+    for visit,stage in enumerate(['initial','rule','intermediate','final','repair'],1):
+        trailer = 'Rule advance failed:' if visit==2 else 'Invariant verify failed:'
+        yield replay(stage,dict(p,entry='test',visit=visit),['init',*range(1,min(visit,4)+1)],
+                     fail(visit) if visit<=4 else None,trailer if visit<=4 else None)
+    for entry in ('class','instance','built'):
+        yield replay('dual-'+entry,dict(p,entry=entry),['init',1,2,3,4],fail(4),'Invariant verify failed:')
+    yield replay('shadow',dict(p,dispatch='plain',visit=1),['init',1],fail(1),'Rule advance failed:')
+    yield replay('rename',dict(p,dispatch='rename',visit=1),['init',1],fail(1),'Rule changed failed:')
+    yield replay('remove',dict(p,dispatch='plain'),['init',1])
+
+    q = dict(long,blob=captures[1]['hints'][0],seed=seed,budget=budget)
+    yield replay('instance-retry',dict(q,entry='instance'),prefix+many,fail(tail))
+    yield replay('partial',dict(q,entry='built'),prefix+[1])
+    yield replay('reverse',dict(q,entry='built',retry='reverse'),prefix+many,fail(tail))
+    early = dict(q,blob=captures[2]['hints'][0])
+    yield replay('early',early,prefix+['init']+one)
+    yield replay('early-hit',dict(early,suffix=0),prefix+['init']+one,fail(0))
+    yield replay('constructor',dict(q,broken=True),['init'],['TypeError',['constructor']])
+    reason = 'steps=0 must be a positive integer'
+    yield replay('invalid-limit',dict(q,limit_steps=0),['init',reason,'init'],['InvalidArgument',[reason]])
+
+
 seeds = {
+    1558101:(dispatch,),
     1557101:(wrappers,),
     1556101:(representatives,),
     1555101:(fields,),

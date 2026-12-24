@@ -1611,6 +1611,372 @@
     }
   },
   "laws": {
+    "dispatch": {
+      "seed": 1558101,
+      "sha256": "b6819874a03f5048cb62494a443cb7d445e63f15d76813a339034dc0711cf048",
+      "profiles": [
+        {
+          "original": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ],
+          "native": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ],
+          "native": [
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.TestCase.note",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine",
+            "hegel.state_machine_test",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine",
+            "hegel.state_machine_test",
+            "hegel.test"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine",
+            "hegel.state_machine_test",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.Machine.invariant",
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.invariant",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine",
+            "hegel.state_machine_test",
+            "hegel.test"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ],
+          "native": [
+            "hegel.Machine.max_concurrency",
+            "hegel.Machine.min_concurrency",
+            "hegel.Machine.rule",
+            "hegel.Machine.run",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ]
+        },
+        {
+          "original": [
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Machine.rule",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ],
+          "native": [
+            "hegel.Machine.rule",
+            "hegel.Machine.steps",
+            "hegel.StateMachine.build_machine",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.rule",
+            "hegel.run",
+            "hegel.run_state_machine"
+          ]
+        }
+      ],
+      "subsets": {
+        "dual": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "class": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "built": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "initial": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "rule": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "intermediate": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "final": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "repair": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dual-class": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "dual-instance": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "dual-built": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadow": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "rename": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "remove": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "instance-retry": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "partial": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "reverse": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "early": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "early-hit": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "constructor": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "invalid-limit": [
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
     "wrappers": {
       "seed": 1557101,
       "sha256": "7aabe37d7268341b8b9ee09a228d4fe1ea750e5e871e612916d911d334ff5efd",
