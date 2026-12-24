@@ -1,0 +1,41 @@
+"""Count public list callbacks, including those interrupted before the draw returned."""
+import argparse
+import json
+
+import list_cap_history
+import list_transfer_history
+from stacked_replay import compare_rows
+
+
+def run(law, seed, subset=None):
+    module = {'cap': list_cap_history, 'transfer': list_transfer_history}[law]
+    _, histories, _ = module.campaign(seed)
+    rows, predictions = [], {}
+    for history in histories:
+        for step, request, result in history:
+            if subset not in (None, step):
+                continue
+            key = json.dumps(request, sort_keys=True)
+            calls = [e['draws'] for e in result['trace']]
+            outcome = dict(calls=calls, status=calls[-1])
+            if step.endswith('repair'):
+                outcome = dict(calls=calls*4, status='miss')
+            if key in predictions:
+                if predictions[key] != outcome:
+                    raise ValueError('inconsistent repeated request')
+                continue
+            predictions[key] = outcome
+            rows.append((step, request))
+    if not rows:
+        raise ValueError('empty subset')
+    return compare_rows('list-'+law+'-public', seed, rows,
+                        lambda p: predictions[json.dumps(p, sort_keys=True)])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('law', choices=['cap', 'transfer'])
+    parser.add_argument('--seed', required=True, type=int)
+    parser.add_argument('--subset')
+    args = parser.parse_args()
+    print(json.dumps(run(args.law, args.seed, args.subset), indent=2))

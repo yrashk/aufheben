@@ -1,0 +1,2441 @@
+{
+  "seed": 1485187,
+  "cases": 16,
+  "control": false,
+  "batches": [
+    {
+      "family": "fixed-pair-window",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15305450054215014219,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 11,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 10,
+            "fail_through": 15
+          },
+          "seed": 15305450054215014251,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 252,
+            "fail_through": 255
+          },
+          "seed": 15305450054215015104,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 128,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 40,
+            "fail_through": 46
+          },
+          "seed": 15305450054215028647,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 10,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 12,
+            "fail_through": 15
+          },
+          "seed": 10693764035787626315,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2,
+            "fail_through": 4
+          },
+          "seed": 15305450054215013195,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 127,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 116,
+            "fail_through": 179
+          },
+          "seed": 15305450054215015443,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 17,
+            "fail_through": 17
+          },
+          "seed": 15305450054215078490,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 28,
+            "fail_through": 31
+          },
+          "seed": 15305450054215011528,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 15305450054215029787,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 15305450054215029787,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 15305450054215029787,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 11,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15305450054215014580,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 11,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15305450054215014580,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 427,
+            "fail_through": 483
+          },
+          "seed": 15305450054202356444,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 427,
+            "fail_through": 483
+          },
+          "seed": 15305450054202356444,
+          "budget": 64
+        }
+      ]
+    },
+    {
+      "family": "fixed-pair-sum",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1
+          },
+          "seed": 8802065995614502180,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 128,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 15
+          },
+          "seed": 8802065995614502363,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 4
+          },
+          "seed": 8802065995614502196,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 10,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2
+          },
+          "seed": 8802065995614487462,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 127,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 161
+          },
+          "seed": 8802065995614502355,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2
+          },
+          "seed": 8802065995614501064,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 31,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 6
+          },
+          "seed": 8802065995614955042,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1
+          },
+          "seed": 8802065995614501620,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 255,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 257
+          },
+          "seed": 8802065995614431476,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 372
+          },
+          "seed": 8802065995614501444,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2
+          },
+          "seed": 8802065995614501444,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 372
+          },
+          "seed": 8802065995614501444,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 7
+          },
+          "seed": 8802065995614500132,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 6
+          },
+          "seed": 8804966699323800868,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 256,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 127
+          },
+          "seed": 8802065995614497185,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2
+          },
+          "seed": 8802065995614497185,
+          "budget": 8
+        }
+      ]
+    },
+    {
+      "family": "fixed-pair-bytes",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 128,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 128
+          },
+          "seed": 1756036741228149049,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 65535,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 131070
+          },
+          "seed": 1756036741228233662,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 127,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 254
+          },
+          "seed": 1756036741228148998,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 65536,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 65534
+          },
+          "seed": 1756036741228140874,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2147483648,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2147483648
+          },
+          "seed": 1174362643000974649,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 65537,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 65536
+          },
+          "seed": 1756036741228149050,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8388609,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 16777216
+          },
+          "seed": 1756041318087841364,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 32769,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 32770
+          },
+          "seed": 1756036741229168326,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8388608,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 8388607
+          },
+          "seed": 1756036741228151636,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8388607,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 8388606
+          },
+          "seed": 1756036741228147930,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16777217,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 33554434
+          },
+          "seed": 1756036741228148937,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 65537,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 131074
+          },
+          "seed": 16690707332481402566,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16777216,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 33554431
+          },
+          "seed": 1756036752051521222,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 32768,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 32766
+          },
+          "seed": 1756036741228145824,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 257,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 254
+          },
+          "seed": 1756036741106321227,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16777216,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 33554432
+          },
+          "seed": 1756036741228149053,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "sum",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 1,
+            "fail_at": 1
+          },
+          "seed": 6018027440425668118,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 6018027440427269070,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 6
+          },
+          "seed": 6018027440425668126,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 4
+          },
+          "seed": 6018027440425668246,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 1
+          },
+          "seed": 6018027495676086420,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 2
+          },
+          "seed": 6018027440425668182,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 10,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 5
+          },
+          "seed": 6018027440425682398,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 7,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 4
+          },
+          "seed": 6018027440425770709,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 10,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 4
+          },
+          "seed": 12428716633283883497,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 4
+          },
+          "seed": 6018027440425733183,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 2
+          },
+          "seed": 6018027440425915828,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 6018027440426192407,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 2
+          },
+          "seed": 6018027440425667901,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 7
+          },
+          "seed": 6018027440425977846,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 2
+          },
+          "seed": 6018027440425668185,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 1,
+            "fail_at": 2
+          },
+          "seed": 3205344596429107689,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "sum-span",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 1
+          },
+          "seed": 10465407871101839757,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 8,
+            "fail_at": 2
+          },
+          "seed": 10465407871098735310,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 8,
+            "fail_at": 1
+          },
+          "seed": 10465407833038398991,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 10465407871101839756,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 3
+          },
+          "seed": 10465407870731676628,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 2
+          },
+          "seed": 10465407871101839773,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 1
+          },
+          "seed": 10465408866253224332,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 8,
+            "fail_at": 1
+          },
+          "seed": 10465407871101839474,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 2
+          },
+          "seed": 10465407871101839757,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 5,
+            "fail_at": 1
+          },
+          "seed": 10465407871101838894,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 1
+          },
+          "seed": 10465407871101840871,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 1
+          },
+          "seed": 10465407871101839821,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 6,
+            "fail_at": 1
+          },
+          "seed": 10465407871105247129,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 2
+          },
+          "seed": 10465407871101883413,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 10465407871101883413,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 10465407863923257915,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "sum-min-two",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 1
+          },
+          "seed": 728034927265978849,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 5
+          },
+          "seed": 728034927265978850,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 728034936941933796,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 5,
+            "fail_at": 2
+          },
+          "seed": 728034927266024106,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 2,
+            "maximum": 5,
+            "fail_at": 1
+          },
+          "seed": 728034927266163937,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 4
+          },
+          "seed": 728034927265979207,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 2
+          },
+          "seed": 728034927266000193,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 1
+          },
+          "seed": 728034927265978966,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 4
+          },
+          "seed": 728034927265978785,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 5
+          },
+          "seed": 728034927265977886,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 1
+          },
+          "seed": 728034927265974379,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 728034927265973790,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 728019846623495268,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 1
+          },
+          "seed": 773100245568255673,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 2,
+            "maximum": 5,
+            "fail_at": 2
+          },
+          "seed": 728034927266131726,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 7,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 7
+          },
+          "seed": 728034927269697108,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "sum-required-four",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 4
+          },
+          "seed": 14820093436038685111,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 17
+          },
+          "seed": 14820093436038685418,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 16
+          },
+          "seed": 14820093436038684864,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 19
+          },
+          "seed": 14820093436038685960,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 11
+          },
+          "seed": 14820093436038686280,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 16
+          },
+          "seed": 14820093436038686192,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 7
+          },
+          "seed": 14820093436038685970,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 8
+          },
+          "seed": 14820093436038685111,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 7
+          },
+          "seed": 14820093436038685406,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 7
+          },
+          "seed": 14820093436038691246,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 13
+          },
+          "seed": 14820093436038685111,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 18
+          },
+          "seed": 14820093436038685677,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 4
+          },
+          "seed": 14820093436038684904,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 14
+          },
+          "seed": 14820093436038685027,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 4
+          },
+          "seed": 14820093436038688507,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 16
+          },
+          "seed": 14741410655474148183,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "sum-required-triples",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 16240757002437858134,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 16240757002437754445,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 6
+          },
+          "seed": 16240757002437161747,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 9
+          },
+          "seed": 16240757002437858135,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 12
+          },
+          "seed": 16240757002437861266,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 16240765662777768717,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 16240757002684119866,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 16240757002437858137,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 12
+          },
+          "seed": 16240757002440261998,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 4,
+            "fail_at": 3
+          },
+          "seed": 16240757002437857874,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 13
+          },
+          "seed": 16240757002437857096,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 9
+          },
+          "seed": 16240757002437858129,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 8
+          },
+          "seed": 16240757002437881001,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 16240757002437857908,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3
+          },
+          "seed": 16240757002437860521,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 6,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 18
+          },
+          "seed": 16240757002437858048,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "sum-continuation",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 1,
+            "maximum": 9,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177334,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 1,
+            "maximum": 12,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177757,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 11,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177335,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 11,
+            "fail_at": 1
+          },
+          "seed": 12128749746589209431,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 12,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177681,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 11,
+            "fail_at": 1
+          },
+          "seed": 12128749746589176817,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 14,
+            "fail_at": 1
+          },
+          "seed": 12128749746323308635,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 1,
+            "maximum": 9,
+            "fail_at": 1
+          },
+          "seed": 12128749746589169462,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 1,
+            "maximum": 11,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177846,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 10,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177485,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 13,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177647,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 1,
+            "maximum": 11,
+            "fail_at": 1
+          },
+          "seed": 12466987240479448822,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 12,
+            "fail_at": 1
+          },
+          "seed": 12128749746589178503,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 14,
+            "fail_at": 1
+          },
+          "seed": 12129898318272354596,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 13,
+            "fail_at": 1
+          },
+          "seed": 12128749746589172848,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 1,
+            "minimum": 2,
+            "maximum": 10,
+            "fail_at": 1
+          },
+          "seed": 12128749746589177088,
+          "budget": 31
+        }
+      ]
+    },
+    {
+      "family": "sum-window",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 1,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 8259420799828661088,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 4,
+            "maximum": 5,
+            "fail_at": 7,
+            "fail_through": 8
+          },
+          "seed": 8259420799828656992,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 1,
+            "maximum": 2,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8259420799828670808,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 8259420799828661407,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 1,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 8259420799828660661,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 1,
+            "fail_through": 5
+          },
+          "seed": 8259420799828660602,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 7,
+            "minimum": 2,
+            "maximum": 4,
+            "fail_at": 17,
+            "fail_through": 17
+          },
+          "seed": 8259420799895769952,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16,
+            "minimum": 1,
+            "maximum": 2,
+            "fail_at": 8,
+            "fail_through": 15
+          },
+          "seed": 8259420799828663136,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 9,
+            "minimum": 3,
+            "maximum": 4,
+            "fail_at": 12,
+            "fail_through": 16
+          },
+          "seed": 8259420799828676663,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 3,
+            "maximum": 5,
+            "fail_at": 6,
+            "fail_through": 8
+          },
+          "seed": 8259420799828661094,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 8,
+            "fail_through": 15
+          },
+          "seed": 8259420799828663136,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 4,
+            "fail_through": 12
+          },
+          "seed": 8259420799828661055,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 8,
+            "minimum": 1,
+            "maximum": 4,
+            "fail_at": 10,
+            "fail_through": 17
+          },
+          "seed": 8259420799828629669,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 3,
+            "fail_at": 7,
+            "fail_through": 8
+          },
+          "seed": 8259420799828679152,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 3,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 3,
+            "fail_through": 6
+          },
+          "seed": 8259420799828669280,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 4,
+            "maximum": 5,
+            "fail_at": 2,
+            "fail_through": 4
+          },
+          "seed": 8259420801698983071,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "sum-wide-pairs",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 7,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 8
+          },
+          "seed": 4840042183114659649,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 91,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 128
+          },
+          "seed": 4840042183114723991,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 74,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 106
+          },
+          "seed": 4840042183114659518,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 89,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 160
+          },
+          "seed": 4840042183114667841,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 117,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 145
+          },
+          "seed": 4840042183114972996,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 50,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 54
+          },
+          "seed": 4840042183114659531,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 87,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 113
+          },
+          "seed": 4840042183114651225,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 15,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 30
+          },
+          "seed": 4840042183114659710,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 79,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 80
+          },
+          "seed": 4840042183114658119,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 11,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 21
+          },
+          "seed": 4840042183114659725,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 41,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 50
+          },
+          "seed": 4840042183114655299,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 109,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 195
+          },
+          "seed": 4840042183114690156,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 97,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 141
+          },
+          "seed": 4840042183114767027,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 48,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 77
+          },
+          "seed": 4840042183114666473,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 118,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 209
+          },
+          "seed": 4840042183114659463,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 109,
+            "minimum": 0,
+            "maximum": 2,
+            "fail_at": 193
+          },
+          "seed": 4840042183114659633,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "sum-triplets",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 1
+          },
+          "seed": 9587389500488507826,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 10
+          },
+          "seed": 9587389500488508400,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 23,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 13
+          },
+          "seed": 9587389500488509228,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 12,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 8
+          },
+          "seed": 9587389500488497139,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 20,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 11
+          },
+          "seed": 9587389500488507853,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 15,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 9
+          },
+          "seed": 9587388061284929180,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 18,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 11
+          },
+          "seed": 9587389500488507725,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 13,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 9
+          },
+          "seed": 9587389500488507825,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 19,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 11
+          },
+          "seed": 9587389500488507830,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 18,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 13
+          },
+          "seed": 9587389500488507705,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 16,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 15
+          },
+          "seed": 9587389500488507827,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 2
+          },
+          "seed": 9587389500488507853,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 24,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 16
+          },
+          "seed": 9587389500488511025,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 23,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 12
+          },
+          "seed": 9587389500488507415,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 14,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 7
+          },
+          "seed": 9645286457162447858,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 21,
+            "minimum": 0,
+            "maximum": 3,
+            "fail_at": 13
+          },
+          "seed": 9587389500441873673,
+          "budget": 10
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

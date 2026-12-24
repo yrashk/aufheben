@@ -1,0 +1,184 @@
+{
+  "seed": 1485211,
+  "examples": [
+    {
+      "hi": 3,
+      "maximum": 2,
+      "minimum": 0,
+      "seed": 6018027440425668119,
+      "budget": 8,
+      "limit": 3
+    },
+    {
+      "hi": 10,
+      "maximum": 2,
+      "minimum": 1,
+      "seed": 3,
+      "budget": 16,
+      "limit": 12
+    },
+    {
+      "hi": 11,
+      "maximum": 2,
+      "minimum": 1,
+      "seed": 20367,
+      "budget": 20,
+      "limit": 18
+    },
+    {
+      "hi": 3,
+      "maximum": 4,
+      "minimum": 0,
+      "seed": 2209,
+      "budget": 18,
+      "limit": 10
+    },
+    {
+      "hi": 2,
+      "maximum": 2,
+      "minimum": 0,
+      "seed": 255,
+      "budget": 17,
+      "limit": 4
+    },
+    {
+      "hi": 3,
+      "maximum": 4,
+      "minimum": 0,
+      "seed": 530649,
+      "budget": 6,
+      "limit": 10
+    },
+    {
+      "hi": 12,
+      "maximum": 4,
+      "minimum": 3,
+      "seed": 8116991,
+      "budget": 18,
+      "limit": 32
+    },
+    {
+      "hi": 12,
+      "maximum": 2,
+      "minimum": 1,
+      "seed": 292,
+      "budget": 18,
+      "limit": 23
+    }
+  ],
+  "sha256": "dbf0565e5eb232a26956697467fb8e38c9204db818ce58c880abf38b2162f363",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "interrupt": {
+        "counts": {
+          "worker": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:150: shrink trace unsupported"
+          }
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "java": {
+      "interrupt": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "complete": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "b16994a703899d9b5d18e7e8e42878d5bbdab59f"
+}

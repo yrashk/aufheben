@@ -5435,3 +5435,62 @@ for seed in 1484197 1484279; do
     --family integer-tag-window --out "/tmp/scalar-$seed.json" --worker sh ../implementations/kotlin/worker.sh
 done
 ```
+
+### Kotlin list shrinking and interrupted callbacks
+
+The [transfer and cap laws](properties/README.md#list-transfers-and-exhausted-shrink-prefixes)
+compare hegeltest 0.6.1 with libhegel 0.53.8 against six native paths.
+Java, Racket and both Python workers matched every step. Lua still
+reports errors on all searches and matches the explicit replays. Kotlin
+now matches all steps. These supplemental checks carry no ranking points.
+
+| Law | Kotlin before | Same inputs | Fresh seed | Distinct requests over both seeds |
+| --- | --- | --- | --- | --- |
+| Transfer | [32/48](properties/reports/list-transfer-history-before.json) | [48/48](properties/reports/list-transfer-history.json) | [48/48](properties/reports/list-transfer-history-fresh.json) | 88 |
+| Cap | [16/24](properties/reports/list-cap-history-before.json) | [24/24](properties/reports/list-cap-history.json) | [24/24](properties/reports/list-cap-history-fresh.json) | 41 |
+
+On these same requests the unmodified original Python API and native
+Python matched all public callback sequences and exception outcomes.
+The [transfer](properties/reports/list-transfer-public.json) and
+[fresh transfer](properties/reports/list-transfer-public-fresh.json)
+batches each have 48 comparisons. The [cap](properties/reports/list-cap-public.json)
+and [fresh cap](properties/reports/list-cap-public-fresh.json) batches each
+have 22 after removing duplicate requests within a batch. Other original
+frontends remain unmeasured on these laws.
+
+Kotlin/JVM 2.1.21 on JDK 21.0.13 improved from 411 to 474 matches in
+the [1,020-input matrix](properties/reports/matrix.json), leaving 546
+errors. [Standalone checks](implementations/kotlin/MAINTENANCE.md#list-shrink-histories)
+now cover all 522 fixture traces with 174 separate final replays. This
+closes the 58 skipped list searches in that corpus. Signed elements,
+nested lists and larger fixed vectors still need general shrink searches.
+
+Six historical reports contain 653 executions over 573 distinct requests.
+Kotlin went from [121 matches and 532 errors](properties/reports/kotlin-list-shrink-recheck-before.json)
+through [516 matches and 137 differences](properties/reports/kotlin-list-shrink-recheck-intermediate.json)
+to [653 matches](properties/reports/kotlin-list-shrink-recheck.json).
+The intermediate reports describe the in-progress Kotlin edit based on
+0ba90765 before the strict prefix guard. Its [campaign](properties/reports/kotlin-list-shrink-1485187-intermediate.json)
+found 14 extra-choice differences in four families. The repaired worker
+matched [all 192 inputs and four reductions](properties/reports/kotlin-list-shrink-reductions.json).
+The [same seed](properties/reports/kotlin-list-shrink-1485187.json) and
+[fresh campaign](properties/reports/kotlin-list-shrink-1485397.json)
+each matched 192/192. The same-seed recheck overlaps the reductions report.
+
+From properties with the Kotlin worker built, run
+
+```sh
+python report_matrix.py reports/list-minima-before.json reports/list-multiple-high-before.json \
+  reports/pharo-list-before.json reports/pharo-list.json reports/sum-window.json reports/sum-continuation.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/list-recheck.json
+python report_matrix.py reports/kotlin-list-shrink-1485187-intermediate.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/reductions.json
+for seed in 1485187 1485397; do
+  python differential.py --vary-budget --cases 16 --seed "$seed" \
+    --family fixed-pair-window --family fixed-pair-sum --family fixed-pair-bytes \
+    --family sum --family sum-span --family sum-min-two --family sum-required-four \
+    --family sum-required-triples --family sum-continuation --family sum-window \
+    --family sum-wide-pairs --family sum-triplets --out "/tmp/list-$seed.json" \
+    --worker sh ../implementations/kotlin/worker.sh
+done
+```

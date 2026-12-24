@@ -2625,6 +2625,13 @@
       "title": "A recording cannot tell which sign the search tried first",
       "case": "Seed 140218, budget 10. Draw x from −137 through 140. Keep multiples of 56 after mapping x to 7(x + 4). Negate the display and then require a nonnegative reading to fail.",
       "body": "Kotlin [replayed both minima](properties/reports/signed-tie-history-before.json) but could not report the searches. The [new trace comparison](properties/reports/signed-tie-history.json) checks the move from −92 to 92 before descending to 4. Changing the predicate moves the minimum to −4. A [reversed sign preference](properties/reports/signed-tie-history-control.json) altered all 36 search traces and left every replay intact."
+    },
+    {
+      "id": "F306",
+      "category": "Replay",
+      "title": "A forced stop can finish blob replay but interrupt a shrink attempt",
+      "case": "Seed 6018027440425668119, budget 8. Draw zero to two integers in [0, 3] and fail at a total of three. The first failure is [2, 2].",
+      "body": "At zero-based callback index 16 the [intermediate Kotlin worker](properties/reports/kotlin-list-shrink-1485187-intermediate.json) supplied a fifth choice. The pinned search interrupted after true, 1, true, 0. Replaying those four choices explicitly does supply the forced stop and returns [1, 0]. The [cap law](properties/reports/list-cap-history.json) checks that distinction and a changed threshold. Kotlin matched the [four reductions and all 192 original inputs](properties/reports/kotlin-list-shrink-reductions.json)."
     }
   ]
 }

@@ -8366,3 +8366,74 @@ cd ../../properties
 python signed_tie_history.py --out /tmp/control.json \
   --worker kotlin-negative "java -cp ../implementations/kotlin/build/tie.jar:$GSON_JAR aufheben.WorkerKt"
 ```
+
+### List transfers and exhausted shrink prefixes
+
+The pinned [runner](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
+distinguishes cached executions, strict prefixes and probes with extra slots.
+A [forced choice](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3420-L3449)
+can finish a recorded list when replay has no next marker. The distinction
+is visible before the callback receives a list. Both laws use the
+[sequence and sum assertions](oracle.py) to check complete and partial
+choice nodes, phases, verdicts, improvements and confirmations.
+
+| Parent law | Subset IDs | Required observation |
+| --- | --- | --- |
+| [list-transfer-history](list_transfer_history.py) | pair, grow | Same failing pair and minimum. Preserve interruptions for fixed length two and minimum two with maximum 3–5. Require an extension beyond two during shrinking |
+| list-transfer-history | pair_replay, grow_replay | Decode two distinct recordings to the same minimum |
+| list-transfer-history | pair_repair, grow_repair | Move both ends of the failure window up by one. Both recordings pass |
+| [list-cap-history](list_cap_history.py) | interrupt | Run until a shrink attempt uses two slots per element at maximum length but has no stop. No list reaches the predicate |
+| list-cap-history | complete, repair | Encode the partial choices without a stop. Require replay to supply the forced stop, fail at the exact sum and pass one higher |
+
+The transfer generator chooses nonnegative elements up to h and a lower
+failure threshold t with h < t < 2h. The least pair is [t − h, h].
+Seed 1 with h = 7, window 9–12 and budget 16 first fails on [4, 6].
+Two interruptions for the fixed pair become 38 at maximum three. The
+[control](reports/list-transfer-history-control.json) suppresses repeated
+equal-length partial paths. It changes all eight growing searches while
+preserving the fixed pairs and replays.
+
+The cap generator varies required length, maximum 2–4, element bounds,
+threshold, seed and budget. The [reduced regression](reports/kotlin-list-shrink-1485187-intermediate.json)
+at seed 6018027440425668119 and budget eight interrupts after true, 1,
+true, 0. The [intermediate implementation](reports/list-cap-history-control.json)
+prematurely supplied false on all eight searches. The same four choices
+replayed as a blob give [1, 0]. [F306](../docs/findings.json) preserves
+this distinction.
+
+Run from properties after worker setup. Select any step by adding
+`--subset` and its ID to either command. Replace the seed with 1485127
+for transfer and 1485289 for cap to repeat the fresh campaigns.
+
+```sh
+for spec in 'transfer 1485001' 'cap 1485211'; do
+  set -- $spec
+  python "list_${1}_history.py" --seed "$2" --out "/tmp/$1.json" \
+    --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+    --worker java 'sh ../implementations/java/worker.sh' \
+    --worker racket 'racket ../implementations/racket/worker.rkt' \
+    --worker lua 'lua ../implementations/lua/worker.lua' \
+    --worker python 'python -S ../implementations/python/worker.py' \
+    --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+  python list_shrink_public.py "$1" --seed "$2"
+done
+python -m unittest test_list_shrink_history
+```
+
+Reproduce the controls with the Kotlin toolchain. Removing the budget
+guard recreates the intermediate implementation's cap behavior.
+
+```sh
+cd ../implementations/kotlin
+mkdir -p build/partial build/early
+sed 's/it.size > prefix.size/it.size >= prefix.size/' Aufheben.kt >build/partial/Aufheben.kt
+sed '/if (forced && shrinking && choices.size == saved!!.size) throw MissingChoice()/d' Aufheben.kt >build/early/Aufheben.kt
+for name in partial early; do
+  kotlinc "build/$name/Aufheben.kt" Worker.kt -cp "$GSON_JAR" -include-runtime -d "build/$name.jar"
+done
+cd ../../properties
+python list_transfer_history.py --out /tmp/partial.json \
+  --worker kotlin-partial "java -cp ../implementations/kotlin/build/partial.jar:$GSON_JAR aufheben.WorkerKt"
+python list_cap_history.py --out /tmp/early.json \
+  --worker kotlin-early "java -cp ../implementations/kotlin/build/early.jar:$GSON_JAR aufheben.WorkerKt"
+```

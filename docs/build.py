@@ -1365,6 +1365,49 @@ def stacked_replay_law():
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
 
+def list_shrink_laws(data):
+    sections = []
+    for name, steps, size, title, description in [
+        ('transfer', ['pair','pair_replay','pair_repair','grow','grow_replay','grow_repair'], 88,
+         'Can equal minima hide different interruptions?',
+         'Seed 1 starts with [4, 6]. For sums from 9 through 12, both a fixed pair and a list '
+         'of two or three elements shrink to [2, 7]. The pair interrupts twice and the list '
+         '38 times. Dropping repeated partial callbacks changes all eight variable searches '
+         'on the first seed. The pair histories still match.'),
+        ('cap', ['interrupt','complete','repair'], 41,
+         'What happens when a tape ends just before a forced stop?',
+         'After two elements a shrink attempt runs out of choices before the final flag. '
+         'Explicit replay of those same choices supplies the forced stop. Raising the '
+         'threshold by one makes that recording pass. Supplying the flag during shrinking '
+         'changes all eight searches on the first seed.'),
+    ]:
+        slug = f'list-{name}-history'
+        matched, rows, code = history_results(data, slug, 8, steps)
+        headers = ''.join(f'<th>{esc(s.replace("_", " "))}</th>' for s in steps)
+        public = []
+        for suffix in ('', '-fresh'):
+            file = f'properties/reports/list-{name}-public{suffix}.json'
+            batch = json.loads((ROOT / file).read_text())
+            groups = batch['subsets']
+            require(set(groups) == set(steps), f'Missing {name} callbacks')
+            cells = ''.join(f'<td>{groups[s]["exact"]}/{groups[s]["total"]}</td>' for s in steps)
+            public.append(f'<tr><th><a href="{BLOB}/{file}">{batch["seed"]}</a></th>{cells}</tr>')
+        sections.append(f'''<details class="prose" id="{slug}">
+        <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
+        <p>{description}</p><h3>Native worker traces</h3>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>Each column counts 16 executions. The two batches contain {size} distinct requests per
+        path outside the ranking. Lua reports unsupported searches. Kotlin previously returned
+        errors on the searches too. The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
+        preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}</p>
+        <h3>Original and native Python public calls</h3>
+        <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(public)}</tbody></table>
+        <p>Compare callback entries, delivered values and exception outcomes on the same inputs.
+        Each batch counts repeated requests once.</p>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
+    return ''.join(sections)
+
+
 def nested_marker_law(data):
     steps = ['prefix', 'extended', 'nested', 'replace', 'project', 'repair']
     matched, rows, code = history_results(data, 'nested-marker-history', 10, steps)
@@ -3437,6 +3480,7 @@ def guide(items, branches, source, data):
     {stacked_replay_law()}
     {list_filter_laws(data)}
     {list_schedule_law(data)}
+    {list_shrink_laws(data)}
     {nested_marker_law(data)}
     {signed_tie_law(data)}
     {anchored_history_law(data)}

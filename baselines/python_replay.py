@@ -103,6 +103,31 @@ def divergence(p):
     return dict(calls=calls, lines=lines, status=status)
 
 
+def list_sum(request):
+    p = request["program"]
+    calls = []
+    gen = g.lists(g.integers(p["lo"], p["hi"]), min_size=p["minimum"], max_size=p["maximum"])
+
+    def prop(tc):
+        # An interrupted draw enters the callback but delivers no value.
+        calls.append([])
+        xs = tc.draw(gen)
+        calls[-1].append(xs)
+        if sum(xs) >= p["fail_at"] and ("fail_through" not in p or sum(xs) <= p["fail_through"]):
+            raise KeyError(xs)
+
+    try:
+        h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
+              reproduce_blob=request.get("blob"), phases=[h.Phase.generate, h.Phase.shrink])
+    except h.DidNotReproduce:
+        status = "miss"
+    except KeyError as error:
+        status = list(error.args)
+    else:
+        status = "returned"
+    return dict(calls=calls, status=status)
+
+
 def affine(request):
     p = request["program"]
     calls = []
@@ -166,4 +191,6 @@ if __name__ == "__main__":
             check = dependent
         elif program.get("program", {}).get("kind") == "affine":
             check = affine
+        elif program.get("program", {}).get("kind") == "list":
+            check = list_sum
         print(json.dumps(check(program)), flush=True)

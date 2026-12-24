@@ -1,0 +1,33 @@
+{
+  "law": "list-transfer-public",
+  "seed": 1485127,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "732cb66d526bfcbf4907b6eb5e7ebd786d6a73e2773db7891bd81f0d538fa9fb",
+  "subsets": {
+    "pair": {
+      "exact": 8,
+      "total": 8
+    },
+    "pair_replay": {
+      "exact": 8,
+      "total": 8
+    },
+    "pair_repair": {
+      "exact": 8,
+      "total": 8
+    },
+    "grow": {
+      "exact": 8,
+      "total": 8
+    },
+    "grow_replay": {
+      "exact": 8,
+      "total": 8
+    },
+    "grow_repair": {
+      "exact": 8,
+      "total": 8
+    }
+  }
+}
