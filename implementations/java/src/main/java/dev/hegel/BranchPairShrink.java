@@ -65,11 +65,11 @@ final class BranchPairShrink extends ShrinkTrials {
         return IntegerShrink.wrap(List.of(restore(p.x),restore(p.y)),depth);
     }
 
-    private enum Mode { REDUCE, PROBE, CONTINUATION }
+    private enum Mode { REDUCE, PROBE, INSPECT, CONTINUATION }
 
     private boolean attempt(Pair p, Mode mode) {
         if (improvements>=500 || p.x<lo || p.x>first || p.y<lo || p.y>second) return false;
-        boolean simpler = p.simpler(best);
+        boolean simpler = mode!=Mode.INSPECT && p.simpler(best);
         if (!simpler && mode==Mode.REDUCE) return false;
         if (mode==Mode.CONTINUATION) cache.remove(p);
         boolean fails = cache.computeIfAbsent(p,
@@ -179,9 +179,10 @@ final class BranchPairShrink extends ShrinkTrials {
         },x -> replace(i,sign(best.at(i))*x.longValueExact()));
     }
 
-    private void bisect() {
+    private void bisect(boolean inspect) {
         if (reflected) return;
         for (int i=0;i<2;i++) {
+            long original=best.at(i);
             if (depth==0) replace(i,0);
             long a=0, b=best.at(i);
             while (b-a>1) {
@@ -189,6 +190,8 @@ final class BranchPairShrink extends ShrinkTrials {
                 if (replace(i,mid)) b=mid;
                 else a=mid;
             }
+            if (inspect && original!=0 && best.at(i)==original)
+                attempt(best.with(i,original-sign(original)),Mode.INSPECT);
         }
     }
 
@@ -282,10 +285,11 @@ final class BranchPairShrink extends ShrinkTrials {
             () -> {
                 for (int i=0;i<2;i++) {
                     replace(i,0);
-                    if (best.at(i)<0) replace(i,-best.at(i));
+                    if (best.at(i)<0 && replace(i,-best.at(i)) && depth==0) offset();
                 }
             }, () -> repeat(() -> { minimize(0); minimize(1); }),
-            () -> repeat(this::bisect), this::offset, () -> repeat(this::transfer),
+            () -> repeat(() -> bisect(false)),
+            () -> { if (depth==0) repeat(() -> bisect(true)); }, this::offset, () -> repeat(this::transfer),
             this::together));
         if (depth==0) {
             passes.add(this::reorder);

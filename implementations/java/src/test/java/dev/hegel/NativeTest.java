@@ -21,6 +21,21 @@ class NativeTest {
         assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
     }
 
+    @Test void signedListPassOrder() {
+        var p = JsonParser.parseString("""
+            {"kind":"list","minimum":2,"maximum":2,"lo":-10,"hi":10,"multiple_of":2,
+             "fail_at":1,"fail_through":4,"suppress_filter":true}
+            """).getAsJsonObject();
+        var trace = Check.run(p,3355328039777939958L,1).getAsJsonArray("trace");
+        assertEquals("[[0,2]]",trace.get(13).getAsJsonObject().get("draws").toString());
+        p.addProperty("lo",-15);
+        p.addProperty("hi",15);
+        p.addProperty("multiple_of",3);
+        p.addProperty("fail_through",6);
+        trace = Check.run(p,9L,3).getAsJsonArray("trace");
+        assertEquals("[[-4,8]]",trace.get(39).getAsJsonObject().get("draws").toString());
+    }
+
     @Test void signedListReprobesZero() {
         var p = JsonParser.parseString("""
             {"kind":"list","minimum":2,"maximum":2,"lo":-84,"hi":84,"multiple_of":3,

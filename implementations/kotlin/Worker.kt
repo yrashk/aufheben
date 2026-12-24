@@ -95,7 +95,7 @@ internal fun respond(request: JsonObject): Any {
         require(p.has("fail_at") || p.kind() == "tuple")
         val trial = Trial(null, Recording.decode(request["blob"].asString))
         val event = trial.execute(p, true)
-        require(event["verdict"] != "reject")
+        require(event["verdict"] != "reject" || request["observe_rejection"] == JsonPrimitive(true))
         return mapOf("event" to event, "blob" to Recording.encode(trial.choices.map { it.value }))
     }
     require(op == "run")

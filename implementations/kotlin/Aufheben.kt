@@ -820,14 +820,18 @@ internal class ListSearch(
         }
     }
 
-    private fun bisect() = repeatPass {
+    private fun bisect(inspect: Boolean = false) = repeatPass {
         for (i in best.indices) {
+            val original = best[i]
             var a = zero
             if (signed) replace(i, zero)
             var b = best[i]
             while (b-a > one) {
                 val mid = (a+b)/two
                 if (replace(i, mid)) b = mid else a = mid
+            }
+            if (inspect && original != zero && best[i] == original) {
+                replace(i, original-original.signum().toBigInteger(), Mode.INSPECT)
             }
         }
     }
@@ -941,11 +945,12 @@ internal class ListSearch(
             if (signed) add {
                 for (i in best.indices) {
                     replace(i, zero)
-                    if (best[i] < zero) replace(i, -best[i])
+                    if (best[i] < zero && replace(i, -best[i])) offset()
                 }
             }
             add(::binary)
-            add(::bisect)
+            add { bisect() }
+            if (signed) add { bisect(inspect = true) }
             add(::offset)
             add(::transfer)
             if (signed) {

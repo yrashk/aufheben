@@ -22,6 +22,17 @@ private fun exact(a: JsonElement, b: JsonElement): Boolean = when {
 fun main(args: Array<String>) {
     val gson = GsonBuilder().serializeNulls().create()
     fun run(req: JsonObject) = gson.toJsonTree(wire(respond(req))).asJsonObject
+    fun checkPair(seed: Long, budget: Int, bound: Int, d: Int, low: Int, high: Int,
+                  index: Int, expected: String) {
+        val request = JsonParser.parseString("""
+            {"seed":$seed,"budget":$budget,"program":{"kind":"list","minimum":2,"maximum":2,
+            "lo":-$bound,"hi":$bound,"multiple_of":$d,"fail_at":$low,"fail_through":$high,
+            "suppress_filter":true}}
+        """).asJsonObject
+        check(run(request)["trace"].asJsonArray[index].asJsonObject["draws"].toString() == expected)
+    }
+    checkPair(3355328039777939958,1,10,2,1,4,13,"[[0,2]]")
+    checkPair(5868043997076835851,8,147,7,23,65,119,"[[-62,91]]")
     var generated = 0
     var replayed = 0
     var skipped = 0

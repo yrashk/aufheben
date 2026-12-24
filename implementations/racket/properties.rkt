@@ -27,6 +27,18 @@
                (equal? (hash-ref (replay (hash-set p 'fail_at 40) saved) 'verdict) "pass"))
     (error 'signed-pair "lost zero probe")))
 
+(for ([row '((3355328039777939958 1 10 2 13 (0 2))
+             (9 3 15 3 39 (-4 8))
+             (5868043997076835850 1 15 3 37 (-5 4)))])
+  (define seed (car row))
+  (define limit (list-ref row 2))
+  (define d (list-ref row 3))
+  (define p (hash-set* (lists (integers (- limit) limit) 2 2) 'multiple_of d
+                       'fail_at 1 'fail_through (* 2 d) 'suppress_filter #t))
+  (define-values (events result) (run p seed (cadr row)))
+  (unless (equal? (hash-ref (list-ref events (list-ref row 4)) 'draws) (list (last row)))
+    (error 'signed-pair "wrong pass order at seed ~a" seed)))
+
 ;; F258 reduced to 31 signed choices. The header needs length limiting.
 (let ((xs '(-63 -1811 6103 428 28664 -128 -2603 -2218 32766 417 -6769 2983 -8 12456 27038 -2876 -371 6469 2019 -407 -29 -20379 -24741 335 -981 -32768 20419 -571 17403 8989 -3263))
       (saved "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="))

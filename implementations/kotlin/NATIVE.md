@@ -54,3 +54,8 @@ coordinate changes. Variable lengths remain outside this evidence.
 
 See the [pinned integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465)
 and the [signed pair law](../../properties/signed_pair_history.py).
+
+For signed lists of length two, a [successful sign change](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L91-L101)
+can immediately lower both distances. After bisection stabilizes, the
+[individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211)
+records the trial one step closer to zero without adopting it.

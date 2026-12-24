@@ -406,6 +406,10 @@ public final class Check {
     }
 
     static JsonObject replayProgram(JsonObject p, String blob) {
+        return replayProgram(p,blob,false);
+    }
+
+    static JsonObject replayProgram(JsonObject p, String blob, boolean observeRejection) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
         boolean counted = Set.of("counted", "counted-sum").contains(p.get("kind").getAsString());
@@ -434,7 +438,13 @@ public final class Check {
                 if (multi || scalar || list) {
                     BigInteger value = multi || scalar ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
-                    predicate(p,tc,value,failure);
+                    try {
+                        predicate(p,tc,value,failure);
+                    } catch (AssumeRejected rejected) {
+                        if (observeRejection)
+                            output.getAsJsonObject("event").addProperty("verdict","reject");
+                        throw rejected;
+                    }
                     if (p.has("fail_at"))
                         output.getAsJsonObject("event").addProperty("verdict","pass");
                     return;
@@ -444,9 +454,9 @@ public final class Check {
             if (report.status()!=RunStatus.FAILED || !output.has("blob"))
                 throw new IllegalArgumentException("Program replay failed");
         } catch (DidNotReproduceException e) {
-            // Only a completed callback can establish a repaired predicate.
-            if (!output.has("event") || !output.getAsJsonObject("event").get("verdict").getAsString().equals("pass"))
-                throw e;
+            if (!output.has("event")) throw e;
+            String verdict = output.getAsJsonObject("event").get("verdict").getAsString();
+            if (!verdict.equals("pass") && !(observeRejection && verdict.equals("reject"))) throw e;
             new Tape(blob).finish();
         }
         return output;
@@ -608,7 +618,8 @@ public final class Check {
                 String op = req.has("op") ? req.get("op").getAsString() : "run";
                 System.out.println(switch (op) {
                     case "run" -> run(p,seed(req.get("seed")),req.get("budget").getAsLong());
-                    case "replay" -> replayProgram(p,req.get("blob").getAsString());
+                    case "replay" -> replayProgram(p,req.get("blob").getAsString(),
+                        new JsonPrimitive(true).equals(req.get("observe_rejection")));
                     default -> throw new IllegalArgumentException("Unknown operation");
                 });
             } catch (RuntimeException e) {

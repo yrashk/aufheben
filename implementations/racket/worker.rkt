@@ -22,7 +22,10 @@
          (define passing-replay?
            (and (member (hash-ref p 'kind) '("list" "integer" "affine" "dependent" "streams" "counted" "counted-sum")) (hash-has-key? p 'fail_at)
                 (equal? (hash-ref event 'verdict) "pass")))
-         (unless (or passing-replay? (equal? "fail" (hash-ref event 'verdict)))
+         (define observed-rejection?
+           (and (eq? #t (hash-ref input 'observe_rejection #f))
+                (equal? "reject" (hash-ref event 'verdict))))
+         (unless (or observed-rejection? passing-replay? (equal? "fail" (hash-ref event 'verdict)))
            (error 'replay "failure did not reproduce"))
          (hash 'event event 'blob (failure-blob (nodes->choices (hash-ref event 'choice_nodes))))]
         [else (error 'worker "unknown operation")]))

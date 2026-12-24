@@ -525,10 +525,11 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     for _ in range(3):
                         raw(tape(lowered)[:-1]+[True])
 
-    def bisect():
+    def bisect(inspect=False):
         while True:
             old = best
             for i in range(len(best)):
+                original = best[i]
                 if signed_list:
                     replace(i, 0)
                 a, b = 0, 0 if reflected else best[i]
@@ -538,6 +539,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                         b = mid
                     else:
                         a = mid
+                if inspect and original and best[i] == original:
+                    # Check for shape changes without adopting this trial.
+                    replace(i, original + (1 if original < 0 else -1), "inspect")
             if old == best:
                 break
 
@@ -645,8 +649,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         def signs():
             for i in range(2):
                 replace(i, 0)
-                if best[i] < 0:
-                    replace(i, -best[i])
+                if best[i] < 0 and replace(i, -best[i]) and signed_list:
+                    lower_offset()
 
         def transfer():
             # Preserve the sum while minimizing the first magnitude.
@@ -732,7 +736,10 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         # numeric swap operates directly on the two primitive choices.
         if not product or reorder_fields:
             passes.append(lambda: reorder(spans=True))
-        passes.extend([deletions, zero, signs, binary, bisect, lower_offset, transfer, together])
+        passes.extend([deletions, zero, signs, binary, bisect])
+        if signed_list:
+            passes.append(lambda: bisect(inspect=True))
+        passes.extend([lower_offset, transfer, together])
         if product:
             passes.extend([reorder, scale])
         schedule(passes + [bump, shorten, mutate])
@@ -774,8 +781,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             before = best
             for i in range(len(best)):
                 replace(i, 0)
-                if best[i] < 0:
-                    replace(i, -best[i])
+                if best[i] < 0 and replace(i, -best[i]) and signed_list:
+                    lower_offset()
             if fixed_pair or before == best:
                 break
 

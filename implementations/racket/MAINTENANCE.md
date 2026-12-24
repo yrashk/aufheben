@@ -267,3 +267,16 @@ Racket 8.16 passed sh test.sh. Dropping abs failed at (12 -2 0).
 Remainder failed at -1. AAEAAAAACgEAAAD/ failed with remainder and
 passed with modulo.
 Both edition 2 manual tasks passed before mutation.
+
+## Signed pair pass order
+
+Both edition 2 examples passed before mutation.
+Racket 8.16 passed sh test.sh including the three pass-order checks.
+Removing abs failed on (12 -2 0), and remainder failed at offset -1.
+AAEAAAAACgEAAAD/ failed with remainder and passed with modulo.
+
+The worker can expose a rejected callback on explicit replay with
+`observe_rejection: true`. Ordinary failure replay still treats a
+rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
+covers fixed homogeneous signed pairs. Nested pairs and changes in the
+number of draws during an inspection remain outside this evidence.

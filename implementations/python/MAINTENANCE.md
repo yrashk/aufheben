@@ -263,3 +263,18 @@ Python 3.12 passed 67 tests. The strict picker failed at (0, 0).
 The dollar mutation failed at zero cents. AAEAAAAACgEAAAAA reproduced
 that failure and raised DidNotReproduce after repair.
 Both edition 2 manual tasks passed before mutation.
+
+## Signed pair pass order
+
+Both edition 2 examples passed before mutation.
+CPython 3.12.14 passed 68 native tests with site packages disabled
+and 96 selected upstream pytest tests in an isolated environment.
+The strict picker failed at (0, 0), and the price mutation failed at
+zero cents. Replaying AAEAAAAACgEAAAAA after repair no longer reproduced.
+The direct and public workers share the same pair reducer.
+
+The worker can expose a rejected callback on explicit replay with
+`observe_rejection: true`. Ordinary failure replay still treats a
+rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
+covers fixed homogeneous signed pairs. Nested pairs and changes in the
+number of draws during an inspection remain outside this evidence.

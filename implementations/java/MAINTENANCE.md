@@ -423,3 +423,16 @@ coordinate changes. Variable lengths remain outside this evidence.
 Java 21 and ECJ 3.40 passed 89 tests, 739 runs and 198 replays.
 The booking mutation lost a minute at 1 and overlap failed at 30.
 Both edition 2 manual tasks passed before mutation.
+
+## Signed pair pass order
+
+Both edition 2 examples passed before mutation.
+Java 21 and ECJ 3.40 passed 90 tests, 739 runs and 198 replays.
+The booking mutation lost one minute at 1. The overlap mutation failed
+at minute 30. The signed list reducer retains its ±2^60 limit.
+
+The worker can expose a rejected callback on explicit replay with
+`observe_rejection: true`. Ordinary failure replay still treats a
+rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
+covers fixed homogeneous signed pairs. Nested pairs and changes in the
+number of draws during an inspection remain outside this evidence.

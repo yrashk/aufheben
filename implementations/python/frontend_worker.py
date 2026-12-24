@@ -17,7 +17,7 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
     raise RuntimeError("expected the local frontend")
 
 
-def replay_failure(p, encoded):
+def replay_failure(p, encoded, observe_rejection=False):
     from mixed_campaign import generator
     multi = p["kind"] in ("streams", "counted", "counted-sum", "dependent")
     if p["kind"] == "list":
@@ -33,33 +33,41 @@ def replay_failure(p, encoded):
     elif not multi:
         raise ValueError("unsupported replay program")
 
-    passing = None
+    completed = None
 
     def prop(tc):
-        nonlocal passing
+        nonlocal completed
         if multi:
             draws = []
             total = oracle.ref.draw(tc, p, draws)
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
+                if observe_rejection:
+                    completed = dict(phase="final", verdict="reject", draws=draws,
+                                   choice_nodes=tc._handle.nodes.copy())
+                    tc.assume(False)
                 return
             if "fail_at" in p and p["fail_at"] <= total <= p.get("fail_through", total):
                 raise oracle.ref.Counterexample(draws, tc._handle.nodes)
             if "fail_at" in p:
-                passing = dict(phase="final", verdict="pass", draws=draws, choice_nodes=tc._handle.nodes.copy())
+                completed = dict(phase="final", verdict="pass", draws=draws, choice_nodes=tc._handle.nodes.copy())
             return
         value = tc.draw(gen)
         if p["kind"] == "tuple" and "fail_at" in p:
             if not p["fail_at"] <= value <= p.get("fail_through", value):
-                passing = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
+                completed = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
                                choice_nodes=tc._handle.nodes.copy())
                 return
         elif p["kind"] not in ("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"):
             total = sum(value) if p["kind"] == "list" else value
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
+                if observe_rejection:
+                    completed = dict(phase="final", verdict="reject", draws=[oracle.portable(value)],
+                                   choice_nodes=tc._handle.nodes.copy())
+                    tc.assume(False)
                 return
             if "fail_at" not in p or not p["fail_at"] <= total <= p.get("fail_through", total):
                 if p["kind"] in ("list", "integer", "affine") and "fail_at" in p:
-                    passing = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
+                    completed = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
                                    choice_nodes=tc._handle.nodes.copy())
                 return
         raise oracle.ref.Counterexample(value, tc._handle.nodes)
@@ -69,13 +77,13 @@ def replay_failure(p, encoded):
     except oracle.h.DidNotReproduce:
         # The public runner also raises this on a malformed tape. Only
         # expose a completed callback with a matching consumed prefix.
-        if passing is None:
+        if completed is None:
             raise
-        consumed = node_values(passing["choice_nodes"])
-        forced = {i for i, node in enumerate(passing["choice_nodes"]) if node["was_forced"]}
+        consumed = node_values(completed["choice_nodes"])
+        forced = {i for i, node in enumerate(completed["choice_nodes"]) if node["was_forced"]}
         if not matches(choices(encoded), consumed, forced):
             raise
-        return dict(event=passing, blob=blob(consumed))
+        return dict(event=completed, blob=blob(consumed))
     except oracle.ref.Counterexample as failure:
         value, nodes = failure.args
         draws = value if multi else [oracle.portable(value)]
@@ -108,7 +116,7 @@ for line in sys.stdin:
         case = decode(json.loads(line))
         op = case.get("op", "run")
         if op == "replay":
-            response = encode(replay_failure(case["program"], case["blob"]))
+            response = encode(replay_failure(case["program"], case["blob"], case.get("observe_rejection") is True))
         elif op == "run":
             response = encode(generate(case["program"], case["seed"], case["budget"]))
         else:

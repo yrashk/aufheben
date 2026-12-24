@@ -291,6 +291,17 @@ class Conformance(unittest.TestCase):
                 self.assertFalse(event["accepted"])
                 self.assertEqual([n["value"] for n in event["choice_nodes"]], [True, 0, True, 2, True])
 
+    def test_signed_pair_pass_order(self):
+        for seed, budget, limit, divisor, index, pair in [
+            (3355328039777939958, 1, 10, 2, 13, [0,2]),
+            (9, 3, 15, 3, 39, [-4,8]),
+            (5868043997076835850, 1, 15, 3, 37, [-5,4]),
+        ]:
+            p = dict(kind="list", minimum=2, maximum=2, lo=-limit, hi=limit,
+                     multiple_of=divisor, fail_at=1, fail_through=2*divisor, suppress_filter=True)
+            trace, _ = run_program(p, seed, budget)
+            self.assertEqual(trace[index]["draws"], [pair])
+
     def test_signed_pair_reprobe(self):
         p = dict(kind="list", minimum=2, maximum=2, lo=-84, hi=84,
                  multiple_of=3, fail_at=37, fail_through=79, suppress_filter=True)

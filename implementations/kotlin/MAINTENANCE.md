@@ -156,3 +156,16 @@ coordinate changes. Variable lengths remain outside this evidence.
 Kotlin 2.1.21 passed Tests and Verify with 522 traces and 174 replays.
 The two changed examples failed on [10] and [5].
 Both edition 2 manual tasks passed before mutation.
+
+## Signed pair pass order
+
+Both edition 2 examples passed before mutation.
+Kotlin 2.1.21 passed Tests and Verify with 522 traces and 174 replays.
+The date and delivery mutations failed at 10 and 5 respectively.
+AAEAAAAACgEAAAAF reproduced the delivery defect and passed after repair.
+
+The worker can expose a rejected callback on explicit replay with
+`observe_rejection: true`. Ordinary failure replay still treats a
+rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
+covers fixed homogeneous signed pairs. Nested pairs and changes in the
+number of draws during an inspection remain outside this evidence.

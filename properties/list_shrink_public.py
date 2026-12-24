@@ -11,6 +11,7 @@ import singleton_history
 import singleton_stalled
 import signed_pair_history
 import signed_pair_relax
+import signed_pair_passes
 from stacked_replay import compare_rows
 
 
@@ -18,7 +19,7 @@ def run(law, seed, subset=None):
     module = {'cap': list_cap_history, 'transfer': list_transfer_history,
               'filtered': filtered_transfer_history, 'pair': pair_filter_history,
               'health': pair_health_history, 'singleton': singleton_history,
-              'stalled': singleton_stalled, 'signed': signed_pair_history, 'relax': signed_pair_relax}[law]
+              'stalled': singleton_stalled, 'signed': signed_pair_history, 'relax': signed_pair_relax, 'passes': signed_pair_passes}[law]
     _, histories, _ = module.campaign(seed)
     rows, predictions = [], {}
     for history in histories:
@@ -50,7 +51,7 @@ def run(law, seed, subset=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law', choices=['cap', 'transfer', 'filtered', 'pair', 'health', 'singleton', 'stalled', 'signed', 'relax'])
+    parser.add_argument('law', choices=['cap', 'transfer', 'filtered', 'pair', 'health', 'singleton', 'stalled', 'signed', 'relax', 'passes'])
     parser.add_argument('--seed', required=True, type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()
