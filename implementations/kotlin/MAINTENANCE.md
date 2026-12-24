@@ -194,3 +194,9 @@ repair. The worker matched all 80 forced_product.py requests at seed
 windows compare displayed tuple fields lexicographically. Arithmetic
 for mapped leaves remains limited to Long. These checks do not extend
 tuple shrinking.
+
+## Wide affine products
+
+Kotlin 2.1.21 on JDK 21. `sh test.sh` and the verifier command above passed with 522 traces and 174 controlled replays, zero skipped. Days and Delivery passed. Keeping the first digit failed at 10. Moving the threshold failed at five, including replay on AAEAAAAACgEAAAAF. The repaired replay passed.
+
+Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.

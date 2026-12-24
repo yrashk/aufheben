@@ -154,3 +154,7 @@ needs only one sweep. Other positive minima remain unsupported.
 The public runner adds `ErrPropertyFailed` and `ErrDidNotReproduce`.
 These expose the existing distinction to callers using `errors.Is` without
 changing returned messages or the replay decision.
+
+## Wide affine products
+
+Go uses math/big for the affine product and offset in worker generation, shrinking and replay. The raw affine input is still int64. Forced Boolean draws now claim replay positions even outside collections. See [maintenance](MAINTENANCE.md#wide-affine-products).

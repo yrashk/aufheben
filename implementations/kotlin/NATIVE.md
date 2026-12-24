@@ -73,3 +73,7 @@ records the Boolean fixed by its probability without consulting the
 saved slot. Later choices retain their original positions. The worker
 compares displayed nested tuple values to inclusive bounds in field
 order and records the consumed raw values.
+
+## Wide affine products
+
+Kotlin computes affine maps in BigInteger and tags magnitudes from 2^63 in worker output. The raw affine input remains Long. See [maintenance](MAINTENANCE.md#wide-affine-products).

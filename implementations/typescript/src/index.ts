@@ -289,7 +289,7 @@ export class TestCase {
     const forced = expected !== undefined;
     const prefix = this.tape?.[this.nodes.length];
     const value =
-      this.tape && !this.rng && !(this.replaying && collection && forced)
+      this.tape && !this.rng && !(this.replaying && forced)
         ? prefix
         : (expected ??
           (prefix !== undefined

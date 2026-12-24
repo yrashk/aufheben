@@ -148,10 +148,11 @@ func ExecuteProgram(line []byte) (out []byte) {
 			break
 		}
 		// Unconditional probes fail immediately after a complete draw.
-		alwaysFail := p["kind"] == "tuple" || p["kind"] == "tree" ||
+		product := p["kind"] == "tuple"
+		alwaysFail := (product && p["fail_at"] == nil) || p["kind"] == "tree" ||
 			p["kind"] == "ipv4" || p["kind"] == "ipv6" || p["kind"] == "uuid" ||
 			p["kind"] == "binary" || p["kind"] == "text" || p["kind"] == "characters" || p["kind"] == "float"
-		if !alwaysFail && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
+		if !alwaysFail && !product && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}
 		tape, e := choices(req["blob"].(string))
@@ -163,14 +164,19 @@ func ExecuteProgram(line []byte) (out []byte) {
 		status := "fail"
 		err := tc.invoke(func(TestCase) {
 			draw = tc.draw(p)
-			if !alwaysFail {
+			if product && !alwaysFail {
+				if productOrder(draw, p["fail_at"]) < 0 ||
+					(p["fail_through"] != nil && productOrder(draw, p["fail_through"]) > 0) {
+					status = "pass"
+				}
+			} else if !alwaysFail {
 				status = verdict(p, []any{draw})
 			}
 			if status == "fail" {
 				tc.Fail()
 			}
 		})
-		passingReplay := err == nil && (p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine") && p["fail_at"] != nil && status == "pass"
+		passingReplay := err == nil && (product || p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine") && p["fail_at"] != nil && status == "pass"
 		if (!failed(err) && !passingReplay) || !tc.matchesReplay(tape) {
 			panic(errDidNotReproduce)
 		}

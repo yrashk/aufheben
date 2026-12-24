@@ -26,7 +26,8 @@ type Program =
   | { kind: "tree"; lo: bigint; hi: bigint; depth: number; leaves: number }
   | { kind: "ipv4"; base?: number; prefix?: number }
   | { kind: "ipv6"; mixed: boolean }
-  | { kind: "tuple" | "branch"; parts: Program[] }
+  | { kind: "tuple"; parts: Program[]; fail_at?: unknown[]; fail_through?: unknown[] }
+  | { kind: "branch"; parts: Program[] }
   | { kind: "sequence"; element: Program; minimum: number; maximum: number }
   | { kind: "constant"; value: unknown }
   | { kind: "sample" | "permutation"; values: unknown[] }
@@ -324,6 +325,24 @@ export function replayEvent(program: Program, blob: string) {
     throw new Error("Invalid replay");
   return { phase: "final", draws, verdict: out.verdict, choice_nodes: out.tc.nodes };
 }
+// Compare integer and Boolean leaves without routing bigint through Number.
+function productOrder(a: unknown, b: unknown): number {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    for (let i = 0; i < Math.min(a.length, b.length); ++i) {
+      const order = productOrder(a[i], b[i]);
+      if (order !== 0) return order;
+    }
+    return a.length - b.length;
+  }
+  function integer(x: unknown) {
+    if (typeof x === "bigint" || typeof x === "boolean") return BigInt(x);
+    if (typeof x === "number" && Number.isSafeInteger(x)) return BigInt(x);
+    throw Error("unsupported tuple comparison");
+  }
+  const x = integer(a), y = integer(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
 export function dispatch(request: Request | { op: "replay"; program: Program; blob: string }) {
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
@@ -338,13 +357,19 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
     throw new Error("unsupported operation");
   const gen = compile(program);
   const draws: unknown[] = [];
-  const out = replay((tc) => {
-    draws.push(tc.draw(gen));
+  const out = replayOutcome((tc) => {
+    const value = tc.draw(gen);
+    draws.push(value);
+    if (program.kind === "tuple" && program.fail_at !== undefined &&
+        (productOrder(value, program.fail_at) < 0 ||
+         (program.fail_through !== undefined && productOrder(value, program.fail_through) > 0)))
+      return;
     throw failure;
   }, blob);
-  if (out.error !== failure) throw out.error;
+  if (out.verdict === "fail" && out.error !== failure) throw out.error;
+  if (out.verdict !== "fail" && out.verdict !== "pass") throw Error("incomplete replay");
   return {
-    event: { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes },
+    event: { phase: "final", draws, verdict: out.verdict, choice_nodes: out.tc.nodes },
     blob: encode(choicesOf(out.tc.nodes)),
   };
 }

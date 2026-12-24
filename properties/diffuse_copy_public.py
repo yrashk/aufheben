@@ -15,6 +15,20 @@ def run(seed, subset=None, *, forced=False):
     return compare_products(generate, law, seed, subset)
 
 
+def public_values(x):
+    # Public Python API calls use integers, including inside tuple bounds.
+    if isinstance(x, dict):
+        return {k: public_values(v) for k, v in x.items()}
+    if isinstance(x, list):
+        if len(x) == 2 and x[0] == 'integer':
+            n = int(x[1])
+            if abs(n) < 2**63 or str(n) != x[1]:
+                raise ValueError('invalid integer tag')
+            return n
+        return list(map(public_values, x))
+    return x
+
+
 def compare_products(generate, law, seed, subset=None):
     _, cases, _ = generate(seed)
     rows, predictions = [], {}
@@ -22,7 +36,8 @@ def compare_products(generate, law, seed, subset=None):
         for name, request, result in history:
             if subset not in (None, name):
                 continue
-            calls = [event['draws'] for event in result['trace']]
+            request = public_values(request)
+            calls = [public_values(event['draws']) for event in result['trace']]
             rows.append((name, request))
             expected = dict(calls=calls, status='returned')
             if request.get('op') == 'replay':
@@ -42,8 +57,12 @@ if __name__ == '__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--forced', action='store_true')
     group.add_argument('--flag-runs', action='store_true')
+    group.add_argument('--wide-flags', action='store_true')
     args = parser.parse_args()
-    if args.flag_runs:
+    if args.wide_flags:
+        from wide_flag_runs import campaign as wide
+        data = compare_products(wide, 'wide-flag-runs-public', args.seed, args.subset)
+    elif args.flag_runs:
         from flag_runs import campaign as flags
         data = compare_products(flags, 'flag-runs-public', args.seed, args.subset)
     else:

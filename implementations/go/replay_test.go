@@ -167,3 +167,18 @@ func TestWithReplayEmptyBlobGenerates(t *testing.T) {
 		t.Fatalf("run drew %v, want generated test cases", drawn)
 	}
 }
+
+func TestMappedProductWireBoundary(t *testing.T) {
+	for _, check := range []struct{ bound, verdict string }{
+		{"9223372036854775808", "fail"}, {"9223372036854775809", "pass"},
+	} {
+		req := `{"op":"replay","blob":"AAEAAAAACgEAAAAB","program":{"kind":"tuple",
+          "parts":[{"kind":"affine","lo":1,"hi":1,"scale":9223372036854775807,"offset":1}],
+          "fail_at":[["integer","` + check.bound + `"]]}}`
+		result := string(ExecuteProgram([]byte(req)))
+		if !strings.Contains(result, `"draws":[[["integer","9223372036854775808"]]]`) ||
+			!strings.Contains(result, `"verdict":"`+check.verdict+`"`) {
+			t.Fatal(result)
+		}
+	}
+}

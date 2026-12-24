@@ -24,7 +24,7 @@ def examples(seed):
     return rows
 
 
-def probes(offset, size, x, width, p, scale, flag, nested):
+def probes(offset, size, x, width, p, scale, flag, nested, replay_seed=None):
     flags = tuple(bool(i % 2) for i in range(size))
     parts = [dict(kind='weighted', p=float(v)) for v in flags]
     nodes = [dict(type='boolean', constraints=dict(p=float(v)), was_forced=True, value=v)
@@ -55,7 +55,7 @@ def probes(offset, size, x, width, p, scale, flag, nested):
             ('prefix', full, (), value[:-1], 'pass'),
             ('longer', full, (*value, ()), (*value, ()), 'pass')]:
         q = dict(program, fail_at=low, fail_through=high)
-        yield name, *replay(q, tape, choices, value, verdict, offset)
+        yield name, *replay(q, tape, choices, value, verdict, offset if replay_seed is None else replay_seed)
 
 
 def campaign(seed):

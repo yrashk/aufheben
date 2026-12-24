@@ -28,7 +28,8 @@ private fun Trial.generate(p: JsonObject): Any {
         "integer" -> primitive(p.long("lo"), p.long("hi"))
         "boolean" -> primitiveBoolean(0.5)
         "weighted" -> primitiveBoolean(p["p"].asDouble)
-        "affine" -> Math.addExact(Math.multiplyExact(int(), p.long("scale")), p.long("offset"))
+        "affine" -> int().toBigInteger() * p["scale"].number().toBigInteger() +
+            p["offset"].number().toBigInteger()
         "constant" -> p["value"]
         "sample", "branch" -> {
             val sample = p.kind() == "sample"
@@ -55,10 +56,14 @@ private fun compareProduct(value: Any?, bound: JsonElement): Int {
         }
         return value.size.compareTo(parts.size())
     }
-    val actual = if (value is Boolean) (if (value) 1L else 0L) else value as Long
+    val actual = when (value) {
+        is Boolean -> if (value) BigInteger.ONE else BigInteger.ZERO
+        is BigInteger -> value
+        else -> (value as Long).toBigInteger()
+    }
     val limit = if (bound.isJsonPrimitive && bound.asJsonPrimitive.isBoolean)
         (if (bound.asBoolean) BigInteger.ONE else BigInteger.ZERO) else bound.number().toBigInteger()
-    return actual.toBigInteger().compareTo(limit)
+    return actual.compareTo(limit)
 }
 
 private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
@@ -88,6 +93,7 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
         fun number(key: String) = p[key].number().toBigInteger()
         val x = when (p.kind()) {
             "list" -> (draws.single() as List<*>).fold(BigInteger.ZERO) { sum, v -> sum + (v as Long).toBigInteger() }
+            "affine" -> draws.single() as BigInteger
             "counted" -> (draws.first() as Long).toBigInteger()
             "counted-sum" -> draws.drop(1).fold(BigInteger.ZERO) { sum, v -> sum + (v as Long).toBigInteger() }
             else -> (draws.last() as Long).toBigInteger()
@@ -203,6 +209,7 @@ internal fun respond(request: JsonObject): Any {
 }
 
 internal fun wire(x: Any?): Any? = when (x) {
+    is BigInteger -> if (x.abs().bitLength() > 63) listOf("integer", x.toString()) else x.toLong()
     Long.MIN_VALUE -> listOf("integer", x.toString())
     is List<*> -> x.map(::wire)
     is Map<*, *> -> x.mapValues { wire(it.value) }

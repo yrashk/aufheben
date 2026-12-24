@@ -58,3 +58,15 @@ describe("gs.weightedBooleans()", () => {
     );
   });
 });
+
+test("forced flags replace an integer and extend a recorded prefix", () => {
+  const property = (tc: hegel.TestCase) => {
+    const first = tc.draw(gs.weightedBooleans(1));
+    const x = tc.draw(gs.bigIntegers({ minValue: 1n, maxValue: 9n }));
+    const last = tc.draw(gs.weightedBooleans(0));
+    if (first && x === 6n && !last) throw Error("six");
+  };
+  const run = (blob: string) => new hegel.Hegel(property).reproduceFailure(blob).runSync();
+  expect(() => run("AAIAAAAACgEAAAAFAAoBAAAABg==")).toThrow("six");
+  expect(() => run("AAEAAAAACgEAAAAF")).toThrow("invalid integer choice");
+});

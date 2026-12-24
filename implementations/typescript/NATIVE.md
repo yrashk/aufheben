@@ -86,3 +86,7 @@ also works when the first failing packet starts with a positive reading.
 This subset uses maxima through ten without filtering. After retaining
 one reading, the reducer can lower it to one. A first reading of zero
 and thresholds above one remain open.
+
+## Wide affine products
+
+TypeScript uses bigint for comparing mapped integers in nested replay windows. Forced Boolean draws replace a source record or extend a missing tail. Ordinary choices still need a compatible record. See [maintenance](MAINTENANCE.md#wide-affine-products).

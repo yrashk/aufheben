@@ -22,6 +22,18 @@ private fun exact(a: JsonElement, b: JsonElement): Boolean = when {
 fun main(args: Array<String>) {
     val gson = GsonBuilder().serializeNulls().create()
     fun run(req: JsonObject) = gson.toJsonTree(wire(respond(req))).asJsonObject
+    // One raw choice crosses the wire threshold after mapping.
+    val wide = JsonParser.parseString("""
+        {"op":"replay","blob":"AAEAAAAACgEAAAAB","program":{"kind":"tuple",
+         "parts":[{"kind":"affine","lo":1,"hi":1,"scale":9223372036854775807,"offset":1}],
+         "fail_at":[["integer","9223372036854775808"]]}}
+    """).asJsonObject
+    val mapped = run(wide)["event"].asJsonObject
+    check(mapped["verdict"].asString == "fail")
+    check(exact(mapped["draws"].asJsonArray[0], wide["program"].asJsonObject["fail_at"]))
+    wide["program"].asJsonObject.add("fail_at", JsonParser.parseString("""[["integer","9223372036854775809"]]"""))
+    check(run(wide)["event"].asJsonObject["verdict"].asString == "pass")
+
     fun checkPair(seed: Long, budget: Int, bound: Int, d: Int, low: Int, high: Int,
                   index: Int, expected: String) {
         val request = JsonParser.parseString("""

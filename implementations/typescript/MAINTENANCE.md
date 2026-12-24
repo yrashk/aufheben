@@ -278,3 +278,9 @@ Why does `[7]` appear twice in the trace? Removing the count leaves
 seven in the count position. Each attempt now asks for seven readings
 and has none left. Both are interrupted. A single reading of seven
 needs **two** choices, `[1, 7]`.
+
+## Wide affine products
+
+Node 24.22.3 and TypeScript 5.9.3. `npm test` passed 162 tests. `node dist/verify.js` checked 763 runs, 26,554 calls and 220 replays. Both manual examples passed. The inclusive comparison failed at the lower bound. Equal halves lost a unit on AAEAAAAACgEAAAAB. The same replay raised InvalidReplay after repair.
+
+Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.

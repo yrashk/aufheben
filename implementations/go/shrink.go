@@ -195,7 +195,7 @@ func (s *reducer) event(xs []int64, phase string) object {
 	if s.lists {
 		draws = []any{draws}
 	} else if s.p["kind"] == "affine" {
-		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*s.restore(xs[0]).(int64)
+		draws[0] = projectInteger(s.p, s.restore(xs[0]).(int64))
 	}
 	var ns []node
 	if phase != "unreported" {

@@ -158,7 +158,7 @@ func (tc *testCase) rawInteger(lo, hi int64, dep bool) int64 {
 	return v
 }
 func (tc *testCase) boolean(q float64, forced, v, coll bool) bool {
-	if coll && forced && tc.rng == nil {
+	if forced && tc.rng == nil {
 		tc.forcedSlots = append(tc.forcedSlots, len(tc.nodes))
 	}
 	if !forced {

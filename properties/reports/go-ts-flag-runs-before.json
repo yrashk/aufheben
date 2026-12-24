@@ -1,0 +1,255 @@
+{
+  "seed": 1498001,
+  "examples": [
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": 0,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -1023,
+      "width": 127,
+      "p": 0.5,
+      "scale": 3,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 7,
+      "x": -358,
+      "width": 85,
+      "p": 0.5,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 4,
+      "x": 102,
+      "width": 248,
+      "p": 0.5,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -152,
+      "width": 163,
+      "p": 0.75,
+      "scale": -7,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -7554,
+      "width": 52,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": 2988,
+      "width": 204,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 5,
+      "x": -2383,
+      "width": 93,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 4,
+      "x": -12710,
+      "width": 98,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": false
+    }
+  ],
+  "sha256": "3faa5a3010dc5e9080acd2fee9838a101373140bca4cde116624a5acd76bb2fa",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "go": {
+      "replace": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "no reproduction blob reproduced the failure"
+          }
+        }
+      },
+      "append": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "no reproduction blob reproduced the failure"
+          }
+        }
+      },
+      "inside": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "no reproduction blob reproduced the failure"
+          }
+        }
+      },
+      "prefix": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "no reproduction blob reproduced the failure"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "no reproduction blob reproduced the failure"
+          }
+        }
+      }
+    },
+    "typescript": {
+      "replace": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid boolean choice"
+          }
+        }
+      },
+      "append": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid boolean choice"
+          }
+        }
+      },
+      "inside": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid boolean choice"
+          }
+        }
+      },
+      "prefix": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid boolean choice"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid boolean choice"
+          }
+        }
+      }
+    }
+  },
+  "revision": "d554ac073c3327c280fa719dcbcd547563d977a2"
+}

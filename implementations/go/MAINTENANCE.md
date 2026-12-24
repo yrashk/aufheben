@@ -340,3 +340,9 @@ printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi
 
 The first draw is `[3,7,3,3]`. The last is `[0]`, the count alone.
 Its total is zero.
+
+## Wide affine products
+
+Go 1.26.12. `go test -count=1 ./...` passed, including 739 corpus runs, 25,261 calls and 198 actual failure replays. Both manual tests passed. Rejecting an empty slice failed on [] and removing the cap failed at seven. WithReplay on AAEAAAAACgEAAAAH reproduced the failure and reported no reproduction after repair.
+
+Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.

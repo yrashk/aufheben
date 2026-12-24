@@ -128,7 +128,7 @@ func (tc *testCase) draw(p object) any {
 		defer tc.stopSpan(false)
 		return tc.boolean(q, q == 0 || q == 1, q == 1, false)
 	case "affine":
-		return p["offset"].(int64) + p["scale"].(int64)*ints()
+		return projectInteger(p, ints())
 	case "sample", "branch":
 		key := "values"
 		if k == "branch" {
@@ -221,6 +221,32 @@ func (tc *testCase) draw(p object) any {
 		return xs
 	}
 	panic("unsupported generator " + k)
+}
+
+// Keep raw choices bounded independently of the arithmetic of their map.
+func projectInteger(p object, raw int64) any {
+	y := new(big.Int).Mul(asBig(p["scale"]), big.NewInt(raw))
+	y.Add(y, asBig(p["offset"]))
+	if y.IsInt64() {
+		return y.Int64()
+	}
+	return y
+}
+
+func productOrder(a, b any) int {
+	if xs, ok := a.([]any); ok {
+		return slices.CompareFunc(xs, b.([]any), productOrder)
+	}
+	number := func(x any) *big.Int {
+		if bit, ok := x.(bool); ok {
+			if bit {
+				return big.NewInt(1)
+			}
+			return big.NewInt(0)
+		}
+		return asBig(x)
+	}
+	return number(a).Cmp(number(b))
 }
 
 func verdict(p object, draws []any) string {
