@@ -1889,3 +1889,17 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.TestCase.draw' in calls,path=='original' and step!='scalar')
                     self.assertEqual('hegel.generators.integers' in calls,
                                      path=='original' and step not in ('combined-omit','scalar'))
+
+    def test_zone_source_reach(self):
+        law = self.data['laws']['sources']
+        for path in ('original','native'):
+            for step in ('identity','invalid','version','stamp','stamp-restore','key','links-exclude'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    prefix = 'hegel.generators.temporal.'
+                    self.assertIn(prefix+'set_default_zone_source',calls)
+                    self.assertEqual(prefix+'tzdb_version' in calls,step=='version')
+                    self.assertEqual(prefix+'zoned_datetimes' in calls,step.startswith('stamp'))
+                    self.assertEqual('hegel.generators.integers' in calls,
+                                     step in ('identity','invalid') or
+                                     (path=='original' and step in ('version','stamp','key')))

@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'sources' in p:
+            return sources(tc,p,row)
         if 'civil' in p:
             return civil(tc,p,row)
         if 'internet' in p:
@@ -1364,6 +1366,83 @@ def civil(tc,p,row):
         zone = tc.draw(gen,name='zone')
         row.append(zone.key if p.get('zone') else zone)
     row.append(tc.draw(g.integers(0,p.get('maximum',9)),name='tail'))
+    if p.get('goal') is None or row==p['goal']:
+        raise ValueError(row[-1])
+
+
+def sources(tc,p,row):
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    t = g.temporal
+    original = t.default_zone_source()
+    empty = t.ZoneSource()
+    empty.version = p['version']
+    mode = p['sources']
+    try:
+        if mode=='links':
+            prior = t.ZoneSource()
+            prior.version = p['version']
+            for source,name,alias in [(prior,'Test/A','Test/B'),(empty,'Test/B','Test/A')]:
+                source.add_zone(name,t.ZoneData(t.ZoneType(dt.timedelta())))
+                source.add_link(alias,name)
+            row.append(t.set_default_zone_source(prior) is original)
+            gen = t.zone_names(allow_links=False)
+            row.append(t.set_default_zone_source(empty) is prior)
+            if p['select']=='explicit':
+                gen = t.zone_names(names=['Test/A'])
+            elif p['select']!='old':
+                gen = t.zone_names(allow_links=p['select']=='include')
+            row.append(tc.draw(gen,name='item'))
+        elif mode in ('snapshot','extended','replacement'):
+            def add(source,name,offset):
+                kind = t.ZoneType(dt.timedelta(hours=offset),False,'X')
+                source.add_zone(name,t.ZoneData(kind))
+            prior = t.ZoneSource()
+            add(prior,'Test/B',1)
+            row.append(t.set_default_zone_source(prior) is original)
+            old = t.zone_names()
+            add(prior,'Test/A',3)
+            add(empty,'Test/C',-2)
+            row.append(t.set_default_zone_source(empty) is prior)
+            if mode=='extended':
+                gen = t.zone_names(source=prior)
+            elif mode=='replacement':
+                gen = t.zone_names()
+            else:
+                gen = old
+            row.append(tc.draw(gen,name='item'))
+        elif mode in ('identity','invalid','version'):
+            row.append(t.set_default_zone_source(empty) is original)
+            if mode=='invalid':
+                try:
+                    t.set_default_zone_source(None)
+                except h.InvalidArgument as exc:
+                    row.append(str(exc))
+            row.append(t.default_zone_source().version)
+            if mode=='version':
+                row.append(t.tzdb_version())
+        else:
+            def build(source=None):
+                if p.get('stamp'):
+                    wall = dt.datetime(2000,1,1,p['hour'])
+                    zones = g.just(None if p.get('naive') else ZoneInfo('UTC'))
+                    return t.zoned_datetimes(wall,wall,precision='hours',zones=zones,source=source)
+                return t.zone_names(names=['UTC'],source=source)
+            if mode=='before':
+                gen = build()
+            row.append(t.set_default_zone_source(empty) is original)
+            if mode!='before':
+                gen = build(original if mode=='override' else None)
+            if mode=='repair':
+                empty.add_zone('UTC',t.ZoneData(t.ZoneType(dt.timedelta())))
+            if mode=='restore':
+                row.append(t.set_default_zone_source(original) is empty)
+            value = tc.draw(gen,name='item')
+            row.append(value.isoformat() if p.get('stamp') else value)
+    finally:
+        previous = t.set_default_zone_source(original)
+        row.append([previous is empty,t.default_zone_source() is original])
+    row.append(tc.draw(g.integers(0,9),name='tail'))
     if p.get('goal') is None or row==p['goal']:
         raise ValueError(row[-1])
 

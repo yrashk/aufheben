@@ -3647,6 +3647,27 @@
       "title": "Time zone replay follows the recorded name through reordering",
       "case": "At seed three draw a name from UTC and Europe/Paris, then a digit. Reverse the list and draw a zone object. Narrow to the recorded name, then offer only Etc/UTC.",
       "body": "The original keeps UTC and five through reordering and narrowing. The alias alone interrupts four attempts. When a span comes first its callback still completes. Native Python matches the [invalid name and flag controls](properties/reports/public-civil.json) but lacks TimeZoneSpec and the bundled source."
+    },
+    {
+      "id": "F452",
+      "category": "Replay",
+      "title": "Zone names retain their membership at construction",
+      "case": "Build a name generator with Test/B. Add Test/A to the same source, then install a source containing only Test/C. Replay each name followed by seven.",
+      "body": "The old generator accepts only Test/B. A fresh generator with the first source accepts both Test/A and Test/B. A fresh default generator accepts only Test/C. The [nine paths](properties/reports/public-sources.json) check the default after each attempt. Native Python lacks add_zone."
+    },
+    {
+      "id": "F453",
+      "category": "Replay",
+      "title": "A captured source can gain the zone needed for datetime replay",
+      "case": "Record 02:00 UTC on January 1, 2000 and seven at seed zero. Build another zoned datetime generator while the default source is empty. Restore the old default before drawing.",
+      "body": "Restoring the default leaves the new generator unable to find UTC. Adding UTC to the empty source after construction lets the generator [recover the recorded value](properties/reports/public-sources-fresh.json). An explicit source also works. Native Python lacks ZonedSpec and TimeZoneSpec."
+    },
+    {
+      "id": "F454",
+      "category": "Settings",
+      "title": "Equal source versions can disagree on which zone is a link",
+      "case": "Give two sources the same version. In one, Test/B points to Test/A. In the other, Test/A points to Test/B. Replay Test/A with links excluded before and after switching defaults.",
+      "body": "The old generator retains Test/A. Rebuilding excludes it, while enabling links or naming Test/A explicitly recovers the suffix. Changing a local version leaves the bundled release at 2026e. Native Python matches the [default replacement and invalid setter checks](properties/reports/public-sources.json) but lacks the bundled version query and custom zone registration."
     }
   ]
 }

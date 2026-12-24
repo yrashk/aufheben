@@ -276,3 +276,10 @@ Pinned Python generators/temporal.py:930–947,1020–1110,1837–1902.
 Vary sign policy, unit order, bounds and zone selection across replay.
 Focus integrity, recovery, lifecycle, replay, resource boundaries and
 protocol. Use bundled or fixed names rather than host-specific zone data.
+
+### Zone source snapshots and zoned replay
+
+Audit temporal.py:692–815,923–947,1509–1549 for setup, source identity,
+version, explicit overrides, failure recovery and lifetime of existing
+generators. Vary when a default changes and which zone keys are present.
+Keep mutations inside the isolated worker and restore process defaults.

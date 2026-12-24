@@ -283,3 +283,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   omission, total email length and per-character fragment flags.
 * [F449–451 civil time](properties/civil.md) check span magnitudes,
   sign selection and zone replay after a completed span.
+* [F452–454 zone sources](properties/sources.md) check snapshots, live
+  updates, version identity and link policy after a default change.

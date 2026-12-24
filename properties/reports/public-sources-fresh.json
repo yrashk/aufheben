@@ -1,0 +1,2417 @@
+{
+  "law": "sources",
+  "seed": 1567261,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2,
+      "seed": 35,
+      "budget": 20
+    },
+    {
+      "k": 313,
+      "seed": 414421,
+      "budget": 3
+    },
+    {
+      "k": 143,
+      "seed": 2,
+      "budget": 2
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "011ec10cce9de64398152b39f2e8601728ea4d39d0f51970d7c90a843a3e383c",
+  "subsets": {
+    "identity": {
+      "exact": 4,
+      "total": 4
+    },
+    "identity-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "identity-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "version": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "tail_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "tail_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'tzdb_version'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "version-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'tzdb_version'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "version-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "local-2",
+              "2026e",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              "local-2",
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'tzdb_version'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "key": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "UTC",
+                "tail_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 3,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "UTC",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'UTC'\ntail_1 = 2"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "UTC",
+                "tail_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 3,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "UTC",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'UTC'\ntail_1 = 2"
+            ]
+          ],
+          "hints": [
+            "AAIAAAAEAwAAAFUAAABUAAAAQwAAAAAKAQAAAAI="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "key-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "key-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ],
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "key-override": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][1]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "UTC",
+              [
+                true,
+                true
+              ],
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "key-empty": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "hegel_timezone_spec_validate: unknown time zone \"UTC\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "key-restore": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "hegel_timezone_spec_validate: unknown time zone \"UTC\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'TimeZoneSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "stamp": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "datetime.datetime(2000, 1, 1, 2, 0, tzinfo=zoneinfo.ZoneInfo(key='UTC'))",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = datetime.datetime(2000,\n                  1,\n                  1,\n                  2,\n                  0,\n                  tzinfo=zoneinfo.ZoneInfo(key='UTC'))\ntail_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "datetime.datetime(2000, 1, 1, 2, 0, tzinfo=zoneinfo.ZoneInfo(key='UTC'))",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = datetime.datetime(2000,\n                  1,\n                  1,\n                  2,\n                  0,\n                  tzinfo=zoneinfo.ZoneInfo(key='UTC'))\ntail_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GBnSKHQACFQAs"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "stamp-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "stamp-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ],
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "stamp-override": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][1]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "stamp-empty": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "zones generated zoneinfo.ZoneInfo(key='UTC'), but ZoneSource() has no time zone named 'UTC'; pass the zone source that has it as source= to zoned_datetimes()"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "stamp-restore": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][1]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "zones generated zoneinfo.ZoneInfo(key='UTC'), but ZoneSource() has no time zone named 'UTC'; pass the zone source that has it as source= to zoned_datetimes()"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "naive": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "zones=just(None) generated None, but from zoned_datetimes() every datetime needs a tzinfo"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][1]",
+        "original": {
+          "calls": [
+            [
+              true,
+              "2000-01-01T02:00:00+00:00",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "snapshot-a": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "extended-a": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/A",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "replacement-a": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "snapshot-b": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/B",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "extended-b": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/B",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "replacement-b": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "snapshot-c": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "extended-c": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "replacement-c": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/C",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "links-old": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/A",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "links-exclude": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              true,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "links-include": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/A",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "links-explicit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][0]",
+        "original": {
+          "calls": [
+            [
+              true,
+              true,
+              "Test/A",
+              [
+                true,
+                true
+              ],
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    }
+  }
+}

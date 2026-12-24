@@ -1892,8 +1892,8 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
-    verifier = {
-        civil:verify_civil, internet:verify_internet, alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
+    verifier = {sources:verify_sources, civil:verify_civil, internet:verify_internet,
+        alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
     }.get(law)
@@ -3197,7 +3197,101 @@ def civil(k,seed,budget):
                   'they do not apply to an explicit names list, so pass one or the other')
 
 
+def verify_sources(history,results):
+    rows = {step:r for (step,_,_),r in zip(history,results,strict=True)}
+    for name in ('key','stamp'):
+        if rows[name+'-same']!=rows[name+'-override']:
+            raise ValueError((name,'explicit override lost the original data'))
+    if rows['repair']!=rows['stamp-same']:
+        raise ValueError('late zone data did not recover the recorded instant')
+    for name in ('links-include','links-explicit','extended-a'):
+        if rows[name]!=rows['links-old']:
+            raise ValueError((name,'same key replay diverged'))
+    verify_internet(history,results)
+
+
+def sources(k,seed,budget):
+    inner,tail,key_tail = [(0,7,2),(1,5,7),(3,4,5),(4,8,5)][seed%4]
+    hour = 1+(k-1)%23
+    version = f'local-{k}'
+    base = dict(seed=inner,budget=budget,quiet=True,version=version,hour=hour)
+    restored = [True,True]
+
+    def replay(name,p,row,error=None):
+        hit = row==p['goal']
+        exc = (['InvalidArgument',[error]] if error else
+               ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]])
+        return name,p,dict(calls=[row]*(1 if hit or error else 4),events=[],hints=[],failures=[exc],trailers=[])
+
+    for name in ('identity','invalid','version','key','stamp'):
+        t = key_tail if name=='key' else tail
+        prefix = [True]
+        nodes,args,text = [],{},''
+        options = dict(sources=name)
+        if name in ('key','stamp'):
+            options = dict(sources='before',stamp=name=='stamp')
+        if name=='key':
+            prefix.append('UTC')
+            args['item_1'] = 'UTC'
+            text = "item_1 = 'UTC'\n"
+            limits = dict(intervals=[[0,55295],[57344,1114111]],min_size=0,max_size=3)
+            nodes.append(dict(type='string',value='UTC',constraints=limits,was_forced=False))
+        elif name=='stamp':
+            prefix.append(f'2000-01-01T{hour:02}:00:00+00:00')
+            args['item_1'] = f"datetime.datetime(2000, 1, 1, {hour}, 0, tzinfo=zoneinfo.ZoneInfo(key='UTC'))"
+            text = "item_1 = "+args['item_1'].replace(', ',',\n'+' '*18)+'\n'
+            nodes.extend([alternative_node(0,0)]*2)
+        else:
+            if name=='invalid':
+                prefix.append('source=None must be a ZoneSource')
+            prefix.append(version)
+            if name=='version':
+                prefix.append('2026e')
+        prefix.append(restored)
+        def event(phase,y):
+            return [phase,'failed' if y else 'passed',dict(args,tail_1=y),
+                    nodes+[alternative_node(y,9)],text+f'tail_1 = {y}']
+        row = prefix+[t]
+        p = dict(base,**options,goal=row)
+        calls,events = [row]*6,[event('generate',t),event(None,t)]
+        if budget>1:
+            calls.insert(0,prefix+[0])
+            events.insert(0,event('generate',0))
+        blob = internet_blob(['UTC',t]) if name=='key' else canonical((0,0,t) if name=='stamp' else (t,))
+        yield name,p,dict(calls=calls,events=events,hints=[blob],failures=[['ValueError',[str(t)]]],trailers=['saved'])
+        q = dict(p,blob=blob)
+        yield replay(name+'-same',q,row)
+        yield replay(name+'-miss',dict(q,goal=prefix+[0]),row)
+        if name not in ('key','stamp'):
+            continue
+        yield replay(name+'-override',dict(q,sources='override'),row)
+        message = ('hegel_timezone_spec_validate: unknown time zone "UTC"; names are matched exactly as '
+                   'the zone source spells them (the bundled database as IANA does), plus Etc/Unknown'
+                   if name=='key' else
+                   "zones generated zoneinfo.ZoneInfo(key='UTC'), but ZoneSource() has no time zone "
+                   "named 'UTC'; pass the zone source that has it as source= to zoned_datetimes()")
+        yield replay(name+'-empty',dict(q,sources='after'),[True,restored],message)
+        caught = [True,True,[False,True]] if name=='stamp' else [True,restored]
+        yield replay(name+'-restore',dict(q,sources='restore'),caught,message)
+        if name=='stamp':
+            yield replay('naive',dict(q,naive=True),[True,restored],
+                         'zones=just(None) generated None, but from zoned_datetimes() every datetime needs a tzinfo')
+            yield replay('repair',dict(q,sources='repair'),row)
+
+    for key in ('Test/A','Test/B','Test/C'):
+        row = [True,True,key,restored,tail]
+        for mode,allowed in [('snapshot',{'Test/B'}),('extended',{'Test/A','Test/B'}),('replacement',{'Test/C'})]:
+            p = dict(base,sources=mode,blob=internet_blob([key,tail]),goal=row)
+            yield replay(mode+'-'+key[-1].lower(),p,row if key in allowed else [True,True,restored])
+
+    row = [True,True,'Test/A',restored,tail]
+    for select in ('old','exclude','include','explicit'):
+        p = dict(base,sources='links',select=select,blob=internet_blob(['Test/A',tail]),goal=row)
+        yield replay('links-'+select,p,[True,True,restored] if select=='exclude' else row)
+
+
 seeds = {
+    1567101:(sources,),
     1566101:(civil,),
     1565101:(internet,),
     1564101:(addresses,),

@@ -6995,3 +6995,11 @@ against path escaping.
 distinguish signed bounds from recorded magnitudes, check when a sign bit
 is required and preserve a following zone choice. Native Python passes
 three argument validation controls. Span and zone execution remain open.
+
+### Changing zone sources
+
+[F452–F454](properties/README.md#zone-source-snapshots-f452f454)
+separate a name snapshot from datetime lookup through a retained source.
+The native default setter and restoration controls match. Keep missing
+source registration, bundled version reporting and zoned specifications
+visible separately from those controls.

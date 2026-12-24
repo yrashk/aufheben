@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'sources': ('F452','F453','F454'),
     'civil': ('F449','F450','F451'),
     'internet': ('F446','F447','F448'),
     'addresses': ('F443','F444','F445'),
@@ -1837,6 +1838,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('sources','Which time zone source does an existing generator use?',
+         'Change the process default, add zone data and reverse an alias. Compare name '
+         'snapshots with datetime lookup on replay. Native Python matches the default '
+         'identity and invalid setter checks.'),
         ('civil','Can a negative calendar unit become a positive suffix?',
          'Reinterpret span magnitudes, change sign policy and narrow the following zone list. '
          'Native Python passes three validation controls. SpanSpec, TimeZoneSpec and the '

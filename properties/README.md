@@ -11519,3 +11519,29 @@ inner seed pairs. Both batches include the smallest example. Native
 Python errors in the other 29 subsets at missing SpanSpec, TimeZoneSpec
 or ZoneSource.bundled. The first error can prevent reaching the second
 draw. These results stay separate from worker scores.
+
+### Zone source snapshots (F452–F454)
+
+```sh
+python public_history.py sources --subset snapshot-a
+python public_history.py sources --subset stamp-restore
+python public_history.py sources --seed 1567261 --subset repair
+python public_history.py sources --subset links-exclude
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L3200-L3290) replaces the process default
+inside each isolated test callback and restores it in a finally block.
+It checks identities, version reporting, explicit overrides, invalid
+setters, alias membership and data added after construction. It uses UTC
+from zoneinfo, the pinned engine's bundled release 2026e and synthetic
+fixed offsets. No concurrent mutation is assumed.
+
+The [primary](reports/public-sources.json) and
+[fresh](reports/public-sources-fresh.json) batches each match 24/144
+comparisons on native Python. The six matching subsets cover source
+identity and invalid replacement through generation and replay. The
+remaining 30 subsets error on tzdb_version, add_zone, TimeZoneSpec or
+ZonedSpec. Both runs include the smallest example. TimeZoneSpec also
+blocks F451. There is no combined worker or capability score.

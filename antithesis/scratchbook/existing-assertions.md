@@ -212,3 +212,11 @@ F434–436 exercise date adjustment and fixed offsets. Pinned Python
 temporal tests at 826–869 and 1055–1106 check names and span signs.
 No history transfers a recorded signed unit into another calendar field
 or compares a changed name list on the same recording.
+
+### Zone source snapshots and zoned replay
+
+F407–409 cover synthetic wall time transitions. F449–451 cover explicit
+zone keys and span signs. Neither exercises set_default_zone_source,
+tzdb_version or zoned_datetimes. Pinned source tests at 297–366 check
+construction-time snapshots and at 411–453 check missing keys. Look for
+changes of source between construction and actual replay.

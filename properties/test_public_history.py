@@ -1400,3 +1400,43 @@ class Histories(unittest.TestCase):
         bit = dict(inputs['sign-bit'],blob=law.internet_blob([False,2,3,'Europe/Paris',2]))
         flipped, = law.execute([[('',bit,None)]],'-I')[0]
         self.assertEqual(flipped['calls'],rows['positive']['calls']*4)
+
+    def test_source_histories(self):
+        for seed,tail in [(1567101,''),(1567261,'-fresh')]:
+            batch = law.run(law.sources,seed)
+            self.assertEqual(batch,report('public-sources'+tail))
+            self.assertEqual(len(batch['subsets']),36)
+            for name,r in batch['subsets'].items():
+                mode = name.split('-')[0]
+                if mode in ('identity','invalid'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                missing = dict(version='tzdb_version',key='TimeZoneSpec',stamp='ZonedSpec',
+                               naive='ZonedSpec',repair='ZonedSpec')
+                self.assertIn(missing.get(mode,'add_zone'),error[1][0])
+
+    def test_source_mutations(self):
+        steps = list(law.sources(2,0,1))
+        inputs = {name:p for name,p,_ in steps}
+        results, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        self.assertEqual(rows['stamp']['hints'],['AXicY2YAAi5GBnSKHQACFQAs'])
+        self.assertEqual(rows['stamp-restore']['calls'],[[True,True,[False,True]]])
+        self.assertEqual(rows['stamp-restore']['failures'][0][0],'InvalidArgument')
+        self.assertEqual(rows['key-restore']['calls'],[[True,[True,True]]])
+        self.assertEqual(rows['snapshot-a']['calls'],[[True,True,[True,True]]]*4)
+        self.assertEqual(rows['extended-a']['calls'],[[True,True,'Test/A',[True,True],7]])
+        self.assertEqual(rows['links-exclude'],rows['snapshot-a'])
+        self.assertEqual(rows['links-explicit'],rows['extended-a'])
+        for source,keys in [('stamp',['stamp-restore','repair','stamp-miss']),
+                            ('key',['key-empty','key-override','key-miss'])]:
+            blob, = rows[source]['hints']
+            replay, = law.execute([[(key,dict(inputs[key],blob=blob),None) for key in keys]],'-I')
+            self.assertEqual(replay,[rows[key] for key in keys])
+        # A different local version does not change the engine's bundled release.
+        changed = dict(inputs['version-same'],version='another')
+        miss, = law.execute([[('',changed,None)]],'-I')[0]
+        self.assertEqual(miss['calls'],[[True,'another','2026e',[True,True],7]]*4)
