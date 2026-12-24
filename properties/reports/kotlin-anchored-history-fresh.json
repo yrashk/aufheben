@@ -1,0 +1,231 @@
+{
+  "seed": 1476137,
+  "examples": [
+    {
+      "origin": 1,
+      "width": 24,
+      "divisor": 2,
+      "threshold": 2,
+      "seed": 0,
+      "budget": 4
+    },
+    {
+      "origin": 16,
+      "width": 151,
+      "divisor": 2,
+      "threshold": 14,
+      "seed": 128,
+      "budget": 6
+    },
+    {
+      "origin": 256,
+      "width": 95,
+      "divisor": 5,
+      "threshold": 7,
+      "seed": 214,
+      "budget": 4
+    },
+    {
+      "origin": 779,
+      "width": 147,
+      "divisor": 3,
+      "threshold": 5,
+      "seed": 24069651,
+      "budget": 15
+    },
+    {
+      "origin": 2,
+      "width": 67,
+      "divisor": 5,
+      "threshold": 14,
+      "seed": 3,
+      "budget": 19
+    },
+    {
+      "origin": 1000,
+      "width": 98,
+      "divisor": 3,
+      "threshold": 10,
+      "seed": 756,
+      "budget": 15
+    },
+    {
+      "origin": 813,
+      "width": 162,
+      "divisor": 5,
+      "threshold": 7,
+      "seed": 6027979,
+      "budget": 16
+    },
+    {
+      "origin": 63,
+      "width": 134,
+      "divisor": 2,
+      "threshold": 12,
+      "seed": 108417,
+      "budget": 13
+    },
+    {
+      "origin": 636,
+      "width": 67,
+      "divisor": 5,
+      "threshold": 6,
+      "seed": 136717,
+      "budget": 17
+    },
+    {
+      "origin": 108,
+      "width": 64,
+      "divisor": 2,
+      "threshold": 10,
+      "seed": 16306,
+      "budget": 6
+    },
+    {
+      "origin": 235,
+      "width": 74,
+      "divisor": 2,
+      "threshold": 13,
+      "seed": 42855,
+      "budget": 8
+    },
+    {
+      "origin": 214,
+      "width": 55,
+      "divisor": 3,
+      "threshold": 2,
+      "seed": 243,
+      "budget": 9
+    },
+    {
+      "origin": 512,
+      "width": 127,
+      "divisor": 2,
+      "threshold": 13,
+      "seed": 26182,
+      "budget": 18
+    },
+    {
+      "origin": 3,
+      "width": 32,
+      "divisor": 2,
+      "threshold": 6,
+      "seed": 362881,
+      "budget": 10
+    },
+    {
+      "origin": 395,
+      "width": 84,
+      "divisor": 3,
+      "threshold": 8,
+      "seed": 1,
+      "budget": 16
+    },
+    {
+      "origin": 63,
+      "width": 85,
+      "divisor": 5,
+      "threshold": 15,
+      "seed": 8192,
+      "budget": 19
+    }
+  ],
+  "sha256": "ab95ad33f61b5a8e08151908046715e153a0c0fbcc268f9cb75c4e373041014f",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "lower": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_53": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_53_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_53_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_60": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_60_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_60_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_53": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_53_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_53_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_60": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_60_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_60_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    }
+  },
+  "revision": "856f082ac306f1f63f27ae596f4c08bb9716fe04"
+}

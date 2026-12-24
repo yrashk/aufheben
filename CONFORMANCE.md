@@ -5388,3 +5388,50 @@ for seed in 1483187 1483319; do
     --out "/tmp/nested-$seed.json" --worker sh ../implementations/kotlin/worker.sh
 done
 ```
+
+### Signed ties and Kotlin scalar search
+
+The [signed tie law](properties/README.md#signed-ties-after-filtering)
+checks both signs of a filtered failure and moves the predicate across
+zero. With hegeltest 0.6.1 and libhegel 0.53.8 all six native paths
+matched 72/72 per seed. Kotlin previously matched only the 36 replays.
+The [original Python comparison](properties/reports/signed-tie-public.json)
+and [fresh comparison](properties/reports/signed-tie-public-fresh.json)
+matched all 144 public callback histories against native Python. These
+reuse worker inputs and carry no matrix points. Other original frontends
+remain unmeasured on this law.
+
+Kotlin/JVM 2.1.21 on JDK 21.0.13 now matches 411 of 1,020 [matrix
+inputs](properties/reports/matrix.json), up from 318. There are 609
+errors. [Standalone verification](implementations/kotlin/MAINTENANCE.md#single-integer-search)
+covers 464 full traces and 174 final replays. The 58 skipped list searches
+and the Long range limit remain open.
+
+| Supplemental Kotlin law | Earlier | Same inputs | Fresh | Fresh seed |
+| --- | --- | --- | --- | --- |
+| Affine | [51/85](properties/reports/kotlin-affine-history-before.json) | [85](properties/reports/kotlin-affine-history.json) | [85](properties/reports/kotlin-affine-history-fresh.json) | 8423189 |
+| Filtered | [72/108](properties/reports/kotlin-filtered-history-before.json) | [108](properties/reports/kotlin-filtered-history.json) | [108](properties/reports/kotlin-filtered-history-fresh.json) | 1473923 |
+| Anchored | [192/288](properties/reports/kotlin-anchored-history-before.json) | [288](properties/reports/kotlin-anchored-history.json) | [288](properties/reports/kotlin-anchored-history-fresh.json) | 1476137 |
+
+The [historical comparison](properties/reports/kotlin-scalar-recheck-before.json)
+moved from 263 matches and 508 errors to [771 matches](properties/reports/kotlin-scalar-recheck.json)
+on 771 distinct requests including three reductions. The [first](properties/reports/kotlin-scalar-1484197.json)
+and [second](properties/reports/kotlin-scalar-1484279.json) varied-budget
+campaigns each matched 200/200 across ten families. Run from properties
+with the Kotlin worker built. For the table run `affine_history.py`,
+`filtered_history.py` and `anchored_history.py` with
+`--worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/law.json`,
+then repeat with each listed `--seed`.
+
+```sh
+python report_matrix.py reports/java-scalar.json reports/crossing-window-before.json \
+  reports/negative-window-before.json reports/java-mapped-window.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/scalar-recheck.json
+for seed in 1484197 1484279; do
+  python differential.py --vary-budget --cases 20 --seed "$seed" \
+    --family crossing-window --family negative-window --family mapped-window \
+    --family signed-endpoints --family int32-window --family divisible-window \
+    --family threshold --family sparse-threshold --family offset-threshold \
+    --family integer-tag-window --out "/tmp/scalar-$seed.json" --worker sh ../implementations/kotlin/worker.sh
+done
+```

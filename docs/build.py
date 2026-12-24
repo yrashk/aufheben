@@ -1206,7 +1206,8 @@ def history_results(data, slug, count, steps):
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
     extras = {'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
-              'list-precision-filter': ['kotlin'], 'affine-history': ['lua'], 'filtered-history': ['lua'],
+              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
+              'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1466,6 +1467,40 @@ def distant_history_law(data):
     <details><summary>Read the placement and recording checks</summary>{code}</details></details>'''
 
 
+def signed_tie_law(data):
+    steps = ['positive', 'negative', 'exclude', 'replay', 'repair', 'opposite']
+    matched, rows, code = history_results(data, 'signed-tie-history', 12, steps)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    directory = ROOT / 'properties/reports'
+    callbacks = []
+    for suffix in ('', '-fresh'):
+        path = directory / f'signed-tie-public{suffix}.json'
+        batch = json.loads(path.read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == 12 for g in groups.values()),
+                'Missing signed tie callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        callbacks.append(f'<tr><th><a href="{BLOB}/properties/reports/{path.name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return f'''<details class="prose" id="signed-tie-history">
+    <summary>Which sign wins a tie? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Keep integers four away from a multiple of eight. Both −4 and 4 fail.
+    Starting at −92, the search accepts 92, 28, 12 and 4. Negating the displayed
+    reading keeps that sequence. Exclude positive raw choices and the same start
+    shrinks to −4. Replaying the earlier 4 must now pass.</p>
+    <h3>Native worker traces</h3>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts matches out of 24. The seeds cover 144 distinct requests per
+    path outside the ranking. A <a href="{BLOB}/properties/reports/signed-tie-history-control.json">reversed tie preference</a>
+    changed all 36 searches and preserved all 36 replays on the first seed.</p>
+    <p>{history_links('signed-tie-history', 'Native reports')}</p>
+    <h3>Original and native Python public calls</h3>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(callbacks)}</tbody></table>
+    <p>Each cell counts matching callback sequences and exception outcomes out of twelve.
+    A repaired recording runs four times before the API reports that it could not reproduce
+    the failure. These comparisons reuse the same inputs.</p>
+    <details><summary>Read the law and independent minimum check</summary>{code}</details></details>'''
+
+
 def anchored_history_law(data):
     directory = ROOT / 'properties/reports'
     steps = [side + shift + suffix for side in ('lower', 'upper')
@@ -1473,6 +1508,10 @@ def anchored_history_law(data):
     matched, rows, code = history_results(data, 'anchored-history', 16, steps)
     batches = [json.loads((directory / f'anchored-history{s}.json').read_text())
                for s in ('-before', '', '-fresh')]
+    for batch, suffix in zip(batches, ('-before', '', '-fresh')):
+        extra = json.loads((directory / f'kotlin-anchored-history{suffix}.json').read_text())
+        require(extra['sha256'] == batch['sha256'], 'Changed Kotlin distance inputs')
+        batch['workers'].update(extra['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
     def table(key):
         body = []
@@ -1496,11 +1535,12 @@ def anchored_history_law(data):
     raise the failure threshold and require a passing callback.</p>
     <p>Each cell counts exact matches out of 16 against the pinned Python oracle.
     The current batches share the first history and cover 558 distinct requests.
-    A zero here marks a worker error. Only the five paths listed were measured.
+    A zero here marks a worker error. Only the six paths listed were measured.
     These supplemental checks do not change the ranking.</p>
     {''.join(table(key) for key in batches[1]['workers'])}
     <p><a href="{BLOB}/properties/reports/anchored-history-before.json">Before Lua reduction</a> ·
     <a href="{BLOB}/properties/reports/anchored-history.json">Same inputs</a> ·
+    {history_links("kotlin-anchored-history", "Kotlin")} ·
     <a href="{BLOB}/properties/reports/anchored-history-fresh.json">Fresh inputs</a></p>
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
@@ -1541,6 +1581,7 @@ def filtered_history_law(data):
     <p><a href="{BLOB}/properties/reports/filtered-history-before.json">Before C reduction</a> ·
     <a href="{BLOB}/properties/reports/filtered-history.json">Same inputs</a> ·
     <a href="{BLOB}/properties/reports/filtered-history-fresh.json">Fresh inputs</a> ·
+    {history_links("kotlin-filtered-history", "Kotlin")} ·
     <a href="{BLOB}/properties/reports/lua-filtered-history.json">Lua recheck</a> ·
     <a href="{BLOB}/properties/reports/lua-filtered-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Compare original bindings</summary>
@@ -1572,6 +1613,7 @@ def affine_history_law(data):
     <p><a href="{BLOB}/properties/reports/affine-history-before.json">Before the Pharo change</a> ·
     <a href="{BLOB}/properties/reports/affine-history.json">Same inputs</a> ·
     <a href="{BLOB}/properties/reports/affine-history-fresh.json">Fresh inputs</a> ·
+    {history_links("kotlin-affine-history", "Kotlin")} ·
     <a href="{BLOB}/properties/reports/lua-affine-history.json">Lua recheck</a> ·
     <a href="{BLOB}/properties/reports/lua-affine-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
@@ -3396,6 +3438,7 @@ def guide(items, branches, source, data):
     {list_filter_laws(data)}
     {list_schedule_law(data)}
     {nested_marker_law(data)}
+    {signed_tie_law(data)}
     {anchored_history_law(data)}
     {distant_history_law(data)}
     {filtered_history_law(data)}

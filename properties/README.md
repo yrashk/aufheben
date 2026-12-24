@@ -8306,3 +8306,63 @@ cd ../../properties
 python nested_marker_history.py --out /tmp/high-byte.json \
   --worker kotlin-high-byte "java -cp ../implementations/kotlin/build/marker.jar:$GSON_JAR aufheben.WorkerKt"
 ```
+
+### Signed ties after filtering
+
+[signed-tie-history](signed_tie_history.py) combines the pinned
+[sign pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L142-L162),
+[distance search](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L310)
+and [two-sided probes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L320-L341).
+For distance d in 1–5, keep odd multiples of d by filtering a reading
+k(x + d) for divisibility by 2d|k|. Vary the interval, seed, magnitude
+of k and valid-case budget (1–15). The first valid draw fails. The
+[filtered history](filtered_history.py) separately checks earlier passes
+and a cutoff one valid case short.
+
+| Subset | Constraint and observable |
+| --- | --- |
+| positive | Positive scale. Start below −d, reject zero, accept the reflected choice, reach d |
+| negative | Negate every reading, preserve each choice, verdict, acceptance flag and recording |
+| exclude | On the negative scale fail only for nonnegative readings. Reach −d |
+| replay | Decode the recorded d, fail and retain the tape |
+| repair | Run that recording under the narrower predicate and pass |
+| opposite | Decode the new −d recording and fail |
+
+Enumerate the entire small domain independently, ordering by absolute
+value and preferring the positive sign on ties. Require both signs of
+the minimum to be tried. Detect duplicate shrink callbacks and incorrect
+acceptance even if the result is right. Seed 140218, budget 10, bounds
+−137 through 140, d = 4 and k = 7 start at −92. The
+[original worker comparison](reports/signed-tie-history-before.json)
+records the unsupported Kotlin searches. The [rerun](reports/signed-tie-history.json)
+and [fresh batch](reports/signed-tie-history-fresh.json) cover 144 distinct
+requests per path. The public Python comparisons use the same inputs
+in isolated processes, checking callback order, exception arguments
+and the four attempts on a repaired recording.
+
+```sh
+python signed_tie_history.py --seed 1484001 --out /tmp/ties.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --worker java 'sh ../implementations/java/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+python signed_tie_public.py --seed 1484001
+python -m unittest test_signed_tie_history
+```
+
+Repeat both campaigns with seed 1484153. Add `--subset exclude` to
+either command to isolate one named step. The [control](reports/signed-tie-history-control.json)
+changes the sign preference for equal magnitudes. All 36 searches differ
+and all 36 replays still match.
+
+```sh
+cd ../implementations/kotlin
+mkdir -p build/tie
+sed 's/abs()\*two - if (x > zero)/abs()*two - if (x < zero)/' Aufheben.kt >build/tie/Aufheben.kt
+kotlinc build/tie/Aufheben.kt Worker.kt -cp "$GSON_JAR" -include-runtime -d build/tie.jar
+cd ../../properties
+python signed_tie_history.py --out /tmp/control.json \
+  --worker kotlin-negative "java -cp ../implementations/kotlin/build/tie.jar:$GSON_JAR aufheben.WorkerKt"
+```

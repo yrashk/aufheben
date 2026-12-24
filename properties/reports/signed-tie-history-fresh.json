@@ -1,0 +1,299 @@
+{
+  "seed": 1484153,
+  "examples": [
+    {
+      "lo": -70,
+      "hi": 127,
+      "distance": 4,
+      "scale": 3,
+      "seed": 127,
+      "budget": 13
+    },
+    {
+      "lo": -154,
+      "hi": 298,
+      "distance": 5,
+      "scale": 7,
+      "seed": 4294967294,
+      "budget": 7
+    },
+    {
+      "lo": -119,
+      "hi": 283,
+      "distance": 1,
+      "scale": 3,
+      "seed": 7,
+      "budget": 10
+    },
+    {
+      "lo": -117,
+      "hi": 204,
+      "distance": 1,
+      "scale": 7,
+      "seed": 3,
+      "budget": 10
+    },
+    {
+      "lo": -226,
+      "hi": 311,
+      "distance": 4,
+      "scale": 2,
+      "seed": 127,
+      "budget": 8
+    },
+    {
+      "lo": -158,
+      "hi": 180,
+      "distance": 4,
+      "scale": 11,
+      "seed": 18118,
+      "budget": 10
+    },
+    {
+      "lo": -77,
+      "hi": 79,
+      "distance": 4,
+      "scale": 2,
+      "seed": 233,
+      "budget": 11
+    },
+    {
+      "lo": -201,
+      "hi": 285,
+      "distance": 2,
+      "scale": 2,
+      "seed": 44046128,
+      "budget": 9
+    },
+    {
+      "lo": -156,
+      "hi": 204,
+      "distance": 5,
+      "scale": 2,
+      "seed": 38711313,
+      "budget": 15
+    },
+    {
+      "lo": -70,
+      "hi": 128,
+      "distance": 2,
+      "scale": 2,
+      "seed": 8192,
+      "budget": 5
+    },
+    {
+      "lo": -112,
+      "hi": 221,
+      "distance": 2,
+      "scale": 3,
+      "seed": 477,
+      "budget": 3
+    },
+    {
+      "lo": -108,
+      "hi": 204,
+      "distance": 3,
+      "scale": 11,
+      "seed": 717980,
+      "budget": 2
+    }
+  ],
+  "sha256": "a02f350501586198e550df2627a1c46a034a4fe10e744b95b1b35bc5115baf66",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "opposite": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "856f082ac306f1f63f27ae596f4c08bb9716fe04"
+}
