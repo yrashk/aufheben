@@ -12140,3 +12140,22 @@ comparison applies to the signed-reader mutant.
 [Nine independently runnable subsets](../antithesis/scratchbook/properties/float-stream.md)
 cross interval shape, seed, budget, suffix bounds and precision. The
 separate rejection schedule runs on pinned Python. No ranking points.
+
+### Lua float generation
+
+    python check_lua_sampling.py
+    python check_lua_floats.py
+
+Lua 5.4.7 and dkjson 2.8 against hegeltest 0.6.1 and libhegel 0.53.8.
+[Before](reports/float-stream-before.json) and
+[second seed before](reports/float-stream-before-fresh.json) preserve
+the seven generation errors per row. [After](reports/float-stream.json)
+and [second seed after](reports/float-stream-fresh.json) now match
+on Lua. The reports record the checkout base 9fe3ba79 with local edits.
+The singleton bypass mutation changes the integer to 79 and permitting
+an extra half-integer changes the raw float at seed 109.
+
+The script repeats varied budgets across nine families. [Seed 1584491](reports/lua-sampling.json)
+includes all 48 previously failed inputs among 108. [Seed 1585491](reports/lua-sampling-fresh.json)
+adds 108 and [seed 1585683](reports/lua-sampling-expanded.json) adds 900.
+All 1,116 distinct input triples matched. No added ranking points.

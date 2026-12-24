@@ -206,50 +206,22 @@
     "lua": {
       "single": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "adjacent": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "longer": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "fresh": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "replay": {
@@ -264,38 +236,17 @@
       },
       "last_half": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "fallback": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       },
       "wide": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "../implementations/lua/hegel.lua:88: float requires replay"
-          }
+          "exact": 12
         }
       }
     },
@@ -1241,5 +1192,5 @@
       }
     }
   },
-  "revision": "2fad5b5f671c96a51bdbec1f5cd71f33775b3267"
+  "revision": "9fe3ba79904a3deea0ed20691d5e0a3f00a638e6"
 }

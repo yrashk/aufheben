@@ -52,8 +52,13 @@ local function spawn(parent)
     end
     for i, v in ipairs(r.weights) do r.weights[i] = v / total end
     -- Float sampling parameters consume the same stream even on integer-only cases.
-    for i = 1, 16 do gamma(r, i >= 10 and i <= 14 and 0.125 or 0.25) end
-    gamma(r, 4)
+    r.floats, total = {}, 0
+    for i = 1, 16 do
+        r.floats[i] = gamma(r, i >= 10 and i <= 14 and 0.125 or 0.25)
+        total = total + r.floats[i]
+    end
+    total = total + gamma(r, 4) -- residual mass selects the default spread
+    for i, v in ipairs(r.floats) do r.floats[i] = v / total end
     return r
 end
 
@@ -168,6 +173,16 @@ local function high_product(x, y)
     return a*c + (t >> 32) + (((t & mask) + b*c) >> 32)
 end
 
+-- Inclusive u64 range with rand's occasional second-word correction.
+local function between(r, a, b)
+    local n, x = b-a+1, word(r)
+    local high, low = high_product(x, n), x*n
+    if math.ult(-n, low) and math.ult(low + high_product(word(r), n), low) then
+        high = high+1
+    end
+    return a + high
+end
+
 local function scale128(r, n)
     local x = word(r)
     local y = word(r)
@@ -217,4 +232,4 @@ local function integer(r, lo, hi)
     return math.max(lo, math.min(hi, whole))
 end
 
-return {index=index, new=stream, spawn=spawn, integer=integer, word=word}
+return {between=between, unit=unit, index=index, new=stream, spawn=spawn, integer=integer, word=word}

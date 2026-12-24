@@ -373,4 +373,52 @@ assert(run(1584371, 128, function(tc)
     end)
     return result.verdict == "pass" and result.blob == blob and result.nodes[1].value == x
 end).status == "pass")
+-- F505. Two distinct raw values can consume two passing cases even
+-- when the callback cannot distinguish them at binary32 precision.
+local words = {0,0x050d2249,0x1bd2e83e,0x0266072b,0x1cf265eb,0x0366bad8,0x107dab54}
+for budget = 1, 3 do
+    local calls = 0
+    local result = run(0, budget, function(tc)
+        local x = tc:float{width=32, lo=1, hi=1+2^-23}
+        local tail = tc:boolean()
+        calls = calls+1
+        local pos = calls + (budget == 1 and 1 or 0)
+        local raw = string.unpack("<i8",string.pack("<d",tc.values[1]))
+        assert(raw == 0x3ff0000000000000 + words[pos] and tail == (pos == 7))
+        if x == 1 then return "reject" end
+        return x == 1+2^-23
+    end)
+    assert(result.status == "pass" and calls == (budget == 1 and 2 or 2*budget+1))
+end
+
+local function suffix(limit)
+    return function(tc)
+        local x = tc:float{width=32, lo=1, hi=1+2^-23}
+        local n, bit = tc:integer(0,100), tc:boolean()
+        return x ~= 1 or not bit or n < limit
+    end
+end
+local supported, message = pcall(h.check,{seed=0,cases=1,shrink=true},suffix(67))
+assert(not supported and message:find("float shrinking unsupported",1,true))
+local saved = run(0,1,suffix(67))
+assert(saved.status == "fail" and saved.blob == "AAMAAAACSSINBQAA8D8ACgEAAABDAQE=")
+assert(h.replay(saved.blob,suffix(67)).verdict == "fail")
+assert(h.replay(saved.blob,suffix(68)).verdict == "pass")
+
+-- Generate more cases with Lua itself, then recheck each actual tape.
+for _, width in ipairs{32,64} do
+    local function draw(tc)
+        local x = tc:float{width=width,lo=-8,hi=8}
+        return x, tc:boolean()
+    end
+    assert(run(1585491,256,function(tc)
+        local x, bit = draw(tc)
+        local blob = codec.encode(tc.values)
+        local replay = h.replay(blob,function(child)
+            local y, tail = draw(child)
+            return string.pack("<d",x) == string.pack("<d",y) and bit == tail
+        end)
+        return x >= -8 and x <= 8 and replay.verdict == "pass" and replay.blob == blob
+    end).status == "pass")
+end
 print("Lua checks passed")

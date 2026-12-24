@@ -4010,7 +4010,7 @@
       "category": "Reports",
       "title": "A one-bit difference can survive an equal callback",
       "case": "Replay AAMAAAACAQAAAAAA8D8ACgEAAAABAQE= as a float, integer and Boolean.",
-      "body": "Width 32 gives 1, 1 and True. Width 64 reveals that the first value exceeds 1. Neither numeric slot accepts the other type. The [paired probes](properties/float_slots.py) vary order and compression. Lua [previously rejected floats](properties/reports/lua-float-before/float-slots.json) and now matches [both widths](properties/reports/float-slots.json). [New float generation](properties/reports/lua-float-generation.json) remains unsupported."
+      "body": "Width 32 gives 1, 1 and True. Width 64 reveals that the first value exceeds 1. Neither numeric slot accepts the other type. The [paired probes](properties/float_slots.py) vary order and compression. Lua [previously rejected floats](properties/reports/lua-float-before/float-slots.json) and now matches [both widths](properties/reports/float-slots.json). The [48 original generation errors](properties/reports/lua-float-generation.json) now [match](properties/reports/lua-sampling.json)."
     },
     {
       "id": "F504",
@@ -4024,7 +4024,7 @@
       "category": "Reports",
       "title": "A fixed float still consumes randomness",
       "case": "Seed 0, budget 1. Draw a binary32 float from [1,1], an integer from [0,100] and a Boolean.",
-      "body": "The integer is 67. A constant in the first slot gives 79. Allowing the next binary32 value gives the same callback but a different raw float. Tightening the floor and ceiling to 1 invalidates AAMAAAACSSINBQAA8D8ACgEAAABDAQE=. See the [rejection schedule](properties/test_float_stream.py)."
+      "body": "The integer is 67. A constant in the first slot gives 79. Allowing the next binary32 value gives the same callback but a different raw float. Tightening the ceiling to 1 invalidates AAMAAAACSSINBQAA8D8ACgEAAABDAQE=. See the [rejection schedule](properties/test_float_stream.py)."
     },
     {
       "id": "F506",

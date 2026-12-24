@@ -50,7 +50,14 @@
   },
   {
     "api": "lua",
-    "task": "Generate and shrink floats with h.check and replay the reduced recording",
+    "task": "Generate floats with h.check and replay a failing tuple under a changed predicate",
+    "example": "tc:float{width=32, lo=1, hi=1+2^-23}",
+    "test": "test.lua",
+    "assertion": "assert(h.replay(saved.blob,suffix(68)).verdict == \"pass\")"
+  },
+  {
+    "api": "lua",
+    "task": "Shrink floats with h.check and replay the reduced recording",
     "open": true
   },
   {

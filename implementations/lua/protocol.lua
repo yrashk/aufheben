@@ -188,7 +188,7 @@ end
 
 -- Larger magnitudes are already tagged. The signed minimum also needs a tag.
 local function encode(x)
-    if x == math.mininteger then return {"integer", tostring(x)} end
+    if math.type(x) == "integer" and x == math.mininteger then return {"integer", tostring(x)} end
     if type(x) == "table" and x ~= json.null then
         for k, v in pairs(x) do x[k] = encode(v) end
     end

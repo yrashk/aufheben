@@ -41,6 +41,24 @@ for _, name in ipairs{"fixtures", "extra"} do
         end
     end
 end
+-- Compare the actual wire encoding, including all low bits and signed zero.
+local wire = require "float_wire"
+local function float_trace(row, budget)
+    local actual = run{program=row.program, seed=row.seed, budget=budget}
+    for _, event in ipairs(actual.trace) do
+        wire(event.choice_nodes[1])
+    end
+    return json.decode(json.encode(actual), 1, json.null)
+end
+do
+    local file <close> = assert(io.open("../../fixtures/oracle/floats.json"))
+    local data = assert(json.decode(file:read("a"), 1, json.null))
+    for i, row in ipairs(data.runs) do
+        local actual = float_trace(row, data.settings.test_cases)
+        assert(same(actual.trace,row.trace) and same(actual.result,row.result), "floats "..i)
+        generated = generated+1
+    end
+end
 print(generated, "generation traces", replayed, "final replays", skipped, "generation traces skipped")
 
 local packet = {kind="counted-sum", lo=0, hi=11, fail_at=1, shrink=false}

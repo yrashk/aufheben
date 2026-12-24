@@ -7,6 +7,7 @@ import tempfile
 from affine_history import measure
 import float_plateau
 import float_slots
+import float_stream
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -33,7 +34,7 @@ def check(law, row, subset, filename, old, new, category, field=None):
 
 if __name__ == '__main__':
     row = float_slots.examples(1584101)[0]
-    check(float_slots, row, 'adjacent', 'worker.lua', 'node.value = wire(node.value)',
+    check(float_slots, row, 'adjacent', 'float_wire.lua', 'node.value = wire(node.value)',
           'node.value = wire(tonumber(string.format("%.14g", node.value)))',
           'replay:event', '.choice_nodes[0].value')
     check(float_slots, row, 'as_float', 'floats.lua',
@@ -41,3 +42,9 @@ if __name__ == '__main__':
           'raw = raw * 1.0', 'accepted-stale')
     check(float_plateau, float_plateau.examples(1583101)[0], 'half', 'floats.lua',
           'if x >= b then x = b end', '', 'replay:event', '.draws[0][1]')
+    stream = dict(exponent=0, ceiling=30, limit=100, seed=0, budget=3)
+    check(float_stream, stream, 'single', 'floats.lua', 'if not r then return simplest(c) end',
+          'if not r or c.min_value == c.max_value then return simplest(c) end',
+          'generate:.choice_nodes', '.choice_nodes[1].value')
+    check(float_stream, stream, 'fallback', 'floats.lua', 'half and (1 << m)-1',
+          'half and (1 << m)', 'generate:.choice_nodes', '.choice_nodes[0].value')

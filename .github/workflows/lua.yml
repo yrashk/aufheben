@@ -45,6 +45,7 @@ jobs:
           python -m pip install -r requirements.txt
           python check_endpoints.py --worker lua "$LUA_WORKER"
           python check_lua_floats.py
+          python check_lua_sampling.py
           python float_open_replay.py --worker lua "$LUA_WORKER" --out "$RUNNER_TEMP/open.json"
           python -m unittest test_dependent_round test_dependent_width
           sh check_dependent_width.sh

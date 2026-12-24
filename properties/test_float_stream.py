@@ -6,6 +6,7 @@ import unittest
 
 from affine_history import measure
 from conformance import compare
+from check_lua_sampling import BATCHES, FAMILIES
 import float_stream as law
 from reference import h, g
 
@@ -22,8 +23,13 @@ class Stream(unittest.TestCase):
             seen.update(json.dumps(row, sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-stream{suffix}.json').read_text())
             self.assertEqual((rows, digest, seed), (report['examples'], report['sha256'], report['seed']))
+            before = json.loads(Path(f'reports/float-stream-before{suffix}.json').read_text())
+            for field in ('examples','sha256','seed','hegeltest','libhegel'):
+                self.assertEqual(report[field],before[field])
+            self.assertEqual(report['workers'], dict(before['workers'],
+                             lua={s:{'counts':{'exact':12}} for s in STEPS}))
             self.assertEqual(set(report['workers']), good | errors | {'lua'})
-            for worker, groups in report['workers'].items():
+            for worker, groups in before['workers'].items():
                 self.assertEqual(list(groups), STEPS)
                 for step, group in groups.items():
                     category = {'replay':'replay:error','tighten':'control:replay:error'}.get(step,'worker')
@@ -34,8 +40,29 @@ class Stream(unittest.TestCase):
                              report['workers']['python'])
         self.assertEqual(len(seen), 23)
 
+    def test_sampling(self):
+        before = json.loads(Path('reports/lua-float-generation.json').read_text())
+        seen = set()
+        for suffix, seed, count in BATCHES:
+            report = json.loads(Path(f'reports/lua-sampling{suffix}.json').read_text())
+            self.assertEqual((report['seed'], report['cases'], report['control']), (seed, count, False))
+            self.assertEqual([b['family'] for b in report['batches']], FAMILIES)
+            for b in report['batches']:
+                self.assertEqual((b['failures'],b['findings'],b['cases'],len(b['inputs'])),(0,[],count,count))
+                seen.update(json.dumps(r,sort_keys=True) for r in b['inputs'])
+            if not suffix:
+                for old, new in zip(before['batches'],report['batches'][:4],strict=True):
+                    self.assertEqual(old['family'],new['family'])
+                    self.assertEqual(old['inputs'],new['inputs'])
+        self.assertEqual(len(seen), 1116)
+
     def test_collision_and_suffix(self):
         steps = {k:(req,exp) for k,req,exp in law.probes(0,30,100,0,3)}
+        single = steps['single'][0]
+        literal = copy.deepcopy(single['program'])
+        literal['parts'][0] = dict(kind='constant', value=1)
+        run = law.ref.record(literal, 0, budget=1, generator=law.generator(literal))
+        self.assertEqual(run['trace'][0]['draws'], [(1,79,False)])
         req, expected = steps['replay']
         self.assertEqual(req['blob'], 'AAMAAAACSSINBQAA8D8ACgEAAABDAQE=')
         self.assertEqual(expected['trace'][0]['draws'][0][1:], [67,True])

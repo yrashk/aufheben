@@ -82,4 +82,14 @@ projection in Lua. It follows [width conversion](https://github.com/hegeldev/heg
 and [overflow redistribution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L1326-L1338).
 The recording codec reads and writes tag 2 directly. The worker preserves
 17 significant digits and uses bit tags for negative zero and nonfinite
-nodes. Generation, shrinking and mixed text draws remain open.
+nodes. Shrinking and mixed text draws remain open.
+
+## Float generation
+
+Lua retains the 16 category weights and the default probability drawn
+with each case. [The sampler](floats.lua) follows
+[libhegel’s category order](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L1271-L1320)
+and [magnitude and fraction rules](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L3784-L4081).
+The implementation also follows the [Python port](../python/hegel/floats.py)
+for the endpoint pool and simplest fraction. All sampling, projection
+and encoding run in Lua. Float shrinking is still open.

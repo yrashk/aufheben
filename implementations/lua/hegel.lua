@@ -83,11 +83,11 @@ function Case:_integer_choice(lo, hi, dependent)
     return x
 end
 
--- Float sampling and shrinking are not yet available.
 function Case:float(options)
-    assert(self.saved and not self.shrinking, "float requires replay")
     local constraints = floats.domain(options)
-    local raw = choice(self, "float", constraints)
+    local raw = choice(self, "float", constraints, function()
+        return floats.sample(self.rng, options.width, constraints)
+    end)
     return floats.project(raw, options.width, constraints)
 end
 
@@ -231,6 +231,9 @@ function H.check(options, property)
         if options.observe then options.observe(tc) end
     end
     local function reduce(tc)
+        for _, node in ipairs(tc.nodes) do
+            assert(node.type ~= "float", "float shrinking unsupported")
+        end
         local function evaluate(tape)
             return attempt(property, nil, tape, nil, true)
         end

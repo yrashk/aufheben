@@ -3011,6 +3011,14 @@ def float_stream_law(data):
     in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Before Lua sampling · <a href="{BLOB}/properties/reports/float-stream-before.json">Seed 1585101</a> ·
+    <a href="{BLOB}/properties/reports/float-stream-before-fresh.json">Seed 1585259</a></p>
+    <p>Lua matched 1,116 distinct generation requests across nine float families.
+    The <a href="{BLOB}/properties/reports/lua-sampling.json">first 108</a> include the
+    <a href="{BLOB}/properties/reports/lua-float-generation.json">48 earlier errors</a>.
+    A <a href="{BLOB}/properties/reports/lua-sampling-fresh.json">second 108</a> and
+    <a href="{BLOB}/properties/reports/lua-sampling-expanded.json">900 more</a>
+    used new seeds. Float shrinking remains open.</p>
     <p><a href="{BLOB}/properties/reports/float-stream.json">Seed 1585101</a> ·
     <a href="{BLOB}/properties/reports/float-stream-fresh.json">Seed 1585259</a> ·
     <a href="{BLOB}/properties/test_float_stream.py">Predicate, rejection and mutation tests</a></p>
@@ -3034,8 +3042,8 @@ def float_slots_law(data):
     <tbody>{''.join(rows)}</tbody></table>
     {earlier_float_results('float-slots','Lua')}
     <p>Lua also matched <a href="{BLOB}/properties/reports/lua-float-open.json">72 open-bound replays</a>.
-    All <a href="{BLOB}/properties/reports/lua-float-generation.json">48 fresh generation requests</a>
-    returned errors. The Lua float API currently requires a recording.</p>
+    All <a href="{BLOB}/properties/reports/lua-float-generation.json">48 original generation requests</a>
+    initially returned errors. See the <a href="#float-stream">new sampling results</a>.</p>
     <p><a href="{BLOB}/properties/reports/float-slots.json">Seed 1584101</a> ·
     <a href="{BLOB}/properties/reports/float-slots-fresh.json">Seed 1584259</a> ·
     <a href="{BLOB}/properties/test_float_slots.py">Predicate and mutation tests</a></p>

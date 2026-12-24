@@ -252,3 +252,18 @@ See the [five replay laws](../../properties/README.md#lua-float-replay)
 for exact worker commands and live mutants. Widths 32 and 64 support
 replay only. Generation, shrinking, custom magnitude thresholds and
 general predicates on mixed float tuples remain unverified or unsupported.
+
+## Generated float streams (F505–506)
+
+Lua 5.4.7 with dkjson 2.8. Run `lua test.lua` for the rejection
+schedule, a changed predicate on a generated failure and 512 bounded
+generation and replay trials. Run `lua verify.lua` for 554 generation
+traces, including 32 float traces, and 174 final replays across fixtures,
+extra and oracle/floats. Both manual tasks passed. Dropping the slot
+increment failed at one and dropping the rounding adjustment failed
+on the one-row recording AAEAAAAACgEAAAAB.
+
+[Campaigns and mutations](../../properties/README.md#lua-float-generation)
+supersede the replay-only limitation above. Custom magnitude settings,
+general mixed tuple filters and float shrinking remain open. Leave
+shrinking off for float properties.

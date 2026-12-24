@@ -7136,3 +7136,8 @@ families. Replay agreement does not extend to sampling or shrinking.
 [F505–506](antithesis/scratchbook/properties/float-stream.md) track
 float sampling through later draws. Initially eight of fifteen workers
 matched all nine subsets. Lua matched only replay and tightening.
+
+Lua generation now matches the [float stream checks](properties/README.md#lua-float-generation)
+including the original 48 errors. Nine of fifteen paths match both seeds
+and all nine subsets. Six still error on float controls. Lua float
+shrinking and general mixed-tuple filtering remain open.

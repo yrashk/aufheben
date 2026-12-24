@@ -115,9 +115,12 @@ The recording supplies exactly one row, so the broken function prints
 `fail`. Restore the rounding adjustment and it prints `pass`. Return to
 the original two lines to search across all 50 trials again.
 
-For a recording that contains a float, call `tc:float{width=32}` inside
-the replay callback to round it to single precision. Use `width=64` to
-keep the original precision. Add `lo` and `hi` to check the recorded value
-before rounding. A bound must fit the chosen precision exactly.
+Use `tc:float{width=32}` in a check or replay callback to draw a
+single-precision value. For a bounded draw, try
+`tc:float{width=32, lo=1, hi=1+2^-23}`. Only two single-precision values
+fit. The recording stores the value before rounding, so making the
+upper bound smaller may invalidate a recording even if the callback
+saw one. Use `width=64` to keep double precision. Both bounds must fit
+the chosen precision exactly.
 
-**API gap** Float draws currently require a recording. Generating and shrinking new float cases with `h.check` is unavailable.
+**API gap** Float shrinking is unavailable. Leave `shrink` off and save the first failing recording for replay.

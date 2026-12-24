@@ -1552,6 +1552,11 @@ class CatalogTest(unittest.TestCase):
             self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
+            for key in ('F505','F506'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#float-stream"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
+            for slug in ('float-stream-before','float-stream-before-fresh','lua-sampling','lua-sampling-fresh','lua-sampling-expanded'):
+                self.assertIn(f'properties/reports/{slug}.json',guide)
             for key in ('F503','F504'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-slots"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
