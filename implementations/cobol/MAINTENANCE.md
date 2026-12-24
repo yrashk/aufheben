@@ -243,9 +243,9 @@ runtime 2.9 on stderr. These tests use no XML.
 
 From properties run
 `python filtered_precision_history.py --worker cobol ../implementations/cobol/build/worker --out /tmp/precision.json`.
-The worker accepts source intervals within −32,768 through 65,535, decimal affine
-operands of at most 18 characters including sign, positive divisors
-through 18 digits and decimal failure limits through 28 characters.
+The original checks used intervals within −32,768 through 65,535 and
+18-character affine operands. See Low-bit shrinking for the expanded
+worker domain. Failure limits use the 4,096-character replay comparator.
 A single observation of a rejected replay requires `observe_rejection`.
 Generation with integer weights or a custom shrink target remains unsupported.
 

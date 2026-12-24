@@ -40,6 +40,9 @@ jobs:
           python -m unittest check_cobol_products
           python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker
           python check_projection.py --worker ../implementations/cobol/build/worker
+          sudo apt-get install -y racket
+          MASKED_COBOL=../implementations/cobol/build/worker MASKED_RACKET="racket ../implementations/racket/worker.rkt" python -m unittest test_masked_distance
+          sh check_masked_mutations.sh
           python check_shifted.py --worker ../implementations/cobol/build/worker
           sh check_cdf_mutations.sh
           python check_shifted_tail.py --worker cobol ../implementations/cobol/build/worker

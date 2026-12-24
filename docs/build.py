@@ -2104,6 +2104,49 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def masked_distance_law(data):
+    steps = 'mask mask_replay mask_repair reverse reverse_replay reverse_repair'.split()
+    headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    sections = []
+    for slug, title in [('masked-distance', 'Wide intervals'), ('masked-compact', 'Narrow intervals')]:
+        matched, rows, code = history_results(data, slug, 8, steps)
+        sections.append(f"""<h3 id="{slug}">{title}</h3>
+        <p>{matched} of {len(rows)} native paths matched every step. Each cell counts
+        exact traces out of 16 across two seeds.</p>
+        <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>
+        <p>{history_links(slug, 'Native evidence')}</p>
+        <p>Original and native Python callbacks and outcomes, out of eight per seed</p>
+        <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+        <tbody>{public_product_rows(slug, steps, 8)}</tbody></table>
+        <details><summary>Read the property</summary>{code}</details>""")
+    return f"""<details class="prose" id="masked-search">
+    <summary>Can shrinking clear the high bits and preserve a residue?</summary>
+    <p>Measure distance from the nearest endpoint. Keep only draws whose low
+    bits match the first failure. Require a rejection, an accepted high-bit
+    removal and the smallest possible distance with those bits. Reverse and
+    rescale the projection. The raw search and saved bytes must stay identical.
+    Repair moves the failure window off the saved result.</p>
+    <p>COBOL still refuses wide generation near 2⁵³ and 2⁶⁰. The narrower
+    intervals exercise those origins through generation and replay.</p>
+    {''.join(sections)}
+    <h3 id="masked-byte">From 204663 to 119</h3>
+    <p>All twelve paths matched six requests each on the fixed regression.
+    Omitting the mask changed acceptance on call nine. Reusing a cache entry
+    for a different choice changed the tenth call. Both defects survived
+    replay-only checks.</p>
+    <p><a href="{BLOB}/properties/reports/masked-byte-before.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/masked-byte.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/masked-byte-public.json">Python API</a> ·
+    <a href="{BLOB}/properties/reports/masked-byte-control.json">Mutations</a></p>
+    <p>The <a href="{BLOB}/properties/reports/masked-boundary.json">reduced boundaries</a>
+    separate seven interval tests from twelve projected endpoint requests.
+    COBOL moved from two to five interval matches and from zero to six
+    projection matches. It refuses the 513-digit coefficients. Racket matched
+    all nineteen. The <a href="{BLOB}/properties/reports/masked-boundary-public.json">Python
+    comparison</a> matched all nineteen public calls.</p></details>"""
+
+
 def projected_release_law(data):
     slug = 'projected-release'
     steps = 'generate parity divisor odd_strict odd_empty residue_strict residue_empty'.split()
@@ -4320,6 +4363,7 @@ def guide(items, branches, source, data):
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {masked_distance_law(data)}
     {projected_release_law(data)}
     {projected_health_law(data)}
     {cancel_filter_law(data)}

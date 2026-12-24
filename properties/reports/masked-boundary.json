@@ -1,0 +1,480 @@
+{
+  "seed": 70,
+  "examples": [
+    {
+      "seed": 70
+    }
+  ],
+  "sha256": "147294cc288f2317fa123782190204a14dfb9e086f34bdf9c534fa6db8ac3594",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol-8da27154": {
+      "direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "expanded": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "centered": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tail": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tail_direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "widest": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "beyond": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_512": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_512_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_512_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_513": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_513_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_513_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_512": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_512_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_512_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_513": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_513_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_513_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "expanded": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "centered": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "tail": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tail_direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "widest": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "beyond": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_512": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_512_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_512_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_513": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_513_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_513_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_512": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_512_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_512_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_513": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_513_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_513_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "racket": {
+      "direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "expanded": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "centered": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "tail": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "tail_direct": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "widest": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "beyond": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_512": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_512_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_512_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_513": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_513_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_513_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_512": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_512_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_512_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_513": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_513_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_513_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "cb3425069c0c3b2826c93ce16945f4325b25e25e"
+}

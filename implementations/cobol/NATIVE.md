@@ -110,7 +110,9 @@ The copybooks accept 16,384 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound
 and 100 nested clones. The JSON worker has a separate 32,767-character
 line limit. Scalar replay accepts an affine input of up to 20 characters,
-18 characters per coefficient including signs and a 37-digit result.
+with up to 512 digits per coefficient plus optional minus signs. The
+separate public `ah-project` paragraph retains its 18-digit coefficients
+and 37-digit result.
 
 ## Integer list replay
 

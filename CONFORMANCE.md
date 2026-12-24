@@ -6219,3 +6219,31 @@ produced [128 matching rows](properties/reports/release-same.json) with
 matched on all 96 failure rows. The 32 nonfailures had no failure tape.
 These sets overlap. The raw sampler limits and Fortran's signed 64-bit
 failure bounds remain. Tuple and list projections use separate paths.
+
+### Masked distance and scalar projection
+
+[Masked distance](properties/README.md#masked-distance) adds separate
+search, replay and changed-window comparisons. The twelve native paths
+share 198 distinct requests. Eleven matched every trace. COBOL matched
+182, with 16 explicit generation errors at distant endpoints. Across
+the first seeds and fixed regression it improved from 32 to 94 matches
+out of 102. This includes the same programs before and after the change.
+[Mutation traces](properties/reports/masked-byte-control.json) isolate
+the accepted flag and a raw candidate value. [Boundary controls](properties/reports/masked-boundary.json)
+cover 19 additional inputs. Racket matched all and COBOL matched 11.
+The corresponding [Python boundary comparison](properties/reports/masked-boundary-public.json)
+checks callbacks and exception arguments. These supplemental subsets
+do not change the ranked family count.
+
+Racket 8.16 passed `sh implementations/racket/test.sh` with 763 compared
+runs, 26,554 calls and 220 failure replays, including the standalone
+corpus. Its [matrix](properties/reports/matrix.json) remained at 1,020
+matches. COBOL kept 320 matches and 700 errors without trace differences.
+On [fresh varied budgets](properties/reports/masked-fresh.json), COBOL,
+Racket, Kotlin and Lua [matched all 128 rows](properties/reports/masked-same.json)
+covering 127 distinct requests. All four matched [93 exact blob replays
+and changes](properties/reports/masked-replay.json) per worker. The 35
+nonfailures had no failure recording.
+All four also matched [1,507 archived rows](properties/reports/masked-history.json)
+from eleven earlier campaigns, covering 1,488 distinct requests. The
+source hashes and per-file scores are checked alongside the new seeds.

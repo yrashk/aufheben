@@ -9765,3 +9765,54 @@ sh check_joint_mutations.sh
 python differential.py --seed 1504699 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/release.json --worker "$RELEASE_FORTRAN"
 python recheck.py reports/release-fresh.json --worker "$RELEASE_FORTRAN" --worker "$RELEASE_C" --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids fortran c
 ```
+
+## Masked distance
+
+The pinned [integer pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L228)
+tries clearing high bits of a distance. The [upstream test](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/tests/embedded/native/shrinker_integers_tests.rs#L85-L99)
+starts from a supplied node with low byte 119. The portable API generates
+a first choice and clamps the zero target to the nearest endpoint.
+It cannot select a custom interior target here.
+
+[masked-distance](masked_distance.py#L8-L86) generates a sign, origin,
+width, mask size and inner seed. Use the first raw distance modulo 2ᵏ as
+a nonzero residue. Require at least two set bits above the mask.
+Subtract the residue and reject nonmultiples of 2ᵏ. The remaining values
+fail. The smallest failing distance must equal the residue. Check raw
+bounds, projected arguments, choice constraints, rejection, adoption and
+the final recording. Multiply by −(2¹⁹³ + 1) and reverse the window.
+This odd multiplier must preserve every raw attempt and the saved bytes.
+
+| Stable subset under masked-distance | Constraint and witness | Reports |
+|---|---|---|
+| mask, reverse | k from 4 to 12, spans 2²⁰ through 2³⁶ perturbed by up to five, origins near zero, 2⁵³ or 2⁶⁰, budget one | [before](reports/masked-distance-before.json), [1505101](reports/masked-distance.json), [1505257](reports/masked-distance-fresh.json) |
+| mask_replay, reverse_replay | Feed each actual blob back through the same map, expect failure at zero | [Python callbacks](reports/masked-distance-public.json), [second seed](reports/masked-distance-public-fresh.json) |
+| mask_repair, reverse_repair | Change the window to [1, 2ᵏ], expect a miss | [public driver](masked_public.py), same native reports |
+| [masked-compact](masked_compact.py), all six steps | Same origin strata, k through 8 and spans 2¹⁴ through 2¹⁶ perturbed by up to five | [before](reports/masked-compact-before.json), [first](reports/masked-compact.json), [fresh](reports/masked-compact-fresh.json) |
+| masked-byte, all six steps | Outer seed 0, inner seed 1036, [0, 2³⁰], distance 204663 to 119 | [before](reports/masked-byte-before.json), [current](reports/masked-byte.json), [mutations](reports/masked-byte-control.json) |
+| [masked-boundary](masked_boundary.py), seed 70 | Remove the filter, map and shrink. Compare direct and expanded spans 98303 and 98304. Compare centered and tail origins 2²⁰−1 and 2²⁰, tail_direct, widest span 2³⁷ and beyond by one. Separately test positive and negative signed 64-bit endpoints with 512 and 513 digits, replay and repair | [each boundary](reports/masked-boundary.json), earlier binary at 8da27154 |
+
+The 198 distinct generated and fixed requests exclude the 19 boundary
+requests. The public Python comparison uses the same inputs with
+hegeltest 0.6.1 and libhegel 0.53.8 and the isolated native frontend.
+It scores callbacks and outcomes separately. F332 tracks the refusal.
+The controls remove the mask or ignore the cache key. Both miss the
+generation trace in both projections and match the four replay requests.
+The regression protects the order of attempts even when replay succeeds.
+The CI check keeps every individual refusal in the denominator.
+
+From this directory with the native worker built, run any named step
+with `--subset`, or omit it for every step.
+
+```sh
+worker=../implementations/cobol/build/worker
+python masked_distance.py --seed 1505101 --subset reverse --worker cobol "$worker" --out /tmp/reverse.json
+python masked_compact.py --seed 1505257 --worker cobol "$worker" --out /tmp/compact.json
+python masked_distance.py --seed 0 --worker cobol "$worker" --out /tmp/byte.json
+python masked_boundary.py --subset positive_512_repair --worker cobol "$worker" --out /tmp/endpoint.json
+python masked_public.py --compact --seed 1505257
+sh check_masked_mutations.sh
+MASKED_COBOL="$worker" MASKED_RACKET="racket ../implementations/racket/worker.rkt" python -m unittest test_masked_distance
+python differential.py --seed 1505423 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/masked.json --worker "$worker"
+python recheck.py reports/masked-fresh.json --worker "$worker" --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids cobol
+```

@@ -2807,6 +2807,13 @@
       "title": "Zero failed to reach the callback with a wide divisor",
       "case": "Seed 0, budget one. Draw zero, map it to itself and fail exactly at zero. Change only the positive divisor from 2^127−1 to 2^127 for Fortran, or from 2^191−1 to 2^191 for the 192-bit C build. Then replay with a failure window of [1,1].",
       "body": "The [old workers](properties/reports/divisor-edge-before.json) refused the larger divisor before checking that zero is divisible by it. The C witness came from [generation without a failure predicate](properties/reports/projected-release-before.json), seed 1504301, index 2. The [reduced controls](properties/reports/divisor-edge.json) also use both signs and add one to the projection to require rejection. Both workers now use decimal remainders beyond the sampler width."
+    },
+    {
+      "id": "F332",
+      "category": "Integers",
+      "title": "A saved low byte replayed when the source interval was too wide to generate",
+      "case": "Seed 1036, budget one. Draw x in [0, 2³⁰], subtract 119 and keep multiples of 256. Fail on all retained results. The raw value 204663 shrinks to 119. Replay with a failure window of [1, 256].",
+      "body": "The [earlier COBOL worker](properties/reports/masked-byte-before.json) replayed both ordinary requests and refused generation. Its cache indexed every possible raw value directly. The [new search](properties/reports/masked-byte.json) distinguishes raw choices sharing a slot. [Two mutations](properties/reports/masked-byte-control.json) change different shrink observations while passing replay. Wide generation far from zero still returns [explicit errors](properties/reports/masked-distance.json)."
     }
   ]
 }

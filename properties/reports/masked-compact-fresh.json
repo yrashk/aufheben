@@ -1,0 +1,459 @@
+{
+  "seed": 1505257,
+  "examples": [
+    {
+      "origin": 348,
+      "width": 65533,
+      "sign": -1,
+      "bits": 7,
+      "seed": 9079,
+      "residue": 116
+    },
+    {
+      "origin": 7,
+      "width": 16386,
+      "sign": 1,
+      "bits": 4,
+      "seed": 10412,
+      "residue": 9
+    },
+    {
+      "origin": 9007199254741612,
+      "width": 16380,
+      "sign": -1,
+      "bits": 4,
+      "seed": 766914949,
+      "residue": 15
+    },
+    {
+      "origin": 9007199254741769,
+      "width": 32770,
+      "sign": 1,
+      "bits": 6,
+      "seed": 255,
+      "residue": 56
+    },
+    {
+      "origin": 1152921504606846984,
+      "width": 32772,
+      "sign": -1,
+      "bits": 7,
+      "seed": 412,
+      "residue": 103
+    },
+    {
+      "origin": 1152921504606847226,
+      "width": 32766,
+      "sign": 1,
+      "bits": 6,
+      "seed": 316765638,
+      "residue": 18
+    },
+    {
+      "origin": 506,
+      "width": 65539,
+      "sign": -1,
+      "bits": 7,
+      "seed": 134,
+      "residue": 63
+    },
+    {
+      "origin": 145,
+      "width": 16385,
+      "sign": 1,
+      "bits": 4,
+      "seed": 3581080,
+      "residue": 14
+    }
+  ],
+  "sha256": "019f6533d6c0797df7cb20c3d99010b53c0c001987280294820e267817171a79",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "pascal": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "fortran": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "c": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "cpp": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "cpp-adapted": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "lua": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "cobol": {
+      "mask": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "cb3425069c0c3b2826c93ce16945f4325b25e25e"
+}

@@ -1,0 +1,292 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cb3425069c0c3b2826c93ce16945f4325b25e25e",
+  "sources": {
+    "ada-scalar-fresh.json": {
+      "count": 128,
+      "sha256": "f9ebf2a8104124a6aff7c3198f3303da33a2b7ecc94fd222e89656a2d27fde5b",
+      "start": 995
+    },
+    "c-wide-fresh.json": {
+      "count": 128,
+      "sha256": "3d918b2925ddc19d900b57fb0edf418189319ae29eb6d8aa44c3fafbfeb7086b",
+      "start": 1123
+    },
+    "fortran-scalar-fresh.json": {
+      "count": 128,
+      "sha256": "9a725c4da0279d9c185a6d17009e7abd28b303c1f3f6e19b5d5e1dbd0da0b8cd",
+      "start": 739
+    },
+    "pascal-decimal-fresh.json": {
+      "count": 128,
+      "sha256": "255866e2ba8e96d293fc8abb813e8ee2af935f62bcf206a7947bf54c94e93b8e",
+      "start": 1251
+    },
+    "pascal-scalar-fresh.json": {
+      "count": 128,
+      "sha256": "3e16e06fae0ad6429207a87371bbbf4ef648d234cc9f9446f0a0eb955c380644",
+      "start": 867
+    },
+    "release-fresh.json": {
+      "count": 128,
+      "sha256": "8fc3f37223749d978af1088e91e35323d8daf5237d3732630db99f6bf632fabb",
+      "start": 1379
+    },
+    "shifted-divisible-order-before.json": {
+      "count": 258,
+      "sha256": "6e121cdf7da05f3bf6509edaa445940b90de0d7bce58ff31068b11f61de7abb6",
+      "start": 129
+    },
+    "shifted-divisible-verified.json": {
+      "count": 96,
+      "sha256": "89f600cc3e55a262bc7af877ede0d530bd23b6547e6df86190ecc1cb417907a7",
+      "start": 387
+    },
+    "shifted-divisible.json": {
+      "count": 129,
+      "sha256": "f8c38f53e781e577cfbd1d356f8f4c9c633dbb145b8e73322a287dc8a8daffa6",
+      "start": 0
+    },
+    "shifted-generation-fixed.json": {
+      "count": 96,
+      "sha256": "c6d737bcc20ab40a5e2ef9417e533eb1985a2e39d18a4b09c272291e141e931c",
+      "start": 643
+    },
+    "shifted-window.json": {
+      "count": 160,
+      "sha256": "5d38a705dfefe89816ba890d63ea3e4c6fcc176889f57155b5c7cb07a65e8984",
+      "start": 483
+    }
+  },
+  "workers": {
+    "cobol": {
+      "ada-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-decimal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    },
+    "kotlin": {
+      "ada-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-decimal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    },
+    "lua": {
+      "ada-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-decimal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    },
+    "racket": {
+      "ada-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "fortran-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-decimal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "pascal-scalar-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    }
+  }
+}
