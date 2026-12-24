@@ -1207,3 +1207,34 @@ class Histories(unittest.TestCase):
         self.assertEqual(rows['fixed-hit']['calls'],[['02:00:00+02:00',2]])
         self.assertEqual(rows['minutes-hit']['calls'],[['00:02:00+02:00',8]])
         self.assertEqual(rows['time-day']['calls'],[['2000-02-29',2]])
+
+    def test_rendering_histories(self):
+        for seed,tail in [(1562101,''),(1562259,'-fresh')]:
+            batch = law.run(law.rendering,seed)
+            self.assertEqual(batch,report('public-rendering'+tail))
+            self.assertEqual(len(batch['subsets']),28)
+            for result in batch['subsets'].values():
+                self.assertEqual(result,dict(exact=4,total=4))
+
+    def test_rendering_mutations(self):
+        steps = list(law.rendering(2,0,1))
+        inputs = {name:q for name,q,_ in steps}
+        for flag in ('-I','-S'):
+            source, = law.execute([steps[:1]],flag)[0]
+            blob, = source['hints']
+            self.assertEqual(blob,'AAIAAAAACgEAAAAHAAoBAAAAAg==')
+            replay = dict(inputs['interrupt'],blob=blob,goal=2)
+            extra = [('broken',replay,None),('handled',dict(replay,recover=True),None),
+                     ('restored',dict(replay,broken=False),None),
+                     ('moved',dict(replay,rendering='repr'),None)]
+            actual, = law.execute([steps+extra],flag)
+            rows = {name:r for (name,_,_),r in zip(steps+extra,actual,strict=True)}
+            self.assertEqual(rows['broken']['failures'],[['LookupError',['7']]])
+            self.assertEqual(rows['handled']['calls'],[[['show',7],['caught','7'],2]])
+            self.assertEqual(rows['handled']['trailers'],[])
+            self.assertEqual(rows['recover']['events'][-1][2],{})
+            self.assertEqual(rows['recover']['events'][-1][3],source['events'][-1][3])
+            self.assertEqual(rows['restored'],rows['call-same'])
+            self.assertEqual(rows['moved']['trailers'],['item_1 = 9\ntail_1 = 2'])
+            self.assertEqual(rows['bare-silent']['calls'],[[]])
+            self.assertEqual(rows['bare-fixed-miss']['calls'],[['entered',['add',7],9,2]]*4)

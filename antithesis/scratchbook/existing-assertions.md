@@ -175,3 +175,10 @@ test_generators_temporal.py:489–542 checks allowed days, impossible
 filters and time precision. F407–409 test datetime transitions and
 F431–433 compare signed grids. Probe day projection ties, original
 candidate choices and silent zone removal on identical recordings.
+
+Through F436 public histories have no entries for composite, print_with,
+print_as_call, print_as_repr and base do_draw methods. Pinned
+test_printing.py:169–225 checks map and composite rendering and
+observation arguments. Probe changed wrappers under real replay and
+printer exceptions after partial consumption. Keep Java and Racket
+composite grouping checks separate.

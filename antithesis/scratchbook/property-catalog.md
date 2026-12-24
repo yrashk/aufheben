@@ -273,3 +273,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   duration and instant origins, offset recovery and exact wide ticks.
 * [F434–436 calendar replay](properties/calendar.md) check nearest-date
   ties, silent offset consumption and when zone validation runs.
+* [F437–439 rendering](properties/rendering.md) check map dispatch,
+  missing suffix reports and nested printability on replay.

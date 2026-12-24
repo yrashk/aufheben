@@ -3542,6 +3542,27 @@
       "title": "Local time can stop before zone validation",
       "case": "Replay the two-hour reading with a zone generator returning integer seven. Lower the maximum local time to one hour, then restore it.",
       "body": "The tighter bound interrupts four attempts before zone validation. The restored bound reaches the invalid zone and raises InvalidArgument once. A truncated recording with a valid offset instead returns the local time before the missing suffix interrupts replay. Native Python lacks the required [time and offset validators](properties/reports/public-calendar.json)."
+    },
+    {
+      "id": "F437",
+      "category": "Replay",
+      "title": "A source printer can interrupt a map before the function runs",
+      "case": "Use seed zero and budget one. Add two to a digit and print the map as a call. Fail when the next digit is two. Replay with a source printer that raises LookupError.",
+      "body": "The [recording](properties/reports/public-rendering.json) holds seven and two. The printer takes control before addition. Wrapping the call with print_as_repr skips the printer, reports nine and restores the failure on two. Quiet verbosity alone still runs the printer."
+    },
+    {
+      "id": "F438",
+      "category": "Reports",
+      "title": "A caught printer error hides the following draw",
+      "case": "Catch the printer exception inside the test and continue to the next named integer. Compare the callback log with the observed arguments and representation.",
+      "body": "Both Python paths consume two choices and fail on the second. The observation has empty arguments and text, and the failure loses its draw report. The [fresh batch](properties/reports/public-rendering-fresh.json) preserves this shared reporting gap separately from differential agreement."
+    },
+    {
+      "id": "F439",
+      "category": "Replay",
+      "title": "A silent composite still checks whether its inner draw can print",
+      "case": "Inside a composite, draw a generator that implements only do_draw. Silence the outer draw or request its repr. Change the failure predicate so completed draws would pass.",
+      "body": "Both outer changes raise NotPrintable before the inner generator runs. Wrapping the inner generator with print_as_repr instead yields [four completed attempts](properties/reports/public-rendering.json) and DidNotReproduce. Restoring the predicate reproduces the suffix failure once."
     }
   ]
 }

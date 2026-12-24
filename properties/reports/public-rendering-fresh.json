@@ -1,0 +1,143 @@
+{
+  "law": "rendering",
+  "seed": 1562259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 497,
+      "seed": 888518,
+      "budget": 17
+    },
+    {
+      "k": 2621,
+      "seed": 9792,
+      "budget": 16
+    },
+    {
+      "k": 64,
+      "seed": 15,
+      "budget": 9
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "d57b30d6b3806a3186ef6d215c9f07645269a94b0ec26d0fc8777293c84fa347",
+  "subsets": {
+    "call": {
+      "exact": 4,
+      "total": 4
+    },
+    "call-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "call-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "quiet": {
+      "exact": 4,
+      "total": 4
+    },
+    "quiet-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "quiet-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "recover": {
+      "exact": 4,
+      "total": 4
+    },
+    "recover-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "recover-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "map": {
+      "exact": 4,
+      "total": 4
+    },
+    "map-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "map-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "repr": {
+      "exact": 4,
+      "total": 4
+    },
+    "repr-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "repr-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "silent-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare-fixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare-fixed-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare-fixed-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare-silent": {
+      "exact": 4,
+      "total": 4
+    },
+    "bare-outer": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

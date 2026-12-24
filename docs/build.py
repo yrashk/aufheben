@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'rendering': ('F437','F438','F439'),
     'calendar': ('F434','F435','F436'),
     'ticks': ('F431','F432','F433'),
     'patterns': ('F428','F429','F430'),
@@ -1832,6 +1833,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('rendering','Can a printer change which failure replays?',
+         'Move a custom printer across a map and a composite. Compare reported arguments, '
+         'callbacks and choices. Both Python paths omit the following draw from the report '
+         'after a caught printer error, even though replay consumes it.'),
         ('calendar','Which side of leap day wins a tie?',
          'Exclude February 29, change the month mask and replay dates before and after the '
          'shrink origin. Then vary a silent zone draw and the precision of a local time. '

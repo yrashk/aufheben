@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if "rendering" in p:
+        return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
     if 'wrappers' in p:
@@ -1185,6 +1187,69 @@ def calendar(tc,p,calls):
     row.append(tc.draw(g.integers(0,9),name='tail'))
     if row==p['goal']:
         raise ValueError(row[-1])
+
+
+def rendering(p):
+    calls,events,hints,failures,trailers = [],[],[],[],[]
+    def body(tc):
+        row = []
+        calls.append(row)
+        def show(x,printer):
+            row.append(['show',x])
+            if p.get('broken'):
+                raise LookupError(x)
+            printer.text(f'SRC{x}')
+        def add(x):
+            row.append(['add',x])
+            return x+p['k']
+        @h.composite
+        def nested(tc,src):
+            return add(tc.draw(src))
+        src = g.integers(0,9).print_with(show)
+        mode = p['rendering']
+        gen = src.map(add)
+        if mode=='nested':
+            gen = nested(src)
+        elif mode!='map':
+            gen = gen.print_as_call('add')
+            if mode=='repr':
+                gen = gen.print_as_repr()
+        if mode.startswith('bare'):
+            class Bare(h.Generator):
+                label = 42
+                def __repr__(self):
+                    return 'Bare()'
+                def do_draw(self,tc):
+                    row.append('entered')
+                    return tc.draw_silent(src)
+            raw = Bare()
+            gen = nested(raw.print_as_repr() if mode=='bare-fixed' else raw)
+            if mode=='bare-outer':
+                gen = gen.print_as_repr()
+        try:
+            value = tc.draw_silent(gen) if mode in ('silent','bare-silent') else tc.draw(gen,name='item')
+            row.append(value)
+        except LookupError as exc:
+            if not p.get('recover'):
+                raise
+            row.append(['caught',str(exc)])
+        tail = tc.draw(g.integers(0,9),name='tail')
+        row.append(tail)
+        if tail==p['goal']:
+            raise ValueError(tail)
+    def observe(o):
+        if isinstance(o,h.TestCaseObservation):
+            events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes,o.representation])
+    try:
+        with h.observe(observe):
+            h.run(body,seed=p['seed'],test_cases=p['budget'],database='',phases=[h.Phase.generate],
+                  report_multiple_failures=False,stop_on_first_failure=True,
+                  verbosity=h.Verbosity.quiet if p.get('quiet') else h.Verbosity.normal,
+                  reproduce_blob=p.get('blob'),reproducer=lambda b:hints.append(b) or 'saved')
+    except Exception as exc:
+        failures.append([type(exc).__name__,[] if isinstance(exc,h.DidNotReproduce) else list(map(str,exc.args))])
+        trailers.extend(getattr(exc,'__notes__',[]))
+    return dict(calls=calls,events=events,hints=hints,failures=failures,trailers=trailers)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

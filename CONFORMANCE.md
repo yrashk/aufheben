@@ -6957,3 +6957,11 @@ compare leap-day adjustment, silent zones and local time precision.
 Native Python matches weekday range validation. DateOptions, validate_date,
 validate_time and validate_offset remain missing. The offset capability
 gap also affects F432. No cross-suite total counts it twice.
+
+### Generator printing
+
+[F437–F439](properties/README.md#rendering-and-failure-ownership-f437f439)
+check printable wrappers, composite dispatch and exception recovery in
+Python. A caught printer error leaves the next integer in the choice
+recording but hides it from the report in both paths. Preserve that
+observation as a frontend issue pending upstream review.

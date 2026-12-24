@@ -236,3 +236,12 @@ weekdays across month boundaries and local time with removable
 zone draws. Focus integrity, lifecycle, replay, resource limits and
 validation before generation. Fixed dates and offsets, no host zone
 database or concurrency.
+
+### Generator printing and replay
+
+Python generators/base.py:90–115,223–297 and composite.py:27–48
+route draws through silent and reporting paths. Compare method
+dispatch, values, choices, observation text and failure reports
+when wrappers or predicates change. Focus lifecycle, integrity,
+protocol, recovery and replay. Bound nesting and width. No concurrency
+or host rendering dependencies.

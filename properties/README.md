@@ -11402,3 +11402,22 @@ subsets across four examples with the same smallest example.
 The invalid-weekday control matches on native Python (4/104).
 All other comparisons error at a missing validator or DateOptions.
 These results are outside the worker ranking.
+
+### Rendering and failure ownership (F437–F439)
+
+```sh
+python public_history.py rendering --subset interrupt
+python public_history.py rendering --subset recover
+python public_history.py rendering --seed 1562259 --subset bare-fixed-miss
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [model](public_history.py#L2735-L2785) varies addition, budget and
+four seeded digit pairs. It checks printer and map callbacks, arguments,
+text, integer choices, failure notes and reproduction across 28 subsets.
+The [primary](reports/public-rendering.json) and
+[fresh](reports/public-rendering-fresh.json) batches each match native
+Python on 112/112 comparisons, including a shared loss of reporting
+after a caught printer exception. Each batch includes the same smallest
+example. These public histories do not change worker scores.

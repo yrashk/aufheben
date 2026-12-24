@@ -2732,7 +2732,61 @@ def calendar(k,seed,budget):
     yield replay('cap-first',dict(t,window=['00:00:01','01:00:00'],zone='invalid'),[],False)
 
 
+def rendering(k,seed,budget):
+    inner,x,y = [(0,7,2),(3,4,5),(4,8,5),(6,1,9)][seed%4]
+    blob = canonical((x,y))
+    limits = dict(min_value=0,max_value=9,weights=None,shrink_towards=0)
+    def trace(mode,a,b):
+        row = []
+        if mode=='bare-fixed':
+            row.append('entered')
+        if mode in ('call','recover','quiet'):
+            row.append(['show',a])
+        if mode=='recover':
+            return row+[['caught',str(a)],b],{},''
+        row.extend([['add',a],a+k,b])
+        suffix = f'tail_1 = {b}'
+        if mode=='silent':
+            return row,dict(draw_silent=a+k,tail_1=b),suffix
+        text = f'add(SRC{a})' if mode in ('call','quiet') else str(a+k)
+        return row,dict(item_1=a+k,tail_1=b),f'item_1 = {text}\n{suffix}'
+
+    def event(mode,phase,a,b):
+        _,args,text = trace(mode,a,b)
+        nodes = [dict(type='integer',value=v,was_forced=False,constraints=limits) for v in (a,b)]
+        return [phase,'failed' if b==y else 'passed',args,nodes,text]
+
+    failure = [['ValueError',[str(y)]]]
+    missed = [['DidNotReproduce',[]]]
+    for mode in ('call','quiet','recover','map','repr','silent','nested','bare-fixed'):
+        p = dict(k=k,seed=inner,budget=budget,goal=y,quiet=mode=='quiet',recover=mode=='recover',
+                 rendering='call' if mode in ('quiet','recover') else mode,broken=mode not in ('call','quiet'))
+        row,_,text = trace(mode,x,y)
+        notes = [text] if text and not p['quiet'] else []
+        calls = [row]*6
+        events = [event(mode,'generate',x,y),event(mode,None,x,y)]
+        if budget>1:
+            calls.insert(0,trace(mode,0,0)[0])
+            events.insert(0,event(mode,'generate',0,0))
+        yield mode,p,dict(calls=calls,events=events,hints=[blob],failures=failure,trailers=notes+['saved'])
+        q = dict(p,blob=blob)
+        yield mode+'-same',q,dict(calls=[row],events=[],hints=[],failures=failure,trailers=notes)
+        yield mode+'-miss',dict(q,goal=0),dict(calls=[row]*4,events=[],hints=[],failures=missed,trailers=[])
+
+    q = dict(k=k,seed=inner,budget=budget,blob=blob,broken=True)
+    yield 'interrupt',dict(q,rendering='call',goal=0),dict(
+        calls=[[['show',x]]],events=[],hints=[],failures=[['LookupError',[str(x)]]],trailers=[])
+    message = ('Bare() cannot print the values it draws, so tc.draw() cannot report it. '
+               'Implement do_draw_and_print(tc, printer) on Bare, or make it printable with '
+               '.print_with(lambda value, printer: ...) or .print_as_repr(), or draw it with '
+               'tc.draw_silent() if it is not worth reporting.')
+    for mode in ('bare','bare-silent','bare-outer'):
+        yield mode,dict(q,rendering=mode,goal=0),dict(
+            calls=[[]],events=[],hints=[],failures=[['NotPrintable',[message]]],trailers=[])
+
+
 seeds = {
+    1562101:(rendering,),
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
