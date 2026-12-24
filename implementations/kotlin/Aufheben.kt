@@ -158,7 +158,8 @@ internal data class Choice(val type: String, val value: Any, val constraints: Ma
 internal data class Span(val start: Int, val end: Int)
 
 class Trial internal constructor(private val stream: Stream?, private val saved: List<Any>? = null,
-                                 private val proposal: List<Any>? = null) {
+                                 private val proposal: List<Any>? = null,
+                                 private val shrinking: Boolean = false) {
     internal val choices = mutableListOf<Choice>()
     private val spans = linkedMapOf<String, MutableSet<Span>>()
 
@@ -172,7 +173,7 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
     }
 
     private fun next(): Any? = saved?.let {
-        if (choices.size >= it.size) throw InvalidChoice("missing choice")
+        if (choices.size >= it.size) throw MissingChoice()
         it[choices.size]
     } ?: proposal?.getOrNull(choices.size)
 
@@ -214,11 +215,37 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         x
     }
 
+    internal var listShape: Pair<Int, Int>? = null
+        private set
+    private var listEnd = -1
+
+    internal fun supportsListSearch(): Boolean {
+        val (low, high) = listShape ?: return false
+        if (choices.size != listEnd || (low == high && low != 2)) return false
+        val elements = choices.filter { it.type == "integer" }
+        if (elements.isEmpty() || elements.first().constraints["min_value"] != 0L ||
+            elements.any { it.constraints != elements.first().constraints }) return false
+        if (low == high) return elements.size == 2 && choices.size == 2
+        return choices.size == 2*elements.size+1 && choices.indices.all { i ->
+            if (i%2 == 0) choices[i].value == (i != choices.lastIndex) else choices[i].type == "integer"
+        }
+    }
+
     /** Draw a list, invoking the element generator on this same trial. */
     fun <T> list(minimum: Int, maximum: Int, element: Trial.() -> T): List<T> =
         span("list:" + element.javaClass.name) { sequence(minimum, maximum, element) }
 
     internal fun <T> sequence(minimum: Int, maximum: Int, element: Trial.() -> T): List<T> {
+        val first = choices.isEmpty()
+        val result = drawList(minimum, maximum, element)
+        if (first) {
+            listShape = minimum to maximum
+            listEnd = choices.size
+        }
+        return result
+    }
+
+    private fun <T> drawList(minimum: Int, maximum: Int, element: Trial.() -> T): List<T> {
         require(minimum >= 0 && maximum >= minimum) { "invalid list size" }
         if (minimum == maximum) return List(minimum) { element() }
         val p = 1.0 - 1.0 / (2 + min(max(minimum,5).toDouble(), (maximum-minimum)/2.0))
@@ -227,6 +254,8 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
             val forced = items.size < minimum || items.size == maximum
             // Forced decisions consume a slot regardless of its saved type.
             // A forced terminal marker can also complete an exhausted tape.
+            // Unlike blob replay, shrink attempts have a strict slot budget.
+            if (forced && shrinking && choices.size == saved!!.size) throw MissingChoice()
             val more = if (forced) items.size < minimum else when (val x = next()) {
                 null -> stream?.continuation(p) ?: false
                 is Boolean -> x
@@ -268,7 +297,7 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
 }
 
 internal class Schedule(seed: ULong, private val budget: Int) {
-    private val parent = Stream(seed)
+    val parent = Stream(seed)
     private val seen = mutableSetOf<List<Any>>()
     private var copies = emptySequence<List<Any>>().iterator()
     private var initial = budget > 1
@@ -393,12 +422,470 @@ fun replay(blob: String, property: Trial.() -> Boolean): Failure? {
     return if (trial.property()) null else trial.failure()
 }
 
+private val zero = BigInteger.ZERO
+private val one = BigInteger.ONE
+private val two = BigInteger.TWO
+
+private fun search(attempt: (BigInteger) -> Boolean) {
+    var k = one
+    while (attempt(k)) k = if (k < 5.toBigInteger()) k+one else k*two
+    if (k <= 5.toBigInteger()) return
+    var a = k/two
+    while (k-a > one) {
+        val mid = (a+k)/two
+        if (attempt(mid)) a = mid else k = mid
+    }
+}
+
+private fun minimizeDistance(current: () -> BigInteger, lower: (BigInteger) -> Boolean,
+                             tryPrefix: (BigInteger) -> Boolean) {
+    lower(zero)
+    lower(one)
+    val base = current()
+    val size = base.bitLength()
+    search { k -> k < size.toBigInteger() && lower(base.mod(one.shiftLeft(size-k.toInt()))) }
+    val top = current()
+    if (top.bitLength() > 8) {
+        lower(top.shiftRight(top.bitLength()-8))
+        lower(top.and(255.toBigInteger()))
+    }
+    while (current() != zero) {
+        val before = current()
+        search { lower(before.shiftRight(it.toInt())) }
+        for (d in listOf(3,5,7,10).map { it.toBigInteger() }) {
+            if (current() >= d) lower(current()/d)
+        }
+        var n = current()
+        for (i in 2..1000) {
+            val d = i.toBigInteger()
+            if (d*d > n) break
+            if (n%d != zero) continue
+            if (i > 7) lower(current()/d)
+            do { n /= d } while (n%d == zero)
+        }
+        if (n > 7.toBigInteger()) lower(current()/n)
+        for (radix in listOf(BigInteger.TEN, two)) {
+            n = current()
+            var power = radix
+            while (power < n && n%power == zero) {
+                val next = power*radix
+                if (n%next != zero) {
+                    lower(power)
+                    break
+                }
+                power = next
+            }
+        }
+        for (step in listOf(two, one)) {
+            val distance = current()
+            search { step*it <= distance && lower(distance-step*it) }
+        }
+        if (before == current()) break
+    }
+    val bits = current().bitLength()
+    var keep = 2
+    var step = 1
+    while (bits > 8 && keep < bits) {
+        val prefix = current().shiftRight(bits-keep)
+        if (tryPrefix(prefix)) break
+        if (keep >= 8 && keep.countOneBits() == 1) step = keep/2
+        keep += step
+    }
+}
+
+// One homogeneous nonnegative integer list. Adapted from the Java port's
+// ListShrink. A candidate is ranked by length and then lexicographically.
+internal class ListSearch(
+    choices: List<Choice>, private val minimum: Int, private val maximum: Int,
+    private val parent: Stream, private val evaluate: (List<Any>, Boolean) -> Boolean
+) {
+    private val fixed = minimum == maximum
+    private val probability = if (fixed) 0.0 else choices.first().constraints["p"] as Double
+    private val elements = choices.filter { it.type == "integer" }
+    private val hi = (elements.first().constraints["max_value"] as Long).toBigInteger()
+    private var best = elements.map { (it.value as Long).toBigInteger() }
+    private var checkpoint = best
+    private val changed = mutableSetOf<Int>()
+    private val seen = mutableMapOf(best to true)
+    private val partials = mutableSetOf<List<Any>>()
+    private var improvements = 0
+    private enum class Mode { REDUCE, INSPECT, PROBE, CONTINUATION }
+
+    private fun tape(xs: List<BigInteger>): List<Any> = buildList {
+        for (x in xs) {
+            if (!fixed) add(true)
+            add(x.longValueExact())
+        }
+        if (!fixed) add(false)
+    }
+
+    private fun attempt(xs: List<BigInteger>, mode: Mode = Mode.REDUCE): Boolean {
+        if (improvements >= 500 || xs.size < minimum) return false
+        val better = if (xs.size != best.size) xs.size < best.size else
+            xs.indices.firstOrNull { xs[it] != best[it] }?.let { xs[it] < best[it] } ?: false
+        if (!better && mode == Mode.REDUCE) return false
+        val eligible = better && mode != Mode.INSPECT
+        val key = xs.toList()
+        if (key !in seen || mode == Mode.CONTINUATION) {
+            if (mode == Mode.PROBE) parent.trial()
+            seen[key] = evaluate(tape(key), eligible)
+        }
+        if (!eligible || seen[key] != true) return false
+        improvements++
+        best = key
+        if (best.size != checkpoint.size) changed.clear()
+        else best.indices.filterTo(changed) { best[it] != checkpoint[it] }
+        return true
+    }
+
+    private fun replace(i: Int, x: BigInteger, mode: Mode = Mode.REDUCE): Boolean {
+        if (x == best[i]) return true
+        return x in zero..hi && attempt(best.toMutableList().apply { set(i, x) }, mode)
+    }
+
+    private fun offset() {
+        val base = best
+        val active = changed.filter { base[it] > zero }
+        if (active.size < 2) return
+        val limit = active.minOf { base[it] }
+        search { k ->
+            k <= limit && attempt(base.mapIndexed { i, x -> if (i in active) x-k else x })
+        }
+        changed.clear()
+        checkpoint = best
+    }
+
+    private fun repeatPass(pass: () -> Unit) {
+        do {
+            val previous = best
+            pass()
+        } while (previous != best)
+    }
+
+    private fun binary() = repeatPass {
+        for (i in best.indices) {
+            minimizeDistance({ best[i] }, { x ->
+                replace(i, x).also { if (it) offset() }
+            }, { replace(i, it) })
+        }
+    }
+
+    private fun group(indices: List<Int>) {
+        fun lower(x: BigInteger) = x >= zero && attempt(best.mapIndexed { i, v ->
+            if (i in indices) x else v
+        })
+        lower(zero)
+        val i = indices.first()
+        val base = best[i]
+        search { lower(base.shiftRight(it.intValueExact())) }
+        for (step in listOf(two, one)) search { lower(best[i]-step*it) }
+    }
+
+    private fun duplicates() {
+        if (best.size < 2) return
+        attempt(emptyList())
+        repeatPass {
+            val old = best
+            for (x in old.distinct()) {
+                if (x == zero) continue
+                val indices = old.indices.filter { old[it] == x }
+                if (indices.size < 2) continue
+                group(indices)
+                if (indices.size in 3..8) for (skip in indices) {
+                    if (indices.any { best[it] != x }) break
+                    group(indices - skip)
+                }
+            }
+        }
+    }
+
+    private fun deleteSpans() = repeatPass {
+        var k = 0
+        var last = -1
+        while (k < 2*best.size) {
+            val index = k++ / 2
+            val xs = best.toMutableList().apply { removeAt(index) }
+            if (xs.size >= minimum) attempt(xs)
+            else if (last != index) {
+                last = index
+                raw(tape(xs))
+            }
+        }
+    }
+
+    private fun numeric(x: Any) = when (x) {
+        is Long -> x.toBigInteger()
+        true -> one
+        else -> zero
+    }
+
+    // Cuts can shift a marker into a value slot. Completed paths suppress
+    // known prefixes, but two equally short interruptions are both observed.
+    private fun raw(slots: List<Any>) {
+        val xs = mutableListOf<BigInteger>()
+        for ((i, slot) in slots.withIndex()) {
+            val x = numeric(slot)
+            if (i%2 == 1) xs.add(x)
+            else if (xs.size >= minimum && x == zero) {
+                attempt(xs)
+                return
+            }
+        }
+        val more = slots.size%2 == 1
+        if (seen.keys.any { it.take(xs.size) == xs && (!more || it.size > xs.size) }) return
+        val prefix = tape(xs).dropLast(1).toMutableList()
+        if (more) prefix.add(true)
+        if (partials.any { it.size > prefix.size && it.take(prefix.size) == prefix }) return
+        partials.add(prefix)
+        evaluate(prefix, false)
+    }
+
+    private fun cut(slots: List<Any>, i: Int, k: Int) =
+        slots.toMutableList().apply { subList(i, i+k).clear() }.also { raw(it) }
+
+    private fun forced(i: Int) = i%2 == 0 && (i/2 < minimum || i/2 == maximum)
+
+    private fun repeatCuts(slots: List<Any>) {
+        val cuts = sortedSetOf(compareByDescending<Pair<Int,Int>> { it.first }.thenByDescending { it.second })
+        for (width in 4 downTo 1) {
+            val last = mutableMapOf<List<Any>,Int>()
+            for (i in 0..slots.size-width) {
+                val prev = last.put(slots.subList(i, i+width), i) ?: continue
+                if (i-prev >= 2 && (0 until width).all { forced(prev+it) == forced(i+it) })
+                    cuts.add(prev to i)
+            }
+        }
+        for ((i, end) in cuts) {
+            val current = tape(best)
+            if (end <= current.size) cut(current, i, end-i)
+        }
+    }
+
+    private fun chunks() {
+        val slots = tape(best)
+        val n = slots.size
+        for (k in minOf(5, n-1) downTo 1) for (i in 0..n-k) cut(slots, i, k)
+        for (k in minOf(8, n-1) downTo 1) for (i in n-k-1 downTo 0) {
+            val shorter = cut(slots, i, k)
+            if (i > 0 && numeric(slots[i-1]) > zero) {
+                shorter[i-1] = (numeric(slots[i-1])-one).longValueExact()
+                raw(shorter)
+            }
+        }
+        repeatCuts(slots)
+        val current = tape(best)
+        var k = current.size
+        while (k > 0) {
+            var i = 0
+            while (i+k <= current.size) {
+                if (numeric(current[i]) == zero) {
+                    i++
+                    continue
+                }
+                if (!(i+k == current.size && best.size == maximum) &&
+                    (0 until minimum).none { 2*it in i until i+k }) {
+                    raw(current.toMutableList().apply { subList(i, i+k).fill(0L) })
+                }
+                i += k
+            }
+            k /= 2
+        }
+    }
+
+    private fun pair(i: Int, a: BigInteger, j: Int, b: BigInteger) =
+        attempt(best.toMutableList().apply { set(i, a); set(j, b) })
+
+    private fun extend(xs: List<BigInteger>) {
+        val prefix = tape(xs).dropLast(1) + true
+        repeat(3) { raw(prefix) }
+    }
+
+    private fun balance(i: Int, j: Int) {
+        val total = best[i]+best[j]
+        var left = zero
+        var right = best[i]
+        if (total <= hi && pair(i, zero, j, total)) return
+        while (right-left > one) {
+            val mid = (left+right)/two
+            val other = total-mid
+            if (other <= hi && pair(i, mid, j, other)) right = mid else left = mid
+        }
+    }
+
+    private fun transfer() = repeatPass {
+        for (gap in 1 until minOf(best.size, 8))
+            for (i in best.size-gap-1 downTo 0) balance(i, i+gap)
+    }
+
+    private fun bump(i: Int, v: BigInteger, next: BigInteger) {
+        for (k in listOf(1,2,4)) {
+            val y = next+k.toBigInteger()
+            if (y <= hi && pair(i, v, i+1, y)) return
+        }
+        var k = one
+        while (k <= hi && k <= 128.toBigInteger()) {
+            pair(i, v, i+1, k-one)
+            pair(i, v, i+1, k)
+            k *= two
+        }
+        pair(i, v, i+1, hi)
+    }
+
+    private fun targets(x: BigInteger) = setOf(zero, x-one)
+
+    private fun coordinated() {
+        val n = best.size
+        for (i in 0 until n) for (j in i+1 until minOf(n, i+4)) {
+            val x = best[i]
+            val y = best[j]
+            search { k -> k <= minOf(x,y) && pair(i, x-k, j, y-k) }
+        }
+        if (fixed) {
+            val next = best[1]
+            if (best.first() > zero) for (v in targets(best.first())) {
+                pair(0, v, 1, next)
+                bump(0, v, next)
+            }
+            return
+        }
+        if (n < maximum && attempt(best.dropLast(1))) return
+        for (i in 0 until n) {
+            if (attempt(best.take(i))) return
+            if (best[i] == zero) continue
+            for (v in targets(best[i])) {
+                val xs = best.toMutableList().apply { set(i, v) }
+                attempt(xs)
+                if (attempt(xs.take(i+1)) && best.size < n) return
+                if (i == n-1 && n < maximum) extend(xs)
+            }
+        }
+        for (i in 0 until n-1) {
+            if (best[i] == zero) continue
+            val next = best[i+1]
+            for (v in targets(best[i])) bump(i, v, next)
+        }
+        for (i in 0 until n-1) {
+            if (best[i] == zero && i+2 < n) continue
+            for (v in targets(best[i])) {
+                if (v < zero) continue
+                val xs = best.take(i+2).toMutableList().apply { set(i, v) }
+                if (i+2 < n) {
+                    if (attempt(xs)) return
+                } else if (n < maximum) extend(xs)
+            }
+        }
+    }
+
+    private fun lowerTogether() {
+        if (best.isEmpty()) return
+        if (best.size > 1) {
+            if (fixed || best.fold(zero, BigInteger::add) > hi) {
+                coordinated()
+                return
+            }
+            if (best.size < maximum) attempt(best.dropLast(1))
+        }
+        var k = 1
+        while (k < best.size) attempt(best.take(k++))
+        if (best.isEmpty()) return
+        for (v in targets(best.last())) {
+            if (v < zero) continue
+            val xs = best.dropLast(1) + v
+            attempt(xs)
+            if (best.size < maximum) extend(xs)
+        }
+    }
+
+    private fun bisect() = repeatPass {
+        for (i in best.indices) {
+            var a = zero
+            var b = best[i]
+            while (b-a > one) {
+                val mid = (a+b)/two
+                if (replace(i, mid)) b = mid else a = mid
+            }
+        }
+    }
+
+    private fun probe() {
+        for (i in best.indices) {
+            replace(i, best[i]+one, Mode.PROBE)
+            replace(i, hi, Mode.PROBE)
+        }
+        if (best.isNotEmpty() && best.size < maximum) {
+            val child = parent.trial()
+            val xs = best.toMutableList()
+            while (true) {
+                xs.add(child.integer(0, hi.longValueExact()).toBigInteger())
+                if (xs.size == maximum || !child.continuation(probability)) {
+                    attempt(xs, Mode.CONTINUATION)
+                    break
+                }
+                if (xs.size == best.size+8) {
+                    evaluate(tape(xs).dropLast(1) + true, false)
+                    break
+                }
+            }
+        }
+        for (i in best.indices) for (d in 1..5) {
+            replace(i, best[i]+d.toBigInteger(), Mode.INSPECT)
+            replace(i, best[i]-d.toBigInteger(), Mode.INSPECT)
+        }
+    }
+
+    private fun simplify() {
+        if (minimum > 0) attempt(List(minimum) { zero })
+        do {
+            val old = best
+            for (i in best.indices) replace(i, zero)
+        } while (!fixed && old != best)
+    }
+
+    private fun deleteSlots() {
+        if (fixed) {
+            for (i in 0..1) replace(i, zero)
+            val tail = best.last()
+            if (improvements < 500 && seen.keys.none { it.first() == tail })
+                repeat(2) { evaluate(listOf(tail.longValueExact()), false) }
+        } else if (best.size > 1) chunks()
+    }
+
+    fun run(): List<Any> {
+        for (i in best.indices) if (best[i] <= BigInteger.TEN) replace(i, zero, Mode.INSPECT)
+        if (fixed) attempt(listOf(zero, zero))
+        var passes = buildList<() -> Unit> {
+            if (!fixed) add(::deleteSpans)
+            add(::duplicates)
+            add(::simplify)
+            add { if (best.size > 1) attempt(best.sorted()) }
+            add(::deleteSlots)
+            add(::binary)
+            add(::bisect)
+            add(::offset)
+            add(::transfer)
+            add(::lowerTogether)
+            add(::probe)
+        }
+        // Stable priority for passes that first shortened, then simplified.
+        while (true) {
+            val groups = passes.groupBy { pass ->
+                val before = best
+                pass()
+                when {
+                    best.size < before.size -> 0
+                    best != before -> 1
+                    else -> 2
+                }
+            }
+            if (groups.size == 1 && 2 in groups) return tape(best)
+            passes = (0..2).flatMap { groups[it].orEmpty() }
+        }
+    }
+}
+
 // Scalar integer passes translated from this repository's Java IntegerShrink.
 // Keep distances and ranks exact across the entire signed Long domain.
 internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boolean) -> Boolean) {
-    private val zero = BigInteger.ZERO
-    private val one = BigInteger.ONE
-    private val two = BigInteger.TWO
     private val minimum = (initial.constraints["min_value"] as Long).toBigInteger()
     private val maximum = (initial.constraints["max_value"] as Long).toBigInteger()
     private val origin = zero.coerceIn(minimum, maximum)
@@ -439,72 +926,9 @@ internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boole
         replace(x, Mode.PROBE)
     }
 
-    private fun search(attempt: (BigInteger) -> Boolean) {
-        var k = one
-        while (attempt(k)) k = if (k < 5.toBigInteger()) k+one else k*two
-        if (k <= 5.toBigInteger()) return
-        var a = k/two
-        while (k-a > one) {
-            val mid = (a+k)/two
-            if (attempt(mid)) a = mid else k = mid
-        }
-    }
-
-    private fun minimize() {
-        fun lower(x: BigInteger) = replace(x) || (x > zero && replace(-x))
-        lower(zero)
-        lower(one)
-        val base = best.abs()
-        val size = base.bitLength()
-        search { k -> k < size.toBigInteger() && lower(base.mod(one.shiftLeft(size-k.toInt()))) }
-        val top = best.abs()
-        if (top.bitLength() > 8) {
-            lower(top.shiftRight(top.bitLength()-8))
-            lower(top.and(255.toBigInteger()))
-        }
-        while (best != zero) {
-            val before = best.abs()
-            search { lower(before.shiftRight(it.toInt())) }
-            for (d in listOf(3,5,7,10).map { it.toBigInteger() }) {
-                if (best.abs() >= d) lower(best.abs()/d)
-            }
-            var n = best.abs()
-            for (i in 2..1000) {
-                val d = i.toBigInteger()
-                if (d*d > n) break
-                if (n%d != zero) continue
-                if (i > 7) lower(best.abs()/d)
-                do { n /= d } while (n%d == zero)
-            }
-            if (n > 7.toBigInteger()) lower(best.abs()/n)
-            for (radix in listOf(BigInteger.TEN, two)) {
-                n = best.abs()
-                var power = radix
-                while (power < n && n%power == zero) {
-                    val next = power*radix
-                    if (n%next != zero) {
-                        lower(power)
-                        break
-                    }
-                    power = next
-                }
-            }
-            for (step in listOf(two, one)) {
-                val distance = best.abs()
-                search { step*it <= distance && lower(distance-step*it) }
-            }
-            if (before == best.abs()) break
-        }
-        val bits = best.abs().bitLength()
-        var keep = 2
-        var step = 1
-        while (bits > 8 && keep < bits) {
-            val prefix = best.abs().shiftRight(bits-keep)
-            if (replace(if (best < zero) -prefix else prefix)) break
-            if (keep >= 8 && keep.countOneBits() == 1) step = keep/2
-            keep += step
-        }
-    }
+    private fun minimize() = minimizeDistance({ best.abs() }, { x ->
+        replace(x) || (x > zero && replace(-x))
+    }, { replace(if (best < zero) -it else it) })
 
     private fun bisect() {
         var a = zero
@@ -554,7 +978,18 @@ internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boole
 }
 
 // A smaller count can shorten a dependent suffix. Always rerun the real callback.
-private fun reduce(start: Trial, property: Trial.() -> Boolean): Failure {
+private fun reduce(start: Trial, parent: Stream, property: Trial.() -> Boolean): Failure {
+    if (start.supportsListSearch()) {
+        val (low, high) = checkNotNull(start.listShape)
+        val minimum = ListSearch(start.choices, low, high, parent) { tape, _ ->
+            val trial = Trial(null, tape, shrinking = true)
+            try { !trial.property() && trial.choices.map { it.value } == tape }
+            catch (_: InvalidChoice) { false }
+        }.run()
+        return checkNotNull(replay(Recording.encode(minimum), property)) {
+            "list failure did not reproduce"
+        }
+    }
     val single = start.choices.singleOrNull()
     if (single?.value is Long) {
         val minimum = IntegerSearch(single) { value, _ ->
@@ -601,7 +1036,8 @@ private fun reduce(start: Trial, property: Trial.() -> Boolean): Failure {
     return failure
 }
 
-private class InvalidChoice(reason: String) : IllegalArgumentException(reason)
+internal class MissingChoice : InvalidChoice("missing choice")
+internal open class InvalidChoice(reason: String) : IllegalArgumentException(reason)
 
 /** Return the first failure, optionally reduced. A true result accepts a trial. */
 fun forAll(seed: ULong, cases: Int = 100, shrink: Boolean = true, property: Trial.() -> Boolean): Failure? {
@@ -609,7 +1045,7 @@ fun forAll(seed: ULong, cases: Int = 100, shrink: Boolean = true, property: Tria
     val schedule = Schedule(seed, cases)
     repeat(cases) {
         val trial = schedule.next()
-        if (!trial.property()) return if (shrink) reduce(trial, property) else trial.failure()
+        if (!trial.property()) return if (shrink) reduce(trial, schedule.parent, property) else trial.failure()
         if (trial.choices.isEmpty()) return null
         schedule.finish(trial, true, it+1)
     }

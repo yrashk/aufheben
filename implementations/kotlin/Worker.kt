@@ -81,9 +81,11 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
     } else "pass"
     return mapOf("phase" to if (final) "final" else "generate",
         "draws" to draws, "verdict" to verdict,
-        "choice_nodes" to choices.map {
-            mapOf("type" to it.type, "value" to it.value, "constraints" to it.constraints, "was_forced" to it.forced)
-        })
+        "choice_nodes" to nodes())
+}
+
+private fun Trial.nodes() = choices.map {
+    mapOf("type" to it.type, "value" to it.value, "constraints" to it.constraints, "was_forced" to it.forced)
 }
 
 internal fun respond(request: JsonObject): Any {
@@ -122,20 +124,34 @@ internal fun respond(request: JsonObject): Any {
                 }
             }
             else -> {
-                if (p.kind() in setOf("integer", "affine") && (!p.has("shrink") || p.flag("shrink"))) {
+                val listSearch = p.kind() == "list" && trial.supportsListSearch()
+                if ((listSearch || p.kind() in setOf("integer", "affine")) &&
+                    (!p.has("shrink") || p.flag("shrink"))) {
                     val original = Recording.encode(trial.choices.map { it.value })
                     repeat(5) {
                         val checkEvent = Trial(null, Recording.decode(original)).execute(p, true)
                         check(checkEvent["verdict"] == "fail")
                         trace += checkEvent + mapOf("phase" to "unreported", "choice_nodes" to null)
                     }
-                    val minimum = IntegerSearch(trial.choices.single()) { value, eligible ->
-                        val probe = Trial(null, listOf(value)).execute(p, false)
+                    fun evaluate(tape: List<Any>, eligible: Boolean): Boolean {
+                        val candidate = Trial(null, tape, shrinking = true)
+                        val probe = try {
+                            candidate.execute(p, false)
+                        } catch (_: MissingChoice) {
+                            mapOf("verdict" to "interrupted", "draws" to emptyList<Any>(),
+                                  "choice_nodes" to candidate.nodes())
+                        }
                         val failed = probe["verdict"] == "fail"
                         trace += probe + mapOf("phase" to "shrink", "accepted" to (eligible && failed))
-                        failed
-                    }.run()
-                    val blob = Recording.encode(listOf(minimum))
+                        return failed
+                    }
+                    val minimum = if (listSearch) {
+                        val (low, high) = checkNotNull(trial.listShape)
+                        ListSearch(trial.choices, low, high, schedule.parent, ::evaluate).run()
+                    } else listOf(IntegerSearch(trial.choices.single()) { value, eligible ->
+                        evaluate(listOf(value), eligible)
+                    }.run())
+                    val blob = Recording.encode(minimum)
                     val last = Trial(null, Recording.decode(blob)).execute(p, true)
                     check(last["verdict"] == "fail")
                     trace += last

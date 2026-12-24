@@ -1,0 +1,95 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "0ba907659ff934956b7cf4964affe3f0a5eff140",
+  "sources": {
+    "list-minima-before.json": {
+      "count": 26,
+      "sha256": "283bd0df395c16af7285773ffe236dbf155b59a795d937ccdff55776fca7837a",
+      "start": 0
+    },
+    "list-multiple-high-before.json": {
+      "count": 49,
+      "sha256": "abcdbd76d4b5db29b8923b9c5bf3d37e1d12760499f87088932e271118418a09",
+      "start": 26
+    },
+    "pharo-list-before.json": {
+      "count": 82,
+      "sha256": "48c329461c89da45205d02237770bb8905a1394857a6455e92e32b3a785f5bee",
+      "start": 75
+    },
+    "pharo-list.json": {
+      "count": 240,
+      "sha256": "77156e89ba4cc6ccefcc4ccf9d8e33a0a966ebdff60d6510e6d2ce80914b5df6",
+      "start": 157
+    },
+    "sum-continuation.json": {
+      "count": 160,
+      "sha256": "f9bde80b840762097666fe42232d7b191bc7a56a23ce08a37442f678e7dc6fb4",
+      "start": 493
+    },
+    "sum-window.json": {
+      "count": 96,
+      "sha256": "f885321ea3fae2eac59dc00f4a4cc50096e57eed5bcd52cd153e5e158564ac0d",
+      "start": 397
+    }
+  },
+  "workers": {
+    "kotlin": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "list-multiple-high-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 43,
+        "matched": 6
+      },
+      "pharo-list-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 75,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 67,
+        "matched": 15
+      },
+      "pharo-list.json": {
+        "differences": 0,
+        "error": {
+          "index": 157,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 173,
+        "matched": 67
+      },
+      "sum-continuation.json": {
+        "differences": 0,
+        "error": {
+          "index": 494,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 154,
+        "matched": 6
+      },
+      "sum-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 398,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 69,
+        "matched": 27
+      }
+    }
+  }
+}

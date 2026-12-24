@@ -96,6 +96,27 @@ fun main() {
     val edge = Trial(null, listOf(Long.MIN_VALUE))
     edge.integer(Long.MIN_VALUE, Long.MAX_VALUE)
     check(IntegerSearch(edge.choices.single()) { x, _ -> x % 2 == 0L }.run() == 0L)
+    // Transfer the excess to the right, even when the tape has markers.
+    for (maximum in 2..5) {
+        fun total(limit: Long): Trial.() -> Boolean = {
+            list(2,maximum) { integer(0,7) }.sum() !in limit..12L
+        }
+        val failure = checkNotNull(forAll(1u, cases=16, property=total(9)))
+        val tape = if (maximum == 2) listOf(2L,7L) else listOf(true,2L,true,7L,false)
+        check(failure.draws == tape)
+        check(replay(failure.blob, total(9)) == failure)
+        check(replay(failure.blob, total(10)) == null)
+    }
+    // An exhausted shrink prefix cannot synthesize the forced stop that
+    // explicit replay supplies at the upper bound.
+    val prefix = listOf(true,1L,true,0L)
+    val partial = Trial(null, prefix, shrinking=true)
+    check(runCatching { partial.list(0,2) { integer(0,3) } }.exceptionOrNull() is MissingChoice)
+    check(partial.choices.map { it.value } == prefix)
+    val shortBlob = Recording.encode(prefix)
+    val completed = replay(shortBlob) { list(0,2) { integer(0,3) }.sum() < 1 }
+    check(completed?.draws == prefix + false)
+    check(replay(shortBlob) { list(0,2) { integer(0,3) }.sum() < 2 } == null)
     var emptyCalls = 0
     check(forAll(0u, cases=10) {
         emptyCalls++

@@ -35,3 +35,12 @@ for a single raw Long choice. It uses BigInteger for distance, rank and
 intermediate arithmetic. Both the public runner and worker call this
 Kotlin code. See the pinned [distance passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L300).
 The worker additionally tracks acceptance, filtering and confirmation calls.
+
+The list search in Aufheben.kt translates this repository's
+[Java list passes](../java/src/main/java/dev/hegel/ListShrink.java).
+The Kotlin implementation shares its distance search with the scalar
+reducer and uses the generation stream for continuation probes.
+A shrink attempt has a strict prefix budget. The
+[pinned runner](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
+distinguishes bounded prefixes from probes allowed to extend. Blob replay
+may supply a forced terminal marker when the recording ends.

@@ -33,14 +33,16 @@ fun main(args: Array<String>) {
             val kind = p["kind"].asString
             val result = item["result"].asJsonObject
             val request = JsonObject().apply { add("program", p) }
-            if (kind == "integer" && p.has("fail_at")) {
-                request.add("seed", item["seed"])
-                request.add("budget", corpus["settings"].asJsonObject["test_cases"])
-                val actual = run(request)
-                check(exact(item["trace"], actual["trace"])) { "Shrink mismatch for $request" }
-                check(exact(result, actual["result"]))
-                generated++
+            if (kind !in setOf("integer", "boolean", "dependent", "list")) {
+                skipped++
+                continue
             }
+            request.add("seed", item["seed"])
+            request.add("budget", corpus["settings"].asJsonObject["test_cases"])
+            val actual = run(request)
+            check(exact(item["trace"], actual["trace"])) { "Trace mismatch for $request" }
+            check(exact(result, actual["result"]))
+            generated++
             if (kind in setOf("integer", "list") && p.has("fail_at") && result["status"].asString == "fail") {
                 request.addProperty("op", "replay")
                 request.add("blob", result["blob"])
@@ -53,18 +55,10 @@ fun main(args: Array<String>) {
                 changed.addProperty("fail_at", total + 1)
                 request.add("program", changed)
                 check(run(request)["event"].asJsonObject["verdict"].asString == "pass")
-                if (kind == "list") skipped++ // Only final replay is compared for list failures.
                 changed.addProperty("hi", (if (kind == "list") draw.asJsonArray[0].asLong else total) - 1)
                 check(runCatching { run(request) }.isFailure)
                 replayed++
-            } else if (kind in setOf("integer", "boolean", "dependent", "list") && !p.has("fail_at")) {
-                request.add("seed", item["seed"])
-                request.add("budget", corpus["settings"].asJsonObject["test_cases"])
-                val actual = run(request)
-                check(exact(item["trace"], actual["trace"])) { "Trace mismatch for $request" }
-                check(exact(result, actual["result"]))
-                generated++
-            } else if (kind != "integer") skipped++
+            }
         }
     }
     check(generated > 0 && replayed > 0)

@@ -113,3 +113,25 @@ a Boolean callback. It does not expose worker observation metadata or
 the same confirmation schedule. Multiple choices still use local reduction.
 See the [tie probes](../../properties/signed_tie_history.py) for asymmetric
 bounds, rejection, both signs of a scale and a changed failure window.
+
+## List shrink histories
+
+Kotlin/JVM 2.1.21, JDK 21.0.13 and Gson 2.11.0. The verifier commands
+above compare all 522 corpus traces and 174 separate final replays with
+predicate and bound controls. Both manual tasks passed. The two mistakes
+failed on [10] and [5]. The delivery recording AAEAAAAACgEAAAAF failed
+before repair and passed after it.
+
+Tests.kt checks the public fixed pair and variable list on seed 1 with
+16 trials, threshold 9 and ceiling 12. The minimum [2, 7] passes after
+raising the threshold to 10. It also checks the four-choice prefix from
+the [cap regression](../../properties/list_cap_history.py) in both modes.
+A repeated interrupted draw remains observable even when it consumes the
+same slots.
+
+The search targets one list of homogeneous nonnegative Long choices
+starting at zero, with variable length or a fixed pair. Other public
+shapes use local reduction. Empty initial lists, nested lists, signed
+elements and larger fixed vectors have no general exact worker search.
+The public runner has no worker metadata or confirmation schedule.
+The improvement cap is 500. Wall-clock limits are not modeled.
