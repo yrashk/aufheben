@@ -449,3 +449,54 @@ class Histories(unittest.TestCase):
         outputs, = law.execute([changes],'-I')
         for (name,_,expected),actual in zip(changes,outputs,strict=True):
             self.assertIsNotNone(law.difference(expected,actual),name)
+
+    def test_rule_histories(self):
+        for campaign,count in [(law.rules,17),(law.attempts,13)]:
+            for seed,suffix in [(1543101,''),(1543259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for r in batch['subsets'].values():
+                    self.assertEqual((r['total'],r['errors'],r['exact']),(4,4,0))
+                    failure, = r['first']['native']['failures']
+                    self.assertEqual(failure[0],'AttributeError')
+                    self.assertIn('new_state_machine',failure[1][0])
+
+    def test_replay_preserves_rule_choices(self):
+        steps = list(law.rules(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        rows = {name:r['calls'][0] for (name,_,_),r in zip(steps,outputs,strict=True)}
+        self.assertEqual(rows['weighted'],rows['swap'])
+        self.assertNotEqual(rows['reversed'],rows['swap'])
+        self.assertEqual(rows['none']['accepted'],0)
+        self.assertEqual(rows['none']['suffix'],2)
+        self.assertNotIn('suffix',rows['early'])
+        self.assertEqual(rows['sampled-toggle']['probes'],[0,1,2,2])
+        self.assertEqual(rows['always-toggle']['probes'],[0,1])
+        self.assertNotIn('end',rows['always-toggle'])
+        self.assertTrue(rows['always-repair']['end'])
+        # Ignore always_run when interpreting an edited tape.
+        _,q,r = next(step for step in steps if step[0]=='sampled-toggle')
+        mutant, = law.execute([[('unchanged',dict(q,always=False),None)]],'-I')
+        self.assertEqual(mutant[0]['failures'],[['ValueError',['1']]])
+        self.assertEqual(r['failures'],[['ValueError',['2']]])
+
+    def test_attempt_cap_mutation(self):
+        steps = {name:(p,r) for name,p,r in law.attempts(2,0,1)}
+        p,at = steps['at']
+        _,never = steps['never']
+        self.assertEqual(at['hints'],never['hints'])
+        self.assertEqual(len(at['events'][0][3]),4910)
+        self.assertEqual(at['calls'][0]['path'].count('A'),659)
+        self.assertEqual(at['calls'][0]['suffix'],5)
+        self.assertEqual(steps['before'][1]['calls'][0]['suffix'],8)
+        self.assertEqual([law.machine_witness(r)['event_counts'][0]['discarded']
+                          for r in [at,never]],[999,1000])
+        # A bound of ten attempts per step from the start would stop too soon.
+        self.assertGreater(len(at['calls'][0]['path']),10*p['steps'])
+        # Continuing until the requested step count after late success is also wrong.
+        q,late = steps['late-cap']
+        self.assertEqual(late['calls'][0]['accepted'],1)
+        self.assertEqual(len(late['calls'][0]['path']),10*q['steps']+1)
+        self.assertNotIn('suffix',steps['cut'][1]['calls'][0])
+        self.assertEqual(steps['extend'][1]['calls'][0]['suffix'],8)

@@ -3157,6 +3157,27 @@
       "title": "An extra clone can interrupt the parent while both children still work",
       "case": "Record integers one and two on distinct clones and three on their parent. Create an extra clone, read the earlier children in reverse order and then read the parent.",
       "body": "All three clones return. The graph serves two then one but stops at the parent. The [ordinary tape](properties/reports/public-walks-fresh.json) stops before either child returns a value. Omitting the final parent draw lets the graph reproduce."
+    },
+    {
+      "id": "F382",
+      "category": "Replay",
+      "title": "Reversing rule weights changes generation while replay keeps the chosen index",
+      "case": "With seed seven and one step, give rules A and B weights one and nine. Reject the first attempted rule, then draw an integer suffix.",
+      "body": "The original generates AB and suffix two. Reversing weights generates AA and zero. Replaying the first recording with reversed weights still yields AB and two. Rejecting both steps leaves the same suffix with zero successes. Native Python [cannot start the machine](properties/reports/public-rules.json)."
+    },
+    {
+      "id": "F383",
+      "category": "Replay",
+      "title": "Identical invariant logs can hide a different next rule",
+      "case": "Run a one-step machine with a rejected first rule. Fail when the invariant observes the same positive attempt count twice.",
+      "body": "Both settings fail at one. Replaying a sampled invariant with always_run enabled reaches a second attempt and fails at two. The reverse edit [interrupts four times](properties/reports/public-rules-fresh.json) after the first check at one. A passing predicate with unchanged scheduling reaches the end of the machine."
+    },
+    {
+      "id": "F384",
+      "category": "Replay",
+      "title": "One thousand attempts can end with one accepted rule or none",
+      "case": "At seed zero reject the first 999 or all 1000 attempts in a one-step machine. Draw a suffix after the machine finishes.",
+      "body": "The original returns five and saves identical bytes. The number of discarded spans changes from 999 to 1000. Replay with acceptance on attempt 999 instead ends the machine but interrupts the suffix draw. The [larger step budgets](properties/reports/public-attempts.json) test when a first success changes the stopping rule."
     }
   ]
 }

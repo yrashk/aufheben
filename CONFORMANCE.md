@@ -6768,3 +6768,17 @@ graph replays errored before a callback. Scores include all 264 steps.
 Branch checks use two specific path shapes, with integer translation
 and nested spans. Concurrent clone execution and general graph
 minimization remain open.
+
+### Sequential machine replay
+
+Original and native Python, four histories per batch with a shared
+boundary. The pinned [attempt limit](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state_machine.rs#L486-L506)
+uses the larger of 1,000 and ten times the step count until the first
+success. It then uses ten times the step count. The attempts report
+summarizes the long traces. Comparisons and digests include all rule
+selections, checks, choices, spans and callbacks.
+
+| Law | 1543101 | 1543259 | Native limitation |
+| --- | --- | --- | --- |
+| F382–383 rules | [0/68](properties/reports/public-rules.json) | [0/68](properties/reports/public-rules-fresh.json) | Every step errors at new_state_machine before registration. |
+| F384 attempts | [0/52](properties/reports/public-attempts.json) | [0/52](properties/reports/public-attempts-fresh.json) | Every step errors before the first invariant. No claim about concurrent scheduling. |

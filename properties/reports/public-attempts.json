@@ -1,0 +1,1027 @@
+{
+  "law": "attempts",
+  "seed": 1543101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 154,
+      "seed": 2482950,
+      "budget": 1
+    },
+    {
+      "k": 511,
+      "seed": 22984374,
+      "budget": 19
+    },
+    {
+      "k": 2048,
+      "seed": 4096,
+      "budget": 15
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "cd3df0d6db081bd1089ca8d36923f151fbb2a18218f5e40ad6c21bca0e1a2b90",
+  "subsets": {
+    "before": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 999,
+          "accepted": 1,
+          "checks": 1001,
+          "suffix": 8,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "8"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 4906,
+              "discarded": 998
+            },
+            {
+              "choices": 4906,
+              "discarded": 998
+            }
+          ],
+          "hints": [
+            "AXic5Vm7TQRBDJ0hAREh0QVlIHIIkAjoA4mMKiiDAogIES1QBR2waH2H9nSfXY/f8xsI7m4963n+PXukuYvzUsrp0fD1Xmqtw/PwKcPj+DD8/q5OhBkqo1BH+Nf1Yl0BTFTnr8Zs3KdvwtXssFGrvowXLb9nO2XC9eFtC0wZ6JnfS7/tZQDFIXh8a7ZTW+0EqVlpb31MjNFHomys2iB9Zo7M9tXIuRxqaKkvtJOJUsLOKhdjHl3cjtpMIKEqaQbQT4UIssMXtLnDUU7PBMBtLsNlq5GDH1Ms6kTMIIQJ91s1d/s2M4RIAI9QHGrNITT7xkLzlKSEAlRh35ppyc2bNfLdSjvnrqo0WnXDbc/Iz8XAJzv4yBiU8okxJBmNUoKSKxGzUa1GIpupCUPyEkkMPjaVio2Qdsq9rBc1bo8gfphwfDhf2YLHtxqKdkiwXF56SWi8eyO0brMQ40Z7iMuzTBjSyX4zmIFMKoQv1lxfmMGLnPug2zClEGMCB1QPcJ+Zfj+5eWb9tMUHpjyJzAAUiwYZnCDZVus1IlnGaTcfxbRau6O9RDNDf3IzcskPEanyh5tWZDNAP5lJakMQEBWyCH2El9caCqu+GO3NI8te/hmOrLgIw5VCVKmpth98Aif3Zk6L/StGJDofJBj0TWQ35M1fpUaIgdynYm8eWPZCR6ZKu+ufxx0dijHU2NCv4z8QT+u3E9UJSCWuSm6MweaHlmiEVg5ALXN879VQTnF3I9nayTftdl6u"
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "at": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 1000,
+          "accepted": 1,
+          "checks": 1002,
+          "suffix": 5,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "5"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 4910,
+              "discarded": 999
+            },
+            {
+              "choices": 4910,
+              "discarded": 999
+            }
+          ],
+          "hints": [
+            "AXic5VnLTQNBDJ1BQkickOiDIhB3OCBxoA8kblRBGRTAiSOiBaqgAzZaJ2ijkOx6/J7fwCHJetbz/Hv2SJOL81LK6dHw9V5qrcPz8CnD4/gw/P6sToQZKqNQR/jXzWJdA0xU56/GbNynb8LV7LBRq76MFy2/ZztlwvXhbQtMGeiZ30u/7WUAxSF4fGu2U1vtBKlZaW99TIzRR6JsrdogfWaOzPbVyLkcamipL7STiVLCzioXYx5d3I7aTCChKmkG0E+FCLLDF7S5w1FOzwTAbS7DZauRgx9TLOpEzCCECfc7NX/3bWYIkQAeoTjUmkNo9o2F5ilJCQWowr4105KbN2vku7V2zl1VabTqhtudkdXFwCc7+MgYlPKJMSQZjVKCkisRs1GtRiKbqQlD8hJJDD42lYqNkHbKvWwWNW6PIH6YcHI4X9mCx7cainZIsFxeeklovHsjtG6zEONGe4jLs0wY0sl+M5iBTCqEL9ZcX5jBi5z7oNswpRBjAgdUD3CfmX4/uX1mrdriA1OeRGYAikWDDE6QbKv1GpEs47Sbj2Jard3RXqKZoT+5Gbnkh4hU+cNNK7IZoJ/MJLUhCIgKWYQ+wstrDYVVX4z25pFlL/8MR1ZchOFKIarUVNsPPoGTezOnxf4VIxKdDxIM+iayG/Lmr1IjxEDuU7E3Dyx7oSNTpd31z+OODsUYamzp1/EfiKfN24nqBKQSVyU3xmDzQ0s0QisHoJY5vvdqKKe4M5Hs8fgbyMdevw=="
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "never": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": 6,
+          "attempts": 1000,
+          "accepted": 0,
+          "checks": 1002,
+          "suffix": 5,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "5"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 4910,
+              "discarded": 1000
+            },
+            {
+              "choices": 4910,
+              "discarded": 1000
+            }
+          ],
+          "hints": [
+            "AXic5VnLTQNBDJ1BQkickOiDIhB3OCBxoA8kblRBGRTAiSOiBaqgAzZaJ2ijkOx6/J7fwCHJetbz/Hv2SJOL81LK6dHw9V5qrcPz8CnD4/gw/P6sToQZKqNQR/jXzWJdA0xU56/GbNynb8LV7LBRq76MFy2/ZztlwvXhbQtMGeiZ30u/7WUAxSF4fGu2U1vtBKlZaW99TIzRR6JsrdogfWaOzPbVyLkcamipL7STiVLCzioXYx5d3I7aTCChKmkG0E+FCLLDF7S5w1FOzwTAbS7DZauRgx9TLOpEzCCECfc7NX/3bWYIkQAeoTjUmkNo9o2F5ilJCQWowr4105KbN2vku7V2zl1VabTqhtudkdXFwCc7+MgYlPKJMSQZjVKCkisRs1GtRiKbqQlD8hJJDD42lYqNkHbKvWwWNW6PIH6YcHI4X9mCx7cainZIsFxeeklovHsjtG6zEONGe4jLs0wY0sl+M5iBTCqEL9ZcX5jBi5z7oNswpRBjAgdUD3CfmX4/uX1mrdriA1OeRGYAikWDDE6QbKv1GpEs47Sbj2Jard3RXqKZoT+5Gbnkh4hU+cNNK7IZoJ/MJLUhCIgKWYQ+wstrDYVVX4z25pFlL/8MR1ZchOFKIarUVNsPPoGTezOnxf4VIxKdDxIM+iayG/Lmr1IjxEDuU7E3Dyx7oSNTpd31z+OODsUYamzp1/EfiKfN24nqBKQSVyU3xmDzQ0s0QisHoJY5vvdqKKe4M5Hs8fgbyMdevw=="
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fill": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 30,
+          "accepted": 3,
+          "checks": 32,
+          "suffix": 3,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 163,
+              "discarded": 27
+            },
+            {
+              "choices": 163,
+              "discarded": 27
+            }
+          ],
+          "hints": [
+            "AXicxZC7DQAhDEPju4652JQtmICxMH/RoAiBoAD7yURJnPCYj1cQANRIhCoLvoNORhEpBqW87xCtwBTV0zMfV/lqrHrsW3Rv4/Kq78r+CIc7BXI="
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "partial": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 30,
+          "accepted": 2,
+          "checks": 32,
+          "suffix": 3,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 163,
+              "discarded": 28
+            },
+            {
+              "choices": 163,
+              "discarded": 28
+            }
+          ],
+          "hints": [
+            "AXicxZC7DQAhDEPju4652JQtmICxMH/RoAiBoAD7yURJnPCYj1cQANRIhCoLvoNORhEpBqW87xCtwBTV0zMfV/lqrHrsW3Rv4/Kq78r+CIc7BXI="
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "early-cap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 30,
+          "accepted": 1,
+          "checks": 32,
+          "suffix": 3,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 163,
+              "discarded": 29
+            },
+            {
+              "choices": 163,
+              "discarded": 29
+            }
+          ],
+          "hints": [
+            "AXicxZC7DQAhDEPju4652JQtmICxMH/RoAiBoAD7yURJnPCYj1cQANRIhCoLvoNORhEpBqW87xCtwBTV0zMfV/lqrHrsW3Rv4/Kq78r+CIc7BXI="
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "late-cap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 6,
+          "attempts": 31,
+          "accepted": 1,
+          "checks": 33,
+          "suffix": 0,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "event_counts": [
+            {
+              "choices": 167,
+              "discarded": 30
+            },
+            {
+              "choices": 167,
+              "discarded": 30
+            }
+          ],
+          "hints": [
+            "AXiczZDLCQAgDEMbj87lru7gBI5l/ONFiijoQZNHLG298FjDKwoAamRCVQTfSRejiFSDWj4MiF5gierpnY+7fDNOPfYrerZx+aLvHkjX1wWD"
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "extend": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": 1,
+          "attempts": 999,
+          "accepted": 0,
+          "checks": 1001,
+          "suffix": 8,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "8"
+              ]
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "extend-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": 4,
+          "attempts": 999,
+          "accepted": 0,
+          "checks": 1001,
+          "suffix": 8,
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "cut": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 4,
+          "attempts": 999,
+          "accepted": 1,
+          "checks": 1001,
+          "suffix": null,
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "cut-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": 4,
+          "attempts": 999,
+          "accepted": 1,
+          "checks": 1001,
+          "suffix": null,
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "reject": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": 1,
+          "attempts": 1000,
+          "accepted": 0,
+          "checks": 1002,
+          "suffix": 5,
+          "failures": [
+            [
+              "ValueError",
+              [
+                "5"
+              ]
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "reject-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": 4,
+          "attempts": 1000,
+          "accepted": 0,
+          "checks": 1002,
+          "suffix": 5,
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "event_counts": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

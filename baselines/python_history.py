@@ -212,6 +212,34 @@ def boundary(tc,p,calls):
         raise ValueError(z)
 
 
+def schedule(tc,p,calls):
+    machine = h.Machine(tc).steps(p['steps'])
+    row = dict(path='',accepted=0,checks=[],probes=[])
+    calls.append(row)
+    def rule(letter):
+        def apply(tc):
+            row['path'] += letter
+            tc.assume(len(row['path'])>=p['accept'])
+            row['accepted'] += 1
+        return apply
+    for letter,weight in zip('AB',p['weights']):
+        machine.rule(letter,rule(letter),weight=weight)
+    machine.invariant('audit',lambda tc:row['checks'].append(len(row['path'])),always_run=True)
+    if 'always' in p:
+        def probe(tc):
+            n = len(row['path'])
+            row['probes'].append(n)
+            if n and row['probes'].count(n)==p['visit']:
+                raise ValueError(n)
+        machine.invariant('probe',probe,always_run=p['always'])
+    machine.run()
+    row['end'] = True
+    if 'always' not in p:
+        row['suffix'] = tc.draw(g.integers(p['base'],p['base']+9))
+        if not p.get('repair'):
+            raise ValueError(row['suffix'])
+
+
 def walk(tc,p,calls):
     row = []
     calls.append(row)
@@ -308,6 +336,8 @@ def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'steps' in p:
+            return schedule(tc,p,calls)
         if 'paths' in p:
             return walk(tc,p,calls)
         if 'structure' in p:
@@ -382,6 +412,8 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
+                if 'steps' in p:
+                    events[-1].append(o.metadata.choice_spans)
                 if 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 

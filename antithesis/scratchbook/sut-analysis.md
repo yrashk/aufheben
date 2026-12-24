@@ -95,3 +95,11 @@ walks a graph on exact replay. Produce a real graph by switching
 exception class after callback one under quiet confirmation. Compare
 with ordinary hints and use edited predicates to expose interrupted
 versus passing callbacks. No port repairs in this pass.
+
+## Sequential rule selection at e644ab78
+
+Python stateful.py 295–455 declares rules and invariants then checks
+initial, intermediate and final state. Assumption failure in a rule
+notifies the underlying machine before retry. Seek exact deterministic
+paths through relative weights, rejection limits, repeated checks and
+changed-predicate replay. Separate scheduler behavior from elapsed time.

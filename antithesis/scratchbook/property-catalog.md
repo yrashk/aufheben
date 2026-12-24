@@ -222,3 +222,15 @@ an ordinary recording for each source. [Results](../../CONFORMANCE.md#graph-repl
   when omitted from the graph edges.
 * [Clones](properties/graph-wildcard.md) expose the remaining child
   draws after an extra clone diverges from the parent's recording.
+
+### Sequential machines, F382–F384
+
+High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential-machine-replay).
+
+* [Weights](properties/rule-weights.md) and
+  [invariants](properties/rule-invariants.md) share the rules law.
+  Distinguish selected indices, accepted steps, final checks and
+  interruptions after the machine returns.
+* [Retry limits](properties/rule-retries.md) count discharged attempts
+  and discarded spans separately. A late first success can immediately
+  end a run before the requested number of steps.

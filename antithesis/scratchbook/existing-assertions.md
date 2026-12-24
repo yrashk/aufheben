@@ -67,3 +67,9 @@ F376 checks 29 attempts on singleton graphs and an extra trailing draw.
 Existing clone laws vary stream addresses. The graph law still needs
 independent checks of address edits, branches and whether omitted or
 forced nodes consume replay state. Avoid repeating flat blob edits.
+
+F356 requires pool conservation for one rule, including side effects from
+a rejected step. Retained Python tests cover basic invariants, failures,
+overrides and filtering separately. Check decisions when several rules
+reject and the live state differs at retry. Look for nonduplicated
+control-flow, scheduling and output guarantees.

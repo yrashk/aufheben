@@ -1027,6 +1027,119 @@ def walks(k,seed,budget):
         yield from edit('clone',name,clone(order,n,True),returned+walk,returned+tape)
 
 
+def rules(k,seed,budget):
+    """Vary relative weights, rejection and the position of an invariant decision."""
+    weight = k-1
+    p = dict(steps=1,seed=7,budget=1,phases=['generate'],accept=2,base=k-2)
+    inv = dict(p,seed=0,budget=max(4,budget),weights=[weight],visit=2)
+    plans = [('weighted',dict(p,weights=[weight,9*weight])),
+             ('reversed',dict(p,weights=[9*weight,weight])),
+             ('sampled',dict(inv,always=False)),('always',dict(inv,always=True))]
+    sources, = execute([[(name,q,None) for name,q in plans]],'-I')
+    for (name,q),r in zip(plans,sources,strict=True):
+        rule = 'always' not in q
+        path = ('AB' if name=='weighted' else 'AA') if rule else 'A'
+        checks = [0,1,2,2] if rule else [0,1,1]
+        row = dict(path=path,accepted=int(rule),checks=checks,probes=[] if rule else checks)
+        if rule:
+            row.update(end=True,suffix=r['events'][0][3][-1]['value'])
+            if k==2 and row['suffix']!=(2 if name=='weighted' else 0):
+                raise ValueError('wrong suffix')
+        if (r['calls']!=[row]*6 or r['failures']!=[['ValueError',[str(row.get('suffix',1))]]]
+                or len(r['hints'])!=1 or [e[0] for e in r['events']]!=['generate',None]):
+            raise ValueError((name,'wrong generated schedule'))
+        for _,status,_,nodes,spans in r['events']:
+            if (status!='failed' or sum(s[-1] for s in spans)!=1 or
+                    len(nodes)!=(11 if rule else 6 if q['always'] else 7)):
+                raise ValueError((name,'wrong rejected span or choices'))
+        yield name,q,r
+    if sources[2]['hints']==sources[3]['hints']:
+        raise ValueError('missing sampled decision')
+    suffix = sources[0]['calls'][0]['suffix']
+    for name,weights,accept in [('swap',[9,1],2),('one',[1],2),('early',[1,9],1),
+                                ('none',[1,9],3),('repair',[1,9],3)]:
+        q = dict(p,weights=weights,seed=seed,budget=budget,accept=accept,
+                 repair=name=='repair',blob=sources[0]['hints'][0])
+        path = 'AA' if name=='one' else 'A' if name=='early' else 'AB'
+        row = dict(path=path,accepted=int(accept<3),checks=[0,1,1] if accept==1 else [0,1,2,2],
+                   probes=[],end=True)
+        if accept!=1:
+            row['suffix'] = suffix
+        hit = name not in ('early','repair')
+        error = ['ValueError',[str(suffix)]] if hit else ['DidNotReproduce',[]]
+        yield name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+    for src,label in [(2,'sampled'),(3,'always')]:
+        for edit,always,visit in [('same',src==3,2),('toggle',src!=3,2),
+                                  ('first',src!=3,1),('repair',src==3,3)]:
+            q = dict(inv,seed=seed,always=always,visit=visit,blob=sources[src]['hints'][0])
+            interrupted = label=='always' and edit=='toggle'
+            n = 2 if label=='sampled' and edit=='toggle' else 1
+            checks = list(range(n+1))
+            if not interrupted and visit!=1:
+                checks.append(n)
+            row = dict(path='A'*n,checks=checks,probes=checks,accepted=n-1)
+            if visit==3:
+                row['end'] = True
+            hit = not interrupted and visit!=3
+            error = ['ValueError',[str(n)]] if hit else ['DidNotReproduce',[]]
+            yield label+'-'+edit,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+
+def attempts(k,seed,budget):
+    """Exercise the attempt limit before and immediately after the first success."""
+    steps = 2+budget%4
+    p = dict(steps=1,seed=0,budget=1,phases=['generate'],weights=[1,1],base=k-2)
+    plans = [(name,dict(p,accept=n)) for name,n in [('before',999),('at',1000),('never',1001)]]
+    for name,start in [('fill',9*steps+1),('partial',10*steps-1),
+                       ('early-cap',10*steps),('late-cap',10*steps+1)]:
+        plans.append((name,dict(p,steps=steps,seed=seed,accept=start)))
+    sources, = execute([[(name,q,None) for name,q in plans]],'-I')
+    for (name,q),r in zip(plans,sources,strict=True):
+        limit = q['steps']*10
+        start = q['accept']
+        # The larger allowance expires as soon as a step succeeds.
+        total = min(max(1000,limit),max(start,min(start+q['steps']-1,limit)))
+        accepted = max(0,total-start+1)
+        row = r['calls'][0]
+        if (len(row['path'])!=total or row['accepted']!=accepted or not row['end']
+                or row['checks']!=list(range(total+1))+[total] or r['calls']!=[row]*6
+                or r['failures']!=[['ValueError',[str(row['suffix'])]]]
+                or len(r['hints'])!=1 or [e[0] for e in r['events']]!=['generate',None]):
+            raise ValueError((name,'wrong attempt limit',total,len(row['path'])))
+        for _,status,_,nodes,spans in r['events']:
+            if (status!='failed' or sum(s[-1] for s in spans)!=total-accepted
+                    or nodes[-1]['value']!=row['suffix'] or not nodes[-2]['was_forced']
+                    or nodes[-2]['value'] is not False):
+                raise ValueError((name,'wrong stop or discarded count'))
+        yield name,q,r
+    before,at,never = sources[:3]
+    if (at['hints']!=never['hints'] or at['events'][0][3]!=never['events'][0][3]
+            or before['hints']==at['hints'] or at['calls'][0]['path'][:-1]!=before['calls'][0]['path']):
+        raise ValueError('expected equal cap recordings and a distinct shorter prefix')
+    for name,source,start in [('extend',before,1001),('cut',at,999),('reject',at,1001)]:
+        old = source['calls'][0]
+        row = dict(old,accepted=int(start==999))
+        if name=='cut':
+            row = dict(before['calls'][0])
+            del row['suffix']
+        for repair in [False,True]:
+            q = dict(p,seed=seed,budget=budget,blob=source['hints'][0],accept=start,repair=repair)
+            hit = not repair and 'suffix' in row
+            error = ['ValueError',[str(row['suffix'])]] if hit else ['DidNotReproduce',[]]
+            yield name+('-repair' if repair else ''),q,dict(
+                calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+
+def machine_witness(r):
+    if not r['calls'] or not r['calls'][0]['path']:
+        return r
+    row = r['calls'][0]
+    return dict(calls=len(r['calls']),attempts=len(row['path']),accepted=row['accepted'],
+                checks=len(row['checks']),suffix=row.get('suffix'),failures=r['failures'],
+                event_counts=[dict(choices=len(e[3]),discarded=sum(s[-1] for s in e[4]))
+                              for e in r['events']],hints=r['hints'])
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -1048,6 +1161,7 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
+    summarize = {health:witness,repeat:witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
         pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
@@ -1075,8 +1189,7 @@ def run(law,seed,subset=None):
                 if b['failures'] and (b['failures'][0][0] in ('AttributeError','InvalidArgument','NameError')
                                       or (name.startswith('graph-') and not b['calls'])):
                     group['errors'] = group.get('errors',0)+1
-                group.setdefault('first',dict(index=i,field=diff[0],original=witness(a) if law in (health,repeat) else a,
-                                              native=witness(b) if law in (health,repeat) else b))
+                group.setdefault('first',dict(index=i,field=diff[0],original=summarize(a),native=summarize(b)))
             else:
                 group['exact'] += 1
     if not groups:
@@ -1097,6 +1210,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
+        1543101:(rules,attempts),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

@@ -10979,3 +10979,32 @@ python public_history.py walks --subset graph-later
 python public_history.py walks --subset graph-parent
 python -m unittest test_public_history
 ```
+
+### Sequential machine replay
+
+Use the [two report batches](../CONFORMANCE.md#sequential-machine-replay)
+at seeds 1543101 and 1543259. All programs run on one thread. An
+always-run invariant records the number of attempted rules, including
+rejections. Capture the original failure recordings before replaying
+them on both public APIs.
+
+* [F382 rules](../antithesis/scratchbook/properties/rule-weights.md)
+  compares weighted and reversed generation. Swap replays reversed
+  weights. One removes a rule. Early, none and repair change the
+  rejection schedule and predicate. Track suffix delivery separately
+  from machine completion.
+* [F383 rules](../antithesis/scratchbook/properties/rule-invariants.md)
+  compares sampled and always. Append -same, -toggle, -first or -repair
+  for same scheduling, switched scheduling, earlier failure or a pass.
+* [F384 attempts](../antithesis/scratchbook/properties/rule-retries.md)
+  compares before, at and never around the thousand-attempt limit. Fill,
+  partial, early-cap and late-cap move the first success around ten times
+  the requested step count. Extend, cut and reject reuse saved recordings.
+  Append -repair to pass if the suffix can be drawn.
+
+```sh
+python public_history.py rules --subset swap
+python public_history.py rules --subset sampled-toggle --seed 1543259
+python public_history.py attempts --subset late-cap
+python -m unittest test_public_history
+```

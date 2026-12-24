@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'rules': ('F382','F383'), 'attempts': ('F384',),
     'walks': ('F378','F379','F380','F381'),
     'identity': ('F374',), 'confirmation': ('F375','F376'), 'signals': ('F377',),
     'frontier': ('F373',), 'omitted': ('F370',), 'scores': ('F371','F372'),
@@ -1759,6 +1760,13 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('rules','Which rule runs after a rejection?',
+         'Change the weights and replay a saved choice. Toggle intermediate invariant checks '
+         'and distinguish a second rule attempt from the final check. Native Python lacks '
+         'the state machine handle.'),
+        ('attempts','When does the first successful step shorten the attempt budget?',
+         'Compare a late first success with no success. Inspect discarded spans even when '
+         'the recordings match. Native Python errors before rule selection.'),
         ('walks','Which paths can a failure graph replay?',
          'Record alternating paths. Cross their suffixes at a shared span, insert empty or '
          'forced draws and change clone order. Every graph edit has an ordinary tape control. '
