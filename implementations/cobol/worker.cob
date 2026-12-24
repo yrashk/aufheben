@@ -724,7 +724,13 @@ emit-counted-values.
     end-perform.
 
 judge-draw.
-    if boolean-case = 4 perform ah-project else move ah-value to ah-projected end-if
+    if boolean-case = 4
+        perform ah-project
+    else
+        *> GnuCOBOL 3.2 MOVE from binary-long-long to packed decimal
+        *> misreads -2**31. Use the arithmetic path of an identity map.
+        compute ah-projected = ah-value * 1
+    end-if
     evaluate true
       when function mod(ah-projected, divisor) not = 0
       when require-even = 1 and function mod(ah-projected, 2) not = 0
