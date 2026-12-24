@@ -17,8 +17,9 @@ module aufheben
      logical :: simple
      type(callback_choice),allocatable :: tape(:)
      integer :: used=0,repair_after=0
-     logical :: replaying=.false.,invalid=.false.
+     logical :: replaying=.false.,invalid=.false.,prefix=.false.
    contains
+     procedure :: begin_prefix,finish_prefix
      procedure :: integer => draw_integer
      procedure :: boolean => draw_boolean
   end type
@@ -112,6 +113,26 @@ contains
     end do
   end function
 
+  ! A prefix replay rewrites forced slots and returns the tape consumed by
+  ! this callback. Keep strict replay_case and shrink proposals separate.
+  subroutine begin_prefix(self,blob,ok)
+    class(test_case),intent(out)::self
+    character(*),intent(in)::blob
+    logical,intent(out)::ok
+    call decode_callback(blob,self%tape,ok)
+    self%invalid=.not.ok
+    self%replaying=.true.
+    self%prefix=.true.
+  end subroutine
+
+  subroutine finish_prefix(self,blob,ok)
+    class(test_case),intent(in)::self
+    character(:),allocatable,intent(out)::blob
+    logical,intent(out)::ok
+    ok=self%prefix.and..not.self%invalid
+    if(ok)blob=encode_callback(self%tape(:self%used))
+  end subroutine
+
   integer function replay_case(predicate,blob) result(status)
     procedure(property)::predicate
     character(*),intent(in)::blob
@@ -198,7 +219,15 @@ contains
     if(.not.allocated(self%tape))return
     self%used=self%used+1
     k=self%used
-    if(self%replaying)then
+    if(self%prefix.and.flag.and.lo==hi.and..not.self%invalid)then
+       ! A forced Boolean never consults the previous type or value.
+       x=lo
+       if(k>size(self%tape))then
+          allocate(larger(k))
+          larger(:k-1)=self%tape
+          call move_alloc(larger,self%tape)
+       end if
+    else if(self%replaying)then
        ! On an incompatible path give the callback an in-range fallback
        ! and invalidate the whole attempt, regardless of its verdict.
        x=max(lo,min(0_wide,hi))

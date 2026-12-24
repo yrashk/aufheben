@@ -137,6 +137,8 @@ The inequalities determine the correct count for each tested weight. A bug only 
 
 With the defect in place, run `build/postage AAEAAAAACgEAAAAB`. Only the saved one-gram letter runs. Expect `ERROR STOP still fails`. Restore `+ 99`, run `make build/postage` and repeat the command. It should print `Saved case passed`.
 
+If your property now draws fewer values or forces a Boolean, use a `type(test_case)` variable named `tc`. Call `tc%begin_prefix(saved, ok)` and stop if the logical variable `ok` is false. Run the property on `tc`, then call `tc%finish_prefix(consumed, ok)` with a separate allocatable character string. Check `ok` again before using the verdict. A forced Boolean can replace a stored integer or fill a missing position. Ordinary draws still require compatible choices. The new string holds only the choices the property used.
+
 Passing `blob=saved` to `check` asks for a reduced example of the first failure. Add `shrink=.false.` to keep the original. On success `saved` stays unallocated. `replay_case` distinguishes a changed verdict from an invalid token or an incompatible set of draws.
 
 Try a whole tray of letters in [examples/batch.f90](examples/batch.f90). Run `make build/batch && build/batch` and look for `Slots passed`. Each letter has a slot from 1 to the tray size. Change `zero_based = slot - 1` to `zero_based = slot` and rerun. The three-letter tray shrinks to `Letters = 1, slot = 1`. That slot belongs at index zero. Restore the subtraction and rerun.

@@ -388,8 +388,40 @@ contains
     call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":-128,"hi":128}]}',ok)
     if(.not.ok)error stop 'signed interval across sampler boundary'
     call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":-128,"hi":32768}]}',ok)
-    if(ok)error stop 'accepted a bound above signed 16 bits'
+    if(.not.ok)error stop 'refused first bound beyond signed 16 bits'
+    call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":0,'// &
+         '"hi":["integer","170141183460469231731687303715884105728"]}]}',ok)
+    if(ok)error stop 'accepted a bound above signed 128 bits'
+    call prefix_checks()
   end subroutine
+  subroutine prefix_checks()
+    type(test_case)::tc
+    integer(wide)::reading
+    logical::ok,first,tail
+    character(:),allocatable::saved,again
+    call tc%begin_prefix('AAIAAAAACgEAAAABAAoBAAAABw==',ok)
+    if(.not.ok)error stop 'integer prefix'
+    first=tc%boolean(1.0d0)
+    reading=tc%integer(0_wide,9_wide)
+    tail=tc%boolean(0.0d0)
+    call tc%finish_prefix(saved,ok)
+    if(.not.ok.or..not.first.or.tail.or.reading/=7)error stop 'slot alignment'
+    if(saved/='AAMAAAABAQAKAQAAAAcBAA==')error stop 'wrong forced type'
+    call tc%begin_prefix(saved,ok)
+    if(.not.ok)error stop 'decode rewritten tape'
+    first=tc%boolean()
+    reading=tc%integer(0_wide,9_wide)
+    call tc%finish_prefix(again,ok)
+    if(.not.ok.or..not.first.or.reading/=7)error stop 'ordinary release'
+    if(again/='AAIAAAABAQAKAQAAAAc=')error stop 'unused suffix'
+    call tc%begin_prefix(again,ok)
+    first=tc%boolean()
+    reading=tc%integer(0_wide,9_wide)
+    tail=tc%boolean()
+    call tc%finish_prefix(saved,ok)
+    if(ok.or.allocated(saved))error stop 'missing ordinary Boolean accepted'
+  end subroutine
+
   logical function in_range(c)
     type(test_case), intent(inout) :: c
     integer(wide) :: a,b,x

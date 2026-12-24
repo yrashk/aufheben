@@ -310,3 +310,18 @@ Replay and generation classify the same signed decimal images. The
 request reader limits lines to 131,072 characters. Nonzero shrink targets, weighted integer choices and
 general multi-choice reduction remain outside this scalar path. The
 public callback search still uses its own bisection schedule.
+
+## Prefix replay and wide products
+
+The native case methods begin_prefix and finish_prefix use the same V1
+decoder and encoder as replay_case. A forced Boolean occupies a position
+without reading its previous type. An ordinary draw requires a compatible
+value at its own position. The returned prefix omits unused suffixes.
+Strict replay_case still requires the full tape.
+
+The product scheduler stores raw signed 128-bit integers and applies
+[decimal maps](scalar.f90) only to callback values. Use draw_wide when
+requesting the raw array outside the default integer range. The original
+draw entry point still accepts default integer arrays. The worker compares
+nested tuples recursively and treats tagged decimal integers as leaves.
+See the [typed replay law](../../properties/typed_slot.py).

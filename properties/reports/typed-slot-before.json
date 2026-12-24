@@ -1,0 +1,490 @@
+{
+  "seed": 1511101,
+  "examples": [
+    {
+      "offset": 1511101,
+      "size": 2,
+      "x": 0,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 4,
+      "x": -17014,
+      "width": 250,
+      "p": 0.25,
+      "scale": 0,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1511101,
+      "size": 4,
+      "x": 1994,
+      "width": 151,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 8,
+      "x": 262,
+      "width": 5,
+      "p": 0.25,
+      "scale": 0,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1511101,
+      "size": 7,
+      "x": -288,
+      "width": 230,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 7,
+      "x": -32,
+      "width": 73,
+      "p": 0.75,
+      "scale": 3,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 4,
+      "x": -59,
+      "width": 199,
+      "p": 0.75,
+      "scale": 0,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 3,
+      "x": 3274,
+      "width": 52,
+      "p": 0.25,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1511101,
+      "size": 6,
+      "x": -630,
+      "width": 65,
+      "p": 0.5,
+      "scale": -7,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1511101,
+      "size": 5,
+      "x": 156,
+      "width": 114,
+      "p": 0.5,
+      "scale": 3,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1511101,
+      "size": 5,
+      "x": 156,
+      "width": 114,
+      "p": 0.75,
+      "scale": 3,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1511101,
+      "size": 5,
+      "x": 156,
+      "width": 114,
+      "p": 0.5,
+      "scale": 0,
+      "flag": false,
+      "nested": true
+    }
+  ],
+  "sha256": "61e3fc4c0aae6d86848f93d4dce8dd532df556d329970e2ac4bd734a6cce733d",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "pascal": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "fortran": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "replace": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "append": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lua": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cobol": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "ordinary": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "e2920e0f993086cc7030ce169ea180780ecfad2b"
+}

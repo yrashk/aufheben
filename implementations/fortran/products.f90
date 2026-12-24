@@ -3,13 +3,16 @@
 module products
   use iso_fortran_env, only: real64,int64
   use aufheben, only: test_case, runner, wide
+  use scalar_windows, only: scalar_window
+  use recordings, only: valid_decimal,less
   implicit none
   private
   integer, parameter :: leaf_limit=64, depth_limit=32
   type :: leaf
      real(real64) :: probability
      character(:),allocatable :: token
-     integer :: lo=0,hi=0,scale=1,offset=0
+     integer(wide) :: lo=0,hi=0
+     type(scalar_window) :: mapping
   end type
   type :: span_group
      character(:),allocatable :: label
@@ -20,17 +23,17 @@ module products
      character(:),allocatable :: layout
      integer :: count=0,group_count=0,calls=0,remaining=0,source=0
      type(span_group),allocatable :: groups(:)
-     integer,allocatable :: seen(:,:)
+     integer(wide),allocatable :: seen(:,:)
      type(leaf) :: leaves(leaf_limit)
    contains
      procedure :: compile
-     procedure :: draw
+     procedure :: draw,draw_wide
      procedure :: next_product
   end type
   ! Preserve the original constructor for Boolean-only users.
   type, extends(scalar_product), public :: boolean_product
   end type
-  public :: field
+  public :: field,digits,tagged,tuple_order
 contains
   ! Find a complete value within a compact protocol record. String tokens
   ! in supported programs are field names, numeric tags and kind names.
@@ -78,6 +81,63 @@ contains
     end do
   end function
 
+  function digits(s)result(out)
+    character(*),intent(in)::s
+    character(:),allocatable::out
+    out=s
+    if(index(s,'["integer","')==1.and.len(s)>14)then
+       if(s(len(s)-1:)=='"]')out=s(13:len(s)-2)
+    end if
+  end function
+
+  function tagged(s)result(out)
+    character(*),intent(in)::s
+    character(:),allocatable::out
+    out=s
+    if(.not.less('-9223372036854775808',s).or.less('9223372036854775807',s))out='["integer","'//s//'"]'
+  end function
+
+  recursive integer function tuple_order(a,b,ok,depth)result(order)
+    character(*),intent(in)::a,b
+    logical,intent(out)::ok
+    integer,intent(in)::depth
+    integer::i,j,k,l
+    character(:),allocatable::x,y
+    logical::left,right
+    ok=.false.
+    order=0
+    if(depth>depth_limit.or.len(a)==0.or.len(b)==0)return
+    left=a(:1)=='['.and.index(a,'["integer",')/=1
+    right=b(:1)=='['.and.index(b,'["integer",')/=1
+    if(left.neqv.right)return
+    if(.not.left)then
+       x=digits(a)
+       y=digits(b)
+       if(a=='true'.or.a=='false')x=merge('1','0',a=='true')
+       if(b=='true'.or.b=='false')y=merge('1','0',b=='true')
+       if(.not.valid_decimal(x).or..not.valid_decimal(y))return
+       if(less(x,y))order=-1
+       if(less(y,x))order=1
+       ok=.true.
+       return
+    end if
+    i=2
+    j=2
+    do while(i<len(a).and.j<len(b))
+       k=last(a,i)
+       l=last(b,j)
+       ok=.false.
+       if(k<i.or.l<j)return
+       order=tuple_order(a(i:k),b(j:l),ok,depth+1)
+       if(.not.ok.or.order/=0)return
+       i=k+2
+       j=l+2
+    end do
+    if(i<len(a))order=1
+    if(j<len(b))order=-1
+    ok=.true.
+  end function
+
   subroutine compile(self,s,ok,budget)
     class(scalar_product), intent(out) :: self
     character(*),intent(in) :: s
@@ -98,7 +158,8 @@ contains
     logical,intent(out) :: ok
     character(:),allocatable :: kind,parts,token
     real(real64) :: p
-    integer :: i,j,st,lo,hi
+    integer :: i,j,st
+    integer(wide) :: lo,hi
     ok=.false.
     if(depth>depth_limit)return
     kind=field(s,'kind','')
@@ -126,23 +187,24 @@ contains
        self%layout=self%layout//']'
     case('"integer"','"affine"')
        if(self%count==leaf_limit)return
-       token=field(s,'lo','')
+       token=digits(field(s,'lo',''))
+       if(.not.valid_decimal(token))return
        read(token,*,iostat=st)lo
        if(st/=0)return
-       token=field(s,'hi','')
+       token=digits(field(s,'hi',''))
+       if(.not.valid_decimal(token))return
        read(token,*,iostat=st)hi
        if(st/=0)return
-       if(lo< -32768.or.hi>32767.or.hi<lo)return
+       if(hi<lo)return
        self%count=self%count+1
-       token='{"min_value":'//decimal(lo)//',"max_value":'//decimal(hi)//',"weights":null,"shrink_towards":0}'
+       token='{"min_value":'//tagged(decimal(lo))//',"max_value":'//tagged(decimal(hi))//',"weights":null,"shrink_towards":0}'
        self%leaves(self%count)=leaf(-1.0_real64,token,lo,hi)
        if(kind=='"affine"')then
-          token=field(s,'scale','')
-          read(token,*,iostat=st)self%leaves(self%count)%scale
-          if(st/=0)return
-          token=field(s,'offset','')
-          read(token,*,iostat=st)self%leaves(self%count)%offset
-          if(st/=0)return
+          associate(m=>self%leaves(self%count)%mapping)
+            m%factor=digits(field(s,'scale',''))
+            m%bias=digits(field(s,'offset',''))
+            if(.not.valid_decimal(m%factor).or..not.valid_decimal(m%bias))return
+          end associate
           self%layout=self%layout//'@'
        else
           self%layout=self%layout//'#'
@@ -221,7 +283,7 @@ contains
   logical function propose(self,root,prefix)
     class(scalar_product),intent(inout) :: self
     type(runner),intent(inout) :: root
-    integer,intent(out) :: prefix(:)
+    integer(wide),intent(out) :: prefix(:)
     integer :: i,j,g,left,right,width
     propose=.false.
     do while(self%remaining>0)
@@ -256,7 +318,7 @@ contains
     class(scalar_product),intent(inout) :: self
     type(runner),intent(inout) :: root
     character(:),allocatable,intent(out) :: value,nodes
-    integer :: prefix(self%count),values(self%count)
+    integer(wide) :: prefix(self%count),values(self%count)
     logical :: copied,first
     type(test_case) :: tc
     if(.not.allocated(self%seen))error stop 'compile with a budget before scheduling'
@@ -266,9 +328,9 @@ contains
     call root%next_case(tc)
     self%calls=self%calls+1
     if(copied)then
-       call self%draw(tc,value,nodes,first,values,prefix)
+       call draw_wide(self,tc,value,nodes,first,values,prefix)
     else
-       call self%draw(tc,value,nodes,first,values)
+       call draw_wide(self,tc,value,nodes,first,values)
        if(self%calls>=10.and.self%group_count>0)then
           self%source=self%calls
           self%remaining=5
@@ -278,19 +340,19 @@ contains
   end subroutine
 
   function decimal(x)result(v)
-    integer,intent(in) :: x
+    integer(wide),intent(in) :: x
     character(:),allocatable :: v
-    character(16) :: buffer
+    character(45) :: buffer
     write(buffer,'(i0)')x
     v=trim(buffer)
   end function
 
-  integer function normalize(v,lo,hi)result(x)
-    integer,intent(in) :: v,lo,hi
-    integer :: center
+  integer(wide) function normalize(v,lo,hi)result(x)
+    integer(wide),intent(in) :: v,lo,hi
+    integer(wide) :: center
     x=v
     if(v>=lo.and.v<=hi)return
-    center=max(lo,min(0,hi))
+    center=max(lo,min(0_wide,hi))
     x=merge(center+1,max(lo,center-1),center<hi)
   end function
 
@@ -307,10 +369,29 @@ contains
     logical,intent(out) :: first
     integer,optional,intent(out) :: values(:)
     integer,optional,intent(in) :: prefix(:)
+    integer(wide) :: raw(self%count)
+    if(present(prefix))then
+       call draw_wide(self,tc,value,nodes,first,raw,int(prefix,wide))
+    else
+       call draw_wide(self,tc,value,nodes,first,raw)
+    end if
+    if(present(values))then
+       if(any(raw>huge(0)).or.any(raw< -int(huge(0),wide)-1))error stop 'use draw_wide for wide choices'
+       values=int(raw)
+    end if
+  end subroutine
+
+  subroutine draw_wide(self,tc,value,nodes,first,values,prefix)
+    class(scalar_product),intent(in) :: self
+    type(test_case),intent(inout) :: tc
+    character(:),allocatable,intent(out) :: value,nodes
+    logical,intent(out) :: first
+    integer(wide),intent(out) :: values(:)
+    integer(wide),optional,intent(in) :: prefix(:)
     character(:),allocatable :: text
-    character(24) :: mapped
+    integer(wide) :: n
     real(real64) :: p
-    integer :: i,j,begin,n
+    integer :: i,j,begin
     logical :: x
     nodes=''
     value=''
@@ -325,15 +406,14 @@ contains
             if(present(prefix))then
                n=normalize(prefix(j),slot%lo,slot%hi)
             else
-               n=int(tc%integer(int(slot%lo,wide),int(slot%hi,wide)))
+               n=tc%integer(slot%lo,slot%hi)
             end if
-            text=decimal(n)
+            text=tagged(decimal(n))
             nodes=nodes//'{"type":"integer","constraints":'//slot%token// &
                  ',"was_forced":false,"value":'//text//'}'
             if(self%layout(i:i)=='@')then
                ! Keep n raw for the scheduler and node. Map only the callback.
-               write(mapped,'(i0)')int(n,int64)*slot%scale+slot%offset
-               text=trim(mapped)
+               text=tagged(slot%mapping%image(decimal(n)))
             end if
          else
             p=slot%probability
@@ -348,7 +428,7 @@ contains
                  '},"was_forced":'//boolean(p==0.or.p==1)//',"value":'//text//'}'
          end if
        end associate
-       if(present(values))values(j)=n
+       values(j)=n
        if(j==1)first=n/=0
        value=value//self%layout(begin:i-1)//text
        begin=i+1

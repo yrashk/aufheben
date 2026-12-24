@@ -72,22 +72,6 @@ contains
          ',"weights":null,"shrink_towards":0},"was_forced":false,"value":'//decimal(x)//'}'
   end function
 
-  function digits(s)result(out)
-    character(*),intent(in)::s
-    character(:),allocatable::out
-    out=s
-    if(index(s,'["integer","')==1.and.len(s)>14)then
-       if(s(len(s)-1:)=='"]')out=s(13:len(s)-2)
-    end if
-  end function
-
-  function tagged(s)result(out)
-    character(*),intent(in)::s
-    character(:),allocatable::out
-    out=s
-    if(.not.less('-9223372036854775808',s).or.less('9223372036854775807',s))out='["integer","'//s//'"]'
-  end function
-
   function marker(p,value,forced)result(node)
     character(*),intent(in)::p
     logical,intent(in)::value,forced
@@ -217,6 +201,39 @@ contains
     configure=.true.
   end function
 
+  function replay_product(p,blob)result(json)
+    character(*),intent(in)::p,blob
+    character(:),allocatable::json,value,nodes,canonical,verdict,lower,upper
+    type(scalar_product)::product
+    type(test_case)::tc
+    logical::ok,first,failed
+    integer::order
+    json='{"error":"invalid or unsupported tuple replay"}'
+    call product%compile(p,ok)
+    if(.not.ok)return
+    call tc%begin_prefix(blob,ok)
+    if(.not.ok)return
+    call product%draw(tc,value,nodes,first)
+    call tc%finish_prefix(canonical,ok)
+    if(.not.ok)return
+    lower=field(p,'fail_at','')
+    upper=field(p,'fail_through','')
+    failed=.true.
+    if(lower/='')then
+       order=tuple_order(value,lower,ok,0)
+       if(.not.ok)return
+       failed=order>=0
+       if(failed.and.upper/='')then
+          order=tuple_order(value,upper,ok,0)
+          if(.not.ok)return
+          failed=order<=0
+       end if
+    end if
+    verdict=merge('fail','pass',failed)
+    json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
+         value//'],"choice_nodes":['//nodes//']}}'
+  end function
+
   function replay(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,verdict
@@ -231,6 +248,10 @@ contains
     blob=field(s,'blob','')
     if(len(blob)<3)return
     if(blob(:1)/='"'.or.blob(len(blob):)/='"')return
+    if(kind=='"tuple"')then
+       json=replay_product(p,blob(2:len(blob)-1))
+       return
+    end if
     if(kind=='"counted"'.or.kind=='"counted-sum"')then
        json=counted_event(p,blob(2:len(blob)-1),lo,hi,kind=='"counted-sum"')
        return

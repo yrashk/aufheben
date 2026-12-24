@@ -106,8 +106,7 @@ The worker supports nonempty tuples of up to 64 Boolean or integer leaves, at
 most 32 levels deep, with budgets 1 through 1,000. After the tenth
 passing case the scheduler can copy repeated spans of the same shape.
 
-Inside tuples an integer interval must have both endpoints in
-[−32768, 32767]. Use `type(scalar_product)` for
+Tuple intervals use signed 128-bit endpoints. Use `type(scalar_product)` for
 mixed layouts. A repeated pair of a flag and an integer can be copied
 even when its second field uses a different interval. The
 [scheduler](NATIVE.md) restores that field to a valid value.
@@ -281,3 +280,20 @@ fortran ../implementations/fortran/build/worker --out /tmp/release.json`
 and `sh check_joint_mutations.sh`. The latter keeps failure-only omissions
 separate from mutations that affect all generation. Scalar shrinking
 retains signed 64-bit input bounds. Tuple maps have their own limits.
+
+## Rewriting a typed prefix
+
+With GNU Fortran 14.2.0, `make -B test` passed the native properties,
+negative controls, recording checks and edition 2 examples. Omitting
+the remainder and dropping the postage bias each stopped with the
+expected error. The postage mutant printed one gram, reproduced
+from AAEAAAAACgEAAAAB and passed after repair.
+
+From properties run `python typed_slot.py --worker fortran
+../implementations/fortran/build/worker --out /tmp/typed.json` and
+`sh check_typed_slot.sh`. A separate build with `-O0 -fcheck=all`
+matched all 60 typed requests at 1511257 and all 84 flag release
+requests at 1510257. At 1508257 it matched 36 of 96 giant-copy requests.
+The prefix decoder validates the complete input before drawing.
+It accepts flat signed 128-bit integers and Booleans. Products have
+at most 64 leaves and depth 32. Tuple failure search remains open.

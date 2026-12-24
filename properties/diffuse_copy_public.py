@@ -64,8 +64,12 @@ if __name__ == '__main__':
     group.add_argument('--giant-copy', action='store_true')
     group.add_argument('--inner-prefix', action='store_true')
     group.add_argument('--flag-release', action='store_true')
+    group.add_argument('--typed-slot', action='store_true')
     args = parser.parse_args()
-    if args.flag_release:
+    if args.typed_slot:
+        from typed_slot import campaign as typed
+        data = compare_products(typed, 'typed-slot-public', args.seed, args.subset)
+    elif args.flag_release:
         from flag_release import campaign as toggled
         data = compare_products(toggled, 'flag-release-public', args.seed, args.subset)
     elif args.inner_prefix:
