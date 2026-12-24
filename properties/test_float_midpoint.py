@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from conformance import compare
+from affine_history import measure
 import float_midpoint as law
 
 STEPS = 'even even-widen even-restore odd odd-widen odd-restore search'.split()
@@ -17,6 +18,16 @@ class Midpoint(unittest.TestCase):
             rows, cases, digest = law.campaign(seed)
             report = json.loads(Path(f'reports/float-midpoint{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            previous = json.loads(Path(f'reports/python-shrink-before/float-midpoint{suffix}.json').read_text())
+            for field in ('seed','examples','sha256','hegeltest','libhegel'):
+                self.assertEqual(previous[field], report[field])
+            workers = previous['workers'].copy()
+            for name, script in [('python','worker'),('python-frontend','frontend_worker')]:
+                workers[name] = {step:{'counts':{'exact':12}} for step in STEPS}
+                live = measure(f'python -S ../implementations/python/{script}.py', cases)
+                self.assertEqual(live, workers[name])
+            self.assertEqual(report['workers'], workers)
+            report = previous
             self.assertEqual(set(report['workers']), replay | {'lua','ada','c','cpp','kotlin','fortran','pascal','cobol'})
             ties = sum(row['exponent']==24 for row in rows)
             passes = sum(case[-1][2]['result']['status']=='pass' for case in cases)

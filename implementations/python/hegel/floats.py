@@ -33,6 +33,37 @@ def next_up(x, narrow):
     return real(bits(x, narrow) + (-1 if x < 0 else 1), narrow)
 
 
+def simplest_positive(a, b):
+    if not isfinite(a) or ceil(a) <= b:
+        return float(ceil(a)) if isfinite(a) else a
+    # Reversed fractional bits prefer trailing zeros. Keep b's exponent.
+    l, h = bits(a), bits(b)
+    while h & MASK and (h & (h - 1)) >= l:
+        h &= h - 1
+    return real(h)
+
+
+def domain(low, high, snm, allow_nan, allow_infinity):
+    if bits(low) == 0 and bits(high) == 1 << 63:
+        raise ValueError("empty float interval")
+    simplest = (simplest_positive(max(low, snm), high) if low > 0 else
+                -simplest_positive(max(-high, snm), -low) if high < 0 else
+                high if high == 0 else 0.0)
+
+    def valid(x):
+        if isnan(x):
+            return allow_nan
+        if not isfinite(x) and not allow_infinity:
+            return False
+        if not low <= x <= high:
+            return False
+        if x == 0:
+            return bits(low) != 0 if bits(x) else bits(high) != 1 << 63
+        return abs(x) >= snm
+
+    return simplest, valid
+
+
 def draw_float(case, p):
     r = case.r
     narrow = p["width"] == 32
@@ -53,31 +84,7 @@ def draw_float(case, p):
         raise ValueError("empty float interval")
     snm = p.get("snm", tiny if low < normal and high > -normal else normal)
 
-    def simplest_positive(a, b):
-        if not isfinite(a) or ceil(a) <= b:
-            return float(ceil(a)) if isfinite(a) else a
-        # Reversed fractional bits prefer trailing zeros. Keep b's exponent.
-        l, h = bits(a), bits(b)
-        while h & MASK and (h & (h - 1)) >= l:
-            h &= h - 1
-        return real(h)
-
-    if bits(low) == 0 and bits(high) == 1 << 63:
-        raise ValueError("empty float interval")
-    simplest = (simplest_positive(max(low, snm), high) if low > 0 else
-                -simplest_positive(max(-high, snm), -low) if high < 0 else
-                high if high == 0 else 0.0)
-
-    def valid(x):
-        if isnan(x):
-            return allow_nan
-        if not isfinite(x) and not allow_infinity:
-            return False
-        if not low <= x <= high:
-            return False
-        if x == 0:
-            return bits(low) != 0 if bits(x) else bits(high) != 1 << 63
-        return abs(x) >= snm
+    simplest, valid = domain(low, high, snm, allow_nan, allow_infinity)
 
     def flip():
         return bool(r.word() >> 63)

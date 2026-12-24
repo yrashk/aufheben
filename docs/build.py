@@ -3011,6 +3011,9 @@ def float_midpoint_law(data):
     so restore repeats the control. No ranking points are added.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Before the shared Python repair ·
+    <a href="{BLOB}/properties/reports/python-shrink-before/float-midpoint.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/python-shrink-before/float-midpoint-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-midpoint.json">Seed 1587101</a> ·
     <a href="{BLOB}/properties/reports/float-midpoint-fresh.json">Seed 1587259</a> ·
     <a href="{BLOB}/properties/test_float_midpoint.py">Replay regressions</a></p>
@@ -3035,13 +3038,19 @@ def float_shrink_law(data):
     <tbody>{''.join(rows)}</tbody></table>
     <p>Before Lua shrinking · <a href="{BLOB}/properties/reports/float-shrink-before.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-before-fresh.json">Seed 1586259</a></p>
-    <p>Lua also matched 1,280 trials across 1,278 distinct inputs.
+    <p>Lua and both Python paths each matched the same 1,280 trials across 1,278 distinct inputs.
     Of 706 searches that found a failure, 426 improved it.
     All 8,709 shrink attempts were compared, including 2,868 accepted steps.
     These samples cover one bounded float at a time.</p>
+    <p>The Python engine and adapted frontend also matched
+    <a href="{BLOB}/properties/reports/python-float-windows.json">256 additional trials</a>,
+    including 1,747 shrink attempts. Both paths use one Python reducer.</p>
     <p>Failure windows · <a href="{BLOB}/properties/reports/lua-float-windows.json">128 trials</a> ·
     <a href="{BLOB}/properties/reports/lua-float-windows-fresh.json">128 fresh trials</a> ·
     <a href="{BLOB}/properties/reports/lua-float-windows-expanded.json">1,024 expanded trials</a></p>
+    <p>Before the shared Python repair ·
+    <a href="{BLOB}/properties/reports/python-shrink-before/float-shrink.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/python-shrink-before/float-shrink-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>

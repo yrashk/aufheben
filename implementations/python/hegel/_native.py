@@ -522,6 +522,8 @@ class Run:
                 if options["phases"] & PHASE_SHRINK and len(tape) == 1:
                     if case.nodes[0]["type"] == "float":
                         value = real(tape[0][1]) if isinstance(tape[0], list) else tape[0]
+                        if abs(value) < 2**53 and not case.nodes[0]["was_forced"]:
+                            return self.shrink_choices(callback, case, outcome, rng)
                         if not math.isnan(value):
                             return self.reduce_magnitude(callback, case, outcome, value)
                 if supported and options["phases"] & PHASE_SHRINK and len(tape) > 1:
@@ -571,6 +573,8 @@ class Run:
         bounds = leaf[int(lists)]["constraints"]
         program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
                        hi=bounds["max_value"])
+        if leaf[0]["type"] == "float":
+            program.update(kind="float")
         if product:
             program.update(kind="tuple", reorder=case.field_labels[0] == case.field_labels[1])
         if lists:
@@ -588,6 +592,10 @@ class Run:
                 probe.start = getattr(case, "start", time.time())
                 probe.property = getattr(case, "property", "<unknown>")
             outcome = callback(probe)
+            if program["kind"] == "float" and probe.nodes != nodes:
+                if phase == "shrink":
+                    return "reject"
+                raise Flaky("The original float draw changed during confirmation")
             if phase == "final":
                 final = outcome.exception
             if outcome.exception is not None and outcome.origin == original.origin:

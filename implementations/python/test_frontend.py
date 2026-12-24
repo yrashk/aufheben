@@ -6,6 +6,28 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_float_midpoint_recording(self):
+        calls = []
+
+        def prop(tc):
+            x = tc.draw(g.floats(16777218., 16777220., width=width))
+            calls.append(x)
+            if x >= floor:
+                raise ValueError(x)
+
+        width, floor = 32, 16777220.
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, database=None, seed=0, test_cases=3)
+        recording = blob([16777219.])
+        self.assertIn(recording, failure.exception.__notes__[-1])
+        self.assertEqual(calls[-1], floor)
+        width = 64
+        for floor, error, count in [(16777220., hegel.DidNotReproduce, 4), (16777219., ValueError, 1)]:
+            calls.clear()
+            with self.assertRaises(error):
+                hegel.run(prop, database=None, reproduce_blob=recording)
+            self.assertEqual(calls, [16777219.]*count)
+
     def test_open_float_replay_and_predicate(self):
         recording = "AAIAAAACAAAAAAAA8EcBAQ=="
         gen = g.tuples(g.floats(width=32, min_value_exclusive=0., allow_subnormal=False),

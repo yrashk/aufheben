@@ -11,6 +11,24 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_float_shrink_decisions(self):
+        p = dict(kind="float", lo=0., hi=1., width=32, fail_at=2.**-149, fail_through=0.875)
+        trace, result = run_program(p, 0, 1)
+        self.assertEqual(result["blob"], blob([0.5]))
+        self.assertEqual([e["choice_nodes"][0]["value"] for e in trace if e.get("accepted")],
+                         [2.**-i for i in range(10, 0, -1)])
+        self.assertEqual([e["accepted"] for e in trace[-3:-1]], [False, False])
+        self.assertEqual(replay(p, blob([1.]))["verdict"], "pass")
+
+    def test_float_rank_bisection(self):
+        p = dict(kind="float", width=64, lo=-20/256, hi=-1/256,
+                 fail_at=-9/256, fail_through=-6/256)
+        trace, result = run_program(p, 1, 3)
+        attempts = [e["choice_nodes"][0]["value"] for e in trace if "accepted" in e]
+        self.assertEqual(result["blob"], blob([-1/32]))
+        self.assertEqual(len(attempts), 46)
+        self.assertEqual(attempts[:3], [-1/16, -1/32, -0.06250000000001416])
+
     def test_float_overflow_clamp(self):
         for high, bits in [(-1., "bff0000000000000"), (-0., "8000000000000000"),
                            (0., "0000000000000000")]:

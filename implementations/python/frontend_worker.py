@@ -52,7 +52,7 @@ def replay_failure(p, encoded, observe_rejection=False):
                 completed = dict(phase="final", verdict="pass", draws=draws, choice_nodes=tc._handle.nodes.copy())
             return
         value = tc.draw(gen)
-        if p["kind"] == "tuple" and "fail_at" in p:
+        if p["kind"] in ("tuple", "float") and "fail_at" in p:
             if not p["fail_at"] <= value <= p.get("fail_through", value):
                 completed = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
                                choice_nodes=tc._handle.nodes.copy())

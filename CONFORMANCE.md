@@ -7148,7 +7148,7 @@ whole history. Seven matched the failing replay and all seven incorrectly
 kept reporting failure under the changed predicate.
 
 [Lua scalar float reduction](properties/README.md#lua-float-windows)
-matches all nine subsets. Fourteen paths remain incomplete. Mixed
+and both Python paths match all nine subsets. Twelve paths remain incomplete. Mixed
 programs and large or nonfinite failing choices remain open on Lua.
 
 F509–510 require the raw integer surviving binary32 rounding to replay at

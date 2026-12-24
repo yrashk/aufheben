@@ -117,6 +117,9 @@ def integer_pair(leaf):
 
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
+    if p["kind"] == "float":
+        from .float_shrink import shrink_float
+        return shrink_float(p, trace, evaluate, report)
     if p["kind"] in ("counted", "counted-sum"):
         from .counted import shrink_counted
         return shrink_counted(p, trace, rng)

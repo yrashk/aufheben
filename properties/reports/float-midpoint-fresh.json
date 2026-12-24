@@ -204,28 +204,12 @@
     "python": {
       "even": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "even-widen": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       },
       "even-restore": {
@@ -235,29 +219,12 @@
       },
       "odd": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "odd-widen": {
         "counts": {
-          "exact": 2,
-          "replay:event": 10
-        },
-        "first": {
-          "index": 1,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       },
       "odd-restore": {
@@ -267,43 +234,19 @@
       },
       "search": {
         "counts": {
-          "worker": 11,
-          "exact": 1
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       }
     },
     "python-frontend": {
       "even": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "even-widen": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       },
       "even-restore": {
@@ -313,29 +256,12 @@
       },
       "odd": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "odd-widen": {
         "counts": {
-          "exact": 2,
-          "replay:event": 10
-        },
-        "first": {
-          "index": 1,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       },
       "odd-restore": {
@@ -345,15 +271,7 @@
       },
       "search": {
         "counts": {
-          "worker": 11,
-          "exact": 1
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       }
     },
@@ -1397,5 +1315,5 @@
       }
     }
   },
-  "revision": "91e7295d28c19ac11051ef74b9df81a301c48b45"
+  "revision": "25c78b5a1ae5566432d6978235b2e040d956bd92"
 }

@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 from conformance import compare
+from affine_history import measure
 import float_shrink as law
 from reference import h, g
 
@@ -22,6 +23,16 @@ class ScalarFloat(unittest.TestCase):
             seen.update(json.dumps(row,sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-shrink{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            previous = json.loads(Path(f'reports/python-shrink-before/float-shrink{suffix}.json').read_text())
+            for field in ('seed','examples','sha256','hegeltest','libhegel'):
+                self.assertEqual(previous[field], report[field])
+            workers = previous['workers'].copy()
+            for name, script in [('python','worker'),('python-frontend','frontend_worker')]:
+                workers[name] = {step:{'counts':{'exact':12}} for step in STEPS}
+                live = measure(f'python -S ../implementations/python/{script}.py', cases)
+                self.assertEqual(live, workers[name])
+            self.assertEqual(report['workers'], workers)
+            report = previous
             before = json.loads(Path(f'reports/float-shrink-before{suffix}.json').read_text())
             for field in ('seed','examples','sha256','hegeltest','libhegel'):
                 self.assertEqual(before[field],report[field])
@@ -60,6 +71,13 @@ class ScalarFloat(unittest.TestCase):
                 results.append((run['result']['status']=='fail',any(decisions),len(decisions),sum(decisions)))
             self.assertEqual(tuple(map(sum,zip(*results))), (fails,improved,probes,accepted))
         self.assertEqual(len(seen),1278)
+
+    def test_python_windows(self):
+        from float_windows import campaign
+        data = json.loads(Path('reports/python-float-windows.json').read_text())
+        self.assertEqual((data['failures'], data['findings']), (0, []))
+        for script in ('worker','frontend_worker'):
+            self.assertEqual(campaign(f'python -S ../implementations/python/{script}.py', 1587761, 256), data)
 
     def test_raw_decisions(self):
         steps = {name:run for name,_,run in law.probes(32,24,0.875,1,0,1)}

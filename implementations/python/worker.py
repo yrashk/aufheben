@@ -12,8 +12,8 @@ for line in sys.stdin:
             p = case["program"]
             if p["kind"] not in ("tree", "tuple", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float", "integer", "affine", "list", "streams", "counted", "counted-sum", "dependent"):
                 raise ValueError("unsupported replay program")
-            event = replay(p, case["blob"], fail_always=(p["kind"] == "tuple" and "fail_at" not in p) or p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"))
-            passing_replay = p["kind"] in ("tuple", "list", "integer", "affine", "counted", "counted-sum", "streams", "dependent") and "fail_at" in p and event["verdict"] == "pass"
+            event = replay(p, case["blob"], fail_always=(p["kind"] in ("tuple", "float") and "fail_at" not in p) or p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"))
+            passing_replay = p["kind"] in ("float", "tuple", "list", "integer", "affine", "counted", "counted-sum", "streams", "dependent") and "fail_at" in p and event["verdict"] == "pass"
             observed = case.get("observe_rejection") is True and event["verdict"] == "reject"
             if event["verdict"] != "fail" and not (passing_replay or observed):
                 raise ValueError("failure did not reproduce")

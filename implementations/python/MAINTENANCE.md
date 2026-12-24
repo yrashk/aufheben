@@ -308,3 +308,26 @@ retain the public and direct failures. The frontend and worker share
 the float implementation. Pinned replay can still return a subnormal
 when disabled after cancellation at a negative ceiling (F491). Matching
 this observable behavior leaves the upstream semantic issue open.
+
+## Scalar float reduction and widened replay
+
+CPython 3.12.14, edition 2. Both README blocks passed 100 cases under
+`python -S`. Strict picker bounds failed at (0, 0, 0). Adding a dollar
+failed at zero cents. Tape AAEAAAAACgEAAAAA reproduced the mistake and
+raised DidNotReproduce after repair. The two workers share this API.
+
+Run `python -S -m unittest -q test_engine test_frontend` (76 tests).
+The five selected upstream files plus tests/test_generators_recursive.py
+passed 108 tests under pytest 9.2.0. [Window and midpoint campaigns](../../properties/README.md#python-scalar-float-reruns)
+check the direct engine and adapted API independently. Both now evaluate
+float replay predicates. Without a threshold, failure replay still checks
+that the draw completed.
+
+In-memory mutations skipped the first rounding precision, saved the upper
+endpoint and bypassed rank bisection. The first two broke the fraction
+and midpoint tests. The third survived the midpoint example. Reducing
+seed 1 from budget 9 to 3 on [−20/256,−1/256] with failure window
+[−9/256,−6/256] preserved the final −1/32 but cut 46 attempts to four.
+The rank regression catches that omission. Exact large, nonfinite and
+mixed float shrinking remains open. The direct reducer declines large
+and nonfinite starting values.

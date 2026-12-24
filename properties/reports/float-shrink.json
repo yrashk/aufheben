@@ -262,87 +262,37 @@
     "python": {
       "inclusive": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "interior": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "negative": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "collision": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "relax": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "threshold": {
         "counts": {
-          "exact": 8,
-          "worker": 4
-        },
-        "first": {
-          "index": 2,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "zeros": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "tuple index out of range"
-          }
+          "exact": 12
         }
       },
       "replay": {
@@ -352,103 +302,44 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
     "python-frontend": {
       "inclusive": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "interior": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "negative": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "collision": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "missing shrink decision"
-          }
+          "exact": 12
         }
       },
       "relax": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "missing shrink decision"
-          }
+          "exact": 12
         }
       },
       "threshold": {
         "counts": {
-          "exact": 8,
-          "worker": 4
-        },
-        "first": {
-          "index": 2,
-          "difference": {
-            "category": "worker",
-            "error": "unstable float confirmation"
-          }
+          "exact": 12
         }
       },
       "zeros": {
         "counts": {
-          "worker": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "worker",
-            "error": "incomplete failing float search"
-          }
+          "exact": 12
         }
       },
       "replay": {
@@ -458,16 +349,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -1975,5 +1857,5 @@
       }
     }
   },
-  "revision": "bc495fca2e96dfa5352aeeb6287aad4897325a96"
+  "revision": "25c78b5a1ae5566432d6978235b2e040d956bd92"
 }

@@ -12179,9 +12179,9 @@ These histories overlap existing float evidence and add no ranking points.
 
 Lua 5.4.7 with dkjson 2.8 against hegeltest 0.6.1 and libhegel 0.53.8.
 [First before](reports/float-shrink-before.json) and [second before](reports/float-shrink-before-fresh.json)
-preserve worker differences. [First after](reports/float-shrink.json)
-and [second after](reports/float-shrink-fresh.json) use base bc495fca
-with local Lua edits. Only Lua matches every subset on both seeds.
+preserve worker differences. [First Lua repair](reports/python-shrink-before/float-shrink.json)
+and [second Lua repair](reports/python-shrink-before/float-shrink-fresh.json) use base bc495fca
+with local Lua edits. At that revision only Lua matched every subset on both seeds.
 Mutants that accept every failing attempt or skip the first rounding
 precision fail at the decision and raw value respectively.
 
@@ -12208,3 +12208,27 @@ cover 15 paths. Even and odd refer to the low significand bit of the upper
 endpoint. Widen replays the winner at width 64. Restore lowers the threshold
 to the raw value. Search varies the inner seed and can pass without shrinking.
 These columns overlap and do not contribute to the family ranking.
+
+### Python scalar float reruns
+
+Base 25c78b5a plus local Python edits, CPython 3.12.14, hegeltest 0.6.1,
+libhegel 0.53.8 in the oracle only. [Archived results](reports/python-shrink-before/)
+retain both seeds of both laws. Compare the [first](reports/float-shrink.json)
+and [fresh](reports/float-shrink-fresh.json) scalar results and the two
+midpoint reports above. CI checks every unchanged path against the archive,
+regenerates the cases and runs both Python paths. Lua and both Python paths
+match all subsets. Twelve other paths remain incomplete.
+
+```sh
+python -m unittest test_float_midpoint test_float_shrink
+for script in worker frontend_worker
+do
+  python float_windows.py --seed 1587761 --cases 256 \
+    --worker "python -S ../implementations/python/$script.py" --out "$script-windows.json"
+done
+```
+
+Both paths matched byte-identical reports for the three historical Lua
+window batches above and [seed 1587761](reports/python-float-windows.json).
+The latter reached 143 failures, 84 improved cases and 536 accepted attempts
+out of 1,747. The reports store inputs and differences once for both paths.

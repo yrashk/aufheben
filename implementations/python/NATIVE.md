@@ -137,3 +137,14 @@ The direct and adapted Python paths share the width conversion in
 the pinned [finite remapping rule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1323-L1338).
 The frontend still resolves generator defaults. See the
 [finite replay evidence and limitations](MAINTENANCE.md#binary32-overflow-and-replay).
+
+The direct engine and adapted frontend share a native Python
+[scalar float reducer](hegel/float_shrink.py). Its rank ordering and
+candidate passes follow the [pinned float shrinker](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/floats.rs)
+and the [Aufheben Lua reducer](../lua/float_shrink.lua). Neither is invoked
+at runtime. The engine compares raw binary64 choices and calls the property
+at its requested width. See [LICENSE.hegel](LICENSE.hegel) and the
+[paired evidence](../../properties/README.md#python-scalar-float-reruns).
+Exact scalar reduction currently targets one unforced finite choice below
+2⁵³ in magnitude. Larger values and infinities retain the frontend's earlier
+magnitude search. NaNs and mixed draw histories have no such guarantee.

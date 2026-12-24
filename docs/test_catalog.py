@@ -1552,6 +1552,10 @@ class CatalogTest(unittest.TestCase):
             self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
+            for slug in ('midpoint', 'shrink'):
+                for suffix in ('', '-fresh'):
+                    self.assertIn(f'properties/reports/python-shrink-before/float-{slug}{suffix}.json',guide)
+            self.assertIn('properties/reports/python-float-windows.json',guide)
             for key in ('F509','F510'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-midpoint"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
