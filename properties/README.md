@@ -11054,3 +11054,18 @@ python public_history.py competition --subset transfer
 python public_history.py competition --seed 1545259 --subset handoff-plain-repair
 python -m unittest test_public_history
 ```
+
+### Large target budgets
+
+[F392–393](../antithesis/scratchbook/properties/cadence.md) compare every
+generated choice to a plain stream and every targeted choice to an integer
+step model. The center is 1234567890123456+k−2. Quarter uses 1600 plus
+eight times the generated budget. Fixed neighbours isolate the two
+boundaries. Reproduce the [first](reports/public-cadence.json) and
+[fresh](reports/public-cadence-fresh.json) phase summaries with
+
+```sh
+python public_history.py cadence --subset quarter
+python public_history.py cadence --seed 1546259 --subset reach
+python -m unittest test_public_history
+```

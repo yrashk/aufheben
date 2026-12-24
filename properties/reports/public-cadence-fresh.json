@@ -1,0 +1,540 @@
+{
+  "law": "cadence",
+  "seed": 1546259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 314,
+      "seed": 1158179,
+      "budget": 2
+    },
+    {
+      "k": 646,
+      "seed": 128,
+      "budget": 7
+    },
+    {
+      "k": 452,
+      "seed": 262144,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "486cb3a64ff3c7a92aede1df14284f4861e6617e585cf525206d4824f642b307",
+  "subsets": {
+    "single": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 999,
+          "phases": [
+            [
+              "generate",
+              499,
+              0,
+              8
+            ],
+            [
+              "target",
+              500,
+              1867122050183824,
+              1867121885067975
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "split": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 1000,
+          "phases": [
+            [
+              "generate",
+              200,
+              0,
+              4503599627370496
+            ],
+            [
+              "target",
+              200,
+              448897625182240,
+              448897692238715
+            ],
+            [
+              "generate",
+              200,
+              1,
+              10413
+            ],
+            [
+              "target",
+              200,
+              448897692238715,
+              448897759295190
+            ],
+            [
+              "generate",
+              200,
+              267,
+              305
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "tail": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 1001,
+          "phases": [
+            [
+              "generate",
+              200,
+              0,
+              4503599627370496
+            ],
+            [
+              "target",
+              200,
+              448897625182240,
+              448897692238715
+            ],
+            [
+              "generate",
+              200,
+              1,
+              10413
+            ],
+            [
+              "target",
+              200,
+              448897692238715,
+              448897759295190
+            ],
+            [
+              "generate",
+              200,
+              267,
+              305
+            ],
+            [
+              "target",
+              1,
+              448897759295190,
+              448897759295190
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "quarter": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 1608,
+          "phases": [
+            [
+              "generate",
+              200,
+              0,
+              4503599627370496
+            ],
+            [
+              "target",
+              201,
+              448897625182240,
+              448897693287285
+            ],
+            [
+              "generate",
+              201,
+              4503599627370495,
+              3682
+            ],
+            [
+              "target",
+              200,
+              448897693287285,
+              448897760343760
+            ],
+            [
+              "generate",
+              200,
+              2005,
+              801973603
+            ],
+            [
+              "target",
+              200,
+              448897760343760,
+              448897827400235
+            ],
+            [
+              "generate",
+              2,
+              846565587,
+              890833484852724
+            ],
+            [
+              "target",
+              200,
+              890833484852724,
+              890833551909199
+            ],
+            [
+              "generate",
+              83,
+              1583369,
+              1118020009337129
+            ],
+            [
+              "target",
+              3,
+              1118020009337129,
+              1118020009337132
+            ],
+            [
+              "generate",
+              118,
+              511,
+              16
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "cut": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 1607,
+          "phases": [
+            [
+              "generate",
+              200,
+              0,
+              4503599627370496
+            ],
+            [
+              "target",
+              200,
+              448897625182240,
+              448897692238715
+            ],
+            [
+              "generate",
+              200,
+              1,
+              10413
+            ],
+            [
+              "target",
+              200,
+              448897692238715,
+              448897759295190
+            ],
+            [
+              "generate",
+              200,
+              267,
+              305
+            ],
+            [
+              "target",
+              200,
+              448897759295190,
+              448897826351665
+            ],
+            [
+              "generate",
+              4,
+              1024,
+              890833484852724
+            ],
+            [
+              "target",
+              200,
+              890833484852724,
+              890833551909199
+            ],
+            [
+              "generate",
+              83,
+              1583369,
+              1118020009337129
+            ],
+            [
+              "target",
+              3,
+              1118020009337129,
+              1118020009337132
+            ],
+            [
+              "generate",
+              117,
+              511,
+              2100067713
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "reach": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1]",
+        "original": {
+          "calls": 406,
+          "phases": [
+            [
+              "generate",
+              200,
+              0,
+              4503599627370496
+            ],
+            [
+              "target",
+              201,
+              448897625182240,
+              448897693287285
+            ],
+            [
+              null,
+              1,
+              448897693287285,
+              448897693287285
+            ]
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "448897693287285"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgcAAAB1g4wjRZgB"
+          ]
+        },
+        "native": {
+          "calls": 6,
+          "phases": [
+            [
+              "generate",
+              1,
+              0,
+              0
+            ],
+            [
+              null,
+              1,
+              0,
+              0
+            ]
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ]
+        }
+      }
+    },
+    "replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "repair": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

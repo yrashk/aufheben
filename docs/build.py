@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'cadence': ('F392','F393'),
     'reentrant': ('F388',), 'competition': ('F389','F390','F391'),
     'listeners': ('F385','F386','F387'),
     'rules': ('F382','F383'), 'attempts': ('F384',),
@@ -1762,6 +1763,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('cadence','When does a larger budget change the search schedule?',
+         'Predict each fresh draw from its position in a plain run. Alternate generation '
+         'and integer climbs, restarting early when a new record appears. Native Python '
+         'replays and repairs the saved failure without scoring.'),
         ('competition','Can a losing probe win for another target?',
          'Give two labels adjacent peaks. Reverse registration, exchange the peaks, '
          'omit a score or reject the whole case. Then put the peaks at opposite bounds '
@@ -1877,7 +1882,7 @@ def public_history_laws():
                 cells.append(f'<td>{label}</td>')
             rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
         code = ''.join(excerpt(source.splitlines(keepends=True),blocks[key],key,'public_history.py')
-                       for key in (name,'verify_'+name) if key in blocks)
+                       for key in (name,'climb' if name=='cadence' else None,'verify_'+name) if key in blocks)
         ids = PUBLIC_FINDINGS[name]
         findings = ' · '.join(f'<a href="findings.html#{key}">{key}</a>' for key in ids)
         sections.append(f'''<details class="prose" id="public-{name}"><summary>{" / ".join(ids)} · {title} · {len(rows)} subsets</summary>

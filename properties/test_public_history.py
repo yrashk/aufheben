@@ -600,3 +600,40 @@ class Histories(unittest.TestCase):
         for actual in changed:
             self.assertFalse(actual['hints'])
             self.assertIsNotNone(law.difference(cases['hit'],actual))
+
+    def test_interleaved_targeting(self):
+        for seed,suffix in [(1546101,''),(1546259,'-fresh')]:
+            batch = law.run(law.cadence,seed)
+            self.assertEqual(batch,report('public-cadence'+suffix))
+            self.assertEqual(len(batch['subsets']),8)
+            for name,r in batch['subsets'].items():
+                plain = name in ('replay','repair')
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if plain else (4,0,4))
+                if not plain:
+                    self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+
+    def test_target_slice_edges(self):
+        steps = list(law.cadence(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        law.verify_cadence(steps,outputs)
+        cases = {name:r for (name,_,_),r in zip(steps,outputs,strict=True)}
+        def lengths(name):
+            return [n for _,n,_,_ in law.cadence_witness(cases[name])['phases']]
+        self.assertEqual(lengths('single'),[499,500])
+        self.assertEqual(lengths('split'),[200]*5)
+        self.assertEqual(lengths('tail'),[200]*5+[1])
+        self.assertEqual(lengths('quarter'),[200,201,201,200,200,200,2,200,83,3,118])
+        self.assertEqual(cases['reach']['calls'][:400],cases['cut']['calls'][:400])
+        self.assertFalse(cases['cut']['hints'])
+        self.assertEqual(cases['repair']['calls'],[448897693287285]*4)
+        # Substitute one phase flag and one draw from the wrong schedule.
+        # Both mutations keep the budget intact.
+        p = cases['split']
+        p['events'][400][0] = 'target'
+        with self.assertRaisesRegex(ValueError,'split'):
+            law.verify_cadence(steps,outputs)
+        p['events'][400][0] = 'generate'
+        p['calls'][400] = cases['reach']['calls'][400]
+        with self.assertRaisesRegex(ValueError,'callback sequence'):
+            law.verify_cadence(steps,outputs)

@@ -3227,6 +3227,20 @@
       "title": "A rejected upward step leaves room for the opposite target",
       "case": "At seed zero maximize the integer first and minimize it second. Reject 220066 after scoring and fail at one.",
       "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches these unscored replays but lacks target scoring."
+    },
+    {
+      "id": "F392",
+      "category": "Generation",
+      "title": "One more case moves the first search 299 calls earlier",
+      "case": "At seed zero draw an integer from zero through 2⁵². Reward proximity to 1234567890123456. Compare budgets 999, 1000 and 1001.",
+      "body": "The original generates 499 cases before a single 500-case climb. At 1000 it alternates five blocks of 200 starting with generation. At 1001 a final search repeats the best choice once. [Every fresh draw](properties/reports/public-cadence.json) matches the same position in a plain run even after search intervenes."
+    },
+    {
+      "id": "F393",
+      "category": "Generation",
+      "title": "An extra step in the first climb can reveal a failure",
+      "case": "Keep the score from F392 and fail at 448897693287285. Raise the budget from 1607 to 1608.",
+      "body": "The first 400 calls agree. The shorter search resumes generation and never fails. The longer one takes a 201st search step and fails immediately. Both Python paths [replay the saved value](properties/reports/public-cadence-fresh.json) without scoring. Moving the predicate by one produces four unsuccessful replay attempts."
     }
   ]
 }

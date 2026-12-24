@@ -83,3 +83,7 @@ failure from two byte-identical failures saved by nested runners.
 ### Competing target labels
 F357, F371–373 track one label. Retained test_test_case.py:225–226 calls
 two labels but does not compare the resulting phase schedule.
+
+F389–391 share the valid-case budget within one pass. They cannot
+detect a shifted generation stream after an interleaved pass, missing
+early restarts or rounding the remaining allowance up.

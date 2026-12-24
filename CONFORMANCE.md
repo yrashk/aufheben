@@ -6810,3 +6810,11 @@ phases, unraisable exception and both repaired replays separately.
 The [label checks](antithesis/scratchbook/properties/competition.md) add
 cross-label best updates, lexical ordering and shared budget boundaries to
 the single-label search checks. Both remain outside the worker ranking.
+
+| Law | 1546101 | 1546259 | Native limitation |
+| --- | --- | --- | --- |
+| F392–393 cadence | [8/32](properties/reports/public-cadence.json) | [8/32](properties/reports/public-cadence-fresh.json) | 24 target errors per batch. Both unscored replay controls agree. |
+
+[Large-budget schedules](antithesis/scratchbook/properties/cadence.md)
+include early restarts on strict records. They do not cover nondeterministic
+objectives or every path through a local maximum.

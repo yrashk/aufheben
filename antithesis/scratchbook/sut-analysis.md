@@ -115,3 +115,7 @@ failure before returning to the suspended runner.
 Python test_case.py:354–383 accepts multiple distinct labels. Screen label
 identity, order, ties, independent best examples, work sharing, rejected
 probes and replay after changing scores. Single-thread generation only.
+
+The same targeting scheduler switches at 1000 valid cases. Probe
+the halfway pass, interleaving, strict record interrupts and quarter
+allocation with a wide integer whose optimum remains distant.

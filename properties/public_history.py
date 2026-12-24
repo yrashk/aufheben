@@ -223,6 +223,118 @@ def competition(k,seed,budget):
     yield 'collision',collision,dict(calls=[0],events=[],hints=[],failures=[['InvalidArgument',[message]]])
 
 
+def cadence(k,seed,budget):
+    hi = 2**52
+    center = 1234567890123456+k-2
+    large = 1600+8*budget
+    p = dict(lo=0,hi=hi,seed=seed,goals=[['distance',center]],phases=['generate','target'])
+    raw = ref.record(dict(kind='integer',lo=0,hi=hi),seed,budget=large)
+    stream = [e['draws'][0] for e in raw['trace']]
+    for name,n in [('single',999),('split',1000),('tail',1001),('quarter',large)]:
+        yield name,dict(p,budget=n),stream
+    # A single extra valid case in the first slice can expose a failure.
+    leader = min(stream[:200],key=lambda x:abs(x-center))
+    value = climb(leader,center,201)[-1]
+    for name,n in [('cut',1607),('reach',1608)]:
+        yield name,dict(p,budget=n,fail_at=value),stream
+    for name,fail in [('replay',value),('repair',value+1)]:
+        yield name,dict(p,budget=1608,goals=[],blob=canonical((value,)),fail_at=fail),[value]
+
+
+def climb(start,center,count):
+    # Every committed step improves strictly here. Double after five,
+    # then bisect around the maximum admitted step without a callback
+    # for out-of-range proposals. Restart from the best after each sweep.
+    limit = 2**20
+    steps = [1,2,3,4,5]
+    while 2*steps[-1]<=limit:
+        steps.append(2*steps[-1])
+    low,high = steps[-1],2*steps[-1]
+    while high-low>1:
+        mid = (low+high)//2
+        if mid>limit:
+            high = mid
+        else:
+            low = mid
+            steps.append(mid)
+    sign = 1 if center>start else -1
+    if abs(center-start)<=limit*count:
+        raise ValueError(('insufficient runway',center,start))
+    probes = []
+    while len(probes)<count:
+        probes.append(start)
+        if sign<0:
+            probes.append(start+1)
+        for step in steps:
+            start += sign*step
+            probes.append(start)
+        if sign>0:
+            probes.append(start-1)
+    return probes[:count]
+
+
+def verify_cadence(history,results):
+    for (name,p,stream),r in zip(history,results,strict=True):
+        if 'blob' in p:
+            hit = name=='replay'
+            error = ['ValueError',[str(stream[0])]] if hit else ['DidNotReproduce',[]]
+            if difference(dict(calls=stream*(1 if hit else 4),events=[],hints=[],failures=[error]),r):
+                raise ValueError((name,'wrong replay'))
+            continue
+        n = p['budget']
+        center = p['goals'][0][1]
+        warm = n//2 if n<1000 else 200
+        leader = min(stream[:warm],key=lambda x:abs(x-center))
+        expected = [('generate',x) for x in stream[:warm]]
+        remaining = n-warm if n<1000 else n//2
+        while len(expected)<n:
+            cap = remaining if n<1000 else min(remaining,max(200,remaining//4))
+            count = min(n-len(expected),cap)
+            if count:
+                path = climb(leader,center,count)
+                expected.extend(('target',x) for x in path)
+                leader = min(path,key=lambda x:abs(x-center))
+                remaining -= count
+            # Earlier generation can restart a pass only on a strict record.
+            for _ in range(count if remaining else n):
+                if len(expected)==n:
+                    break
+                x = stream[len(expected)]
+                expected.append(('generate',x))
+                if remaining and abs(x-center)<abs(leader-center):
+                    leader = x
+                    break
+        xs = [x for _,x in expected]
+        failures,hints = [],[]
+        if name=='reach':
+            value = p['fail_at']
+            if xs.index(value)!=400 or expected[400][0]!='target':
+                raise ValueError('missed first slice boundary')
+            xs = xs[:401]+[value]*5
+            expected = expected[:401]+[(None,value)]
+            failures = [['ValueError',[str(value)]]]
+            hints = [canonical((value,))]
+        elif p.get('fail_at') in xs:
+            raise ValueError('cut case unexpectedly reachable')
+        if r['failures']!=failures or r['hints']!=hints or r['calls']!=xs:
+            raise ValueError((name,'callback sequence',difference(xs,r['calls']),r['failures']))
+        for i,((phase,x),e) in enumerate(zip(expected,r['events'],strict=True)):
+            event = observed(p,[],[(phase,x)],[],None)['events'][0]
+            event[1] = 'failed' if x==p.get('fail_at') else 'passed'
+            event.append({'target:distance':float(min(center-x,x-center))})
+            if event!=e:
+                raise ValueError((name,i,event,e))
+
+
+def cadence_witness(r):
+    from itertools import groupby
+    phases = []
+    for phase,group in groupby(r['events'],lambda e:e[0]):
+        values = [e[2]['x_1'] for e in group]
+        phases.append([phase,len(values),values[0],values[-1]])
+    return dict(calls=len(r['calls']),phases=phases,failures=r['failures'],hints=r['hints'])
+
+
 def verify_search(history,results):
     for (step,p,base),result in zip(history,results,strict=True):
         xs = result['calls']
@@ -1325,11 +1437,11 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
-    summarize = {health:witness,repeat:witness,attempts:machine_witness}.get(law,lambda r:r)
+    summarize = {health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
         pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
-        frontier:verify_frontier,
+        frontier:verify_frontier,cadence:verify_cadence,
     }.get(law)
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
         if verifier:
@@ -1380,7 +1492,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

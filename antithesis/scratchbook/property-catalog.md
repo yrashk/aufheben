@@ -240,3 +240,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   recovery review to recording ownership across reentrant calls.
 * [F389–391 competing objectives](properties/competition.md) test cross-label
   updates, Unicode label identity and shared search budgets. High priority.
+* [F392–393 interleaved optimization](properties/cadence.md) check large
+  budget scheduling, early restarts and a failure on the last probe of a
+  larger first pass. High priority.

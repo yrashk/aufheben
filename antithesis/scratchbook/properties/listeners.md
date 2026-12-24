@@ -7,8 +7,8 @@ a child removing its parent's global registration. The [Python contract](https:/
 specifies one removal per scope. Replacement timing and exception routing
 are observations of 0.6.1 with libhegel 0.53.8.
 
-Run [listeners](../../../properties/public_history.py#L1133-L1193) with
-the [isolated driver](../../../baselines/python_history.py#L335-L444).
+Run [listeners](https://github.com/yrashk/aufheben/blob/1459e608fd9105fd00be09a711bd2238541cbd0d/properties/public_history.py#L1133-L1193) with
+the [isolated driver](https://github.com/yrashk/aufheben/blob/1459e608fd9105fd00be09a711bd2238541cbd0d/baselines/python_history.py#L335-L444).
 The shared first example in [both](../../../properties/reports/public-listeners.json)
 [batches](../../../properties/reports/public-listeners-fresh.json) draws only
 two at seed zero with budget one. Fail at two or move the threshold to three.
@@ -35,8 +35,8 @@ statistics text and simultaneous emissions remain outside this model.
 
 F388, high priority. During [delivery](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/observability.py#L134-L139)
 call [run](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/runner.py#L572-L667)
-again once. The [driver](../../../baselines/python_history.py#L447-L508)
-tags each recording by owner. The [law](../../../properties/public_history.py#L1192-L1228)
+again once. The [driver](https://github.com/yrashk/aufheben/blob/1459e608fd9105fd00be09a711bd2238541cbd0d/baselines/python_history.py#L447-L508)
+tags each recording by owner. The [law](https://github.com/yrashk/aufheben/blob/1459e608fd9105fd00be09a711bd2238541cbd0d/properties/public_history.py#L1192-L1228)
 compares the complete ordered stream of the two local observers on one thread.
 Unlike the scope law this includes registration order as observed on the pin.
 No claim about concurrent callbacks.
