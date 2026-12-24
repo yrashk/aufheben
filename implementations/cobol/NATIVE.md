@@ -264,3 +264,17 @@ shows how an exact length affects the order of improvements.
 
 A positive count minimum with a maximum above ten remains unsupported
 for shrinking. Counted replay has its own larger limit.
+
+## Signed scalar search
+
+[Single-choice reduction](scalar.cpy) follows the independent
+[C model](../c/scalar.inc) in native COBOL. The worker and the public
+paragraph API share it and the [signed recorder](save-inputs.cpy).
+Only the worker maps and filters the choice before judging it. The
+cache indexes raw signed 16-bit values, including the two endpoints.
+The reducer interleaves equal distances with positive first, reflects
+negative-only intervals and runs productive passes first on the next
+sweep. A fresh probe can fail without replacing the current best.
+The observable result includes these attempts and the final raw tape.
+This implementation does not generalize the pass schedule to multiple
+coordinates, custom targets or unbounded integers.

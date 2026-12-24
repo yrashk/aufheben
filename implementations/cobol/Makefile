@@ -32,3 +32,4 @@ test: build/property-tests build/change build/read-meter build/replay build/reco
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"integer","lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"affine","scale":2,"offset":1,"lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"counted","lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
+build/example build/change build/property-tests build/worker: scalar-data.cpy scalar.cpy inputs-data.cpy save-inputs.cpy

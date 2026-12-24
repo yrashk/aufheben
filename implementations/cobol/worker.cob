@@ -37,7 +37,13 @@ copy "recordings-data.cpy".
 01 start-at usage binary-long.
 01 valid-count usage binary-long.
 01 rejected usage binary-long.
-01 divisor usage binary-long.
+copy "inputs-data.cpy".
+copy "scalar-data.cpy".
+01 divisor pic 9(18) packed-decimal.
+01 scalar-window binary-char.
+01 scalar-low pic s9(28) packed-decimal.
+01 scalar-high pic s9(28) packed-decimal.
+01 replay-rejected binary-char.
 01 boolean-case usage binary-char.
 01 suppress-health usage binary-char.
 01 p-text pic x(48).
@@ -193,11 +199,34 @@ request-case.
       when other
         perform unsupported exit paragraph
     end-evaluate
+    move 'generate' to sh-phase
+    move 0 to scalar-window
+    if boolean-case = 0 or 4
+        move '"weights":' to field-name perform extract-field
+        if field-token not = space perform unsupported exit paragraph end-if
+        move '"shrink_towards":' to field-name perform extract-field
+        if field-token not = space perform unsupported exit paragraph end-if
+    end-if
     move 0 to ah-fail-at
     move -1 to ah-fail-through
     move '"fail_at":' to field-name perform extract-field
     if ah-total-only = 1 and field-token = space perform unsupported exit paragraph end-if
-    if field-token not = space
+    if field-token not = space and (boolean-case = 0 or 4)
+        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 28
+            perform unsupported exit paragraph
+        end-if
+        compute scalar-low = function numval(field-token)
+        move 1 to scalar-window
+        move 9999999999999999999999999999 to scalar-high
+        move '"fail_through":' to field-name perform extract-field
+        if field-token not = spaces
+            if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 28
+                perform unsupported exit paragraph
+            end-if
+            compute scalar-high = function numval(field-token)
+        end-if
+    end-if
+    if scalar-window = 0 and field-token not = space
         if boolean-case not = 3 or function trim(field-token) is not numeric
             or function length(function trim(field-token)) > 9
             or (ah-total-only = 0 and function numval(field-token) > 10)
@@ -236,6 +265,9 @@ request-case.
     move '"multiple_of":' to field-name perform extract-field
     move 1 to divisor
     if field-token not = space
+        if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
+            perform unsupported exit paragraph
+        end-if
         compute divisor = function numval(field-token)
         if divisor < 1 perform unsupported exit paragraph end-if
     end-if
@@ -562,14 +594,8 @@ run-property.
             move ah-value to output-number
             move output-number to value-text
         end-evaluate
-        if boolean-case = 4 perform ah-project else move ah-value to ah-projected end-if
-        if function mod(ah-projected, divisor) = 0 and (require-even = 0 or function mod(ah-projected, 2) = 0)
-            add 1 to valid-count
-            move 'pass' to verdict-text
-        else
-            add 1 to rejected
-            move 'reject' to verdict-text
-        end-if
+        perform judge-draw
+        if verdict-text = 'reject' add 1 to rejected else add 1 to valid-count end-if
         if boolean-case = 3
             if verdict-text = 'reject' move 0 to ah-accepted end-if
             perform emit-counted
@@ -586,6 +612,15 @@ run-property.
             perform ah-finish-counted
         else
             perform emit-event
+            if verdict-text = 'fail'
+                perform sh-reduce
+                move ah-value to ah-input(1)
+                perform ah-save-inputs
+                display '],"result":{"status":"fail","draws":[' with no advancing
+                perform emit-value
+                display '],"blob":"' function trim(ah-blob) '"}}'
+                exit paragraph
+            end-if
         end-if
         if valid-count < 10 and rejected >= 50 and suppress-health = 0
             move '{"status":"health_check","check":"filter_too_much"}' to result-text
@@ -635,15 +670,45 @@ emit-counted-values.
         display function trim(output-number) with no advancing
     end-perform.
 
-emit-event.
-    display '{"phase":"generate","verdict":"' function trim(verdict-text)
-            '","draws":[' with no advancing
+judge-draw.
+    if boolean-case = 4 perform ah-project else move ah-value to ah-projected end-if
+    evaluate true
+      when function mod(ah-projected, divisor) not = 0
+      when require-even = 1 and function mod(ah-projected, 2) not = 0
+        move 'reject' to verdict-text
+      when scalar-window = 1 and ah-projected >= scalar-low and ah-projected <= scalar-high
+        move 'fail' to verdict-text
+      when other move 'pass' to verdict-text
+    end-evaluate.
+
+sh-evaluate.
+    move ah-value to output-number
+    move output-number to value-text
+    perform judge-draw
+    move verdict-text to sh-verdict.
+
+sh-observe.
+    display ',' with no advancing
+    perform emit-event.
+copy "scalar.cpy".
+copy "save-inputs.cpy".
+
+emit-value.
     if boolean-case = 4
         move ah-projected to replay-text
         move function trim(replay-text) to replay-number
         perform display-integer
     else
         display function trim(value-text) with no advancing
+    end-if.
+
+emit-event.
+    display '{"phase":"' function trim(sh-phase) '","verdict":"' function trim(verdict-text)
+            '","draws":[' with no advancing
+    perform emit-value
+    if sh-phase = 'unreported'
+        display '],"choice_nodes":null}' with no advancing
+        exit paragraph
     end-if
     display '],"choice_nodes":[{"value":' function trim(value-text) with no advancing
     if boolean-case = 1
@@ -652,7 +717,13 @@ emit-event.
     else
         display ',"type":"integer","was_forced":false,"constraints":{"min_value":'
                 function trim(lo-text) ',"max_value":' function trim(hi-text)
-                ',"weights":null,"shrink_towards":0}}]}' with no advancing
+                ',"weights":null,"shrink_towards":0}}]' with no advancing
+        if sh-phase = 'shrink'
+            move 'false' to forced-text
+            if sh-accepted = 1 move 'true' to forced-text end-if
+            display ',"accepted":' function trim(forced-text) with no advancing
+        end-if
+        display '}' with no advancing
     end-if.
 copy "aufheben.cpy".
 copy "counted.cpy".
@@ -672,7 +743,8 @@ replay-case.
       when '"affine"' move 1 to replay-affine
       when other perform unsupported exit paragraph
     end-evaluate
-    if replay-counted = 0 and replay-affine = 0
+    move 0 to replay-rejected
+    if replay-list = 1
         move '"even_only":' to field-name perform extract-field
         if field-token not = spaces perform unsupported exit paragraph end-if
         move '"multiple_of":' to field-name perform extract-field
@@ -733,6 +805,10 @@ replay-case.
         if rec-ok = 0 perform unsupported exit paragraph end-if
         compute replay-offset = function numval(field-token)
         compute replay-result = function numval(rec-value) * replay-scale + replay-offset
+        move replay-result to replay-text
+        move function trim(replay-text) to replay-draw
+    end-if
+    if replay-list = 0 and replay-counted = 0
         move '"multiple_of":' to field-name perform extract-field
         if field-token not = spaces
             if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
@@ -740,18 +816,27 @@ replay-case.
             end-if
             compute rec-multiple = function numval(field-token)
             if rec-multiple < 1 perform unsupported exit paragraph end-if
-            if function mod(replay-result, rec-multiple) not = 0 perform unsupported exit paragraph end-if
         end-if
         move '"even_only":' to field-name perform extract-field
-        if field-token = 'true' and function mod(replay-result, 2) not = 0 perform unsupported exit paragraph end-if
-        move replay-result to replay-text
-        move function trim(replay-text) to replay-draw
+        if rec-multiple > 1 or field-token = 'true'
+            if replay-affine = 0
+                if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
+                compute replay-result = function numval(rec-value)
+            end-if
+            if function mod(replay-result, rec-multiple) not = 0
+                or (field-token = 'true' and function mod(replay-result, 2) not = 0)
+                move '"observe_rejection":' to field-name perform extract-field
+                if field-token not = 'true' perform unsupported exit paragraph end-if
+                move 1 to replay-rejected
+            end-if
+        end-if
     end-if
     if replay-counted = 0
         move replay-draw to rec-window-value
         perform rec-check-window
     end-if
     if rec-failed = 1 move 'fail' to verdict-text else move 'pass' to verdict-text end-if
+    if replay-rejected = 1 move 'reject' to verdict-text end-if
     if rec-ok = 0 perform unsupported exit paragraph end-if
     display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
         function trim(verdict-text) '","draws":[' with no advancing

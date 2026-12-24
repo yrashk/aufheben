@@ -70,6 +70,19 @@ procedure division.
     if not ah-unstable or ah-blob not = space or ah-initial-blob = space
         display "Missed unstable property" stop run returning 1
     end-if
+    move 2135 to ah-seed
+    move -38 to ah-min
+    move 38 to ah-max
+    move 'negative' to law
+    perform ah-check
+    if not ah-failed or ah-input(1) not = -3 or ah-blob not = 'AAEAAAAACgEAAAD9'
+        display "Signed scalar reduction failed" stop run returning 1
+    end-if
+    perform ah-replay
+    if not ah-failed stop run returning 1 end-if
+    move 'threshold' to law
+    perform ah-replay
+    if not ah-fixed or ah-input(1) not = -3 stop run returning 1 end-if
     move 'always' to law
     move -32768 to ah-min
     move 32767 to ah-max
@@ -118,6 +131,8 @@ ah-property.
             if ah-input(1) + ah-input(2) not = ah-input(2) + ah-input(1)
                 set ah-failed to true
             end-if
+        when 'negative'
+            if ah-input(1) <= -3 set ah-failed to true end-if
         when 'threshold'
             if ah-input(1) >= 55 set ah-failed to true end-if
         when 'unstable'

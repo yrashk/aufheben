@@ -60,7 +60,7 @@ def validate(p, budget, trace):
         raise ValueError('missed the closest allowed choice')
 
 
-def probes(program, seed, budget, scale):
+def probes(program, seed, budget, scale, shift=6):
     # An odd multiplier and an even shift preserve divisibility by two.
     base = ref.record(program, seed, budget=budget)
     original = base['trace']
@@ -68,7 +68,7 @@ def probes(program, seed, budget, scale):
     yield 'base', dict(program=program, seed=seed, budget=budget), base
     for name, factor in [('positive', scale), ('negative', -scale)]:
         def transform(x):
-            return x * factor + 6
+            return x * factor + shift
         a, b = sorted(map(transform, (program['fail_at'], program['fail_through'])))
         p = dict(program, scale=factor, offset=transform(program['offset']), fail_at=a, fail_through=b)
         short = ref.record(p, seed, budget=budget-1)

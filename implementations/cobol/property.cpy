@@ -66,6 +66,17 @@ ah-probe.
 *> Keep a known failure at the far endpoint of each search. Retry other
 *> coordinates after progress because their predicates can interact.
 ah-reduce-inputs.
+    if ah-arity = 1
+        move ah-input(1) to ah-value
+        perform sh-reduce
+        if ah-failed
+            perform ah-save-inputs
+        else
+            set ah-unstable to true
+            move spaces to ah-blob
+        end-if
+        exit paragraph
+    end-if
     move ah-inputs to ah-best-inputs
     perform ah-probe
     if not ah-failed
@@ -115,24 +126,12 @@ ah-reduce-site.
         move 1 to ah-progress
     end-if.
 
-*> V1 integer choices use minimal signed little-endian bytes. For signed
-*> 16-bit inputs a single byte suffices precisely on -128 through 127.
-ah-save-inputs.
-    move spaces to rec-canonical
-    move low-values to rec-envelope(1:5)
-    move function char(ah-arity + 1) to rec-envelope(2:1)
-    move 5 to rec-written
-    perform varying ah-index from 1 by 1 until ah-index > ah-arity
-        move x'000a01000000' to rec-envelope(rec-written + 1:6)
-        compute ah-bits = function mod(ah-input(ah-index), 65536)
-        move function char(function mod(ah-bits, 256) + 1) to rec-envelope(rec-written + 7:1)
-        if ah-input(ah-index) < -128 or ah-input(ah-index) > 127
-            move x'02' to rec-envelope(rec-written + 3:1)
-            divide 256 into ah-bits
-            move function char(ah-bits + 1) to rec-envelope(rec-written + 8:1)
-            add 1 to rec-written
-        end-if
-        add 7 to rec-written
-    end-perform
-    perform rec-encode
-    move rec-canonical to ah-blob.
+sh-evaluate.
+    move ah-value to ah-input(1)
+    perform ah-probe
+    if ah-failed move 'fail' to sh-verdict else move 'pass' to sh-verdict end-if.
+
+sh-observe.
+    continue.
+copy "save-inputs.cpy".
+copy "scalar.cpy".

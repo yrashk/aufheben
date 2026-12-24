@@ -17,10 +17,15 @@ callback. Initialize application fields on every invocation.
 
 * `ah-check` counts generated cases in `ah-cases` and stops at the first
   failure. `ah-initial-blob` holds the original input. The runner retries
-  the property, searches one coordinate at a time, then reruns the final
+  the property, searches for a smaller failure, then reruns the final
   input. `ah-probes` counts these additional calls. Set `ah-shrink` to 0
   to keep the first failure without extra calls.
-* For each coordinate, try zero clamped to the shared interval. If it
+* With one input, the [scalar reducer](scalar.cpy) confirms the failure
+  five times before trying smaller choices. It caches verdicts during
+  search, then invokes the property again on the final value. The worker
+  can reject a candidate after projection. Public paragraphs still
+  distinguish only passing and failing inputs.
+* With multiple inputs, for each coordinate try zero clamped to the shared interval. If it
   passes, bisect between that point and the failing value. Repeat the
   sweep after progress. This is a local search for deterministic
   paragraphs. Neither global minimality nor the reference shrink trace
@@ -33,7 +38,7 @@ callback. Initialize application fields on every invocation.
   failure. `ah-fixed` means this input passed. A valid unused suffix
   drops out of the returned recording.
 * `ah-invalid` means invalid settings or an incompatible tape.
-  `ah-unstable` means the first or final confirmation passed unexpectedly.
+  `ah-unstable` means a confirmation passed unexpectedly.
   The original recording remains available in `ah-initial-blob`.
   The paragraph API has no rejection signal or dynamic draw sequence.
   Use the separate counted procedures for length-dependent packets.
@@ -226,3 +231,20 @@ From properties, run projection_replay.py with this worker and
 `--subset rejected` to compare an accepted multiple with the same
 choice mapped one unit higher. Both manual exercises and their
 documented mutations were checked alongside the worker.
+
+## Signed scalar checks
+
+GnuCOBOL 3.2.0 passed both manual tasks with `make -B test`. Subtraction
+failed on 0 and −1. Dropping the remainder failed on one cent and
+reproduced from `AAEAAAAACgEAAAAB`. The repaired example reported
+`Change not reproduced`. The signed regression also replays −3 under
+two predicates. This Debian build warned about libxml 2.12 headers with
+runtime 2.9 on stderr. These tests use no XML.
+
+From properties run
+`python filtered_precision_history.py --worker cobol ../implementations/cobol/build/worker --out /tmp/precision.json`.
+The worker accepts signed 16-bit source intervals, decimal affine
+operands of at most 18 characters including sign, positive divisors
+through 18 digits and decimal failure limits through 28 characters.
+A single observation of a rejected replay requires `observe_rejection`.
+Generation with integer weights or a custom shrink target remains unsupported.
