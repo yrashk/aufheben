@@ -2996,6 +2996,26 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_verdict_law(data):
+    steps = 'floor exclude widen cancel endpoint zero strict unordered'.split()
+    matched, rows, code = history_results(data, 'float-verdict', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-verdict">
+    <summary>F511 / F512 · Which value decides a replayed float failure?</summary>
+    <p>A finite overflow can <a href="findings.html#F511">change sign or cancel to zero</a>.
+    Change the failure window and widen the draw. Then compare
+    <a href="findings.html#F512">signed zero and NaN</a> with numeric bounds.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Each column counts exact
+    replays in 24 trials. The oracle checks four callback attempts for a passing
+    replay. Workers report one completed event. These columns are unranked.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-verdict.json">Seed 1588101</a> ·
+    <a href="{BLOB}/properties/reports/float-verdict-fresh.json">Seed 1588259</a> ·
+    <a href="{BLOB}/properties/test_float_verdict.py">Replay regressions</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_midpoint_law(data):
     steps = 'even even-widen even-restore odd odd-widen odd-restore search'.split()
     matched, rows, code = history_results(data, 'float-midpoint', 12, steps, has_before=False)
@@ -5836,6 +5856,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_verdict_law(data)}
     {float_midpoint_law(data)}
     {float_shrink_law(data)}
     {float_stream_law(data)}
@@ -6319,6 +6340,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F511', 'F512'):
+            extra += '<p><a href="properties.html#float-verdict">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F509', 'F510'):
             extra += '<p><a href="properties.html#float-midpoint">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F507', 'F508'):

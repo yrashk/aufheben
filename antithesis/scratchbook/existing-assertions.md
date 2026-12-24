@@ -337,3 +337,7 @@ signed zero ranks or binary32 collisions in accepted raw tapes.
 
 F508 tests a collision after accepting the low endpoint. F509–510
 instead require the high endpoint and replay its raw preimage.
+
+F510 widened finite midpoint tapes. Signed endpoint pairs checked the
+projected words without applying a changed scalar predicate to them.
+Neither rules out a comparison that treats unordered values as inside.

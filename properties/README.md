@@ -12232,3 +12232,20 @@ Both paths matched byte-identical reports for the three historical Lua
 window batches above and [seed 1587761](reports/python-float-windows.json).
 The latter reached 143 failures, 84 improved cases and 536 accepted attempts
 out of 1,747. The reports store inputs and differences once for both paths.
+
+### F511–512 · Scalar float replay verdicts
+
+With hegeltest 0.6.1 and libhegel 0.53.8 run from this directory.
+Repeat with seed 1588259. Omit the subset for all eight replay steps.
+
+```sh
+python float_verdict.py --seed 1588101 --out verdict.json --subset unordered --worker racket 'racket ../implementations/racket/worker.rkt'
+python -m unittest test_float_verdict test_zero_projection test_float_midpoint
+```
+
+[First run](reports/float-verdict.json) and [fresh run](reports/float-verdict-fresh.json)
+cover 15 paths. Floor, exclude and widen share a tape. Cancel and endpoint
+expose the lost upper bound. Zero and strict compare signed values with
+the smallest positive subnormal. Unordered requires a passing NaN replay.
+Workers report one completed callback, while the pinned oracle must
+actually miss four times. These subsets add no ranking points.

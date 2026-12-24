@@ -416,3 +416,7 @@ can fail without improving. Lua currently refuses this shape.
 F509–510 follow the raw winning tape across a precision change.
 Both Python workers force failure for scalar float replay, even when
 the widened callback is outside the original failure window.
+
+F511–512 follow the direct scalar float projection through a predicate
+change. After a0bd4734 five other workers still force failure even when
+a callback returned normally. Seven paths reject every replay here.

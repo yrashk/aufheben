@@ -336,3 +336,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   priority) distinguishes callback failures from improvements.
 * [F509–510 midpoint shrink and replay](properties/float-midpoint.md)
   (high priority) checks ties and changed predicates after widening.
+* [F511–512 scalar float verdicts](properties/float-verdict.md)
+  (high priority) distinguish raw sign, projected sign and unordered callbacks.

@@ -7155,3 +7155,7 @@ F509–510 require the raw integer surviving binary32 rounding to replay at
 binary64 precision under both the original threshold and the saved integer.
 Keep the [midpoint law](properties/float_midpoint.py) separate from F508,
 which checks decisions on equal callbacks within a single search.
+
+[F511–512](antithesis/scratchbook/properties/float-verdict.md) require
+a completed scalar replay to evaluate the failure window on the projected
+callback. Match the raw tape separately, even when the sign changes.

@@ -4060,6 +4060,20 @@
       "title": "The saved midpoint passes after a width change",
       "case": "Replay AAEAAAACAAAAMAAAcEE= at width 64 with the same bounds and failure threshold of 16777220.",
       "body": "The callback sees 16777219 and passes. Lowering the threshold by one restores the failure with unchanged bytes. The adjacent odd endpoint remains a failure at either width. See the [replay checks](properties/test_float_midpoint.py)."
+    },
+    {
+      "id": "F511",
+      "category": "Reports",
+      "title": "A positive raw choice can fail a negative-only predicate",
+      "case": "Replay AAEAAAACAAAAAAAA8Ec= at width 32 with floor −1. Fail only at −1.",
+      "body": "The raw value is 2¹²⁸. Its mantissa maps to the floor. Widening exposes the positive choice and the failure disappears. A negative overflow with all mantissa bits set and ceiling 1 cancels to positive zero. See the [projected replay law](properties/float_verdict.py)."
+    },
+    {
+      "id": "F512",
+      "category": "Reports",
+      "title": "Numeric failure windows include both zero signs and exclude NaNs",
+      "case": "Replay AAEAAAACAAAAAAAAAIA= with floor −0 and failure window [0,1]. Raise the threshold to the smallest positive subnormal.",
+      "body": "The negative zero fails once and then passes four times under the new threshold. Both comparisons with a NaN are unordered. Testing only for values strictly outside a window would incorrectly report failure. See the [controls](properties/test_float_verdict.py)."
     }
   ]
 }

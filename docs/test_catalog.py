@@ -1556,6 +1556,9 @@ class CatalogTest(unittest.TestCase):
                 for suffix in ('', '-fresh'):
                     self.assertIn(f'properties/reports/python-shrink-before/float-{slug}{suffix}.json',guide)
             self.assertIn('properties/reports/python-float-windows.json',guide)
+            for key in ('F511','F512'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#float-verdict"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for key in ('F509','F510'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-midpoint"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
