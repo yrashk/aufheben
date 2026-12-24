@@ -2394,6 +2394,54 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def giant_translation_law(data):
+    slug = 'giant-translation'
+    steps = [f'{side}_{step}' for side in ('near','far')
+             for step in ('raw','short','mapped','replay','repair')] + ['span']
+    matched, rows, code = history_results(data, slug, 12, steps)
+    headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    edge = json.loads((ROOT/'properties/reports/giant-boundary.json').read_text())
+    edge_rows = []
+    for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
+        cells = []
+        for width in (192,1088):
+            for side in ('inside','outside'):
+                names = [f'{sign}_{width}_{side}{op}' for sign in ('low','high')
+                         for op in ('','_replay','_repair')]
+                require(all(sum(groups[n]['counts'].values()) == 1 for n in names),
+                        f'Incomplete raw boundary for {key}')
+                score = sum(groups[n]['counts'].get('exact',0) for n in names)
+                cells.append(f'<td>{score}</td>')
+        edge_rows.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{"".join(cells)}</tr>')
+    return f"""<details class="prose" id="giant-translation">
+    <summary>Does moving a narrow interval beyond 2¹⁰²⁴ change the shrink search?</summary>
+    <p>Move the origin from near 2¹⁶⁰ to a power between 2¹⁹⁰ and 2¹⁰⁸⁶.
+    Preserve every attempted distance, rejection-free verdict and adoption.
+    Short stops one callback before failure. Mapped cancels the large origin.
+    Span widens the interval and requires a multibyte interior offset.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell scores 24
+    trials over two seeds. The 264 requests include eleven repeats, leaving
+    253 distinct inputs. Zero includes explicit worker refusals.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links(slug,'Native results')} ·
+    <a href="{BLOB}/properties/reports/giant-translation-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/giant-translation-control.json">Byte and sign mutations</a></p>
+    <p>Original and native Python callback matches out of twelve per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows(slug,steps,12)}</tbody></table>
+    <h3 id="giant-boundary">Can a predicate exceed the raw signed limit?</h3>
+    <p>Each cell counts six requests. Test both extrema or their first
+    out-of-range neighbors, replay the failure and raise the threshold by one.</p>
+    <table><thead><tr><th>Native path</th><th>192 inside</th><th>192 outside</th>
+    <th>1088 inside</th><th>1088 outside</th></tr></thead><tbody>{''.join(edge_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/giant_boundary.py">Boundary law</a> ·
+    <a href="{BLOB}/properties/reports/giant-boundary-before.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/giant-boundary.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/giant-boundary-public.json">Python comparison</a></p>
+    {code}</details>"""
+
+
 def distant_cutoff_law(data):
     steps = 'uniform translated control raw short mapped replay repair'.split()
     matched, rows, code = history_results(data, 'cdf-distant', 14, steps)
@@ -4387,6 +4435,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {giant_translation_law(data)}
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}

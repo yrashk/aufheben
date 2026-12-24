@@ -2821,6 +2821,13 @@
       "title": "A constant prefix step inserted an extra integer shrink attempt",
       "case": "Outer seed 1506101, row 7. With seed 63 and budget 3 draw in [72057594038892215, 72057594043052286] and fail on [72057594041031519, 72057594041031520].",
       "body": "At zero-based trace index 33 the [constant-step control](properties/reports/cdf-distant-control.json) probes distance 534826 instead of 42152. Keeping 20 bits after 16 inserts a candidate where the [pinned schedule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L284-L307) would jump to 24 and stop because the distance has only 22 bits. The [updated worker](properties/reports/cdf-distant.json) also rounds the distribution bounds independently and uses the actual probability mass to select the sampler. Both controls still replay the recorded minimum."
+    },
+    {
+      "id": "F334",
+      "category": "Integers",
+      "title": "The largest raw integer replayed until the threshold moved one unit higher",
+      "case": "Seed zero and budget one. Generate the singleton 2¹⁹¹−1. Fail at that value, save the recording, then replay with threshold 2¹⁹¹.",
+      "body": "The [earlier C worker](properties/reports/giant-boundary-before.json) refused the changed predicate. The raw choice still fits its type. The scalar worker now compares oversized thresholds as decimals. The [signed boundary regression](properties/reports/giant-boundary.json) repeats the operation at 2¹⁰⁸⁷−1, with controls just outside both widths. The extended C build still refuses raw values beyond the signed 1088-bit range. The [original and native Python callbacks](properties/reports/giant-boundary-public.json) agree on all 24 requests."
     }
   ]
 }

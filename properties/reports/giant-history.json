@@ -1,0 +1,211 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e6f41068890cd758be9438c2cfcf6218bf70d432",
+  "sources": {
+    "bigint-before.json": {
+      "count": 251,
+      "sha256": "f03e61d0b399c484bf864e0eeace13b49837aee04f4dcec7dc9e403c06a9c161",
+      "start": 0
+    },
+    "bigint.json": {
+      "count": 600,
+      "sha256": "82c79990789e4302c7e438f4ee7942a15a659a33b689a538834dedf9525e7258",
+      "start": 251
+    },
+    "blood-bigint.json": {
+      "count": 320,
+      "sha256": "d9305ee2f2ee68a50799789915f7b9f6d5eb9a2b6e39b3c7df72c7a4e47f5abb",
+      "start": 2724
+    },
+    "blood-shrink-before.json": {
+      "count": 9,
+      "sha256": "d87bb0d2c0a7ac794ea50685c180f80af05f0c27ebfe0c94f03dca7b5a9b170b",
+      "start": 4390
+    },
+    "clever-bigint-before.json": {
+      "count": 149,
+      "sha256": "f49c2f120a6f9656347af2a185eba0f92e1a6e57297639b02ecd53a12818eaf5",
+      "start": 3044
+    },
+    "clever-bigint.json": {
+      "count": 576,
+      "sha256": "3b7b7fc20c543029d762c8428974eadd79417d5dea94d3f7c5ed9c59e7f4033a",
+      "start": 3193
+    },
+    "cpp-bigint.json": {
+      "count": 256,
+      "sha256": "87a9139959243fe8f52dd2636cb82a34fa68992aeb8757a3b74c46856a1dd992",
+      "start": 851
+    },
+    "go-bigint.json": {
+      "count": 512,
+      "sha256": "70936f25d5425e33b5e21735b0cdd212ca8d2689ea76898c46965c34b1bdd6ac",
+      "start": 1107
+    },
+    "java-bigint.json": {
+      "count": 128,
+      "sha256": "915e44c31517a49ee1c97af017b483b042e4ef7c390de93becd807fa227e21ef",
+      "start": 1619
+    },
+    "julia-bigint.json": {
+      "count": 256,
+      "sha256": "17aaffd79268e0748541cf86bfc34978bed4ecece169542f02108113d0fea17d",
+      "start": 1747
+    },
+    "lean-seam.json": {
+      "count": 192,
+      "sha256": "2e8e1dff535da160a3f73c8359c89585969a5fad4acfe75bc71998441ab0f21b",
+      "start": 2003
+    },
+    "nim-bigint.json": {
+      "count": 256,
+      "sha256": "223c067eef5a8969fcdbd43cefd29174551ff626df59715ee35ebc1496a4c8f0",
+      "start": 2195
+    },
+    "ocaml-block-before.json": {
+      "count": 13,
+      "sha256": "598fc2220caa6f1222e3658b65afbbe0d3428b77a4dc9e9ac5c08602a5ea8663",
+      "start": 4377
+    },
+    "signed-cardinality-before.json": {
+      "count": 97,
+      "sha256": "f040352720c5f9d627ed01facfc4b88478f38de441612ed3a91eee7ec9b48d47",
+      "start": 2451
+    },
+    "signed-cardinality-extra.json": {
+      "count": 48,
+      "sha256": "0d6e2817737fb2612d2bd1d4ae61bf17a574ec3395c328341ac6772df1b2c9e8",
+      "start": 2548
+    },
+    "upper-seam.json": {
+      "count": 128,
+      "sha256": "d40e1bce22fe3fa392c28d2c266bc412319d2a930563abc67660d13fe9bebe36",
+      "start": 2596
+    },
+    "v-bigint.json": {
+      "count": 480,
+      "sha256": "60a2f2742f3a09ddeefd9e6f19aeb587076f25c3c53de3b1be5cc95d31ec1e12",
+      "start": 3769
+    },
+    "v-cardinality.json": {
+      "count": 128,
+      "sha256": "440873feee4c65ed307bfba8ef5711bf14696c550af47e18d9ea7b5e1d72f59e",
+      "start": 4249
+    },
+    "wide-offset-before.json": {
+      "count": 129,
+      "sha256": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+      "start": 4399
+    },
+    "wide-residue-local.json": {
+      "count": 129,
+      "sha256": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6",
+      "start": 4528
+    }
+  },
+  "workers": {
+    "c": {
+      "bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 251
+      },
+      "bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 600
+      },
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "cpp-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "go-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 512
+      },
+      "java-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "julia-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "lean-seam.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "nim-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "upper-seam.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    }
+  }
+}

@@ -1,0 +1,2080 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0
+    }
+  ],
+  "sha256": "470373a486c5d84c55451110990f5fd11d7a4cd5891ae456453749d304741dd6",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "cpp": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "low_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256449\""
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256449\""
+          }
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-3138550867693340381917894711603833208051177722232017256449\""
+          }
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256447\""
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256447\""
+          }
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256447\""
+          }
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"3138550867693340381917894711603833208051177722232017256448\""
+          }
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270529\""
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270529\""
+          }
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270529\""
+          }
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270527\""
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270527\""
+          }
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270527\""
+          }
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528\""
+          }
+        }
+      }
+    },
+    "lua": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "low_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high_192_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high_192_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_192_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "low_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high_1088_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high_1088_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "high_1088_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "e6f41068890cd758be9438c2cfcf6218bf70d432"
+}

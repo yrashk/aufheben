@@ -1,0 +1,46 @@
+name: Check C extended integers
+on:
+  push:
+    branches: [master]
+    paths:
+      - implementations/c/**
+      - properties/**
+      - .github/workflows/c-integers.yml
+  pull_request:
+    paths:
+      - implementations/c/**
+      - properties/**
+      - .github/workflows/c-integers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise default, extended and fallback C builds
+        working-directory: implementations/c
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14 zlib1g-dev libjson-c-dev
+          make CC=gcc-14 test build/worker build/verify
+          ./build/verify ../../fixtures/fixtures.json ../../fixtures/extra.json
+          gcc-14 -U__BITINT_MAXWIDTH__ -std=c11 -O2 -ffp-contract=off tests.c hegel.c -lm -lz -o build/fallback
+          ./build/fallback
+          gcc-14 -DAH_EXTENDED -std=c11 -O1 -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all giant_tests.c hegel.c -lm -lz -o build/extended
+          ./build/extended
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check translated integer traces and controls
+        working-directory: properties
+        run: |
+          python -m pip install -r requirements.txt
+          GIANT_C=../implementations/c/build/worker python -m unittest test_giant_translation
+          CC=gcc-14 sh check_giant_mutations.sh

@@ -9856,3 +9856,56 @@ python filtered_precision_public.py --distant --seed 1506257
 MASKED_COBOL="$worker" python -m unittest test_cdf_distant test_cdf_window test_masked_distance
 sh check_distant_mutations.sh
 ```
+
+## Giant integer translation
+
+[giant-translation](giant_translation.py#L15-L81) applies the
+[affine-history checks](affine_history.py#L44-L71) to pairs of signed
+intervals. The pinned [big integer sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1104-L1256)
+clamps the shrink target to the interval. Its middle category samples
+a magnitude width and fills its low bits from little-endian random bytes.
+Place both intervals beyond the interesting values and the diffuse powers.
+Changing the origin must preserve every attempted distance, phase, verdict
+and acceptance flag. Check the raw choice constraints as well as the
+affine callback. Translation changes the raw recording. Changing only
+the projection must preserve that recording.
+
+| Subset IDs | Constraints and checks |
+|---|---|
+| near_raw, far_raw | Both signs, near 2¹⁶⁰ and near 2ᵏ for k in 190, 191, 255, 511, 1024, 1086. Require an interior last draw, accepted shrink and closest failing integer. |
+| near_short, far_short | Remove the final valid callback from budgets 3–10. The mapped prefix must pass. |
+| near_mapped, far_mapped | Cancel the origin with a signed offset. Transform both limits with the scale and require the same raw attempts. |
+| near_replay, far_replay | Reproduce the failure from the recorded raw integer. |
+| near_repair, far_repair | Move the interval past the mapped failure. Require a passing replay event and exact recording. |
+| span | Widen the interval to 2ᵏ⁻¹ choices. Require an interior offset of at least 2²⁴, excluding endpoint neighbors. |
+| [giant-boundary](giant_boundary.py), seed 0 | Combine low/high, 192/1088 and inside/outside with an optional _replay or _repair suffix. Each singleton tests a signed limit or the next excluded value. The high repair moves the threshold beyond its input width. |
+
+The two generated seeds have 132 requests each, with 253 distinct inputs
+between them. The boundary adds 24 distinct requests. F334 records
+high_192_inside_repair. Compare worker scores within each subset.
+The original and native Python API comparisons check callbacks and
+exception arguments. The public callback scores overlap the worker inputs.
+
+| Seed | Earlier workers | Current workers | Python APIs |
+|---|---|---|---|
+| 1507101 | [before](reports/giant-translation-before.json) | [current](reports/giant-translation.json) | [public](reports/giant-translation-public.json) |
+| 1507257 | [before](reports/giant-translation-before-fresh.json) | [current](reports/giant-translation-fresh.json) | [public](reports/giant-translation-public-fresh.json) |
+| 0 | [before](reports/giant-boundary-before.json) | [current](reports/giant-boundary.json) | [public](reports/giant-boundary-public.json) |
+
+The [two C controls](reports/giant-translation-control.json) select the
+wrong byte of a random word or retain redundant sign bytes. The first
+changes 84 generation traces. The second changes 44 generated blobs and
+44 consumed tapes. Two far origins already require the full width.
+Run these commands with GCC 14 and json-c after building the worker.
+
+```sh
+worker=../implementations/c/build/worker
+python giant_translation.py --seed 1507101 --subset far_raw --worker c "$worker" --out /tmp/translated.json
+python giant_boundary.py --subset high_1088_inside_repair --worker c "$worker" --out /tmp/limit.json
+python masked_public.py --giant --seed 1507257
+python masked_public.py --giant-edge --seed 0
+GIANT_C="$worker" python -m unittest test_giant_translation
+sh check_giant_mutations.sh
+python differential.py --seed 1507321 --vary-budget --cases 48 --family bigint --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --out /tmp/giant.json --worker "$worker"
+python recheck.py reports/giant-fresh.json --worker "$worker" --replay-only --exact-blob --check-fixed --record /tmp/replayed.json --ids c
+```

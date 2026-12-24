@@ -1,0 +1,21 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e6f41068890cd758be9438c2cfcf6218bf70d432",
+  "sources": {
+    "sbcl-blocks-before.json": {
+      "count": 3,
+      "sha256": "bd50ca0f5244820305bbaa93a5d859e843295f834efbc17efd8a67c32a6eab1a",
+      "start": 0
+    }
+  },
+  "workers": {
+    "c": {
+      "sbcl-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 3
+      }
+    }
+  }
+}

@@ -6259,3 +6259,29 @@ inputs. No custom shrink target or distribution accuracy between all
 tested endpoints is implied. The COBOL worker still rejects wide spans
 whose nearest endpoint has magnitude in [2²⁰, 2⁵³), and wide spans
 crossing zero. Its public paragraph API retains the smaller bound.
+
+### Giant integer translation
+
+With GCC 14.2 the extended C worker at e6f41068 gained 21 matches in
+the [fixed matrix](properties/reports/matrix.json). Big integers, wide
+offset failures, wide residues and both replay-block families reached
+six each. The total is 385 of 1,020 across 64 complete families, with
+635 errors. The default C build retains its original ABI. The extended
+build requires consistent compile flags for its larger result buffer.
+
+Of twelve paths in [giant-translation](properties/README.md#giant-integer-translation),
+C, Racket and both native Python paths matched every step. Ada, Pascal
+and Fortran matched the four replay steps only. Both C++ paths matched
+the two raw steps and span. Kotlin, Lua and COBOL returned errors on every
+translation input. The [signed boundary](properties/reports/giant-boundary.json)
+scores these capabilities separately. C matched 18 of 24, refusing raw
+inputs outside signed 1088 bits. The Python comparisons matched all 277
+distinct callback requests. See F334.
+
+The extended C worker matched [4,657 archived rows](properties/reports/giant-history.json)
+from 20 reports with 4,651 distinct inputs and [three saved block witnesses](properties/reports/giant-block-witnesses.json).
+The [fresh campaign](properties/reports/giant-fresh.json) matched 240
+rows with 239 distinct requests. [Replay](properties/reports/giant-replay.json)
+matched 181 failure blobs and their changed predicates. The other 59
+rows had no failure recording. These supplemental runs leave general
+wide-span shrinking and arbitrary precision open.
