@@ -20155,7 +20155,7 @@
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "2b85492c6fb31a60381a66c8d6ccd73ef826171a",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "kotlin": "9283a036245b97b598cb506ce3194c9bf4a35190",
+  "kotlin": "8927bb521975d3dd9ffa6899af09774cb7100dfd",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
@@ -39425,12 +39425,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 996,
-     "message": "For input string: \"340282366920938463463374607431768211456\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -40101,12 +40097,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "For input string: \"170141183460469231731687303715884105727\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -40130,12 +40122,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "For input string: \"170141183460469231731687303715884105727\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -40149,12 +40137,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1002,
-     "message": "For input string: \"9223372036854775808\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -40168,12 +40152,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "For input string: \"9223372036854775808\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -40322,21 +40302,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "For input string: \"127318641447472228611827546850390914982245752310216569311835245856752689047749163183374592\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "For input string: \"127314748520905380391777855525586135065716774604121015664758778084648831235208544136462336\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -40359,12 +40331,8 @@
    },
    "signed-cardinality": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "For input string: \"170141183460469231731687303715884105727\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-endpoints": {
     "differences": 0,
@@ -40373,12 +40341,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "For input string: \"18446744073709551360\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -40580,12 +40544,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "For input string: \"9223372036854775808\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,
@@ -40608,21 +40568,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 876,
-     "message": "For input string: \"9223372036854775809\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "wide-residue": {
     "differences": 0,
-    "error": {
-     "index": 894,
-     "message": "For input string: \"9223372036854775809\""
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,

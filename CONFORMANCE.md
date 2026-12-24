@@ -6380,3 +6380,29 @@ The [same-input campaign](properties/reports/typed-slot-same.json)
 matched 200 fresh and 400 archived requests. All 600 were distinct.
 Fortran matched [265 exact failure recordings](properties/reports/typed-slot-replay.json)
 and the changed predicates. The other 335 runs supplied no failure blob.
+
+### Signed sampler dispatch and Kotlin raw choices
+
+The [width-switch law](properties/README.md#width-switch) compares
+both signed 128-bit limits with the first bound outside each one.
+Seven of twelve paths matched all 120 requests across seeds 1512101
+and 1512257. Ada, Pascal and Fortran matched only touch. Lua and COBOL
+matched none. Both Python callback comparisons matched every subset.
+These results remain separate from the general matrix.
+
+Kotlin moved from 474 to 546 exact matches out of 1,020 matrix inputs.
+Twelve families gained six each. F339 tracks the raw-choice limit.
+The retained Kotlin checks reuse the original inputs and replace the
+corresponding Kotlin rows in the site tables.
+
+| Retained law | First seed | Second seed | Boundary |
+|---|---|---|---|
+| Giant copy | [96/96](properties/reports/kotlin-giant-copy.json) | [96/96](properties/reports/kotlin-giant-copy-fresh.json) | [21/21](properties/reports/kotlin-giant-copy-edge.json) |
+| Giant translation | [132/132](properties/reports/kotlin-giant-translation.json) | [132/132](properties/reports/kotlin-giant-translation-fresh.json) | [24/24](properties/reports/kotlin-giant-boundary.json) |
+
+The [same-input comparison](properties/reports/width-switch-same.json)
+matched 160 fresh and 400 archived rows, with 559 distinct inputs.
+[Exact replay and changed predicates](properties/reports/width-switch-replay.json)
+matched for all 338 failure rows. The other 222 supplied no failure blob.
+The worker still limits specialized list, dependent and counted generators
+to Long bounds. Arbitrary structured shrinking remains open.

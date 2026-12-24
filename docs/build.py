@@ -1718,6 +1718,7 @@ def product_reports(slug):
 def product_updates():
     retained = ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
                 'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge')
+    yield 'kotlin', {'kotlin'}, ('giant-copy','giant-copy-edge','giant-translation','giant-boundary')
     yield 'inner', {'ada','cpp','cpp-adapted'}, retained
     retained += ('inner-prefix','inner-prefix-edge')
     yield 'pascal', {'pascal'}, retained
@@ -1734,7 +1735,7 @@ def extend_products(batch, slug, suffix):
         require(all(batch[k] == update[k] for k in (digest,'examples','seed','hegeltest','libhegel'))
                 and set(update['workers']) == paths, f'Changed transfer inputs in {path}')
         overlap = batch['workers'].keys() & paths
-        replace = slug.startswith(('giant-copy','inner-prefix','flag-release','flag-chain'))
+        replace = slug.startswith(('giant-','inner-prefix','flag-release','flag-chain'))
         require(overlap == (paths if replace else set()), f'Unexpected overlapping paths for {slug}')
         batch['workers'].update(update['workers'])
     if slug not in ('flag-runs', 'flag-errors', 'forced-product'):
@@ -2416,6 +2417,32 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def width_switch_law(data):
+    steps = ['touch','cross','replay','repair','far']
+    matched, rows, code = history_results(data, 'width-switch', 12, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    return f"""<details class="prose" id="width-switch">
+    <summary>What changes one unit past the signed 128-bit limit?</summary>
+    <p>Touch ends at either signed limit. Cross shifts the interval one
+    unit outward. Both map the distance, force a Boolean and draw another
+    integer. Replay uses an interior choice from Cross. Repair raises
+    the last field of its threshold. Far translates Cross beyond 2¹⁹¹
+    or farther while preserving the offsets and next draws.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Each cell scores
+    24 requests across two seeds. Errors count as misses.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('width-switch','Native results')} ·
+    <a href="{BLOB}/properties/reports/width-switch-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/width-switch-control.json">Sampler mutations</a></p>
+    <p>Original and native Python callback matches out of twelve per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('width-switch',steps,12)}</tbody></table>
+    <p>Kotlin matched <a href="{BLOB}/properties/reports/width-switch-same.json">560 rows</a>
+    covering 559 distinct inputs and <a href="{BLOB}/properties/reports/width-switch-replay.json">338 failure replays</a>
+    with changed predicates. The other 222 rows produced no failure blob.</p>
+    {code}</details>"""
+
+
 def typed_slot_law(data):
     steps = ['integer','replace','repair','ordinary','append']
     matched, rows, code = history_results(data, 'typed-slot', 12, steps)
@@ -2535,7 +2562,7 @@ def inner_prefix_law(data):
         names = ', '.join(sorted(labels[p] for p in paths))
         anchors = []
         for slug in laws:
-            suffixes = [''] if slug.endswith('-edge') else ['', '-fresh']
+            suffixes = [''] if slug.endswith(('-edge','-boundary')) else ['', '-fresh']
             if slug == 'flag-chain':
                 suffixes.append('-edge')
             for suffix in suffixes:
@@ -2619,6 +2646,7 @@ def giant_translation_law(data):
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
     labels, profiles = worker_labels(data), profile_links(data)
     edge = json.loads((ROOT/'properties/reports/giant-boundary.json').read_text())
+    extend_products(edge, 'giant-boundary', '')
     edge_rows = []
     for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
         cells = []
@@ -4654,6 +4682,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {width_switch_law(data)}
     {typed_slot_law(data)}
     {flag_release_law(data)}
     {inner_prefix_law(data)}

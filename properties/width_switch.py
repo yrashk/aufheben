@@ -10,6 +10,7 @@ from mapped_products import validate
 
 def examples(seed):
     rows = []
+
     def generate(tc):
         i = len(rows)
         row = dict(sign=(-1,1)[i%2],width=(31,255,256,257,4097,65537)[i//2],
@@ -24,6 +25,7 @@ def examples(seed):
             tc.assume(False)
             return
         rows.append(row)
+
     ref.h.run(generate,seed=seed,test_cases=12,database=None,phases=[ref.h.Phase.generate],
               suppress_health_check=[ref.h.HealthCheck.filter_too_much])
     if len(rows)!=12:
@@ -47,11 +49,10 @@ def history(sign,width,bits,nested,scale,seed,budget):
         p = product(product(head,flag),tail) if nested else product(head,flag,tail)
         run = ref.record(p,seed,budget=budget)
         nodes = validate(p,public_values(run['trace']))
-        if len(nodes)!=budget:
+        if len(nodes) != budget or any(e['verdict'] != 'pass' for e in run['trace']):
             raise ValueError('incomplete generation')
         states = []
-        for triple in nodes:
-            a,b,c = triple
+        for a, b, c in nodes:
             if b['value'] is not (sign>0) or not b['was_forced']:
                 raise ValueError('wrong forced position')
             d = sign*(a['value']-center)
@@ -61,12 +62,18 @@ def history(sign,width,bits,nested,scale,seed,budget):
         paths[name] = states
         yield name,ref.encode(dict(program=p,seed=seed,budget=budget)),ref.encode(run)
         if name=='cross':
-            chosen = next((i for i,(d,t) in enumerate(states) if 1<d<width-1 and d!=paths['touch'][i][0] and (width>=256 or t!=paths['touch'][i][1])),None)
+            # The two samplers can consume equal numbers of words above
+            # the narrow-pool cutoff. Require a tail shift only below it.
+            chosen = next((i for i, (distance, tail_value) in enumerate(states)
+                           if 1 < distance < width - 1
+                           and distance != paths['touch'][i][0]
+                           and (width >= 256 or tail_value != paths['touch'][i][1])), None)
             if chosen is None:
                 raise NoWitness('missing sampler witness')
             value, = run['trace'][chosen]['draws']
             tape = [node['value'] for node in nodes[chosen]]
-            for suffix,limit,verdict in [('replay',value,'fail'),('repair',(*value[:-1],value[-1]+1),'pass')]:
+            repaired = (*value[:-1], value[-1] + 1)
+            for suffix, limit, verdict in [('replay', value, 'fail'), ('repair', repaired, 'pass')]:
                 yield suffix,*replay(dict(p,fail_at=limit),tape,nodes[chosen],value,verdict,seed)
     if paths['far'] != paths['cross']:
         raise ValueError('translation changed distance or next draw')

@@ -2856,6 +2856,13 @@
       "title": "A saved integer zero became a forced false",
       "case": "Seed zero. Read AAEAAAAACgEAAAAA as an integer in [0, 1], then replace that draw with a Boolean at probability zero. The new recording must be AAEAAAABAA==. Raise the failure threshold to true and check that the same draw passes.",
       "body": "The [earlier Fortran worker](properties/reports/typed-slot-before-edge.json) refused tuples before decoding them. The [reduced checks](properties/reports/typed-slot-edge.json) now distinguish the type of the returned value from the type written back to the tape. A [recording mutation](properties/reports/typed-slot-control.json) kept equal integer bits in forced positions. It changed 36 tapes while leaving the callbacks correct. The [Python comparison](properties/reports/typed-slot-public.json) also checks the public callbacks."
+    },
+    {
+      "id": "F339",
+      "category": "Replay",
+      "title": "Kotlin lost raw choices wider than Long",
+      "case": "Seed 42, one trial. Draw between 2^191 and 2^191 + 65537. The first offset is 350. Fail from offset 100, shrink to 100 and replay with a strict greater-than failure predicate. The same choice now passes.",
+      "body": "The [earlier worker](properties/reports/width-switch-before.json) could display large affine products but refused wide raw bounds. The decoder also discarded wide integers. [Kotlin](implementations/kotlin/Tests.kt) now preserves the raw choice through scalar search and replay. Moving a bound one unit past signed 128 bits selects a different sampler. The [mutations](properties/reports/width-switch-control.json) distinguish switching early from reading the wrong byte. [Five other paths](properties/reports/width-switch.json) still miss at least one subset."
     }
   ]
 }

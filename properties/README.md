@@ -10106,3 +10106,49 @@ sh check_typed_slot.sh
 python differential.py --seed 1511423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/streams.json --worker "$FORTRAN_WORKER"
 python recheck.py reports/typed-slot-streams.json reports/flag-release-streams.json reports/inner-streams.json --worker "$FORTRAN_WORKER" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids fortran
 ```
+
+## Width switch
+
+[width_switch.py](width_switch.py) applies the [pinned bound dispatch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L866-L884)
+to the leading field of a product. The signed range of **both bounds**
+decides which [sampling algorithm](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1256)
+runs. A small distance alone cannot identify it.
+
+| Subset under width-switch | Required observation |
+|---|---|
+| touch | An interval of difference 31, 255, 256, 257, 4097 or 65537 ends at either signed limit. Check the mapped distance, forced flag and independent integer tail. |
+| cross | Move outward one unit. Require a different interior distance at a matching callback index. Below 256 also require a different tail there. |
+| replay | Replay that raw triple through the original affine map. Equality with the displayed threshold must fail. |
+| repair | Increase only the final threshold field by one. The same tape must pass. |
+| far | Translate cross to a center of magnitude 2^191, 2^511 or 2^1024. Require identical distances and tails throughout. |
+
+The two seeds give 120 distinct requests. Hegel varies scale, nesting,
+inner seed and budget of 6–9 trials. No copy round is assumed here.
+[giant_copy.py](giant_copy.py) separately requires that transition.
+F339 keeps the Kotlin scalar regression at seed 42. Seed zero of
+giant-copy keeps the singleton 2^63 and its signed neighbors.
+
+| Seed | Earlier workers | Updated workers | Original and native Python |
+|---|---|---|---|
+| 1512101 | [before](reports/width-switch-before.json) | [current](reports/width-switch.json) | [public](reports/width-switch-public.json) |
+| 1512257 | [before](reports/width-switch-before-fresh.json) | [current](reports/width-switch-fresh.json) | [public](reports/width-switch-public-fresh.json) |
+
+The [mutations](reports/width-switch-control.json) switch early on
+127-bit bounds or take the byte from the wrong half of the random word.
+Dispatch loses all twelve touch checks. Byte loses all twelve cross and
+all twelve far checks. Both still replay every saved tape.
+
+Use hegeltest 0.6.1 and libhegel 0.53.8 in properties after the
+[Kotlin build](../implementations/kotlin/MAINTENANCE.md). Keep GSON_JAR
+absolute. Omit `--subset` to score all five steps.
+
+```sh
+export KOTLIN_WORKER=../implementations/kotlin/worker.sh
+python width_switch.py --seed 1512101 --subset cross --worker kotlin "$KOTLIN_WORKER" --out /tmp/cross.json
+python diffuse_copy_public.py --width-switch --seed 1512257 --subset repair
+python -m unittest test_width_switch test_giant_copy test_giant_translation
+sh check_width_switch.sh
+python differential.py --seed 1512423 --vary-budget --cases 32 --family bigint --family wide-offset-failure --family wide-residue --family mapped-window --family tuple-copies --out /tmp/streams.json --worker "$KOTLIN_WORKER"
+python report_matrix.py reports/width-switch-streams.json reports/giant-copy-streams.json reports/giant-fresh.json --worker kotlin "$KOTLIN_WORKER" --out /tmp/same.json
+python recheck.py reports/width-switch-streams.json reports/giant-copy-streams.json reports/giant-fresh.json --worker "$KOTLIN_WORKER" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids kotlin
+```

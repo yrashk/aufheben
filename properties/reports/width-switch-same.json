@@ -1,0 +1,41 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "8927bb521975d3dd9ffa6899af09774cb7100dfd",
+  "sources": {
+    "giant-copy-streams.json": {
+      "count": 160,
+      "sha256": "200ece35a0b4856652aeb34f8fb96f5f6ba133e333602267f5cd7ad89500de0f",
+      "start": 160
+    },
+    "giant-fresh.json": {
+      "count": 240,
+      "sha256": "6b44ba12ae91fe30c1f66bf684e03f67c5dc961bff639f89486942f085d5ede2",
+      "start": 320
+    },
+    "width-switch-streams.json": {
+      "count": 160,
+      "sha256": "8f0f814dd83c6b646193ddfeef3428e9211b62a79e018e0970d75986282cec64",
+      "start": 0
+    }
+  },
+  "workers": {
+    "kotlin": {
+      "giant-copy-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      },
+      "giant-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "width-switch-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    }
+  }
+}
