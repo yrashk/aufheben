@@ -128,3 +128,24 @@ truncation and passed after repair. The worker now confirms an unshrunk
 counted sum on four decoded tapes, followed by a final callback. The
 regression changes the threshold on the recorded packet. This does
 not provide general counted shrinking.
+
+## Filtered list search
+
+Lua 5.4.7 and dkjson 2.8. Reran the commands above. The edition 2
+examples passed. Their mistakes failed at slot one and one row. The
+mirror mutation failed at (1, 1). Replaying AAEAAAAACgEAAAAB failed
+under the broken pages calculation and passed after repair.
+
+The verifier matched all 522 generation and shrink traces with 174
+separate final replays. Each recording also passed after changing
+the threshold and failed to decode into incompatible bounds. compare.py
+matched 67 searches and 12 replay verdicts. test.lua checks fixed pairs,
+filtered transfer, exception propagation, 61 rejected attempts and 57
+interruptions on the first filtered transfer example.
+
+The public runner and worker share the Lua list search. It covers a
+single variable list or fixed pair of homogeneous integer choices with
+lower bound zero and upper bound at most 2⁶² − 1. Empty initial failures,
+other fixed lengths, nested and signed lists remain unsupported for
+general shrinking. The search caps improvements at 500. Wall-clock
+timeouts and arbitrary-size elements remain open.

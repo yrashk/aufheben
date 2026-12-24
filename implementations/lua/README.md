@@ -64,7 +64,11 @@ no row zero? Add a check that the first row of each page maps to slot one.
 
 Use `tc:list(1, 4, function(c) return c:integer(1, 10) end)` to draw a
 list of one to four slots. The callback must return a non-nil value.
-Equal size bounds give a fixed length.
+Equal size bounds give a fixed length. For a variable list of slots
+drawn from zero through ten, set `shrink=true` in the options to
+`h.check` to search for a shorter failing list and smaller elements.
+This also works for a fixed pair. Return `"reject"` to discard an
+input without counting it toward the case budget.
 
 ## Test a function
 

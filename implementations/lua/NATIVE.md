@@ -24,3 +24,11 @@ and replays the final blob. Its signed ranks support distances through
 2⁶² − 1. For narrow tail intervals the sampler uses two 64-bit words and
 32-bit partial products to reproduce the inclusive i128 draw. These are
 native Lua implementations. No other port is loaded.
+
+[List search](list_shrink.lua) translates the
+[Kotlin list passes](../kotlin/Aufheben.kt) and
+[Java list reducer](../java/src/main/java/dev/hegel/ListShrink.java).
+It uses Lua's integer minimizer, generator stream, callback runner and
+recording encoder. A [bounded shrink prefix](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
+can interrupt before a forced marker. Explicit blob replay can still
+supply that marker. There is no JVM dependency.

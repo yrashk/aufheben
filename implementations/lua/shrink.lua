@@ -73,7 +73,7 @@ local function rank(x)
     return 2*abs(x) - (x > 0 and 1 or 0)
 end
 
-return function(node, evaluate, observe)
+local function scalar(node, evaluate, observe)
     local c = node.constraints
     local reflected = c.max_value < 0
     local origin = reflected and c.max_value or math.max(0, c.min_value)
@@ -171,3 +171,5 @@ return function(node, evaluate, observe)
         passes = improved
     end
 end
+
+return {scalar=scalar, search=search, minimize=minimize}

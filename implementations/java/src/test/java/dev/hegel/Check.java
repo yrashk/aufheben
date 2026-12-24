@@ -94,7 +94,9 @@ public final class Check {
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter")
-                    .containsAll(p.keySet()) || p.has("fail_at") && p.size()==(p.has("fail_through") ? 7 : 6) &&
+                    .containsAll(p.keySet()) || p.has("fail_at") &&
+                 Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter",
+                        "fail_at","fail_through").containsAll(p.keySet()) &&
                  (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&

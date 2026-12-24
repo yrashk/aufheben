@@ -567,4 +567,22 @@ class NativeTest {
             Hegel.test(tc -> tc.draw(booleans(0).filter(b -> b)),new Settings().seed(1)));
         Hegel.test(tc -> assertTrue(tc.draw(booleans(0).map(x -> !x))),new Settings().seed(0));
     }
+
+    @Test void filteredTransferPreservesRejectedProbes() {
+        var p = JsonParser.parseString("""
+            {"kind":"list","lo":0,"hi":7,"minimum":2,"maximum":4,
+             "multiple_of":3,"fail_at":9,"fail_through":9}
+            """).getAsJsonObject();
+        var exact = Check.run(p,0,10);
+        p.addProperty("fail_at",7);
+        p.addProperty("fail_through",11);
+        var wider = Check.run(p,0,10);
+        assertEquals(exact, wider);
+        var result = wider.getAsJsonObject("result");
+        assertEquals("[[2,7]]",result.get("draws").toString());
+        var blob = result.get("blob").getAsString();
+        assertEquals("fail",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        p.addProperty("fail_at",10);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+    }
 }

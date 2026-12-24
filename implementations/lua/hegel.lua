@@ -1,12 +1,16 @@
 local stream = require "stream"
 local recording = require "recording"
 local shrink = require "shrink"
+local list_shrink = require "list_shrink"
+local overrun = {}
 local H = {}
 local Case = {}
 Case.__index = Case
 
 local function choice(tc, kind, constraints, draw, forced, dependent)
     local i = #tc.values + 1
+    -- A shrink prefix has a strict slot budget, including forced markers.
+    if tc.shrinking and i > #tc.saved then error(overrun, 0) end
     local x
     if forced ~= nil then
         -- A required continuation or terminal stop consumes its slot
@@ -116,18 +120,34 @@ function Case:_list(minimum, maximum, element)
         assert(type(value) == "boolean", "invalid list continuation")
         return value
     end
+    local first = #self.nodes == 0
     local values = {}
     while more(#values) do
         local value = element(self)
         assert(value ~= nil, "missing list element")
         values[#values+1] = value
     end
+    if first then
+        self.list_shape = {low=minimum, high=maximum, threshold=threshold, finish=#self.nodes}
+    end
     return values
 end
 
-local function attempt(property, rng, saved, prefix)
+local function attempt(property, rng, saved, prefix, shrinking)
     local tc = setmetatable({rng=rng, saved=saved, prefix=prefix, values={}, nodes={}, groups={}, labels={}}, Case)
-    local result = property(tc)
+    local result
+    if shrinking then
+        tc.shrinking = true
+        local ok, value = pcall(property, tc)
+        if not ok then
+            if value ~= overrun then error(value, 0) end
+            tc.verdict, tc.draws = "interrupted", {}
+            return tc
+        end
+        result = value
+    else
+        result = property(tc)
+    end
     assert(type(result) == "boolean" or result == "reject", "return true, false or 'reject'")
     tc.verdict = result == "reject" and "reject" or result and "pass" or "fail"
     return tc
@@ -196,20 +216,25 @@ function H.check(options, property)
         if options.observe then options.observe(tc) end
     end
     local function reduce(tc)
-        assert(#tc.nodes == 1 and tc.nodes[1].type == "integer", "expected one integer for shrinking")
-        local node = tc.nodes[1]
-        local function evaluate(value)
-            local trial = attempt(property, nil, {value})
-            assert(#trial.nodes == 1 and trial.nodes[1].type == "integer", "changed draw shape")
-            return trial
+        local function evaluate(tape)
+            return attempt(property, nil, tape, nil, true)
         end
         for _ = 1, 5 do
-            local check = evaluate(node.value)
+            local check = evaluate(tc.values)
             observe(check, "unreported")
             assert(check.verdict == "fail", "unstable failure")
         end
-        local best = shrink(node, evaluate, observe)
-        local final = H.replay(recording.encode({best}), property)
+        local best
+        if #tc.nodes == 1 and tc.nodes[1].type == "integer" then
+            best = {shrink.scalar(tc.nodes[1], function(value)
+                local trial = evaluate({value})
+                assert(#trial.nodes == 1 and trial.nodes[1].type == "integer", "changed draw shape")
+                return trial
+            end, observe)}
+        else
+            best = list_shrink(tc, parent, evaluate, observe)
+        end
+        local final = H.replay(recording.encode(best), property)
         observe(final, "final")
         assert(final.verdict == "fail", "unstable failure")
         return final

@@ -2,13 +2,15 @@
 import argparse
 import json
 
+import filtered_transfer_history
 import list_cap_history
 import list_transfer_history
 from stacked_replay import compare_rows
 
 
 def run(law, seed, subset=None):
-    module = {'cap': list_cap_history, 'transfer': list_transfer_history}[law]
+    module = {'cap': list_cap_history, 'transfer': list_transfer_history,
+              'filtered': filtered_transfer_history}[law]
     _, histories, _ = module.campaign(seed)
     rows, predictions = [], {}
     for history in histories:
@@ -34,7 +36,7 @@ def run(law, seed, subset=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law', choices=['cap', 'transfer'])
+    parser.add_argument('law', choices=['cap', 'transfer', 'filtered'])
     parser.add_argument('--seed', required=True, type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()

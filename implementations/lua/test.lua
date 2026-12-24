@@ -144,4 +144,44 @@ for i=1,100 do repeated[i] = i%3 end
 local packed = codec.encode(repeated)
 assert(#packed < 100 and codec.encode(codec.decode(packed)) == packed)
 assert(not pcall(codec.decode,packed:sub(1,-5)))
+-- Widen the window around nine. Multiples of three are the only valid sums.
+local function window(lower, upper)
+    return function(tc)
+        local xs = tc:list(2,4,function(c) return c:integer(0,7) end)
+        local total = 0
+        for _, x in ipairs(xs) do total = total+x end
+        if total%3 ~= 0 then return "reject" end
+        return total < lower or total > upper
+    end
+end
+local function search(lower, upper)
+    local rejected, interrupted = 0, 0
+    local result = h.check({seed=0,cases=10,shrink=true,observe=function(tc)
+        if tc.phase == "shrink" then
+            if tc.verdict == "reject" then rejected = rejected+1 end
+            if tc.verdict == "interrupted" then
+                assert(tc.accepted == false)
+                interrupted = interrupted+1
+            end
+        end
+    end}, window(lower,upper))
+    assert(result.status == "fail" and rejected == 61 and interrupted == 57)
+    assert(result.blob == codec.encode({true,2,true,7,false}))
+    return result.blob
+end
+local minimum = search(9,9)
+assert(search(7,11) == minimum)
+assert(h.replay(minimum, window(7,11)).verdict == "fail")
+assert(h.replay(minimum, window(10,11)).verdict == "pass")
+local function pair(tc)
+    local xs = tc:list(2,2,function(c) return c:integer(0,7) end)
+    return xs[1]+xs[2] < 9 or xs[1]+xs[2] > 12
+end
+assert(h.check({seed=1,cases=16,shrink=true},pair).blob == codec.encode({2,7}))
+local deliberate = {}
+local completed, reason = pcall(h.check,{seed=1,cases=16,shrink=true},function(tc)
+    if tc.shrinking then error(deliberate) end
+    return pair(tc)
+end)
+assert(not completed and reason == deliberate)
 print("Lua checks passed")

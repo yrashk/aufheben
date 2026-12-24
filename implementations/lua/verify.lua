@@ -15,17 +15,25 @@ for _, name in ipairs{"fixtures", "extra"} do
     local data = assert(json.decode(file:read("a"), 1, json.null))
     for i, row in ipairs(data.runs) do
         local p = row.program
-        if p.kind == "list" and row.result.status == "fail" then
-            local replay = run{op="replay", program=p, blob=row.result.blob}
-            assert(replay.blob == row.result.blob and same(replay.event, row.trace[#row.trace]), i)
-            replayed, skipped = replayed+1, skipped+1
-        elseif p.kind == "integer" or p.kind == "boolean" or p.kind == "dependent" or p.kind == "list" then
+        if p.kind == "integer" or p.kind == "boolean" or p.kind == "dependent" or p.kind == "list" then
             local actual = run{program=p,seed=row.seed,budget=data.settings.test_cases}
             assert(same(actual.trace,row.trace) and same(actual.result,row.result), name.." "..i)
             generated = generated+1
             if row.result.status == "fail" then
                 local replay = run{op="replay", program=p, blob=actual.result.blob}
                 assert(replay.blob == row.result.blob and same(replay.event, row.trace[#row.trace]), i)
+                local changed = {}
+                for k,v in pairs(p) do changed[k] = v end
+                local value = actual.result.draws[1]
+                if p.kind == "list" then
+                    value = 0
+                    for _, x in ipairs(actual.result.draws[1]) do value = value+x end
+                end
+                changed.fail_at = value+1
+                local fixed = run{op="replay", program=changed, blob=actual.result.blob}
+                assert(fixed.event.verdict == "pass" and fixed.blob == actual.result.blob)
+                changed.hi = (p.kind == "list" and actual.result.draws[1][1] or value)-1
+                assert(not pcall(run, {op="replay", program=changed, blob=actual.result.blob}))
                 replayed = replayed+1
             end
         else

@@ -373,3 +373,18 @@ Running sh test.sh passed 86 tests, 739 runs, 25,261 callbacks and 198
 replays with zero skips. Both edition 2 examples passed. Their mutations
 failed at one minute and a handover at 30. The [late totals](../../properties/count_total_history.py)
 compare all four confirmations with the final recording.
+
+## Filtered list search
+
+The JSON-lines adapter accepts a sum filter together with a failure
+window for zero-based variable lists and fixed pairs. The public engine
+already applied rejection before failure. NativeTest checks identical
+searches at 9 and 7–11 when keeping multiples of three. The recording
+of [2, 7] fails again and passes after the lower limit moves to 10.
+
+OpenJDK 21.0.13 with ECJ 3.40.0, JUnit Console 1.11.4 and Gson 2.13.2
+passed 87 tests and 739 frozen runs with 25,261 callbacks, 198 replays
+and zero skips. Recompiled the edition 2 tasks and mutations with ECJ
+in build/manual. Booking and Overlap passed. The mutations lost one
+minute and reported a collision at minute 30. Larger fixed vectors and
+signed lists still lack a general exact search.

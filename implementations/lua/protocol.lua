@@ -131,9 +131,9 @@ local function run(request)
         assert(tc.verdict == "fail" or (p.fail_at and tc.verdict == "pass"), "did not reproduce")
         return {event=event(tc), blob=tc.blob}
     end
-    local scalar = p.kind == "integer" or p.kind == "affine"
+    local searchable = p.kind == "integer" or p.kind == "affine" or p.kind == "list"
     local result = h.check({
-        shrink=scalar and p.shrink ~= false,
+        shrink=searchable and p.shrink ~= false,
         seed=parse_seed(request.seed), cases=request.budget, suppress_filter=p.suppress_filter,
         observe=function(tc) trace[#trace+1] = event(tc) end
     }, property)
@@ -147,7 +147,7 @@ local function run(request)
                 trace[#trace+1] = event(tc)
             end
         else
-            assert(scalar and p.shrink ~= false, "shrink trace unsupported")
+            assert(searchable and p.shrink ~= false, "shrink trace unsupported")
         end
         result = {status="fail", draws=trace[#trace].draws, blob=result.blob}
     end
