@@ -1,0 +1,271 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1
+    }
+  ],
+  "sha256": "c84286ffca77c782339035e2b28d91a17f56b8e4ed43d4df8ad9ef065705b1fa",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "before": {
+      "even": {
+        "counts": {
+          "generate:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              2
+            ],
+            "candidate_draws": [
+              2
+            ]
+          }
+        }
+      },
+      "even_suppressed": {
+        "counts": {
+          "generate:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              2
+            ],
+            "candidate_draws": [
+              2
+            ]
+          }
+        }
+      },
+      "divisible": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisible_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "both_suppressed": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "c4019ed36e5267db7e42a647613e60e5b27d34f6"
+}

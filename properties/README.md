@@ -9427,3 +9427,57 @@ verified 739 corpus runs, 25,261 calls and 198 replays. The adaptation
 also ran 18 upstream cases. Use the worker arguments
 `--worker cpp ../implementations/cpp/build/check` and
 `--worker cpp-adapted ../implementations/cpp/build/adapted-worker`.
+
+### Intersecting integer filters
+
+[joint-filter](joint_filter.py#L9-L86) extends
+[filtered-history](filtered_history.py) to two simultaneous assumptions.
+For an odd divisor d, an even multiple of d is a multiple of 2d.
+Mapping x to mx+c preserves this set when m is coprime to 2d and c
+is a multiple of 2d. Reverse the endpoints when m is negative.
+The [pinned shrink passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L734-L836)
+work on the [underlying distance](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L345).
+Each sign and both crossing and one-sided bounds occur in each campaign.
+The generator requires examples that distinguish each omitted assumption,
+a rejected shrink and an accepted shrink. It sets the budget to the
+number of valid callbacks through the first failure.
+
+| Subsets of joint-filter | Independent check |
+| --- | --- |
+| combined, generate | Divisor 2d with a failure window, then both assumptions without the failure. All generated choices persist. |
+| split_short, split | Separate parity and divisibility. Stop after the preceding valid call or continue to the full failure. |
+| mapped_short, mapped | Transform values and endpoints together. Preserve raw choice nodes, rejection order, accepted attempts and recording. |
+| replay, repair | Reuse the same tape with the original and a disjoint failure interval. |
+
+The [before run](reports/joint-filter-before.json) at 9eadb6e9 preserved
+60 unsupported requests, 12 differing verdicts and 24 matching replays
+in Fortran. At c4019ed3 [the same inputs](reports/joint-filter.json)
+and [fresh inputs](reports/joint-filter-fresh.json) matched on both Python
+paths, C, both C++ paths and Fortran. The 192 distinct requests count
+once across workers. [Public Python](reports/joint-filter-public.json)
+and [fresh calls](reports/joint-filter-public-fresh.json) compare the
+same inputs through the original and native APIs. The driver now honors
+both parity and health check suppression. A replay miss takes four calls.
+
+F326 starts with seed 7713 and a disagreement at −464. The reduced
+[joint-boundary](joint_boundary.py#L8-L27) regression keeps seed zero,
+budget one and the singleton 2. The even, divisible and both subsets
+use 2, 3 and 6. Append _suppressed to disable the filter health check.
+The [six controls](reports/joint-boundary.json) distinguish 50 rejections
+from 459 and one valid case. The before executable is from 9eadb6e9.
+[Three mutations](reports/joint-filter-control.json) in the Fortran
+failure path omit parity, omit divisibility or hide accepted attempts.
+They miss 40, 58 and 36 requests respectively. Their failures overlap.
+
+Use hegeltest 0.6.1 and libhegel 0.53.8. From properties after building
+the Fortran worker, omit the subset flag to repeat a complete campaign.
+
+```sh
+python joint_filter.py --seed 1502603 --subset mapped --worker fortran ../implementations/fortran/build/worker --out /tmp/mapped.json
+python joint_boundary.py --subset even_suppressed --worker fortran ../implementations/fortran/build/worker --out /tmp/exhaustion.json
+python filtered_precision_public.py --joint --seed 1502791 --subset repair
+FORTRAN_WORKER=../implementations/fortran/build/worker python -m unittest test_joint_filter
+sh check_joint_mutations.sh
+python differential.py --seed 1502957 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/fortran.json --worker ../implementations/fortran/build/worker
+python recheck.py reports/fortran-scalar-fresh.json --worker ../implementations/fortran/build/worker --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids fortran
+```

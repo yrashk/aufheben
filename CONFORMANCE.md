@@ -6103,3 +6103,24 @@ The [COBOL archive](properties/reports/cobol-cdf-history.json) matched
 F324 windows. These represent 1,128 distinct requests. Both C++ paths
 also matched the 224 cutoff requests and six boundary checks above.
 Their independent public interfaces share a single C++ engine.
+
+### Fortran integer failure windows
+
+[joint-filter and joint-boundary](properties/README.md#intersecting-integer-filters)
+exercise two assumptions, affine maps, shorter budgets, shrinking,
+health checks, exhaustion and replay. F326 isolates a wrong generation
+verdict independently of the 60 unsupported failure requests. Fortran
+now matches 393 of 1,020 requests across the [ranked matrix](properties/reports/matrix.json),
+up from 267. Complete families rose from 44 to 65. There are 627 errors
+and zero other observed differences. The [scalar reducer](implementations/fortran/scalar.f90)
+is specific to the worker. Public callbacks retain their own search.
+
+The [historical comparison](properties/reports/fortran-scalar-history.json)
+matched 739 rows with 725 distinct inputs previously refused. The
+[fresh run](properties/reports/fortran-scalar-fresh.json) matched four
+batches of 32. [Strict replay](properties/reports/fortran-scalar-replay.json)
+matched 94 failures and their repairs, skipping 34 nonfailures. Both
+published seeds also matched on affine-history, filtered-history,
+shifted-filter and cdf-window. See the individual Fortran reruns in
+[the report directory](properties/reports/). These checks overlap other
+campaigns and do not add to the ranked score.

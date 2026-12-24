@@ -1211,12 +1211,12 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'cdf-window': ['cpp', 'cpp-adapted'],
+    extras = {'cdf-window': ['cpp', 'cpp-adapted', 'fortran'], 'shifted-filter': ['fortran'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
-              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
-              'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
+              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol', 'fortran'],
+              'filtered-history': ['lua', 'kotlin', 'cobol', 'fortran'], 'anchored-history': ['kotlin', 'cobol'],
               'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
               'wide-flag-runs': ['lua', 'c', 'cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
@@ -2090,6 +2090,43 @@ def shifted_tail_law(data):
     <a href="{BLOB}/properties/reports/tail-sweep-current.json">current differences</a> and the
     <a href="{BLOB}/properties/reports/kotlin-tail-history.json">archived Kotlin runs</a>.</p>
     {wider}{''.join(code)}</details>'''
+
+
+def joint_filter_law(data):
+    steps = 'combined generate split_short split mapped_short mapped replay repair'.split()
+    matched, rows, code = history_results(data, 'joint-filter', 12, steps)
+    headers = ''.join(f'<th>{name.replace("_", " ").title()}</th>' for name in steps)
+    links = ' · '.join(
+        f'<a href="{BLOB}/properties/reports/fortran-{law}{tag}.json">{law}{tag}</a>'
+        for law in ('affine-history', 'filtered-history', 'shifted-filter', 'cdf-window')
+        for tag in ('', '-fresh'))
+    return f'''<details class="prose" id="joint-filter">
+    <summary>Does an even draw still have to satisfy the divisor? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Compare a single divisibility check with two assumptions on the same
+    draw. Change units, shorten the valid budget by one, then shrink and
+    replay. Each cell counts exact matches out of 24. The 192 requests are
+    distinct. Each full run includes rejection during generation and shrinking.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('joint-filter', 'Native comparisons')} ·
+    <a href="{BLOB}/properties/reports/joint-filter-control.json">Three mutations</a></p>
+    <p><a href="findings.html#F326">Fortran once accepted 2 as a multiple of 3</a>.
+    The earlier worker refused 60 failure requests, missed 12 generation
+    verdicts and matched all 24 replay requests.
+    <a href="{BLOB}/properties/reports/joint-boundary.json">Six one-value checks</a>
+    distinguish an immediate pass, a health check at 50 rejections and exhaustion at 459.</p>
+    <h3>Original and native Python public calls</h3>
+    <p>Each cell counts matching callback sequences and outcomes out of twelve
+    on the same requests.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('joint-filter', steps, 12)}</tbody></table>
+    <h3>Fortran reruns</h3>
+    <p>The <a href="{BLOB}/properties/reports/fortran-scalar-history.json">archive</a>
+    contains 739 rows and 725 distinct requests. The
+    <a href="{BLOB}/properties/reports/fortran-scalar-fresh.json">fresh campaign</a>
+    matched 128 programs. The
+    <a href="{BLOB}/properties/reports/fortran-scalar-replay.json">replay pass</a>
+    checked 94 failures and their repairs and skipped 34 nonfailures.</p>
+    <p>{links}</p>{code}</details>'''
 
 
 def cdf_window_law(data):
@@ -4062,6 +4099,7 @@ def guide(items, branches, source, data):
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
+    {joint_filter_law(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}
     {diffuse_copy_law(data)}

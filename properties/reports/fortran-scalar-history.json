@@ -1,0 +1,108 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c4019ed36e5267db7e42a647613e60e5b27d34f6",
+  "sources": {
+    "shifted-divisible-order-before.json": {
+      "count": 258,
+      "sha256": "6e121cdf7da05f3bf6509edaa445940b90de0d7bce58ff31068b11f61de7abb6",
+      "start": 129
+    },
+    "shifted-divisible-verified.json": {
+      "count": 96,
+      "sha256": "89f600cc3e55a262bc7af877ede0d530bd23b6547e6df86190ecc1cb417907a7",
+      "start": 387
+    },
+    "shifted-divisible.json": {
+      "count": 129,
+      "sha256": "f8c38f53e781e577cfbd1d356f8f4c9c633dbb145b8e73322a287dc8a8daffa6",
+      "start": 0
+    },
+    "shifted-generation-fixed.json": {
+      "count": 96,
+      "sha256": "c6d737bcc20ab40a5e2ef9417e533eb1985a2e39d18a4b09c272291e141e931c",
+      "start": 643
+    },
+    "shifted-window.json": {
+      "count": 160,
+      "sha256": "5d38a705dfefe89816ba890d63ea3e4c6fcc176889f57155b5c7cb07a65e8984",
+      "start": 483
+    }
+  },
+  "workers": {
+    "before": {
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 129,
+          "message": "unsupported program or operation"
+        },
+        "errors": 258,
+        "matched": 0
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "error": {
+          "index": 387,
+          "message": "unsupported program or operation"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported program or operation"
+        },
+        "errors": 129,
+        "matched": 0
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "error": {
+          "index": 643,
+          "message": "unsupported program or operation"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 483,
+          "message": "unsupported program or operation"
+        },
+        "errors": 160,
+        "matched": 0
+      }
+    },
+    "fortran": {
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    }
+  }
+}

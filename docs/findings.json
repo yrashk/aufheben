@@ -2765,6 +2765,13 @@
       "title": "Rounding moves the last uniform draw by 52",
       "case": "Seed 0, budget one. For 517 integers ending at −17592186044416 the pinned generator gives −17592186044577. COBOL at 34464aa9 gave −17592186044525.",
       "body": "Translate the interval to end at −2⁶¹. The reference offset stays 355. Adding one value at the lower end now gives offsets 407 and 356. [Six one-case probes](properties/reports/cdf-boundary.json) separate an early switch from an inaccurate inverse. Centering and rescaling the CDF lost the rounding of intermediate probabilities. [Before](properties/reports/cdf-window-before.json), all 14 raw runs, short prefixes and mapped runs differed. [After](properties/reports/cdf-window.json), rounding the outer calculation to 53 significant bits on a fixed grid matched those 112 requests and [112 further requests](properties/reports/cdf-window-fresh.json). Other logarithm and exponential ties remain untested."
+    },
+    {
+      "id": "F326",
+      "category": "Generation",
+      "title": "An even integer can still fail a divisibility check",
+      "case": "Seed 0, budget one. Draw only 2. Require an even value divisible by 3. The earlier Fortran worker passed the first callback.",
+      "body": "At seed 7713 the [generated program](properties/reports/joint-filter-before.json) first disagreed on −464. Removing the window, fixing the draw to 2 and keeping both assumptions isolates the verdict. The worker had replaced the divisor with two. [Six controls](properties/reports/joint-boundary.json) now match the health check after 50 rejections and exhaustion after 459 when suppressed. Requiring only one condition would also accept 3. [Restoring the window](properties/reports/joint-filter.json) checks the same predicate during shrinking. The Python comparison driver now applies parity and honors health check suppression for both public calls."
     }
   ]
 }

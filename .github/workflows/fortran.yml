@@ -1,0 +1,41 @@
+name: Check Fortran scalar windows
+on:
+  push:
+    branches: [master]
+    paths:
+      - implementations/fortran/**
+      - properties/**
+      - .github/workflows/fortran.yml
+  pull_request:
+    paths:
+      - implementations/fortran/**
+      - properties/**
+      - .github/workflows/fortran.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile the worker and check the Fortran modules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran zlib1g-dev
+          gfortran --version
+          make -B -C implementations/fortran test
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Compare native replay with pinned histories
+        working-directory: properties
+        run: |
+          python -m pip install -r requirements.txt
+          FORTRAN_WORKER=../implementations/fortran/build/worker python -m unittest test_joint_filter
+          sh check_joint_mutations.sh

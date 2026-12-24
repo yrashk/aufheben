@@ -1,0 +1,443 @@
+{
+  "seed": 1502603,
+  "examples": [
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -496,
+        "hi": -6,
+        "multiple_of": 6,
+        "fail_at": -496,
+        "fail_through": -70,
+        "suppress_filter": true
+      },
+      "seed": 7713,
+      "budget": 3,
+      "scale": -1,
+      "offset": 18
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 72,
+        "hi": 254,
+        "multiple_of": 6,
+        "fail_at": 147,
+        "fail_through": 254,
+        "suppress_filter": true
+      },
+      "seed": 4294967295,
+      "budget": 3,
+      "scale": -1,
+      "offset": -30
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -342,
+        "hi": 278,
+        "multiple_of": 10,
+        "fail_at": -342,
+        "fail_through": -125,
+        "suppress_filter": true
+      },
+      "seed": 92108,
+      "budget": 3,
+      "scale": 11,
+      "offset": 30
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -594,
+        "hi": 655,
+        "multiple_of": 14,
+        "fail_at": 69,
+        "fail_through": 655,
+        "suppress_filter": true
+      },
+      "seed": 2,
+      "budget": 4,
+      "scale": 11,
+      "offset": 42
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -454,
+        "hi": -6,
+        "multiple_of": 6,
+        "fail_at": -454,
+        "fail_through": -12,
+        "suppress_filter": true
+      },
+      "seed": 12136,
+      "budget": 3,
+      "scale": -1,
+      "offset": 6
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 21,
+        "hi": 346,
+        "multiple_of": 6,
+        "fail_at": 68,
+        "fail_through": 346,
+        "suppress_filter": true
+      },
+      "seed": 27,
+      "budget": 3,
+      "scale": 11,
+      "offset": 24
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -526,
+        "hi": 465,
+        "multiple_of": 14,
+        "fail_at": -526,
+        "fail_through": -221,
+        "suppress_filter": true
+      },
+      "seed": 1333,
+      "budget": 6,
+      "scale": -11,
+      "offset": -70
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -407,
+        "hi": 496,
+        "multiple_of": 6,
+        "fail_at": 189,
+        "fail_through": 496,
+        "suppress_filter": true
+      },
+      "seed": 316,
+      "budget": 3,
+      "scale": -1,
+      "offset": -60
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -269,
+        "hi": -90,
+        "multiple_of": 6,
+        "fail_at": -269,
+        "fail_through": -112,
+        "suppress_filter": true
+      },
+      "seed": 512,
+      "budget": 3,
+      "scale": 11,
+      "offset": -72
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": 96,
+        "hi": 224,
+        "multiple_of": 6,
+        "fail_at": 109,
+        "fail_through": 224,
+        "suppress_filter": true
+      },
+      "seed": 218,
+      "budget": 3,
+      "scale": 11,
+      "offset": 42
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -511,
+        "hi": 426,
+        "multiple_of": 6,
+        "fail_at": -511,
+        "fail_through": -130,
+        "suppress_filter": true
+      },
+      "seed": 31,
+      "budget": 3,
+      "scale": 5,
+      "offset": -72
+    },
+    {
+      "program": {
+        "kind": "integer",
+        "lo": -599,
+        "hi": 605,
+        "multiple_of": 6,
+        "fail_at": 9,
+        "fail_through": 605,
+        "suppress_filter": true
+      },
+      "seed": 194429,
+      "budget": 4,
+      "scale": 5,
+      "offset": 0
+    }
+  ],
+  "sha256": "c8d8aa737d201125924e39b8ce27218be247ec49e237a7dc0169496e04362486",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "combined": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "split": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "c4019ed36e5267db7e42a647613e60e5b27d34f6"
+}
