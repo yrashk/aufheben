@@ -25,6 +25,35 @@ rec-replay.
     move 1 to rec-needed
     perform rec-prefix.
 
+rec-replay-dependent.
+    move 5 to rec-list-mode
+    move 3 to rec-needed
+    perform rec-prefix.
+
+rec-dependent-choice.
+    if rec-taken <= 2
+        move rec-value to rec-parent(rec-taken)
+    end-if
+    evaluate rec-taken
+      when 2
+        move rec-parent(1) to rec-a move rec-parent(2) to rec-b
+        perform rec-compare
+        if rec-order > 0
+            move rec-parent(2) to rec-inner-low
+            move rec-parent(1) to rec-inner-high
+        else
+            move rec-parent(1) to rec-inner-low
+            move rec-parent(2) to rec-inner-high
+        end-if
+      when 3
+        *> Both parents already passed the outer check. The last
+        *> choice must also fit the interval they determined.
+        move rec-inner-low to rec-a move rec-value to rec-b perform rec-compare
+        if rec-order > 0 move 0 to rec-ok exit paragraph end-if
+        move rec-value to rec-a move rec-inner-high to rec-b perform rec-compare
+        if rec-order > 0 move 0 to rec-ok end-if
+    end-evaluate.
+
 rec-replay-product.
     move 0 to rec-ok rec-list-sum
     if rec-needed < 1 or rec-needed > 64 exit paragraph end-if
@@ -340,6 +369,9 @@ rec-consume.
       when rec-list-mode = 3
         move rec-value to rec-element(rec-taken - 1)
         compute rec-list-sum = rec-list-sum + function numval(rec-value)
+      when rec-list-mode = 5
+        perform rec-dependent-choice
+        if rec-ok = 0 exit paragraph end-if
       when rec-list-mode not = 0
         move rec-value to rec-element(rec-taken)
         compute rec-list-sum = rec-list-sum + function numval(rec-value)

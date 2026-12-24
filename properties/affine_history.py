@@ -78,15 +78,29 @@ def campaign(seed):
     return rows, cases, digest
 
 
+def check_step(worker, req, expected):
+    """A stale tape counts only if the same worker handles its valid control."""
+    if 'control' in expected:
+        valid, result = expected['control']
+        diff = replay_difference(result, request(worker,valid), exact_blob=True)
+        answer = request(worker,req)
+        if diff:
+            return dict(category='control:'+diff['category'], difference=diff)
+        if not isinstance(answer.get('error'),str) or not answer['error'] or 'event' in answer:
+            return dict(category='accepted-stale', response=answer)
+        return None
+    answer = request(worker,req)
+    return (replay_difference(expected,answer,exact_blob=True) if 'op' in req
+            else compare(expected,answer))
+
+
 def measure(command, cases):
     groups = {}
     with subprocess.Popen(shlex.split(command), text=True, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as worker:
         for i, checks in enumerate(cases):
             for name, req, expected in checks:
-                answer = request(worker, req)
-                diff = (replay_difference(expected, answer, exact_blob=True) if 'op' in req
-                        else compare(expected, answer))
+                diff = check_step(worker,req,expected)
                 row = groups.setdefault(name, dict(counts=Counter()))
                 row['counts'][diff['category'] if diff else 'exact'] += 1
                 if diff:

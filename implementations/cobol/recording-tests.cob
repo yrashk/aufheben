@@ -311,6 +311,40 @@ procedure division.
     perform rec-replay-product
     if rec-ok not = 1 or rec-canonical not = 'AAMAAAAACgEAAAAFAQABAQ=='
         stop run returning 63 end-if
+    *> The two legacy payloads differ only in signedness.
+    move '-9223372036854775808' to rec-low
+    move '9223372036854775808' to rec-high
+    move 'AAMAAAAAAwAAAAAAAACAAAgAAAAAAAAAgAAAAA==' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 1 or rec-parent(1) not = rec-low or rec-parent(2) not = rec-high
+        or rec-value not = '0' or rec-canonical not = 'AXicY2YAAi4OBjhoYODiROYxcDGCGAAU1QE0'
+        stop run returning 64 end-if
+    move rec-canonical to rec-blob
+    move '0' to rec-fail-at rec-fail-through
+    move rec-value to rec-window-value perform rec-check-window
+    if rec-failed not = 1 stop run returning 65 end-if
+    perform rec-replay-dependent
+    move '1' to rec-fail-at rec-fail-through
+    move rec-value to rec-window-value perform rec-check-window
+    if rec-ok not = 1 or rec-failed not = 0 stop run returning 66 end-if
+    move '-1' to rec-low move '1' to rec-high
+    move 'AXicY2YAAi5GIMEIof5DKAYAChUBJQ==' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 1 or rec-parent(1) not = '1' or rec-parent(2) not = '-1'
+        or rec-inner-low not = '-1' or rec-inner-high not = '1'
+        stop run returning 67 end-if
+    move 'AXicY2YAAi5GIMEIoaC8/wADHAEl' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 0 stop run returning 68 end-if
+    move 'AXicY2YAAi5GBjj1H0IxAgAKBwEl' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 0 stop run returning 69 end-if
+    move 'AXicY2YAAi5GBnSKEQACDwAm' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 0 stop run returning 70 end-if
+    move 'AXicY2YAAi5GBgwKAAIOACU=' to rec-blob
+    perform rec-replay-dependent
+    if rec-ok not = 1 or rec-value not = '0' stop run returning 71 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

@@ -7,6 +7,11 @@
 01 rec-low pic x(4096).
 01 rec-high pic x(4096).
 01 rec-value pic x(4096).
+*> rec-replay-dependent keeps signed decimal parents in draw order.
+01 rec-parents.
+    02 rec-parent pic x(4096) occurs 2.
+01 rec-inner-low pic x(4096).
+01 rec-inner-high pic x(4096).
 01 rec-canonical pic x(16384).
 01 rec-ok usage binary-char.
 *> Fixed lists have no length marker on tape. Supply rec-list-size separately.

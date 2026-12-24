@@ -365,3 +365,17 @@ From properties run `python cdf_distant.py --worker cobol ../implementations/cob
 at seeds 1506101 and 1506257. The shrink prefix schedule now increases
 its step at 16 and 32 retained bits. Decimal LOG and EXP can differ from
 binary64 near ties. The public interval limit remains unchanged.
+
+### Dependent recordings
+
+GnuCOBOL 3.2.0 passed `make -B test` with both edition 2 examples.
+Subtraction failed at zero and −1. Dropping the remainder failed at
+one cent, reproduced on AAEAAAAACgEAAAAB and passed after repair.
+The local compiler warned about a libxml version mismatch.
+
+From properties run `COBOL_WORKER=../implementations/cobol/build/worker
+python -m unittest test_dependent_decimal`. Three integer choices use
+the same decoder as scalar replay. There is no list sum or conversion
+to an 11-character element. The worker requires a failure threshold
+and accepts positive divisors of up to 18 decimal digits. Dependent
+generation and shrinking remain unsupported.

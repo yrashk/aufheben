@@ -25,6 +25,7 @@ copy "recordings-data.cpy".
 01 replay-draw pic x(4096).
 01 replay-affine usage binary-char.
 01 replay-counted usage binary-char.
+01 replay-dependent usage binary-char.
 01 replay-list usage binary-char.
 01 replay-index usage binary-long.
 01 replay-p pic 9.9(18).
@@ -841,11 +842,12 @@ replay-case.
         perform replay-tuple
         exit paragraph
     end-if
-    move 0 to replay-list replay-affine replay-counted rec-by-total rec-even-only
+    move 0 to replay-dependent replay-list replay-affine replay-counted rec-by-total rec-even-only
     move 1 to rec-multiple
     move '"kind":' to field-name perform extract-field
     evaluate field-token
       when '"integer"' continue
+      when '"dependent"' move 1 to replay-dependent
       when '"list"' move 1 to replay-list
       when '"counted"' move 1 to replay-counted
       when '"counted-sum"' move 1 to replay-counted rec-by-total
@@ -893,6 +895,9 @@ replay-case.
         perform rec-check-counted
         move rec-list-size to replay-text
         move function trim(replay-text) to replay-draw
+      when replay-dependent = 1
+        perform rec-replay-dependent
+        move rec-value to replay-draw
       when replay-list = 1 perform bounded-list-replay
       when other
         perform rec-replay
@@ -938,6 +943,19 @@ replay-case.
     display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
         function trim(verdict-text) '","draws":[' with no advancing
     evaluate true
+      when replay-dependent = 1
+        perform varying replay-index from 1 by 1 until replay-index > 2
+            move rec-parent(replay-index) to replay-number perform display-integer
+            display ',' with no advancing
+        end-perform
+        move replay-draw to replay-number perform display-integer
+        display '],"choice_nodes":[' with no advancing
+        perform varying replay-index from 1 by 1 until replay-index > 2
+            move rec-parent(replay-index) to replay-number perform display-node
+            display ',' with no advancing
+        end-perform
+        move rec-inner-low to rec-low move rec-inner-high to rec-high
+        move replay-draw to replay-number perform display-node
       when replay-counted = 1
         display function trim(replay-draw) with no advancing
         perform varying replay-index from 1 by 1 until replay-index > rec-list-size

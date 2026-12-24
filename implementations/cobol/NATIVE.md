@@ -344,3 +344,14 @@ Exhaustion stops the process with a diagnostic. Decimal projection uses the
 tuple arithmetic for signed coefficients with up to 512 digits each.
 Generation uses signed 64-bit endpoints and affine replay allows a raw
 decimal of at most 20 characters. Divisors still have at most 18 digits.
+
+## Dependent interval replay
+
+Set rec-low, rec-high and rec-blob, then perform rec-replay-dependent.
+On success rec-ok is 1. The two rec-parent entries retain draw order.
+The sorted interval in rec-inner-low and rec-inner-high constrains
+rec-value, the third choice. The worker filters and tests that value.
+rec-canonical records all three choices without an unused suffix.
+Each consumed integer has the recording reader’s 1,536-byte limit.
+The [decimal replay checks](../../properties/dependent_decimal.py)
+exercise adjacent values, reversed parents and singleton intervals.
