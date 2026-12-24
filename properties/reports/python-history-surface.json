@@ -1611,6 +1611,256 @@
     }
   },
   "laws": {
+    "picks": {
+      "seed": 1554101,
+      "sha256": "e2719d11ed5a329de8945f53a30f87a5c2c4410a10a47d641082dab4ba00a4e6",
+      "profiles": [
+        {
+          "original": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.permutations",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.permutations",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.subsequences",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.subsequences",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.permutations",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.permutations",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.subsequences",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.Collection.more",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.subsequences",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "permutation": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "two-shrink": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alias-shrink": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "equal-count": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "mark": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sorted": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sorted-hit": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shorter": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "longer": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "variable": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "fixed": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "fixed-hit": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "empty": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "two-repeat": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "two-sorted": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "two-first": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "two-lower": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "alias-repeat": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alias-sorted": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "alias-first": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "alias-lower": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "alias-two": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
     "registry": {
       "seed": 1553101,
       "sha256": "b586627f0971492e7e17febe801b9b8af0c217c5dec0a3a6161538820a09b91d",

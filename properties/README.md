@@ -11217,3 +11217,26 @@ reports each have 17 subsets and four examples. Native Python matches all
 68 comparisons per batch. Both include the same smallest input. The
 [entry index](reports/python-history-surface.json) covers the primary batch.
 These are sequential Python frontend comparisons outside worker rankings.
+
+### Selection identity, continuation and shrink order (F413–F415)
+
+From this directory in the pinned Python environment run
+
+```sh
+python public_history.py picks --subset sorted
+python public_history.py picks --subset variable
+python public_history.py picks --seed 1554259 --subset equal-count
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [model and law](public_history.py#L2012-L2118) use bounded integer
+draws to select a nonidentity permutation, then replay the actual recording.
+Track each element by identity and reconstruct every original callback from
+choice nodes, including confirmation and interrupted shrink attempts. The
+[primary](reports/public-picks.json) and [fresh](reports/public-picks-fresh.json)
+batches each have 20 matching subsets and three divergent shrink subsets
+across four examples (80/92 exact). Both include the smallest example.
+Two shrink controls fix the seed and change the equal element value.
+Matching minima and recordings earn no additional credit. Public histories
+stay separate from the worker selection checks and their ranking.

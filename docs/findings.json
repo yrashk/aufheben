@@ -3374,6 +3374,27 @@
       "title": "Constructor inference can move an optional argument selector into the next draw",
       "case": "Infer a pair with required and optional fields of the same registered type. Seed zero and budget one save the optional selector one, two threes and the suffix two.",
       "body": "Replacing the registration after inference preserves both fields and the suffix. Inferring again with a constant three preserves the fields but gives suffix three. Fresh builds uses the declared default, minus one, and gives suffix one. The [replay checks](properties/reports/public-registry.json) change the predicate to distinguish these outcomes."
+    },
+    {
+      "id": "F413",
+      "category": "Generation",
+      "title": "Equal lists hide a reversal of object identities",
+      "case": "Take two different lists containing two. Build a permutation from an iterator and clear the source. Draw the permutation and an integer from zero through nine. Replay as a full subsequence.",
+      "body": "Seed zero selects the second object first. The subsequence restores input order. Both displays and the suffix two agree, yet the original identity predicate misses four times. Marking one element after construction confirms the shallow snapshot. See the [selection histories](properties/reports/public-picks.json)."
+    },
+    {
+      "id": "F414",
+      "category": "Generation",
+      "title": "Fixing the subsequence length recovers a shifted continuation",
+      "case": "Replay integer choices 1, 0, 2 from a two-element permutation. Require one or two elements, then exactly one, then none.",
+      "body": "The variable-length selection interrupts before it returns. Exactly one element selects the second object and leaves zero for the next integer. An empty selection leaves one. Changing the predicate confirms the [suffix in each case](properties/reports/public-picks-fresh.json)."
+    },
+    {
+      "id": "F415",
+      "category": "Generation",
+      "title": "Identical callback counts and recordings hide different shrink attempts",
+      "case": "With seed one and budget one, permute two distinct equal objects and draw zero or one. Fail when the second object comes first and the integer is one.",
+      "body": "Both Python paths call the property ten times and save choices 1, 0, 1. The original repeats the failure on the second call. Native Python immediately tries input order and zero. The [equal-count traces](properties/reports/public-picks.json) also differ in shrink observations. With a repeated reference at both ends, interrupted shrink attempts become visible on the original path."
     }
   ]
 }

@@ -1909,7 +1909,7 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
-            if law==spines and 'blob' not in p:
+            if law in (spines,picks) and 'blob' not in p:
                 same = a['failures']==b['failures'] and a['calls'][-1:]==b['calls'][-1:]
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
@@ -2009,7 +2009,117 @@ def registry(k,seed,budget):
     yield replay('pair-selector',dict(built,goal=1),['new'],[[x,-1],1],True)
 
 
+def verify_picks(p,r,tape=None):
+    # Reconstruct every callback from positions, including failed attempts
+    # that never complete a selection. Confirmation repeats the first failure.
+    aliases = p.get('aliases',list(range(p['picks'])))
+    n = len(aliases)
+    bounds = [*reversed(range(n)),p.get('limit_tail',9)]
+    calls = []
+    phases = []
+    for phase,status,args,nodes in r['events']:
+        phases.append(phase)
+        choices = [node['value'] for node in nodes]
+        if len(nodes)>len(bounds):
+            raise ValueError('extra selection choice')
+        for node,x,hi in zip(nodes,choices,bounds):
+            limits = dict(min_value=0,max_value=hi,shrink_towards=0,weights=None)
+            if not 0<=x<=hi or difference(dict(type='integer',value=x,constraints=limits,was_forced=False),node):
+                raise ValueError('selection bounds')
+        if status=='gave_up':
+            if phase!='shrink' or args or not 0<len(nodes)<n:
+                raise ValueError('unexpected selection interruption')
+            calls.append([])
+            continue
+        if len(nodes)!=n+1:
+            raise ValueError('missing selection choice')
+        remaining = aliases.copy()
+        order = [remaining.pop(i) for i in choices[:-1]]
+        tail = choices[-1]
+        values = [[p['value']] for _ in order]
+        hit = (order[0]==p['first_alias'] and tail>=p['minimum'] if 'aliases' in p
+               else [order,tail]==p['goal'])
+        if status!=('failed' if hit else 'passed') or args!=dict(picked_1=values,tail_1=tail):
+            raise ValueError('selection predicate or arguments')
+        calls.extend([[values,order,tail]]*((6 if 'shrink' in p['phases'] else 5) if hit and phase=='generate' else 1))
+    if not phases or phases[-1] is not None or phases[0]!='generate' or calls!=r['calls']:
+        raise ValueError('selection callbacks')
+    if 'aliases' in p:
+        if ('shrink' not in phases or (n==3 and [] not in calls)
+                or phases[:-1]!=sorted(phases[:-1]) or status!='failed'):
+            raise ValueError('missing selection shrink attempts')
+        expected = [1]+[0]*(n-1)+[1]
+    else:
+        expected = list(tape)
+        if phases!=['generate']*(1+int(p['budget']>1))+[None]:
+            raise ValueError('unexpected selection schedule')
+    if (choices!=expected or r['hints']!=[canonical(tuple(expected))]
+            or r['failures']!=[['ValueError',[str(expected[-1])]]]):
+        raise ValueError('selection recording')
+
+
+def picks(k,seed,budget):
+    n = 2+(k-2)%6
+    indices = list(range(n))
+    # Select a nonidentity permutation with a nonzero continuation using
+    # independent bounded integer draws. The first pick excludes a shorter list.
+    gen = ref.g.tuples(*(ref.g.integers(0,hi) for hi in [*reversed(indices),9]))
+    for inner in range(seed,seed+256):
+        tape = ref.record(dict(kind='list'),inner,generator=gen,budget=1)['trace'][0]['draws'][0]
+        if tape[0]==n-1 and tape[-1]:
+            break
+    else:
+        raise ValueError('missing selection witness')
+    remaining = indices.copy()
+    order = [remaining.pop(i) for i in tape[:-1]]
+    p = dict(picks=n,value=k,seed=inner,budget=budget,phases=['generate'],
+             goal=[order,tape[-1]])
+    small = dict(picks=2,value=k,seed=0,budget=1,phases=['generate','shrink'],
+                 aliases=[0,1],first_alias=1,minimum=1,limit_tail=4)
+    alias = dict(small,aliases=[0,1,0],budget=4+(budget-1)%17,limit_tail=1+(k-2)%5)
+    tied = dict(small,seed=1,limit_tail=1)
+    sources = [('permutation',p,None),('two-shrink',small,None),('alias-shrink',alias,None),
+               ('equal-count',tied,None)]
+    records, = execute([sources],'-I')
+    for (name,q,_),r in zip(sources,records,strict=True):
+        verify_picks(q,r,tape)
+        yield name,q,r
+
+    def replay(name,q,ids,tail,hit):
+        if ids is None:
+            row = []
+        else:
+            values = [[k,-1] if i==q.get('mark') else [k] for i in ids]
+            row = [values,ids,tail]
+        error = ['ValueError',[str(tail)]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    q = dict(p,blob=records[0]['hints'][0])
+    yield replay('repeat',q,order,tape[-1],True)
+    yield replay('mark',dict(q,mark=n-1),order,tape[-1],True)
+    full = dict(q,size=n,cap=n+budget)
+    yield replay('sorted',full,indices,tape[-1],False)
+    yield replay('sorted-hit',dict(full,goal=[indices,tape[-1]]),indices,tape[-1],True)
+    yield replay('shorter',dict(q,picks=n-1),None,None,False)
+    yield replay('longer',dict(q,picks=n+1),None,None,False)
+    yield replay('variable',dict(q,size=n-1,cap=n),None,None,False)
+    partial = sorted(order[:-1])
+    fixed = dict(q,size=n-1)
+    yield replay('fixed',fixed,partial,0,False)
+    yield replay('fixed-hit',dict(fixed,goal=[partial,0]),partial,0,True)
+    yield replay('empty',dict(q,size=0,goal=[[],n-1]),[],n-1,True)
+    for prefix,source,r in [('two',small,records[1]),('alias',alias,records[2])]:
+        q = dict(source,blob=r['hints'][0])
+        ids = q['aliases']
+        yield replay(prefix+'-repeat',q,[1,0]+ids[2:],1,True)
+        yield replay(prefix+'-sorted',dict(q,size=len(ids)),ids,1,False)
+        yield replay(prefix+'-first',dict(q,size=1),[1],0,False)
+        yield replay(prefix+'-lower',dict(q,size=1,minimum=0),[1],0,True)
+    yield replay('alias-two',dict(q,size=2,minimum=0),[0,1],0,False)
+
+
 seeds = {
+    1554101:(picks,),
     1553101:(registry,),
     1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
     1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),

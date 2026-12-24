@@ -257,3 +257,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   fold consumption, skipped times, local precision and replay progress.
 * [F410–412 deferred type registration](properties/registry.md) cover
   alias cache ownership, failed label retries and constructor inference.
+* [F413–415 selection identity](properties/picks.md) distinguish shallow
+  snapshots, changed bounds and equal-count shrink divergence.

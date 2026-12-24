@@ -634,6 +634,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'picks' in p:
+            return picks(tc,p,calls)
         if 'registry' in p:
             return registry(tc,p,calls)
         if 'clock' in p:
@@ -875,6 +877,31 @@ def registry(tc,p,calls):
         values.append(tc.draw(gen,name=key))
     if values[-1]==p['goal']:
         raise ValueError(values[-1])
+
+
+def picks(tc,p,calls):
+    originals = [[p['value']] for _ in range(p['picks'])]
+    population = [originals[i] for i in p.get('aliases',range(len(originals)))]
+    if 'size' in p:
+        gen = g.subsequences(iter(population),min_size=p['size'],max_size=p.get('cap',p['size']))
+    else:
+        gen = g.permutations(iter(population))
+    population.clear()
+    if 'mark' in p:
+        originals[p['mark']].append(-1)
+    row = []
+    calls.append(row)
+    result = tc.draw(gen,name='picked')
+    positions = [next(i for i,item in enumerate(originals) if item is x) for x in result]
+    row.extend([result,positions])
+    tail = tc.draw(g.integers(0,p.get('limit_tail',9)),name='tail')
+    row.append(tail)
+    if 'first_alias' in p:
+        hit = positions[0]==p['first_alias'] and tail>=p['minimum']
+    else:
+        hit = [positions,tail]==p['goal']
+    if hit:
+        raise ValueError(tail)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

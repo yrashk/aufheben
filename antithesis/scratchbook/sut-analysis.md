@@ -162,3 +162,12 @@ a deferred chain and retry failed resolution. Examine registration order,
 aliasing, invalid definitions, callback counts and recording ownership.
 Scope one process, fresh local classes per step, no shared threads,
 external services, security boundary or version variation.
+
+### Selection aliases and continuations
+
+Python 0.6.1 generators/collections.py:624–687 samples remaining positions.
+A permutation returns draw order, a subsequence restores source order.
+Probe equal but distinct objects, shallow snapshots, changed population
+length or bounds, and continuation consumption on replay. Focus on
+integrity, lifecycle, protocol, finite resource boundaries and recovery.
+Single process with local lists. No version changes or parallel clients.

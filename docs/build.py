@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'picks': ('F413','F414','F415'),
     'registry': ('F410','F411','F412'),
     'clocks': ('F407','F408','F409'),
     'grammar': ('F404','F405','F406'),
@@ -1824,6 +1825,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('picks','Can equal objects hide a different selection?',
+         'Check identities after clearing the input list and changing a shared element. '
+         'Replay a permutation as a subsequence and track the next integer. Native Python '
+         'saves the same minima and recordings but takes different shrink steps.'),
         ('registry','When does a deferred draw remember a registered type?',
          'Replace a singleton integer generator with a constant of the same type and value. '
          'Change which label resolves first, repair an invalid factory and compare optional '

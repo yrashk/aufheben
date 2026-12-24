@@ -6888,3 +6888,14 @@ maps primary public-history examples to original and native function bodies.
 [Scope and replay](properties/README.md#python-function-entries) cover the
 inventory and trace check. Entries guide discovery only. Counts of ranked
 worker families, law sections and subset outcomes are unchanged by this index.
+
+### Selection replay and shrink order
+
+The [selection law](properties/README.md#selection-identity-continuation-and-shrink-order-f413f415)
+compares the original Python 0.6.1 frontend with the native adaptation.
+Track F415 under shrink scheduling and observation delivery. The
+[two-object witness](properties/reports/public-picks.json) diverges
+on the second callback even with equal counts. The repeated reference
+witness also exposes interrupted selection. All three shrink subsets
+match the saved minimum and blob while missing exact traces. Generation
+and changed-predicate replay match in these batches. No worker score changes.

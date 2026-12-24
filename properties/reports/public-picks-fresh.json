@@ -1,0 +1,3608 @@
+{
+  "law": "picks",
+  "seed": 1554259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 4095,
+      "seed": 255,
+      "budget": 20
+    },
+    {
+      "k": 31,
+      "seed": 47435,
+      "budget": 2
+    },
+    {
+      "k": 7,
+      "seed": 26117,
+      "budget": 9
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "aa87f1ccbaf4e5cedef490d2e5b60b6b3832f04dd6856bce39dfbd082e2d3253",
+  "subsets": {
+    "permutation": {
+      "exact": 4,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4
+    },
+    "two-shrink": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1][1][0]",
+        "original": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              2
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              4
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              2
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              4
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 4
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 4
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMEIoWA8AAIeACc="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 4,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 4,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMEIoWA8AAIeACc="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "alias-shrink": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[4][1][0]",
+        "original": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              1
+            ],
+            [],
+            [],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2EAAi5GIMEIoRhQKEYAA4kAMw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2EAAi5GIMEIoRhQKEYAA4kAMw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "equal-count": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1][1][0]",
+        "original": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMEIoWA8AAIeACc="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                0,
+                1
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "picked_1": [
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ],
+                "tail_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMEIoWA8AAIeACc="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "mark": {
+      "exact": 4,
+      "total": 4
+    },
+    "sorted": {
+      "exact": 4,
+      "total": 4
+    },
+    "sorted-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shorter": {
+      "exact": 4,
+      "total": 4
+    },
+    "longer": {
+      "exact": 4,
+      "total": 4
+    },
+    "variable": {
+      "exact": 4,
+      "total": 4
+    },
+    "fixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "fixed-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "empty": {
+      "exact": 4,
+      "total": 4
+    },
+    "two-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "two-sorted": {
+      "exact": 4,
+      "total": 4
+    },
+    "two-first": {
+      "exact": 4,
+      "total": 4
+    },
+    "two-lower": {
+      "exact": 4,
+      "total": 4
+    },
+    "alias-repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "alias-sorted": {
+      "exact": 4,
+      "total": 4
+    },
+    "alias-first": {
+      "exact": 4,
+      "total": 4
+    },
+    "alias-lower": {
+      "exact": 4,
+      "total": 4
+    },
+    "alias-two": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

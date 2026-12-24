@@ -125,3 +125,10 @@ tests/test_generators_from_type.py:159–193,234–250,292–353 checks inferred
 arguments, registered generics, invalid results, subclasses and forward
 references. Look for changes across deferred first use, registry updates
 and replay that leave the final value or continuation ambiguous.
+
+Through F412 the entry index contains no permutations or subsequences
+calls in public histories. tests/test_generators_collections.py:258–290
+covers size, order and minima. properties/oracle.py validate_selection
+already models repeated positions and exact decreasing bounds in ordinary
+generation. Probe identity under equal values and changed-shape replay
+with observable progress after selection.

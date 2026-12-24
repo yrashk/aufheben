@@ -891,3 +891,50 @@ class Histories(unittest.TestCase):
             self.assertEqual(results[1]['calls'],[[['old'],[3]]]*4)
             self.assertEqual(results[3]['calls'],[[['new','new'],[[3,3],3]]]*4)
             self.assertEqual(results[4]['calls'],[[['old'],[]]]*4)
+
+    def test_selection_histories(self):
+        for seed,tail in [(1554101,''),(1554259,'-fresh')]:
+            batch = law.run(law.picks,seed)
+            self.assertEqual(batch,report('public-picks'+tail))
+            self.assertEqual(len(batch['subsets']),23)
+            for name,r in batch['subsets'].items():
+                shrink = name in ('two-shrink','alias-shrink','equal-count')
+                self.assertEqual((r['exact'],r['total']),(0 if shrink else 4,4),name)
+                if shrink:
+                    self.assertEqual((r['same_minimum'],r['same_blob']),(4,4))
+                    a,b = (r['first'][key] for key in ('original','native'))
+                    self.assertNotEqual(a['calls'],b['calls'])
+                    self.assertEqual(len(a['calls'])==len(b['calls']),name=='equal-count')
+                    self.assertTrue(any(e[0]=='shrink' for e in a['events']))
+                    self.assertFalse(any(e[0]=='shrink' for e in b['events']))
+
+    def test_selection_mutations(self):
+        from copy import deepcopy
+        rows = {name:(p,r) for name,p,r in law.picks(2,0,1)}
+        self.assertEqual(rows['repeat'][0]['blob'],'AXicY2YAAi5GIMEIoaA8JgACHwAo')
+        self.assertEqual(rows['alias-repeat'][0]['blob'],'AXicY2EAAi5GIMEIoRhQKEYAA4kAMw==')
+        p,r = rows['equal-count']
+        changed = deepcopy(r)
+        changed['calls'][1][1].reverse()
+        with self.assertRaisesRegex(ValueError,'selection callbacks'):
+            law.verify_picks(p,changed)
+        p,r = rows['alias-shrink']
+        changed = deepcopy(r)
+        changed['events'][0][3][1]['constraints']['max_value'] += 1
+        with self.assertRaisesRegex(ValueError,'selection bounds'):
+            law.verify_picks(p,changed)
+        changed = deepcopy(r)
+        changed['calls'].remove([])
+        with self.assertRaisesRegex(ValueError,'selection callbacks'):
+            law.verify_picks(p,changed)
+        # Keeping both visible values and suffix cannot validate the order.
+        for flag in ('-I','-S'):
+            tests = [rows[key][0] for key in ('repeat','sorted','variable','fixed-hit','alias-repeat')]
+            tests.append(dict(tests[-1],mark=0))
+            same,sort,stop,hit,alias,mark = law.execute([[('',q,None) for q in tests]],flag)[0]
+            self.assertEqual(same['calls'][0][::2],sort['calls'][0][::2])
+            self.assertNotEqual(same['calls'][0][1],sort['calls'][0][1])
+            self.assertEqual(stop['calls'],[[]]*4)
+            self.assertEqual(hit['calls'],[[[[2]],[1],0]])
+            self.assertEqual(alias['calls'][0][1],[1,0,0])
+            self.assertEqual(mark['calls'][0][0],[[2],[2,-1],[2,-1]])
