@@ -76,6 +76,14 @@ class FlagRelease(unittest.TestCase):
                 for name,group in groups.items():
                     key = name+':replay:error' if path=='fortran' else 'exact'
                     self.assertEqual(group['counts'],{key:size})
+            for source,base,runner,key in [('flag-release',data,measure,'sha256'),
+                                           ('flag-chain',linked,chain,'parent_sha256')]:
+                current = report('fortran-'+source+(suffix if seed else '-edge'))
+                for attr in ('seed','examples','hegeltest','libhegel',key):
+                    self.assertEqual(current[attr],base[attr])
+                self.assertEqual(current['workers'],{'fortran':base['workers']['python']})
+                if cmd := os.getenv('FORTRAN_WORKER'):
+                    self.assertEqual(runner(cmd,histories),current['workers']['fortran'])
             if cmd := os.getenv('RESIDUE_PASCAL'):
                 self.assertEqual(measure(cmd,histories),data['workers']['pascal'])
                 self.assertEqual(chain(cmd,histories),linked['workers']['pascal'])

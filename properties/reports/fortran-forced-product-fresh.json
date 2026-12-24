@@ -1,0 +1,133 @@
+{
+  "seed": 1497133,
+  "examples": [
+    {
+      "lo": 49152,
+      "width": 114,
+      "scale": 7,
+      "offset": 47,
+      "seed": 1561118,
+      "budget": 23
+    },
+    {
+      "lo": 32768,
+      "width": 252,
+      "scale": 7,
+      "offset": 58,
+      "seed": 1497101,
+      "budget": 17
+    },
+    {
+      "lo": 65278,
+      "width": 78,
+      "scale": 3,
+      "offset": -94,
+      "seed": 1475349,
+      "budget": 14
+    },
+    {
+      "lo": 32768,
+      "width": 15,
+      "scale": 7,
+      "offset": -89,
+      "seed": 1185859,
+      "budget": 15
+    },
+    {
+      "lo": 32768,
+      "width": 32,
+      "scale": 1,
+      "offset": -31,
+      "seed": 1497799,
+      "budget": 15
+    },
+    {
+      "lo": 65278,
+      "width": 30,
+      "scale": 7,
+      "offset": -68,
+      "seed": 1497501,
+      "budget": 22
+    },
+    {
+      "lo": 32768,
+      "width": 226,
+      "scale": 5,
+      "offset": -92,
+      "seed": 839420,
+      "budget": 20
+    },
+    {
+      "lo": 65000,
+      "width": 56,
+      "scale": 3,
+      "offset": 64,
+      "seed": 1496931,
+      "budget": 23
+    },
+    {
+      "lo": 65000,
+      "width": 189,
+      "scale": 1,
+      "offset": 32,
+      "seed": 1494172,
+      "budget": 18
+    },
+    {
+      "lo": 65278,
+      "width": 205,
+      "scale": 1,
+      "offset": -30,
+      "seed": 1479786,
+      "budget": 18
+    }
+  ],
+  "sha256": "88063c0b918c1b398eac7689132513f5fa9726d225aa7e71b67a469192fb4ed7",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "fortran": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "retype": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extend": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "exact": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "d8db0e03cbe6ec17daee67a55ef6605b61ba93f0"
+}

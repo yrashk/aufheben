@@ -10055,3 +10055,54 @@ sh check_flag_release.sh
 python differential.py --seed 1510423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/streams.json --worker "$RESIDUE_PASCAL"
 python recheck.py reports/flag-release-streams.json reports/inner-streams.json --worker "$RESIDUE_PASCAL" --replay-only --exact-blob --check-fixed --record /tmp/replays.json --ids pascal
 ```
+
+## Retyping a choice without changing its numeric value
+
+[typed-slot](typed_slot.py) reuses the generated programs of
+[flag-release](flag_release.py) at the same seeds. The pinned
+[Boolean implementation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3452)
+records a forced value without consulting the old slot. The next ordinary
+draw uses the [current number of nodes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3489-L3538).
+Check the public draw type, every raw choice and its constraints, the
+verdict and the exact V1 bytes. An integer and a Boolean can compare
+equal in Python even when their encodings differ.
+
+| Stable subset | Required observation |
+|---|---|
+| integer | Replace the selected generator with an integer in [0, 1] and supply the matching integer record. |
+| replace | Force false over zero or true over one. Preserve all neighboring choices. Change the type of the draw and the saved record. |
+| repair | Keep the forced generator and original integer tape. Move the failure window to the opposite flag and require a passing event. |
+| ordinary | Release the forced probability and read the new Boolean tape. This is the parent law's stale check. |
+| append | Also omit the final forced slot. Require the same complete recording as replace. |
+
+F338 uses seed zero and a single field, so there is no separate final
+slot to omit. At seeds 1511101 and 1511257 the generation budget depends
+on the number of leading flags. The histories exercise both bit values
+and both tuple layouts. The [drift tests](test_typed_slot.py) count 124
+distinct requests including 25 shared with the parent, leaving 99 additions.
+
+| Seed | Earlier workers | Current workers | Original and native Python |
+|---|---|---|---|
+| 1511101 | [before](reports/typed-slot-before.json) | [current](reports/typed-slot.json) | [public](reports/typed-slot-public.json) |
+| 1511257 | [before](reports/typed-slot-before-fresh.json) | [current](reports/typed-slot-fresh.json) | [public](reports/typed-slot-public-fresh.json) |
+| 0 | [before](reports/typed-slot-before-edge.json) | [current](reports/typed-slot-edge.json) | [public](reports/typed-slot-public-edge.json) |
+
+The [Fortran mutations](reports/typed-slot-control.json) emit a number
+for each forced Boolean draw or retain an old integer record if its value
+equals the forced bit. These changes cause 60 event differences and
+36 recording differences respectively. The unedited integer and ordinary
+subsets remain exact under the recording mutation.
+
+Run from properties after building the Fortran worker with GNU Fortran
+14.2.0 and installing hegeltest 0.6.1 with libhegel 0.53.8.
+
+```sh
+export FORTRAN_WORKER=../implementations/fortran/build/worker
+python typed_slot.py --seed 0 --subset replace --worker fortran "$FORTRAN_WORKER" --out /tmp/replace.json
+python typed_slot.py --seed 1511257 --subset append --worker fortran "$FORTRAN_WORKER" --out /tmp/append.json
+python diffuse_copy_public.py --typed-slot --seed 1511101
+python -m unittest test_typed_slot test_flag_release test_inner_prefix
+sh check_typed_slot.sh
+python differential.py --seed 1511423 --vary-budget --cases 40 --family tuple-copies --family affine-copies --family mapped-window --family mapped-even --family descending-map --out /tmp/streams.json --worker "$FORTRAN_WORKER"
+python recheck.py reports/typed-slot-streams.json reports/flag-release-streams.json reports/inner-streams.json --worker "$FORTRAN_WORKER" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids fortran
+```

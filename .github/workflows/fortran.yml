@@ -42,5 +42,6 @@ jobs:
           python -m pip install -r requirements.txt
           export FORTRAN_WORKER=../implementations/fortran/build/worker
           export RELEASE_FORTRAN="$FORTRAN_WORKER" RELEASE_C=../implementations/c/build/worker
-          python -m unittest test_joint_filter test_projected_release
+          python -m unittest test_joint_filter test_projected_release test_typed_slot test_flag_release test_inner_prefix
           sh check_joint_mutations.sh
+          sh check_typed_slot.sh

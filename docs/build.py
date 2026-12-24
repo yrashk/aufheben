@@ -1715,19 +1715,26 @@ def product_reports(slug):
         for tag, label in [('-before', 'Go and TypeScript before'), ('', 'rerun'), ('-fresh', 'fresh')])
 
 
-def extend_products(batch, slug, suffix):
+def product_updates():
     retained = ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
                 'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge')
-    for prefix, paths, laws in [('inner', {'ada','cpp','cpp-adapted'}, retained),
-                                ('pascal', {'pascal'}, retained+('inner-prefix','inner-prefix-edge'))]:
+    yield 'inner', {'ada','cpp','cpp-adapted'}, retained
+    retained += ('inner-prefix','inner-prefix-edge')
+    yield 'pascal', {'pascal'}, retained
+    yield 'fortran', {'fortran'}, retained+('flag-release','flag-release-edge','flag-chain')
+
+
+def extend_products(batch, slug, suffix):
+    for prefix, paths, laws in product_updates():
         if slug not in laws:
             continue
         path = ROOT / f'properties/reports/{prefix}-{slug}{suffix}.json'
         update = json.loads(path.read_text())
-        require(all(batch[k] == update[k] for k in ('sha256','examples','seed','hegeltest','libhegel'))
+        digest = 'parent_sha256' if slug == 'flag-chain' else 'sha256'
+        require(all(batch[k] == update[k] for k in (digest,'examples','seed','hegeltest','libhegel'))
                 and set(update['workers']) == paths, f'Changed transfer inputs in {path}')
         overlap = batch['workers'].keys() & paths
-        replace = slug.startswith(('giant-copy','inner-prefix'))
+        replace = slug.startswith(('giant-copy','inner-prefix','flag-release','flag-chain'))
         require(overlap == (paths if replace else set()), f'Unexpected overlapping paths for {slug}')
         batch['workers'].update(update['workers'])
     if slug not in ('flag-runs', 'flag-errors', 'forced-product'):
@@ -2409,6 +2416,46 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def typed_slot_law(data):
+    steps = ['integer','replace','repair','ordinary','append']
+    matched, rows, code = history_results(data, 'typed-slot', 12, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    root = ROOT/'properties/reports'
+    edge = json.loads((root/'typed-slot-edge.json').read_text())
+    boundary = []
+    for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
+        require(set(groups) == set(steps[:-1]) and all(sum(g['counts'].values()) == 1
+                for g in groups.values()), f'Incomplete typed slot boundary for {key}')
+        cells = ''.join(f'<td>{groups[n]["counts"].get("exact",0)}</td>' for n in steps[:-1])
+        boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    return f"""<details class="prose" id="typed-slot">
+    <summary>Does replacing integer zero with false change the recording?</summary>
+    <p>Integer saves zero or one. Replace forces the corresponding Boolean.
+    Repair changes the predicate. Ordinary reads the rewritten tape with
+    the original weight. Append also omits the final forced slot.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Each column scores
+    24 requests across two seeds. Including the four singleton checks,
+    25 of 124 inputs overlap <a href="#flag-release">flag release</a>
+    at the same seeds. The other 99 are distinct additions.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('typed-slot','Native results')} ·
+    <a href="{BLOB}/properties/reports/typed-slot-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/typed-slot-control.json">Type mutations</a></p>
+    <p>Original and native Python callback matches out of twelve per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('typed-slot',steps,12)}</tbody></table>
+    <h3>One saved zero</h3>
+    <p>Each cell scores one request. The integer and Boolean compare equal,
+    but the V1 record must change type.</p>
+    <table><thead><tr><th>Native path</th>{''.join(f'<th>{s.title()}</th>' for s in steps[:-1])}</tr></thead>
+    <tbody>{''.join(boundary)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/typed-slot-before-edge.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/typed-slot-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/typed-slot-public-edge.json">Python comparison</a></p>
+    {code}</details>"""
+
+
 def flag_release_law(data):
     steps = 'generate original force short release stale repair'.split()
     matched, rows, code = history_results(data, 'flag-release', 12, steps)
@@ -2416,10 +2463,12 @@ def flag_release_law(data):
     labels, profiles = worker_labels(data), profile_links(data)
     root = ROOT / 'properties/reports'
     edge = json.loads((root/'flag-release-edge.json').read_text())
+    extend_products(edge, 'flag-release-edge', '')
     chains = []
     for suffix in ('','-fresh','-edge'):
         parent = json.loads((root/f'flag-release{suffix}.json').read_text())
         run = json.loads((root/f'flag-chain{suffix}.json').read_text())
+        extend_products(run, 'flag-chain', suffix)
         require(run['parent_sha256'] == parent['sha256'] and
                 run['workers'].keys() == parent['workers'].keys() == edge['workers'].keys(),
                 'Changed flag release cohort')
@@ -2481,16 +2530,18 @@ def inner_prefix_law(data):
                 for n in names), f'Incomplete forced replay boundary for {key}')
         cells = ''.join(f'<td>{groups[n]["counts"].get("exact",0)}</td>' for n in names)
         boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
-    links = ' · '.join(
-        f'<a href="{BLOB}/properties/reports/inner-{slug}{suffix}.json">{slug}{suffix}</a>'
-        for slug in ('forced-product','flag-runs','flag-errors','wide-flag-runs',
-                     'projection-edges','projection-release','giant-copy','giant-copy-edge')
-        for suffix in ([''] if slug.endswith('-edge') else ['', '-fresh']))
-    links += ' · ' + ' · '.join(
-        f'<a href="{BLOB}/properties/reports/pascal-{slug}{suffix}.json">Pascal {slug}{suffix}</a>'
-        for slug in ('forced-product','flag-runs','flag-errors','wide-flag-runs','projection-edges',
-                     'projection-release','giant-copy','giant-copy-edge','inner-prefix','inner-prefix-edge')
-        for suffix in ([''] if slug.endswith('-edge') else ['', '-fresh']))
+    links = []
+    for prefix, paths, laws in product_updates():
+        names = ', '.join(sorted(labels[p] for p in paths))
+        anchors = []
+        for slug in laws:
+            suffixes = [''] if slug.endswith('-edge') else ['', '-fresh']
+            if slug == 'flag-chain':
+                suffixes.append('-edge')
+            for suffix in suffixes:
+                name = f'{slug}{suffix}'
+                anchors.append(f'<a href="{BLOB}/properties/reports/{prefix}-{name}.json">{name}</a>')
+        links.append(f'<details><summary>{names}</summary><p>{" · ".join(anchors)}</p></details>')
     return f"""<details class="prose" id="inner-prefix">
     <summary>Can an outer field overturn an earlier tuple prefix?</summary>
     <p>Replace old integers with forced flags. Read an ordinary flag and a
@@ -2515,8 +2566,8 @@ def inner_prefix_law(data):
     <p><a href="{BLOB}/properties/reports/inner-prefix-edge-before.json">Earlier workers</a> ·
     <a href="{BLOB}/properties/reports/inner-prefix-edge.json">Current workers</a> ·
     <a href="{BLOB}/properties/reports/inner-prefix-edge-public.json">Python comparison</a></p>
-    <p>Ada, Pascal and both C++ paths also reran 877 distinct requests from earlier
-    laws. Their scores appear under each original law. {links}</p>
+    <p>Ada, Fortran, Pascal and both C++ paths also reran 877 distinct requests from earlier
+    laws. Their scores appear under each original law.</p>{''.join(links)}
     {code}</details>"""
 
 
@@ -4603,6 +4654,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {typed_slot_law(data)}
     {flag_release_law(data)}
     {inner_prefix_law(data)}
     {giant_copy_law(data)}

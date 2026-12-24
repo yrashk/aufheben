@@ -6333,9 +6333,9 @@ matrix remains at 398 for Ada and 1,020 per C++ path.
 
 ### Releasing a forced Boolean
 
-Eleven of twelve native paths matched all 173 distinct [flag-release
+Initially eleven of twelve native paths matched all 173 distinct [flag-release
 requests](properties/README.md#forcing-and-releasing-a-boolean).
-Fortran returned errors throughout. F337 records the single-flag case.
+The previous Fortran worker returned errors throughout. F337 records the single-flag case.
 The [first](properties/reports/flag-chain.json) and
 [second](properties/reports/flag-chain-fresh.json) seeds each include
 twelve full and twelve shortened recordings. Together with the
@@ -6357,3 +6357,26 @@ matched 200 fresh and 200 earlier requests, all distinct. Pascal matched
 [179 failure recordings](properties/reports/flag-release-replay.json)
 with exact bytes and changed predicates. The other 221 runs supplied
 no failure recording.
+
+### Integer and Boolean record types
+
+All twelve measured paths matched the 124 [typed-slot requests](properties/README.md#retyping-a-choice-without-changing-its-numeric-value).
+Of these, 25 repeat the parent law at the same seeds. F338 reduces
+the difference to one forced false replacing integer zero. The original
+and native Python callbacks matched on the same requests.
+
+Fortran now matches all 149 nested prefix requests, all 173 flag-release
+requests and all 49 chains. The [first](properties/reports/fortran-flag-chain.json),
+[second](properties/reports/fortran-flag-chain-fresh.json) and
+[singleton](properties/reports/fortran-flag-chain-edge.json) chain reports
+reuse the flag-release inputs. The [singleton cancellation checks](properties/reports/fortran-giant-copy-edge.json)
+matched 21 of 21. Fortran matched 36 of 96 transfers on
+[each](properties/reports/fortran-giant-copy.json)
+[seed](properties/reports/fortran-giant-copy-fresh.json). The raw choices
+outside signed 128 bits remain unsupported. The general matrix remains
+at 393 matches out of 1,020 programs.
+
+The [same-input campaign](properties/reports/typed-slot-same.json)
+matched 200 fresh and 400 archived requests. All 600 were distinct.
+Fortran matched [265 exact failure recordings](properties/reports/typed-slot-replay.json)
+and the changed predicates. The other 335 runs supplied no failure blob.
