@@ -1,0 +1,26 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "12cd3462b9164de19a7a55ac3c0a8fccccf5bc92",
+  "sources": {
+    "pascal-scalar-fresh.json": "3e16e06fae0ad6429207a87371bbbf4ef648d234cc9f9446f0a0eb955c380644"
+  },
+  "workers": {
+    "cpp": {
+      "changed": 96,
+      "replays": 96,
+      "skipped": 32
+    },
+    "cpp-adapted": {
+      "changed": 96,
+      "replays": 96,
+      "skipped": 32
+    },
+    "pascal": {
+      "changed": 96,
+      "replays": 96,
+      "skipped": 32
+    }
+  }
+}

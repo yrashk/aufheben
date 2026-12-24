@@ -6124,3 +6124,24 @@ published seeds also matched on affine-history, filtered-history,
 shifted-filter and cdf-window. See the individual Fortran reruns in
 [the report directory](properties/reports/). These checks overlap other
 campaigns and do not add to the ranked score.
+
+### Pascal reduction and C++ projection widths
+
+[Shifted residues](properties/README.md#shifted-residues-and-wide-projections)
+exercise assumptions that only hold after mapping. F327 reduces the
+signed wire transition to one raw choice. The two C++ interfaces share
+one native engine. Both retain 1,020 matches in the [matrix](properties/reports/matrix.json).
+Free Pascal rose from 267 to 395 with 65 complete families, 625
+errors and zero other observed differences. It gained 21 full families
+and one request each in wide-offset-failure and wide-residue.
+
+All three paths matched [852 distinct archived requests](properties/reports/residue-history.json)
+across 867 rows. The earlier Pascal worker refused all rows. The
+[Pascal campaign](properties/reports/pascal-scalar-fresh.json) matched
+128 fresh requests. All three matched [96 replays](properties/reports/residue-replay.json)
+including changed predicates and exact recordings. The 32 nonfailures
+were skipped during replay. Pascal also matched both existing seeds
+of joint-filter, affine-history, filtered-history, shifted-filter and
+cdf-window. These comparisons overlap the supplemental reports.
+The Pascal search applies to one scalar in the worker. The general
+callback reducer and arbitrary-width inputs remain separate gaps.

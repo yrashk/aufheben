@@ -9481,3 +9481,67 @@ sh check_joint_mutations.sh
 python differential.py --seed 1502957 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/fortran.json --worker ../implementations/fortran/build/worker
 python recheck.py reports/fortran-scalar-fresh.json --worker ../implementations/fortran/build/worker --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids fortran
 ```
+
+### Shifted residues and wide projections
+
+[residue-filter](residue_filter.py#L8-L13) and
+[residue-wide](residue_wide.py#L9-L32) reuse the
+[joint-filter generator](joint_filter.py#L9-L49) and
+[history checks](joint_filter.py#L51-L93). For odd d choose an odd r
+between 1 and 2d−1 other than d. Set y = x−r and require an even y
+divisible by d. Every admissible raw x now fails both assumptions.
+The generator requires a witness distinguishing each individual
+assumption during generation and both accepted and rejected shrink
+attempts. It changes units to my+c where m is coprime to 2d and c is
+a multiple of 2d. Endpoints reverse for negative m. Check that all
+choice nodes still describe x, including the final event. The
+[pinned integer search](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L345)
+works on raw distances from the clamped target.
+
+| Parent | Stable subset IDs | Required observation |
+| --- | --- | --- |
+| residue-filter | combined, generate | One divisor with a failure window, then separate assumptions with the failure removed |
+| residue-filter | split_short, split | One valid case short, then a failure with the same raw history |
+| residue-filter, residue-wide | mapped_short, mapped | Same valid prefix followed by the projected failure and shrink schedule |
+| residue-filter, residue-wide | replay, repair | Canonical raw recording, then the same recording outside the changed window |
+| residue-boundary | negative or positive, then inside, edge or outside | Singleton 2⁶² in magnitude, multiplied by two and moved by at most one. Append _replay or _repair for the saved choice. |
+
+The wide variant chooses a large signed multiplier while keeping the
+composed offset representable. Both the final value and a rejected
+shrink must require a decimal tag. Only the four changed requests per
+history are scored. The [boundary law](residue_boundary.py#L8-L37)
+checks that the three projections on each side share one recording.
+Use underscores between name components, for example positive_edge_replay.
+
+At 90277f29 [Pascal](reports/residue-filter-before.json) matched 12
+generation controls, refused 60 failure windows and returned 24 replay
+errors. Pascal and [both C++ paths](reports/residue-wide-before.json)
+refused all 48 wide requests. At 12cd3462 seven workers matched
+[the same inputs](reports/residue-filter.json), [fresh inputs](reports/residue-filter-fresh.json),
+[wide](reports/residue-wide.json), [fresh wide](reports/residue-wide-fresh.json)
+and the [18 boundary checks](reports/residue-boundary.json).
+This gives 306 distinct requests across the three laws. C++ shares
+one engine across its two interfaces. The public Python rows compare
+callbacks and outcomes on the same ordinary and wide requests
+([first](reports/residue-filter-public.json), [fresh](reports/residue-filter-public-fresh.json),
+[first wide](reports/residue-wide-public.json), [fresh wide](reports/residue-wide-public-fresh.json)).
+The [Pascal controls](reports/residue-wide-control.json) lose 24 generation
+verdicts when filtering the raw value, 12 blobs when recording the
+projection and 12 acceptance flags when hiding successful reductions.
+These intersections do not count as additional coverage.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8.
+Omit the subset flag for the entire law. The [CI job](../.github/workflows/residue.yml)
+builds and runs all three repaired paths.
+
+```sh
+python residue_filter.py --seed 1503103 --subset split --worker pascal ../implementations/pascal/build/worker --out /tmp/split.json
+python residue_wide.py --seed 1503299 --subset repair --worker cpp ../implementations/cpp/build/check --out /tmp/repair.json
+python residue_boundary.py --subset positive_edge_replay --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/edge.json
+python filtered_precision_public.py --residue --seed 1503103
+python filtered_precision_public.py --wide --seed 1503299
+python -m unittest test_residue_filter
+sh check_residue_mutations.sh
+python differential.py --seed 1503427 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/fresh.json --worker ../implementations/pascal/build/worker
+python recheck.py reports/pascal-scalar-fresh.json --worker ../implementations/pascal/build/worker --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids pascal cpp cpp-adapted
+```

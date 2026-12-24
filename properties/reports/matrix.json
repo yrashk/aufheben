@@ -20145,8 +20145,8 @@
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "cobol": "1676f8e491237289e0c98cae5c365b9effce00ab",
-  "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
+  "cpp": "12cd3462b9164de19a7a55ac3c0a8fccccf5bc92",
+  "cpp-adapted": "12cd3462b9164de19a7a55ac3c0a8fccccf5bc92",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "dart": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "fortran": "c4019ed36e5267db7e42a647613e60e5b27d34f6",
@@ -20165,7 +20165,7 @@
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "pascal": "d1df63623beed46e121d53a88d9b38c3e101f7df",
+  "pascal": "12cd3462b9164de19a7a55ac3c0a8fccccf5bc92",
   "prolog": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "python": "2b85492c6fb31a60381a66c8d6ccd73ef826171a",
   "python-frontend": "2b85492c6fb31a60381a66c8d6ccd73ef826171a",
@@ -49844,12 +49844,8 @@
    },
    "bounded-integral": {
     "differences": 0,
-    "error": {
-     "index": 636,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "branch": {
     "differences": 0,
@@ -50208,12 +50204,8 @@
    },
    "crossing-window": {
     "differences": 0,
-    "error": {
-     "index": 384,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent": {
     "differences": 0,
@@ -50247,12 +50239,8 @@
    },
    "descending-map": {
     "differences": 0,
-    "error": {
-     "index": 390,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict": {
     "differences": 0,
@@ -50283,30 +50271,18 @@
    },
    "divisible": {
     "differences": 0,
-    "error": {
-     "index": 192,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "divisible-window": {
     "differences": 0,
-    "error": {
-     "index": 366,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "even": {
     "differences": 0,
-    "error": {
-     "index": 36,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "exhausted": {
     "differences": 0,
@@ -50486,12 +50462,8 @@
    },
    "int32-window": {
     "differences": 0,
-    "error": {
-     "index": 612,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer": {
     "differences": 0,
@@ -50500,12 +50472,8 @@
    },
    "integer-byte-window": {
     "differences": 0,
-    "error": {
-     "index": 630,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-edges": {
     "differences": 0,
@@ -50538,12 +50506,8 @@
    },
    "integer-tag-window": {
     "differences": 0,
-    "error": {
-     "index": 624,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tails": {
     "differences": 0,
@@ -50620,30 +50584,18 @@
    },
    "mapped": {
     "differences": 0,
-    "error": {
-     "index": 84,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-even": {
     "differences": 0,
-    "error": {
-     "index": 90,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-window": {
     "differences": 0,
-    "error": {
-     "index": 486,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mixed-records": {
     "differences": 0,
@@ -50656,12 +50608,8 @@
    },
    "negative-window": {
     "differences": 0,
-    "error": {
-     "index": 378,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested": {
     "differences": 0,
@@ -50692,12 +50640,8 @@
    },
    "offset-threshold": {
     "differences": 0,
-    "error": {
-     "index": 372,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "palette": {
     "differences": 0,
@@ -50793,21 +50737,13 @@
    },
    "shifted-divisible": {
     "differences": 0,
-    "error": {
-     "index": 564,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "shifted-window": {
     "differences": 0,
-    "error": {
-     "index": 540,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-cardinality": {
     "differences": 0,
@@ -50820,12 +50756,8 @@
    },
    "signed-endpoints": {
     "differences": 0,
-    "error": {
-     "index": 972,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-wide-tail": {
     "differences": 0,
@@ -50844,12 +50776,8 @@
    },
    "sparse-threshold": {
     "differences": 0,
-    "error": {
-     "index": 312,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "string-boundaries": {
     "differences": 0,
@@ -50988,12 +50916,8 @@
    },
    "threshold": {
     "differences": 0,
-    "error": {
-     "index": 30,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree": {
     "differences": 0,
@@ -51083,12 +51007,8 @@
    },
    "unsigned-threshold": {
     "differences": 0,
-    "error": {
-     "index": 264,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unsigned64": {
     "differences": 0,
@@ -51117,29 +51037,25 @@
    "wide-offset-failure": {
     "differences": 0,
     "error": {
-     "index": 876,
+     "index": 877,
      "message": "unsupported Pascal program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "wide-residue": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 895,
      "message": "unsupported Pascal program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "window": {
     "differences": 0,
-    "error": {
-     "index": 186,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    }
   },
   "prolog": {

@@ -1211,12 +1211,13 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'cdf-window': ['cpp', 'cpp-adapted', 'fortran'], 'shifted-filter': ['fortran'],
+    extras = {'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
+              'shifted-filter': ['fortran', 'pascal'], 'joint-filter': ['pascal'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
-              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol', 'fortran'],
-              'filtered-history': ['lua', 'kotlin', 'cobol', 'fortran'], 'anchored-history': ['kotlin', 'cobol'],
+              'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol', 'fortran', 'pascal'],
+              'filtered-history': ['lua', 'kotlin', 'cobol', 'fortran', 'pascal'], 'anchored-history': ['kotlin', 'cobol'],
               'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
               'wide-flag-runs': ['lua', 'c', 'cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
@@ -2090,6 +2091,53 @@ def shifted_tail_law(data):
     <a href="{BLOB}/properties/reports/tail-sweep-current.json">current differences</a> and the
     <a href="{BLOB}/properties/reports/kotlin-tail-history.json">archived Kotlin runs</a>.</p>
     {wider}{''.join(code)}</details>'''
+
+
+def residue_laws(data):
+    sections = []
+    for slug, title, names in [
+        ('residue-filter', 'Which value is filtered?', 'combined generate split_short split mapped_short mapped replay repair'),
+        ('residue-wide', 'What if the result needs more than 64 bits?', 'mapped_short mapped replay repair'),
+    ]:
+        steps = names.split()
+        matched, rows, code = history_results(data, slug, 12, steps)
+        headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+        sections.append(f'''<h3 id="{slug}">{title}</h3>
+        <p>{matched} of {len(rows)} paths matched every step. Each worker cell counts
+        exact matches out of 24. The Python public rows compare callbacks and
+        outcomes out of twelve for each seed on the same inputs.</p>
+        <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>
+        <p>{history_links(slug, 'Native reports')}</p>
+        <table><thead><tr><th>Python public calls</th>{headers}</tr></thead>
+        <tbody>{public_product_rows(slug, steps, 12)}</tbody></table>{code}''')
+    links = ' · '.join(
+        f'<a href="{BLOB}/properties/reports/pascal-{law}{tag}.json">{law}{tag}</a>'
+        for law in ('joint-filter', 'affine-history', 'filtered-history', 'shifted-filter', 'cdf-window')
+        for tag in ('', '-fresh'))
+    return f'''<details class="prose" id="projected-residues">
+    <summary>Can a rejected raw integer become an accepted multiple?</summary>
+    <p>Shift the <a href="#joint-filter">two assumptions</a> away from zero.
+    Every accepted raw choice is odd and fails the divisor test. Only the
+    projected value satisfies both. Change units again so the failure and
+    a rejected shrink cross the signed wire boundary. Each projection must
+    retain the original tape.</p>
+    <p>Pascal initially matched 12 of 96 requests on the first seed.
+    It and both C++ paths refused all 48 wide requests.
+    <a href="findings.html#F327">One-choice regressions</a> isolate the
+    signed boundary. The two C++ frontends share a native engine.</p>
+    {''.join(sections)}
+    <p><a href="{BLOB}/properties/reports/residue-boundary.json">18 boundary checks</a>
+    bring the total to 306 distinct requests. The
+    <a href="{BLOB}/properties/reports/residue-wide-control.json">mutations</a>
+    distinguish filtering the raw choice, recording the mapped result and
+    hiding accepted attempts.</p>
+    <p>The <a href="{BLOB}/properties/reports/residue-history.json">archive</a>
+    contains 852 distinct requests. The
+    <a href="{BLOB}/properties/reports/pascal-scalar-fresh.json">128 fresh Pascal programs</a>
+    produced <a href="{BLOB}/properties/reports/residue-replay.json">96 recordings</a>
+    checked on all three paths with both predicates.</p>
+    <h3>Pascal reruns</h3><p>{links}</p></details>'''
 
 
 def joint_filter_law(data):
@@ -4100,6 +4148,7 @@ def guide(items, branches, source, data):
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {residue_laws(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}
     {diffuse_copy_law(data)}
