@@ -234,3 +234,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [Retry limits](properties/rule-retries.md) count discharged attempts
   and discarded spans separately. A late first success can immediately
   end a run before the requested number of steps.
+* [F385–387 listener lifetimes](properties/listeners.md) share one high-priority
+  law covering cross-thread cleanup, replacement and exception isolation.

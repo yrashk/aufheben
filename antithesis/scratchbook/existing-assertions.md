@@ -73,3 +73,6 @@ a rejected step. Retained Python tests cover basic invariants, failures,
 overrides and filtering separately. Check decisions when several rules
 reject and the live state differs at retry. Look for nonduplicated
 control-flow, scheduling and output guarantees.
+
+### Observer registration lifetimes
+baselines/python_history.py:399–434 compares emissions to one observer per step. A second observer with overlapping scope, or a different producer thread before and after removal, can reveal listener leaks and missed events that this cannot detect.

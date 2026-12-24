@@ -11008,3 +11008,19 @@ python public_history.py rules --subset sampled-toggle --seed 1543259
 python public_history.py attempts --subset late-cap
 python -m unittest test_public_history
 ```
+
+### Listener lifetime histories
+
+[F385–387](../antithesis/scratchbook/properties/listeners.md) use parent,
+child, body, delivery and raise with -pass or -fail. The generated integer k
+is the singleton draw. The input budget selects one to three cases by
+cycling from one. The inner seed selects one to three local registrations
+by its remainder modulo three plus one. Every failing predicate with a
+saved recording gets a repaired replay. Compare the [first](reports/public-listeners.json)
+and [fresh](reports/public-listeners-fresh.json) streams separately.
+
+```sh
+python public_history.py listeners --subset child-pass
+python public_history.py listeners --seed 1544259 --subset raise-fail
+python -m unittest test_public_history
+```

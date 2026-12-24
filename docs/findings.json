@@ -3178,6 +3178,27 @@
       "title": "One thousand attempts can end with one accepted rule or none",
       "case": "At seed zero reject the first 999 or all 1000 attempts in a one-step machine. Draw a suffix after the machine finishes.",
       "body": "The original returns five and saves identical bytes. The number of discarded spans changes from 999 to 1000. Replay with acceptance on attempt 999 instead ends the machine but interrupts the suffix draw. The [larger step budgets](properties/reports/public-attempts.json) test when a first success changes the stopping rule."
+    },
+    {
+      "id": "F385",
+      "category": "Reports",
+      "title": "A child can remove a global listener registered by its parent",
+      "case": "Register the same callback locally and globally. Let a joined child enter and exit a local observation context.",
+      "body": "The child receives both streams until exit. Its next case reaches neither listener even though observation remains enabled by the parent’s local registration. The parent then receives only local deliveries. Native Python agrees on case delivery but [omits the statistics summaries](properties/reports/public-listeners.json)."
+    },
+    {
+      "id": "F386",
+      "category": "Reports",
+      "title": "Replacing an observer during the draw changes who sees that case",
+      "case": "Draw two, swap observers and fail. Then move the swap into the first observer delivery.",
+      "body": "In the original, the replacement receives both the generated and final failure when the swap happens in the body. Moving it into delivery transfers only the final failure. Native Python [delivers both to the old observer](properties/reports/public-listeners-fresh.json) in either schedule."
+    },
+    {
+      "id": "F387",
+      "category": "Reports",
+      "title": "A listener error can mask the test failure",
+      "case": "Replace the first listener during delivery and raise RuntimeError from it. Keep a second observer active.",
+      "body": "Pinned Python reports the listener error once through the unraisable hook. The test still saves its ValueError and the repaired predicate runs four times during replay. Native Python [raises the listener error](properties/reports/public-listeners.json) before saving a recording. A passing test also raises."
     }
   ]
 }

@@ -332,7 +332,121 @@ def tree(exc):
     return [type(exc).__name__,[str(x) for x in exc.args]]
 
 
+def listeners(p):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from hegel.observability import (add_observability_callback as add,
+                                     remove_observability_callback as remove,
+                                     observability_enabled)
+    calls, events, failures, hints = [], [], [], []
+    mode, x = p['listeners'], p['x']
+    stage = None
+    changed = False
+
+    def deliver(name, o, ids):
+        scope = 'global' if ids == (threading.get_ident(),) else 'wrong' if ids else 'local'
+        item = ([o.metadata.phase,o.status,o.metadata.choice_nodes]
+                if isinstance(o,h.TestCaseObservation) else [o.title])
+        events.append([stage,name,scope,item])
+
+    def replacement(o):
+        deliver('new',o,())
+
+    def guard(o):
+        deliver('guard',o,())
+
+    def swap():
+        nonlocal changed
+        if not changed:
+            changed = True
+            remove(primary)
+            add(replacement)
+
+    def primary(o,*ids):
+        deliver('old',o,ids)
+        if mode in ('delivery','raise') and not changed:
+            swap()
+            if mode=='raise':
+                raise RuntimeError('listener')
+
+    def prop(tc):
+        value = tc.draw(g.integers(x,x))
+        calls.append([stage,value])
+        if mode=='body':
+            swap()
+        if value>=p['threshold'] and stage=='first':
+            raise ValueError(value)
+
+    def emit(label):
+        nonlocal stage
+        stage = label
+        events.append([stage,'enabled','',observability_enabled()])
+        try:
+            h.run(prop,seed=p['seed'],test_cases=p['budget'],database='',
+                  phases=[h.Phase.generate],stop_on_first_failure=True,
+                  verbosity=h.Verbosity.quiet,reproducer=lambda b:hints.append(b) or 'saved '+b)
+        except Exception as e:
+            failures.append([type(e).__name__,[str(a) for a in e.args]])
+
+    def child():
+        with h.observe(primary):
+            emit('child')
+        emit('after-child')
+
+    class Exit(Exception):
+        pass
+
+    hook = sys.unraisablehook
+    def unraisable(e):
+        events.append([stage,'unraisable','',[e.exc_type.__name__,str(e.exc_value)]])
+    sys.unraisablehook = unraisable
+    try:
+        if mode in ('parent','child'):
+            for _ in range(p['copies']):
+                add(primary)
+            try:
+                with h.observe(primary,all_threads=True):
+                    emit('first')
+                    with ThreadPoolExecutor(max_workers=1) as pool:
+                        if mode=='child':
+                            pool.submit(child).result()
+                        else:
+                            pool.submit(emit,'child').result()
+                    emit('joined')
+                    raise Exit()
+            except Exit:
+                emit('outside')
+            for i in range(p['copies']):
+                remove(primary)
+                emit('remove-'+str(i))
+        else:
+            with h.observe(guard), h.observe(primary):
+                emit('first')
+                emit('second')
+            remove(replacement)
+            emit('outside')
+        if hints:
+            stage = 'repair'
+            try:
+                with h.observe(guard):
+                    h.run(prop,seed=p['seed'],test_cases=1,database='',reproduce_blob=hints[0],
+                          phases=[h.Phase.generate],verbosity=h.Verbosity.quiet)
+            except h.DidNotReproduce:
+                failures.append(['DidNotReproduce',[]])
+    finally:
+        sys.unraisablehook = hook
+        for _ in range(p.get('copies',1)+1):
+            remove(primary)
+        remove(replacement)
+    # Relative order between distinct sinks is unspecified. Preserve the
+    # complete sequence within each sink, including duplicate deliveries.
+    events.sort(key=lambda e:e[1:3])
+    return dict(calls=calls,events=events,hints=hints,failures=failures)
+
+
 def run(p, db):
+    if 'listeners' in p:
+        return listeners(p)
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):

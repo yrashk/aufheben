@@ -1130,6 +1130,69 @@ def attempts(k,seed,budget):
                 calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
 
 
+def listeners(k,seed,budget):
+    count, copies = 1+(budget-1)%3, 1+seed%3
+    node = observed(dict(lo=k,hi=k),[],[('generate',k)],[],None)['events'][0][3]
+    summary = ['Hegel Statistics']
+    for mode in ('parent','child','body','delivery','raise'):
+        for fail in (True,False):
+            p = dict(listeners=mode,x=k,seed=seed,budget=count,copies=copies,
+                     threshold=k if fail else k+1)
+            calls,events = [],[]
+            def visit(stage,enabled=True):
+                hit = stage=='first' and fail
+                calls.extend([[stage,k]]*(6 if hit else count))
+                events.append([stage,'enabled','',enabled])
+                if hit:
+                    return [['generate','failed',node],[None,'failed',node],summary]
+                return [['generate','passed',node]]*count+[summary]
+
+            def send(stage,name,items,n=1,scope='local'):
+                for item in items:
+                    events.extend([[stage,name,scope,item]]*n)
+
+            first = visit('first')
+            if mode in ('parent','child'):
+                send('first','old',first,copies)
+                send('first','old',first,scope='global')
+                child = visit('child')
+                send('child','old',child,scope='global')
+                if mode=='child':
+                    send('child','old',child)
+                    visit('after-child')  # Parent locals still enable observation.
+                joined = visit('joined')
+                send('joined','old',joined,copies)
+                if mode=='parent':
+                    send('joined','old',joined,scope='global')
+                send('outside','old',visit('outside',copies>1),copies-1)
+                for i in range(copies):
+                    stage = 'remove-'+str(i)
+                    remaining = max(0,copies-2-i)
+                    send(stage,'old',visit(stage,remaining>0),remaining)
+            else:
+                send('first','guard',first)
+                split = int(mode!='body')
+                send('first','old',first[:split])
+                send('first','new',first[split:])
+                if mode=='raise':
+                    events.append(['first','unraisable','',['RuntimeError','listener']])
+                second = visit('second')
+                for name in ('guard','new'):
+                    send('second',name,second)
+                visit('outside',False)
+            if fail:
+                calls.extend([['repair',k]]*4)
+                send('repair','guard',[summary])
+            events.sort(key=lambda e:e[1:3])
+            yield mode+('-fail' if fail else '-pass'),p,dict(
+                calls=calls,events=events,hints=[canonical((k,))] if fail else [],
+                failures=[['ValueError',[str(k)]],['DidNotReproduce',[]]] if fail else [])
+
+
+def without_statistics(r):
+    return dict(r,events=[e for e in r['events'] if e[3]!=['Hegel Statistics']])
+
+
 def machine_witness(r):
     if not r['calls'] or not r['calls'][0]['path']:
         return r
@@ -1179,6 +1242,9 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
+            if law==listeners:
+                group['without_statistics'] = group.get('without_statistics',0)+int(
+                    without_statistics(a)==without_statistics(b))
             # Empty callbacks alone cannot establish key isolation or deletion.
             missing = (law==database and name in ('isolate','empty') and not actual[1]['calls'])
             if law==persistence and name.endswith('-empty'):
@@ -1210,7 +1276,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts),
+        1543101:(rules,attempts), 1544101:(listeners,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

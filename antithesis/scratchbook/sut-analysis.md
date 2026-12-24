@@ -103,3 +103,6 @@ initial, intermediate and final state. Assumption failure in a rule
 notifies the underlying machine before retry. Seek exact deterministic
 paths through relative weights, rejection limits, repeated checks and
 changed-predicate replay. Separate scheduler behavior from elapsed time.
+
+### Observer registration lifetimes
+Pinned hegeltest 0.6.1 observability.py:124–196 wraps native listeners with local or all-thread scope. Probe duplicate registrations, removal priority, exceptional context exit, same-thread and joined producer delivery without comparing thread IDs. Focus on integrity, concurrency, recovery, protocol, lifecycle and replay. No distributed or security claims.

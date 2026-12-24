@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'listeners': ('F385','F386','F387'),
     'rules': ('F382','F383'), 'attempts': ('F384',),
     'walks': ('F378','F379','F380','F381'),
     'identity': ('F374',), 'confirmation': ('F375','F376'), 'signals': ('F377',),
@@ -1760,6 +1761,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('listeners','Who receives the next observation?',
+         'Move a listener change from the test body to the first delivery. Raise inside the '
+         'listener or leave an overlapping thread scope. Native Python omits the statistics '
+         'summary. The second count excludes only that summary from the same histories.'),
         ('rules','Which rule runs after a rejection?',
          'Change the weights and replay a saved choice. Toggle intermediate invariant checks '
          'and distinguish a second rule attempt from the final check. Native Python lacks '
@@ -1854,6 +1859,8 @@ def public_history_laws():
             for batch in groups:
                 r = batch[step]
                 label = f'{r["exact"]}/{r["total"]}'
+                if name=='listeners':
+                    label += f' ({r["without_statistics"]}/{r["total"]} without statistics)'
                 if r.get('unreached'):
                     label += f' ({r["unreached"]} unreached)'
                 if r.get('errors'):

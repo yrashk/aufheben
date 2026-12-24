@@ -500,3 +500,34 @@ class Histories(unittest.TestCase):
         self.assertEqual(len(late['calls'][0]['path']),10*q['steps']+1)
         self.assertNotIn('suffix',steps['cut'][1]['calls'][0])
         self.assertEqual(steps['extend'][1]['calls'][0]['suffix'],8)
+
+    def test_listener_histories(self):
+        for seed,suffix in [(1544101,''),(1544259,'-fresh')]:
+            batch = law.run(law.listeners,seed)
+            self.assertEqual(batch,report('public-listeners'+suffix))
+            self.assertEqual(len(batch['subsets']),10)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                same = name.startswith(('child-','parent-')) or name=='delivery-pass'
+                self.assertEqual(r['without_statistics'],4 if same else 0)
+
+    def test_listener_mutations(self):
+        steps = list(law.listeners(2,1,2))
+        outputs, = law.execute([steps],'-I')
+        cases = {name:(p,r) for (name,p,_),r in zip(steps,outputs,strict=True)}
+        # Execute changed schedules and predicates against the old expectation.
+        for source,other in [('child-pass','parent-pass'),('body-fail','delivery-fail'),
+                             ('raise-fail','delivery-fail'),('raise-fail','raise-pass')]:
+            self.assertNotEqual(law.without_statistics(cases[source][1]),
+                                law.without_statistics(cases[other][1]))
+        p,expected = cases['child-fail']
+        for edit in [dict(copies=1),dict(copies=3),dict(threshold=3)]:
+            actual, = law.execute([[('edit',dict(p,**edit),None)]],'-I')[0]
+            self.assertNotEqual(law.without_statistics(expected),law.without_statistics(actual))
+        self.assertEqual([e[0] for e in expected['events'] if e[2]=='global'],
+                         ['first']*3+['child']*3)
+        self.assertEqual([e[0] for e in expected['events'] if e[2]=='local' and e[0]=='outside'],
+                         ['outside']*3)
+        raised = cases['raise-fail'][1]
+        self.assertEqual(raised['calls'][-4:],[['repair',2]]*4)
+        self.assertEqual(raised['failures'],[['ValueError',['2']],['DidNotReproduce',[]]])

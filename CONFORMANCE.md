@@ -6782,3 +6782,14 @@ selections, checks, choices, spans and callbacks.
 | --- | --- | --- | --- |
 | F382–383 rules | [0/68](properties/reports/public-rules.json) | [0/68](properties/reports/public-rules-fresh.json) | Every step errors at new_state_machine before registration. |
 | F384 attempts | [0/52](properties/reports/public-attempts.json) | [0/52](properties/reports/public-attempts-fresh.json) | Every step errors before the first invariant. No claim about concurrent scheduling. |
+
+### Python observer delivery
+
+| Law | 1544101 | 1544259 | Native limitation |
+| --- | --- | --- | --- |
+| F385–387 listeners | [0/40](properties/reports/public-listeners.json) | [0/40](properties/reports/public-listeners-fresh.json) | Missing statistics summaries in every history. Without summaries 20/40 agree per batch. |
+
+The second comparison is diagnostic and overlaps the first. Native Python
+captures recipients before the test, retains them through final failure and
+can propagate a listener error instead of saving the test failure. Joined
+producers exercise scope cleanup without requiring scheduler interleavings.
