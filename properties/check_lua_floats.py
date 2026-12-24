@@ -10,6 +10,7 @@ import float_slots
 import float_stream
 import float_shrink
 import float_product
+import float_shape
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -66,3 +67,10 @@ if __name__ == '__main__':
     check(float_product, product, 'integer', 'protocol.lua',
           'if a == b then return 0 end', 'if a == b * 1.0 then return 0 end',
           'replay:event', '.verdict')
+    shape = dict(exponent=0, negative=False, depth=1, suffix=True, tail=True, width=32)
+    check(float_shape, shape, 'scalar-neighbour', 'protocol.lua',
+          'a = {"integer", string.format("%.0f", a)}', 'b = tonumber(b[2])',
+          'replay:event', '.verdict')
+    check(float_shape, shape, 'wrapped-invalid', 'floats.lua',
+          'assert(not small or (narrow(lo) == lo and narrow(hi) == hi), "inexact binary32 bound")',
+          '', 'accepted-invalid')

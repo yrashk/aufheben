@@ -312,26 +312,12 @@
       },
       "scalar-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:112: attempt to compare table with number"
-          }
+          "exact": 12
         }
       },
       "scalar-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:112: attempt to compare table with number"
-          }
+          "exact": 12
         }
       },
       "wrapped-closed": {
@@ -361,26 +347,12 @@
       },
       "wrapped-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "wrapped-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       }
     },
@@ -397,40 +369,7 @@
       },
       "scalar-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    "f64",
-                    "3ff0000020000000"
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "constraints": {
-                      "min_value": 0.9999999999999999,
-                      "max_value": 2.0,
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "was_forced": false
-                  }
-                ]
-              },
-              "blob": "AAEAAAAC////HwAA8D8="
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
@@ -465,42 +404,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "event": {
-                "phase": "final",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "verdict": "fail",
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "constraints": {
-                      "min_value": 0.9999999999999999,
-                      "max_value": 2.0,
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "was_forced": false
-                  }
-                ]
-              },
-              "blob": "AAEAAAAC////HwAA8D8="
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -791,40 +695,7 @@
       },
       "scalar-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 0.9999999999999999,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    "f64",
-                    "3ff0000020000000"
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
@@ -859,42 +730,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 0.9999999999999999,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -931,40 +767,7 @@
       },
       "scalar-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "event": {
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 1.0,
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38,
-                      "max_value": 2.0
-                    }
-                  }
-                ],
-                "verdict": "fail",
-                "draws": [
-                  [
-                    "f64",
-                    "3ff0000020000000"
-                  ]
-                ],
-                "phase": "final"
-              },
-              "blob": "AAEAAAAC////HwAA8D8="
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
@@ -979,26 +782,12 @@
       },
       "scalar-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: Program replay failed"
-          }
+          "exact": 12
         }
       },
       "scalar-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "java.lang.IllegalArgumentException: Program replay failed"
-          }
+          "exact": 12
         }
       },
       "wrapped-closed": {
@@ -1013,42 +802,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "event": {
-                "choice_nodes": [
-                  {
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 1.0,
-                      "allow_nan": false,
-                      "allow_infinity": false,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38,
-                      "max_value": 2.0
-                    }
-                  }
-                ],
-                "verdict": "fail",
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "phase": "final"
-              },
-              "blob": "AAEAAAAC////HwAA8D8="
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -1267,40 +1021,7 @@
       },
       "scalar-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 0.9999999999999999,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    "f64",
-                    "3ff0000020000000"
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
@@ -1315,26 +1036,12 @@
       },
       "scalar-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid float endpoint"
-          }
+          "exact": 12
         }
       },
       "scalar-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "invalid float endpoint"
-          }
+          "exact": 12
         }
       },
       "wrapped-closed": {
@@ -1349,42 +1056,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 0.9999999999999999,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -1483,92 +1155,37 @@
     "cpp": {
       "scalar-closed": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "unsupported replay"
-          }
+          "exact": 12
         }
       },
       "scalar-open": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "unsupported replay"
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-invalid": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "unsupported replay"
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "unsupported replay"
-          }
+          "exact": 12
         }
       },
       "scalar-retarget": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "unsupported replay"
-          }
+          "exact": 12
         }
       },
       "scalar-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "unsupported replay"
-          }
+          "exact": 12
         }
       },
       "scalar-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "unsupported replay"
-          }
+          "exact": 12
         }
       },
       "wrapped-closed": {
@@ -1583,42 +1200,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 1.0,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -1655,40 +1237,7 @@
       },
       "scalar-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 1.0,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    "f64",
-                    "3ff0000020000000"
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "scalar-widen": {
@@ -1703,26 +1252,12 @@
       },
       "scalar-equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "[json.exception.type_error.302] type must be number, but is array"
-          }
+          "exact": 12
         }
       },
       "scalar-neighbour": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "[json.exception.type_error.302] type must be number, but is array"
-          }
+          "exact": 12
         }
       },
       "wrapped-closed": {
@@ -1737,42 +1272,7 @@
       },
       "wrapped-invalid": {
         "counts": {
-          "accepted-invalid": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "accepted-invalid",
-            "response": {
-              "blob": "AAEAAAAC////HwAA8D8=",
-              "event": {
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "allow_infinity": false,
-                      "allow_nan": false,
-                      "max_value": 2.0,
-                      "min_value": 1.0,
-                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
-                    },
-                    "type": "float",
-                    "value": 1.0000001192092893,
-                    "was_forced": false
-                  }
-                ],
-                "draws": [
-                  [
-                    [
-                      "f64",
-                      "3ff0000020000000"
-                    ]
-                  ]
-                ],
-                "phase": "final",
-                "verdict": "fail"
-              }
-            }
-          }
+          "exact": 12
         }
       },
       "wrapped-widen": {
@@ -2343,5 +1843,5 @@
       }
     }
   },
-  "revision": "bdfa7a3989a1b63596357488c51d9d22a1590286"
+  "revision": "9e6b459bf168673ba8af34138433ab805f5c8005"
 }

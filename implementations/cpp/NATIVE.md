@@ -274,3 +274,6 @@ and [native regression](MAINTENANCE.md). Both C++ frontends use this code.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The two C++ workers share partial ordering in worker_codec.h.
+
+[Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
+and numeric windows at finite maxima. The standalone worker validates the float generator separately from its predicate. Both C++ paths use the same GMP comparison and endpoint validation. The C++ callback test verifies the raw choice before narrowing.

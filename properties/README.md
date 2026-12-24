@@ -12273,8 +12273,8 @@ The pinned oracle searched 256 times over 255 distinct inputs at budgets
 1–64. There were 143 failures including 99 improvements and 113 passes.
 Each of the 143 distinct replay histories takes a final tape and raises
 the failure threshold to the next binary64 value above the callback.
-There were 85 distinct tapes. The five repaired paths, both Python paths
-and Lua matched every replay. C, standalone C++, Kotlin, COBOL, Pascal,
+There were 85 distinct tapes. The five repaired paths, both Python paths,
+standalone C++ and Lua matched every replay. C, Kotlin, COBOL, Pascal,
 Fortran and Ada returned errors. This comparison gives no credit for
 searches in the worker.
 
@@ -12342,3 +12342,28 @@ equal and neighbour subsets. A rejection counts only when identical valid
 controls work on both sides. The worker protocol checks an error and
 absence of an event. Only the pinned callback distinguishes InvalidArgument
 from DidNotReproduce and counts the four passing attempts. No ranking points.
+
+#### Scalar and singleton repairs
+
+Base 9e6b459b with local edits. [Archived reports](reports/float-shape-before/)
+preserve both seeds of the shape, verdict, winner, shrink and midpoint
+campaigns. The earlier four campaigns change only standalone C++ replay.
+CI checks those 622 replays and 336 shape steps per supported worker.
+Each shape rejection also runs a control before and after it.
+
+```sh
+python check_float_verdict.py --worker cpp ../implementations/cpp/build/check \
+  --worker cpp-adapted ../implementations/cpp/build/adapted-worker \
+  --worker go ../implementations/go/worker --worker java 'sh ../implementations/java/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker typescript 'node ../implementations/typescript/dist/worker.js' \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+python check_lua_floats.py
+```
+
+The nine paths above matched every step. Six paths still reject valid
+controls. The two C++ paths share a comparator and engine. The two Python
+paths share an engine. Tests distinguish a completed passing callback from
+an error. This evidence does not cover shrinking a maximum finite choice.

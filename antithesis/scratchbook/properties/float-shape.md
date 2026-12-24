@@ -20,3 +20,10 @@ finite projection whose adjacent integer predicates collapse to one double.
 [1590101](../../../properties/reports/float-shape.json) and
 [1590259](../../../properties/reports/float-shape-fresh.json) cover
 supplied tapes only. Worker errors carry no portable exception type.
+
+[Before repairs](../../../properties/reports/float-shape-before/) only
+the Python frontend and TypeScript matched every step. Removing Lua's
+bound validation triggers accepted-invalid. Converting a tagged threshold
+to a double changes the neighbour verdict. The [live controls](../../../properties/check_lua_floats.py)
+exercise both mutations. The [C++ API test](../../../implementations/cpp/test_endpoints.h)
+checks that opening the domain stops the raw draw before projection.

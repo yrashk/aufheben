@@ -291,3 +291,13 @@ Run `lua test.lua && lua verify.lua` here. 554 generation traces and 174 final r
 [Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The protocol compares the decoded callback word. The mutation checks exercise unordered values, integer precision and proper prefixes. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+Lua 5.4.7 and dkjson 2.8. Both edition 2 tasks passed. Omitting the final slot adjustment failed at position one. Rounding pages down failed with AAEAAAAACgEAAAAB.
+Run `lua test.lua && lua verify.lua` here. 554 generation traces and 174 final replays passed with no skips.
+
+[Replay checks](../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. The worker compares integral floats beyond the signed range as exact decimal digits. Rounding a tagged threshold to a double and removing bound validation both break live checks.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

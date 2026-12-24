@@ -100,10 +100,10 @@ Big draw_integer(hegel::TestCase& tc, const json& p) {
 
 template<class T> hegel::Labeled<json> float_generator(const json& p) {
     gs::FloatsParams<T> params;
-    if (p.value("lo_open", false)) params.min_value_exclusive = p.at("lo").get<T>();
-    else if (p.contains("lo")) params.min_value = p.at("lo").get<T>();
-    if (p.value("hi_open", false)) params.max_value_exclusive = p.at("hi").get<T>();
-    else if (p.contains("hi")) params.max_value = p.at("hi").get<T>();
+    if (p.value("lo_open", false)) params.min_value_exclusive = float_endpoint<T>(p.at("lo"));
+    else if (p.contains("lo")) params.min_value = float_endpoint<T>(p.at("lo"));
+    if (p.value("hi_open", false)) params.max_value_exclusive = float_endpoint<T>(p.at("hi"));
+    else if (p.contains("hi")) params.max_value = float_endpoint<T>(p.at("hi"));
     return {"float",[gen=gs::floats<T>(params)](hegel::TestCase& tc) {
         double value = tc.draw(gen);
         auto& x = std::get<hegel::FloatChoice>(tc.choices().back());
@@ -445,8 +445,8 @@ json replay_program(const json& p, const std::string& blob, bool observe_rejecti
                  p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (list && !p.contains("fail_at"))
         throw std::invalid_argument("list replay requires a failure predicate");
-    bool tuple = p.at("kind")=="tuple";
-    if (!list && ((!scalar && !counted && !probe) || !(counted ? counted_supported(p,true) : tuple ? supported(tuple_generator(p)) : supported(p))))
+    bool window = p.at("kind")=="tuple" || p.at("kind")=="float";
+    if (!list && ((!scalar && !counted && !probe) || !(counted ? counted_supported(p,true) : window ? supported(without_window(p)) : supported(p))))
         throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };
@@ -495,7 +495,7 @@ json replay_program(const json& p, const std::string& blob, bool observe_rejecti
                 draw = draw_address(tc,p);
             } else {
                 draw = tc.draw(compile(p));
-                if (tuple && !tuple_failure(p,draw)) verdict = "pass";
+                if (window && !window_failure(p,draw)) verdict = "pass";
             }
             throw Replay{{{"draws",(counted || dependent) ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};

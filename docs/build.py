@@ -3014,6 +3014,12 @@ def float_shape_law(data):
     No ranking points are added.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Two paths initially matched all steps. Six accepted an inexact binary32
+    bound on at least one shape. Standalone C++ also rejected valid scalar
+    predicates. Six paths still error on the controls.</p>
+    <p>Before scalar and singleton repairs ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-shape.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-shape-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-shape.json">Seed 1590101</a> ·
     <a href="{BLOB}/properties/reports/float-shape-fresh.json">Seed 1590259</a> ·
     <a href="{BLOB}/properties/test_float_shape.py">Regression checks</a></p>
@@ -3084,12 +3090,18 @@ def float_verdict_law(data):
     both columns throughout. Errors score zero. Only the oracle searched.</p>
     <table><thead><tr><th>Native path</th><th>winner</th><th>successor</th></tr></thead>
     <tbody>{''.join(winners)}</tbody></table>
+    <p>Before scalar and singleton repairs ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-winner.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-winner-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-winner.json">Seed 1588691</a> ·
     <a href="{BLOB}/properties/reports/float-winner-fresh.json">Seed 1588817</a></p>
     <details><summary>Read the search and replay checks</summary>{source}</details>
     <p>Before the five replay repairs ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-verdict.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-verdict-fresh.json">Fresh run</a></p>
+    <p>Before scalar and singleton repairs ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-verdict.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-verdict-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-verdict.json">Seed 1588101</a> ·
     <a href="{BLOB}/properties/reports/float-verdict-fresh.json">Seed 1588259</a> ·
     <a href="{BLOB}/properties/test_float_verdict.py">Replay regressions</a></p>
@@ -3117,6 +3129,9 @@ def float_midpoint_law(data):
     <p>Before the five replay repairs ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-midpoint.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-midpoint-fresh.json">Fresh run</a></p>
+    <p>Before scalar and singleton repairs ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-midpoint.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-midpoint-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-midpoint.json">Seed 1587101</a> ·
     <a href="{BLOB}/properties/reports/float-midpoint-fresh.json">Seed 1587259</a> ·
     <a href="{BLOB}/properties/test_float_midpoint.py">Replay regressions</a></p>
@@ -3157,6 +3172,9 @@ def float_shrink_law(data):
     <p>Before the five replay repairs ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-shrink.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-verdict-before/float-shrink-fresh.json">Fresh run</a></p>
+    <p>Before scalar and singleton repairs ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-shrink.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-before/float-shrink-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>

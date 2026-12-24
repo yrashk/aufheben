@@ -328,3 +328,13 @@ Run `sh test.sh` here. The corpus, callback, worker and self-hosted checks passe
 [Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The comparator stops at the first unequal field and propagates an unordered result through nested products. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+Racket 8.16 CS. Both edition 2 tasks passed. Signed subtraction failed at (12, −2, 0) and remainder at −1. Tape AAEAAAAACgEAAAD/ changed from fail to pass after repair.
+Run `sh test.sh` here. The corpus, callback, worker and self-hosted checks passed.
+
+[Replay checks](../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. Wire programs now reject inexact binary32 endpoints before opening the interval, as the public constructor already did.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

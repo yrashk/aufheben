@@ -472,3 +472,13 @@ Run `sh test.sh` here. 92 tests, 739 corpus runs and 198 replays passed.
 [Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The comparator uses exact decimal expansions for finite binary values. An additional invalid threshold between two valid requests verifies that a comparator exception cannot stand in for the intended assertion. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+OpenJDK 21.0.13. Both edition 2 tasks passed. The booking mutation lost minutes. The handover mutation caused a collision.
+Run `sh test.sh` here. 92 tests, 739 corpus runs and 198 replays passed.
+
+[Replay checks](../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. The worker checks binary32 bounds before casting and compares scalar and tuple thresholds with the same numeric routine.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

@@ -70,6 +70,8 @@ def draw_float(case, p):
     e, m, largest = (127, 23, MAX32) if narrow else (1023, 52, MAX64)
     normal, tiny = 2.0**(1-e), 2.0**(1-e-m)
     low, high = float(p.get("lo", -inf)), float(p.get("hi", inf))
+    if narrow and any(real(bits(x, True), True) != x for x in (low, high)):
+        raise ValueError("inexact binary32 endpoint")
     if p.get("lo_open"):
         low = next_up(low, narrow)
     if p.get("hi_open"):

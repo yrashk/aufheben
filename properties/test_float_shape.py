@@ -34,7 +34,14 @@ class FloatShape(unittest.TestCase):
             self.assertEqual({r['width'] for r in rows},{32,64})
             self.assertEqual({r['suffix'] for r in rows},{True,False})
             self.assertEqual(set(report['workers']),SUPPORTED | ERRORS)
-            for worker, groups in report['workers'].items():
+            before = json.loads(Path(f'reports/float-shape-before/float-shape{suffix}.json').read_text())
+            for field in ('seed','examples','sha256','hegeltest','libhegel'):
+                self.assertEqual(before[field],report[field])
+            workers = before['workers'].copy()
+            for name in SUPPORTED:
+                workers[name] = {step:{'counts':{'exact':12}} for step in STEPS}
+            self.assertEqual(report['workers'],workers)
+            for worker, groups in before['workers'].items():
                 self.assertEqual(list(groups),STEPS)
                 for name, group in groups.items():
                     self.assertEqual(group['counts'],{baseline(worker,name):12}, (worker,name))

@@ -151,3 +151,6 @@ magnitude search. NaNs and mixed draw histories have no such guarantee.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The adapted worker now constructs nested product generators recursively. Both workers share the Python engine.
+
+[Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
+and numeric windows at finite maxima. The direct engine checks endpoint precision before stepping an open bound. The adapted frontend already rejected these arguments.

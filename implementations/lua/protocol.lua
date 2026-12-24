@@ -48,8 +48,8 @@ end
 local function compare(a, b)
     if type(a) == "table" and a[1] == "f64" then
         a = string.unpack(">d", string.pack(">i8", tonumber(a[2], 16)))
-        if a ~= a then return a end
     end
+    if a ~= a then return a end
     if type(a) == "table" and not projection.tagged(a) then
         for i = 1, math.min(#a, #b) do
             local order = compare(a[i], b[i])
@@ -59,9 +59,21 @@ local function compare(a, b)
     end
     if type(a) == "boolean" then a = a and 1 or 0 end
     if type(b) == "boolean" then b = b and 1 or 0 end
+    if math.type(a) == "float" and projection.tagged(b) then
+        -- Above the signed integer range every finite double is integral.
+        -- Compare decimal digits without rounding the threshold to a double.
+        if math.abs(a) < 2^63 then return b[2]:sub(1,1) == "-" and 1 or -1 end
+        if math.abs(a) == math.huge then return a end
+        a = {"integer", string.format("%.0f", a)}
+    end
     if projection.tagged(a) or projection.tagged(b) then return projection.compare(a,b) end
     if a == b then return 0 end
     return a < b and -1 or 1
+end
+
+local function outside(x, p)
+    return not (compare(x, p.fail_at) >= 0) or
+        (p.fail_through ~= nil and not (compare(x, p.fail_through) <= 0))
 end
 
 local function parse_seed(seed)
@@ -109,7 +121,7 @@ local function run(request)
             x = tc:float(p)
             tc.draws = {{"f64", string.format("%016x", floats.bits(x))}}
             if not p.fail_at then return not replay end
-            return not (x >= p.fail_at and (not p.fail_through or x <= p.fail_through))
+            return outside(x, p)
         elseif p.kind == "list" then
             local values = tc:_list(p.minimum, p.maximum, function(child)
                 return child:integer(p.lo, p.hi)
@@ -140,8 +152,7 @@ local function run(request)
         end
         if replay and p.kind == "tuple" then
             if not p.fail_at then return false end
-            return not (compare(x, p.fail_at) >= 0) or
-                (p.fail_through ~= nil and not (compare(x, p.fail_through) <= 0))
+            return outside(x, p)
         end
         if p.kind == "affine" or p.kind == "dependent" or p.kind == "integer" then
             if (p.even_only and not projection.divisible(x, 2)) or

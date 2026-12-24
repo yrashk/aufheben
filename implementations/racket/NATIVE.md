@@ -86,3 +86,6 @@ zeros and unordered NaNs. Only the oracle produced the search winners.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The comparator stops at the first unequal field and propagates an unordered result through nested products.
+
+[Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
+and numeric windows at finite maxima. Wire programs now reject inexact binary32 endpoints before opening the interval, as the public constructor already did.

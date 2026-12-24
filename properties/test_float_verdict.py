@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from conformance import compare
-from check_float_verdict import prior
+from check_float_verdict import prior, before_scalar_cpp
 import float_verdict as law
 import float_winner
 
@@ -42,6 +42,7 @@ class FloatVerdict(unittest.TestCase):
             rows, cases, digest = float_winner.campaign(seed)
             report = json.loads(Path(f'reports/float-winner{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            report = before_scalar_cpp(self, 'float-winner', suffix, report, cases)
             self.assertEqual((len(rows),len(cases),sum(row['improved'] for row in rows)),(128,found,improved))
             self.assertEqual(set(report['workers']), EXACT | IGNORED | ERRORS)
             for worker, groups in report['workers'].items():

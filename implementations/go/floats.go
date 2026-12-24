@@ -154,6 +154,9 @@ func (tc *testCase) floating(p object) float64 {
 	}
 	normal, tiny := math.Ldexp(1, 1-e), math.Ldexp(1, 1-e-m)
 	lo, hi := floatValue(p["lo"], math.Inf(-1)), floatValue(p["hi"], math.Inf(1))
+	if narrow && (float64(float32(lo)) != lo || float64(float32(hi)) != hi) {
+		panic("inexact binary32 endpoint")
+	}
 	// Exclusive endpoints step at the public width and skip both zeros.
 	if p["lo_open"] == true {
 		if !finite(lo) {

@@ -243,6 +243,10 @@ public final class Check {
                 boolean openMin = p.has("lo_open") && p.get("lo_open").getAsBoolean();
                 boolean openMax = p.has("hi_open") && p.get("hi_open").getAsBoolean();
                 if (p.get("width").getAsInt()==32) {
+                    for (String key : List.of("lo","hi")) {
+                        if (p.has(key) && p.get(key).getAsDouble() != p.get(key).getAsFloat())
+                            throw new IllegalArgumentException("Inexact binary32 endpoint");
+                    }
                     var g = Generators.floats();
                     if (openMin) g = g.minValueExclusive(p.get("lo").getAsFloat());
                     else if (p.has("lo")) g = g.min(p.get("lo").getAsFloat());
@@ -459,15 +463,7 @@ public final class Check {
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
-                if (p.get("kind").getAsString().equals("float") && p.has("fail_at")) {
-                    double x = ((Number)draw).doubleValue();
-                    if (p.get("fail_at").getAsDouble() <= x &&
-                        (!p.has("fail_through") || x <= p.get("fail_through").getAsDouble()))
-                        throw failure;
-                    output.getAsJsonObject("event").addProperty("verdict","pass");
-                    return;
-                }
-                if (p.get("kind").getAsString().equals("tuple") && p.has("fail_at") &&
+                if (Set.of("tuple","float").contains(p.get("kind").getAsString()) && p.has("fail_at") &&
                     (!(compareProduct(draw,p.get("fail_at"))>=0) ||
                      p.has("fail_through") && !(compareProduct(draw,p.get("fail_through"))<=0))) {
                     output.getAsJsonObject("event").addProperty("verdict","pass");

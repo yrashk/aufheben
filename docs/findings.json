@@ -4073,7 +4073,7 @@
       "category": "Reports",
       "title": "Numeric failure windows include both zero signs and exclude NaNs",
       "case": "Replay AAEAAAACAAAAAAAAAIA= with floor −0 and failure window [0,1]. Raise the threshold to the smallest positive subnormal.",
-      "body": "The negative zero fails once and then passes four times under the new threshold. Both comparisons with a NaN are unordered. Testing only for values strictly outside a window would incorrectly report failure. See the [controls](properties/test_float_verdict.py). Eight paths also matched 143 [generated failure histories](properties/float_winner.py) before and after raising the threshold by one binary64 step. Seven paths returned replay errors."
+      "body": "The negative zero fails once and then passes four times under the new threshold. Both comparisons with a NaN are unordered. Testing only for values strictly outside a window would incorrectly report failure. See the [controls](properties/test_float_verdict.py). Nine paths also matched 143 [generated failure histories](properties/float_winner.py) before and after raising the threshold by one binary64 step. Six paths returned replay errors."
     },
     {
       "id": "F513",
@@ -4101,7 +4101,7 @@
       "category": "Reports",
       "title": "Adjacent integer thresholds split the largest finite callback",
       "case": "Replay AAEAAAAC////////738= with no bounds. At width 32 the callback is M = 2¹²⁸ − 2¹⁰⁴.",
-      "body": "An exact window at M reproduces the failure. Moving both thresholds by one makes it disappear even though both integers round to the same binary64 number. The same rule applies to the maximum binary64 value. Compare [scalar and singleton controls](properties/test_float_shape.py)."
+      "body": "An exact window at M reproduces the failure. Moving both thresholds by one makes it disappear even though both integers round to the same binary64 number. The same rule applies to the maximum binary64 value. Nine paths now match. Six still return errors on the valid controls. Compare [scalar and singleton controls](properties/test_float_shape.py) with the [earlier results](properties/reports/float-shape-before/float-shape.json)."
     }
   ]
 }

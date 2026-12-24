@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from affine_history import measure
+import float_shape
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -12,7 +13,20 @@ import float_winner
 REPAIRED = {'go','java','typescript','racket','cpp-adapted'}
 
 
+def before_scalar_cpp(test, slug, suffix, report, cases):
+    before = json.loads(Path(f'reports/float-shape-before/{slug}{suffix}.json').read_text())
+    for field in ('seed','examples','sha256','hegeltest','libhegel'):
+        test.assertEqual(report[field], before[field])
+    expected = before['workers']['cpp'].copy()
+    for step, req, _ in cases[0]:
+        if req.get('op') == 'replay':
+            expected[step] = {'counts': {'exact':len(cases)}}
+    test.assertEqual(report['workers'],dict(before['workers'],cpp=expected))
+    return before
+
+
 def prior(test, slug, suffix, report, cases):
+    report = before_scalar_cpp(test,slug,suffix,report,cases)
     before = json.loads(Path(f'reports/float-verdict-before/{slug}{suffix}.json').read_text())
     for field in ('seed','examples','sha256','hegeltest','libhegel'):
         test.assertEqual(report[field], before[field])
@@ -31,7 +45,7 @@ def main():
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     args = parser.parse_args()
     histories = []
-    for law in (float_shrink, float_midpoint, float_verdict, float_winner):
+    for law in (float_shrink, float_midpoint, float_verdict, float_winner, float_shape):
         slug = law.__name__.replace('_','-')
         for suffix in ('','-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
@@ -41,11 +55,11 @@ def main():
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
     for name, command in args.worker:
         groups = measure(command, histories)
-        if len(groups) != 16 or any(
+        if len(groups) != 30 or any(
                 g['counts'] != {'exact':143 if name in ('winner','successor') else 24}
                 for name, g in groups.items()):
             raise ValueError((name, groups))
-        print(name, '622 scalar float replays matched')
+        print(name, '622 scalar replays and 336 scalar/singleton checks matched')
 
 
 if __name__ == '__main__':

@@ -225,3 +225,13 @@ Run `sh test.sh` here. 18 upstream cases, 739 corpus runs and 198 replays passed
 [Tuple comparisons](../../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The two C++ workers share partial ordering in worker_codec.h. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+G++ 14.2.0. Both edition 2 tasks passed. The strict seating bound and removal of shipping rounding both aborted at the assertion. Aborts do not yield replay data.
+Run `sh test.sh` here. 18 upstream cases, 739 corpus runs and 198 replays passed.
+
+[Replay checks](../../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. The adapted worker shares the C++ endpoint check and exact numeric ordering. The native replay test checks the incompatible tape before narrowing.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

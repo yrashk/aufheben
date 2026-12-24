@@ -105,3 +105,6 @@ Scope is a stable single draw with finite failing magnitude below 2⁵³.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The protocol compares the decoded callback word. The mutation checks exercise unordered values, integer precision and proper prefixes.
+
+[Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
+and numeric windows at finite maxima. The worker compares integral floats beyond the signed range as exact decimal digits. Rounding a tagged threshold to a double and removing bound validation both break live checks.

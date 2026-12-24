@@ -340,3 +340,13 @@ Run `python -S -m unittest -q test_engine test_frontend` here. 76 tests passed.
 [Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The adapted worker now constructs nested product generators recursively. Both workers share the Python engine. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+CPython 3.12.14. Both edition 2 tasks passed. The strict picker failed at (0, 0, 0). Adding a dollar failed at zero cents. Tape AAEAAAAACgEAAAAA reproduced before repair and raised DidNotReproduce after repair.
+Run `python -S -m unittest -q test_engine test_frontend` here. 76 local tests and 108 selected upstream tests passed.
+
+[Replay checks](../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. The direct engine checks endpoint precision before stepping an open bound. The adapted frontend already rejected these arguments.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

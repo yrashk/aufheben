@@ -15,10 +15,10 @@ struct Failure {};
 
 template<class T> auto float_generator(const json& p) {
     gs::FloatsParams<T> options{};
-    if (p.value("lo_open", false)) options.min_value_exclusive = p.at("lo").get<T>();
-    else if (p.contains("lo")) options.min_value = p.at("lo").get<T>();
-    if (p.value("hi_open", false)) options.max_value_exclusive = p.at("hi").get<T>();
-    else if (p.contains("hi")) options.max_value = p.at("hi").get<T>();
+    if (p.value("lo_open", false)) options.min_value_exclusive = float_endpoint<T>(p.at("lo"));
+    else if (p.contains("lo")) options.min_value = float_endpoint<T>(p.at("lo"));
+    if (p.value("hi_open", false)) options.max_value_exclusive = float_endpoint<T>(p.at("hi"));
+    else if (p.contains("hi")) options.max_value = float_endpoint<T>(p.at("hi"));
     return gs::floats<T>(options);
 }
 
@@ -291,8 +291,8 @@ json execute(const json& request) {
         return stream_program(p,number(request.at("seed")),number(request.at("budget")));
     }
     bool replay = request.value("op","run")=="replay";
-    bool tuple = p.at("kind")=="tuple";
-    if (tuple && replay) validate(tuple_generator(p),false,true);
+    bool window = p.at("kind")=="tuple" || p.at("kind")=="float";
+    if (window && replay) validate(without_window(p),false,true);
     else validate(p,false,replay);
     std::optional<Handle> composite;
     if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree" ||
@@ -321,15 +321,8 @@ json execute(const json& request) {
                     if (!complete || !request.value("observe_rejection",false)) throw;
                     rejected = true;
                 }
-                if (tuple) failed = tuple_failure(p,draws.at(0));
-                if (p.at("kind")=="float" && p.contains("fail_at")) {
-                    // The callback can have a different sign from its raw tape choice.
-                    const auto word = std::stoull(draws.at(0).at(1).get<std::string>(), nullptr, 16);
-                    const double x = std::bit_cast<double>(static_cast<uint64_t>(word));
-                    failed = p.at("fail_at").get<double>() <= x &&
-                        (!p.contains("fail_through") || x <= p.at("fail_through").get<double>());
-                }
-                bool inspect = tuple || p.at("kind") == "float" || p.at("kind") == "dependent" || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
+                if (window) failed = window_failure(p,draws.at(0));
+                bool inspect = window || p.at("kind") == "dependent" || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",rejected ? "reject" : failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},

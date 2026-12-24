@@ -7161,7 +7161,7 @@ a completed scalar replay to evaluate the failure window on the projected
 callback. Match the raw tape separately, even when the sign changes.
 
 The [generated winner reruns](properties/README.md#replaying-generated-winners)
-also cover a one-step threshold change. Eight paths match all scalar float
+also cover a one-step threshold change. Nine paths match all scalar float
 replay steps on these samples. Only Lua and the two Python paths match the
 complete F507–510 searches. Tuple predicates on floats remain separate.
 

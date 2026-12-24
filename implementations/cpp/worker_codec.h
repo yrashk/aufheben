@@ -89,9 +89,17 @@ Big draw_big_scalar(Case& tc, const json& p) {
     return tc.draw(gen);
 }
 
-// Tuple replay has a generator and an optional lexicographic predicate.
+// Check the wire argument before conversion to a typed public API bound.
+template<class T> T float_endpoint(const json& endpoint) {
+    double value = endpoint.get<double>();
+    if (static_cast<double>(static_cast<T>(value)) != value)
+        throw std::invalid_argument("inexact float endpoint");
+    return static_cast<T>(value);
+}
+
+// Scalar floats and tuples both carry optional replay predicates.
 // Validate the generator separately, retaining unknown fields for rejection.
-json tuple_generator(json p) {
+json without_window(json p) {
     if (p.contains("fail_at")) {
         p.erase("fail_at");
         p.erase("fail_through");
@@ -124,7 +132,7 @@ std::partial_ordering tuple_order(const json& a, const json& b) {
     return cmp(numeric(a),numeric(b)) <=> 0;
 }
 
-bool tuple_failure(const json& p, const json& draw) {
+bool window_failure(const json& p, const json& draw) {
     return !p.contains("fail_at") || (tuple_order(draw,p.at("fail_at"))>=0 &&
         (!p.contains("fail_through") || tuple_order(draw,p.at("fail_through"))<=0));
 }

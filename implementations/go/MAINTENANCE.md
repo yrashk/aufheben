@@ -376,3 +376,13 @@ Run `go test ./...` here. Package and example tests passed.
 [Tuple comparisons](../../properties/README.md#float-tuple-replay-repairs) cover 496 replays per tested path.
 The comparator decodes the callback word and compares it with an exact integer using math/big. These checks do not establish general mixed tuple
 generation or shrink parity.
+
+## Scalar and singleton float replay
+
+Go 1.26.12. Both edition 2 tasks passed. Rejecting empty slices and removing the delivery cap both failed.
+Run `go test ./...` here. Package and example tests passed.
+
+[Replay checks](../../properties/README.md#scalar-and-singleton-repairs) cover 622 earlier outcomes and 336 new
+steps per path. Scalar and tuple replay use the same exact integer comparison. The engine checks binary32 bounds before taking an exclusive step.
+The wire protocol does not distinguish exception types on rejected
+requests. Exact shrinking at the largest finite value remains open.

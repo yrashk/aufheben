@@ -172,3 +172,6 @@ zeros and unordered NaNs. Only the oracle produced the search winners.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The comparator decodes the callback word and compares it with an exact integer using math/big.
+
+[Scalar and singleton replay](../../properties/README.md#scalar-and-singleton-repairs) checks endpoint precision
+and numeric windows at finite maxima. Scalar and tuple replay use the same exact integer comparison. The engine checks binary32 bounds before taking an exclusive step.
