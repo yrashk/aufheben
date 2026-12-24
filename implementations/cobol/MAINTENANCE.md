@@ -339,3 +339,17 @@ the multiplier in tail-draw from 10¹³ to either 10¹² or 10¹⁴ and removing
 nearest-even rounding in tail-round. Decimal EXP and LOG and the final
 interpolation remain possible sources of differences. This does not
 extend the scalar span or tuple bounds.
+
+## Low-bit shrinking
+
+GnuCOBOL 3.2.0 passed both edition 2 examples in `make -B test`.
+Subtraction failed at (0, −1), dropping the remainder at one cent.
+AAEAAAAACgEAAAAB reproduced the latter and missed after repair. The local
+libxml 212 versus 209 warning persists. The worker's new coefficient and
+interval limits are in NATIVE.md. In properties run
+`python masked_distance.py --seed 0 --worker cobol ../implementations/cobol/build/worker --out /tmp/byte.json`.
+Seed 1036 exercises collisions in the reducer as it shrinks 204663 to 119.
+Also run without the seed and with masked_compact.py. Both generated
+batches at seeds 1505101 and 1505257 still refuse wide generation at
+origins near 2⁵³ and 2⁶⁰. The far-tail uniform fallback assumes small
+cardinalities there. Centered floating-point inversion remains approximate.

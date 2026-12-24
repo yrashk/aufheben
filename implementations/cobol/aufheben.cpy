@@ -143,6 +143,9 @@ ah-draw-integer.
         display "Invalid integer interval" upon stderr
         stop run returning 1
     end-if
+    perform ah-draw-range.
+
+ah-draw-range.
     compute ah-value = function max(ah-min, function min(0, ah-max))
     if ah-simple = 1 or ah-min = ah-max exit paragraph end-if
     perform ah-unit

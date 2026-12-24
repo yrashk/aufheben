@@ -1,0 +1,431 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "origin": 0,
+      "width": 1073741824,
+      "sign": 1,
+      "bits": 8,
+      "seed": 1036,
+      "residue": 119
+    }
+  ],
+  "sha256": "dbe98c61d08b95683c821d174a1666778a4f5aa070b1a5d2b3b8b551e4e5b2ef",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "mask": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol": {
+      "mask": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "mask_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "mask_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "reverse": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reverse_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reverse_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "8da27154b4e90156f0cd17b5587b0e0399dd3b9e"
+}

@@ -1,0 +1,33 @@
+{
+  "law": "masked-distance-public",
+  "seed": 0,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9bd7911129f1c0bb283abd9f61116461b1bf8fcd8f5b218b31a4eb14ef918ffa",
+  "subsets": {
+    "mask": {
+      "exact": 1,
+      "total": 1
+    },
+    "mask_replay": {
+      "exact": 1,
+      "total": 1
+    },
+    "mask_repair": {
+      "exact": 1,
+      "total": 1
+    },
+    "reverse": {
+      "exact": 1,
+      "total": 1
+    },
+    "reverse_replay": {
+      "exact": 1,
+      "total": 1
+    },
+    "reverse_repair": {
+      "exact": 1,
+      "total": 1
+    }
+  }
+}

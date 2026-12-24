@@ -1,0 +1,33 @@
+{
+  "law": "masked-compact-public",
+  "seed": 1505101,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "7f09cba838f75a794a97a83f35f62418023b31192199fd77f62d7687f978d829",
+  "subsets": {
+    "mask": {
+      "exact": 8,
+      "total": 8
+    },
+    "mask_replay": {
+      "exact": 8,
+      "total": 8
+    },
+    "mask_repair": {
+      "exact": 8,
+      "total": 8
+    },
+    "reverse": {
+      "exact": 8,
+      "total": 8
+    },
+    "reverse_replay": {
+      "exact": 8,
+      "total": 8
+    },
+    "reverse_repair": {
+      "exact": 8,
+      "total": 8
+    }
+  }
+}

@@ -9,7 +9,8 @@ sh-reduce.
         if sh-verdict not = 'fail' exit paragraph end-if
     end-perform
     move spaces to sh-cache
-    move 'F' to sh-cache(ah-value - ah-min + 1:1)
+    perform sh-find-slot
+    move 'F' to sh-cache(sh-slot:1)
     if ah-min = 0 and ah-value <= 10 move 1 to sh-coarse end-if
     if ah-max < 0
         move -1 to sh-direction
@@ -55,6 +56,21 @@ sh-reduce.
     perform sh-evaluate
     perform sh-observe.
 
+*> Direct indexing for small domains. Resolve collisions by raw choice
+*> for larger domains, including the initial failure.
+sh-find-slot.
+    compute sh-slot = function mod(ah-value - ah-min, length of sh-cache) + 1
+    perform length of sh-cache times
+        if sh-cache(sh-slot:1) = space or sh-key(sh-slot) = ah-value
+            move ah-value to sh-key(sh-slot)
+            exit paragraph
+        end-if
+        add 1 to sh-slot
+        if sh-slot > length of sh-cache move 1 to sh-slot end-if
+    end-perform
+    display "Scalar candidate cache exhausted" upon stderr
+    stop run returning 1.
+
 *> R reduces, I only inspects, P also probes larger ranks.
 sh-try.
     move 0 to sh-ok sh-accepted
@@ -66,7 +82,7 @@ sh-try.
     if sh-best > 0 subtract 1 from sh-best-rank end-if
     if sh-mode = 'R' and sh-rank >= sh-best-rank exit paragraph end-if
     compute ah-value = sh-origin + sh-direction * sh-v
-    compute sh-slot = ah-value - ah-min + 1
+    perform sh-find-slot
     if sh-cache(sh-slot:1) = space
         perform sh-evaluate
         if sh-verdict = 'fail' move 'F' to sh-cache(sh-slot:1)
@@ -209,7 +225,7 @@ sh-minimize.
             end-if
         end-perform
         compute sh-factor = function abs(sh-best)
-        perform varying sh-d from 2 by 1 until sh-d * sh-d > sh-factor
+        perform varying sh-d from 2 by 1 until sh-d > 1000 or sh-d * sh-d > sh-factor
             if function mod(sh-factor, sh-d) = 0
                 if sh-d > 7
                     compute sh-mag = function abs(sh-best) / sh-d perform sh-lower

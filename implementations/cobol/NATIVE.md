@@ -326,3 +326,16 @@ The tuple worker evaluates affine leaves in [projection.cpy](projection.cpy).
 It uses decimal columns with a signed carry and compares the canonical
 result through rec-compare. Coefficients allow 512 digits plus a sign.
 This leaves the public packed decimal map and raw draw range unchanged.
+
+## Masked scalar distances
+
+The JSON worker also accepts one-sided integer and affine spans through
+2³⁷ when the endpoint closest to zero has magnitude below 2²⁰. Wider
+far-tail intervals and wider intervals crossing zero still return errors
+once their cardinality exceeds 98,304. The public paragraph interface
+retains its previous bounds. Recompile after the scalar data changes.
+The reducer stores up to 98,304 distinct raw candidates with linear probing.
+Exhaustion stops the process with a diagnostic. Decimal projection uses the
+tuple arithmetic for signed coefficients with up to 512 digits each.
+Generation uses signed 64-bit endpoints and affine replay allows a raw
+decimal of at most 20 characters. Divisors still have at most 18 digits.

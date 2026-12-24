@@ -28,9 +28,11 @@ copy "recordings-data.cpy".
 01 replay-list usage binary-char.
 01 replay-index usage binary-long.
 01 replay-p pic 9.9(18).
-01 replay-result pic s9(37) packed-decimal.
-01 replay-scale pic s9(18) packed-decimal.
-01 replay-offset pic s9(18) packed-decimal.
+01 scalar-factor pic x(513).
+01 scalar-bias pic x(513).
+01 scalar-rem pic 9(18) packed-decimal.
+01 scalar-at binary-long.
+01 scalar-end binary-long.
 01 replay-text pic -(37)9.
 01 replay-number pic x(4096).
 01 remaining-text pic x(32768).
@@ -41,8 +43,6 @@ copy "inputs-data.cpy".
 copy "scalar-data.cpy".
 01 divisor pic 9(18) packed-decimal.
 01 scalar-window binary-char.
-01 scalar-low pic s9(28) packed-decimal.
-01 scalar-high pic s9(28) packed-decimal.
 01 replay-rejected binary-char.
 01 boolean-case usage binary-char.
 01 suppress-health usage binary-char.
@@ -71,9 +71,9 @@ copy "scalar-data.cpy".
 01 bound-token pic x(530).
 01 factor-text pic x(513).
 01 bias-text pic x(513).
-01 image-text pic x(520).
+01 image-text pic x(536).
 01 token-start usage binary-long.
-01 factor-sign usage binary-long.
+01 factor-sign pic s9(23) packed-decimal.
 01 bias-sign usage binary-long.
 01 factor-size usage binary-long.
 01 bias-size usage binary-long.
@@ -81,9 +81,9 @@ copy "scalar-data.cpy".
 01 bias-at usage binary-long.
 01 image-start usage binary-long.
 01 image-at usage binary-long.
-01 column-sum usage binary-long.
+01 column-sum pic s9(23) packed-decimal.
 01 column-digit usage binary-long.
-01 column-carry usage binary-long.
+01 column-carry pic s9(23) packed-decimal.
 01 tuple-shape.
     02 frame occurs 32 times.
         03 frame-kind pic x(12).
@@ -169,12 +169,8 @@ request-case.
         if field-token = '"affine"'
             move 4 to boolean-case
             move 1 to rec-ok
-            move '"scale":' to field-name perform affine-operand
+            perform read-scalar-map
             if rec-ok = 0 perform unsupported exit paragraph end-if
-            compute ah-map-scale = function numval(field-token)
-            move '"offset":' to field-name perform affine-operand
-            if rec-ok = 0 perform unsupported exit paragraph end-if
-            compute ah-map-offset = function numval(field-token)
         end-if
         if field-token = '"counted-sum"'
             move 1 to ah-total-only
@@ -203,7 +199,12 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-max = function numval(field-token)
-        if ah-min > ah-max or ah-max - ah-min >= 98304
+        *> Wide scalar domains use the centered CDF. Keep the far-tail
+        *> fallback within its validated cardinality.
+        if ah-min > ah-max or ah-max - ah-min > 137438953472
+            or (ah-max - ah-min >= 98304 and
+                (ah-min >= 1048576 or ah-max <= -1048576
+                 or (ah-min < 0 and ah-max > 0)))
             perform unsupported exit paragraph
         end-if
         if boolean-case = 3
@@ -243,19 +244,14 @@ request-case.
     move '"fail_at":' to field-name perform extract-field
     if ah-total-only = 1 and field-token = space perform unsupported exit paragraph end-if
     if field-token not = space and (boolean-case = 0 or 4)
-        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 28
-            perform unsupported exit paragraph
-        end-if
-        compute scalar-low = function numval(field-token)
-        move 1 to scalar-window
-        move 9999999999999999999999999999 to scalar-high
+        move 1 to rec-ok scalar-window
+        perform validate-scalar
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        move field-token to rec-fail-at
         move '"fail_through":' to field-name perform extract-field
-        if field-token not = spaces
-            if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 28
-                perform unsupported exit paragraph
-            end-if
-            compute scalar-high = function numval(field-token)
-        end-if
+        if field-token not = spaces perform validate-scalar end-if
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        move field-token to rec-fail-through
     end-if
     if scalar-window = 0 and field-token not = space
         if boolean-case not = 3 or function trim(field-token) is not numeric
@@ -643,7 +639,7 @@ run-property.
             move ah-boolean to ah-value
             if ah-boolean = 1 move 'true' to value-text else move 'false' to value-text end-if
           when other
-            perform ah-draw-integer
+            perform ah-draw-range
             move ah-value to output-number
             move output-number to value-text
         end-evaluate
@@ -725,20 +721,42 @@ emit-counted-values.
 
 judge-draw.
     if boolean-case = 4
-        perform ah-project
+        compute factor-sign = ah-value * 1
+        perform project-scalar
     else
-        *> GnuCOBOL 3.2 MOVE from binary-long-long to packed decimal
-        *> misreads -2**31. Use the arithmetic path of an identity map.
-        compute ah-projected = ah-value * 1
+        move ah-value to output-number
+        move function trim(output-number) to replay-draw
     end-if
-    evaluate true
-      when function mod(ah-projected, divisor) not = 0
-      when require-even = 1 and function mod(ah-projected, 2) not = 0
-        move 'reject' to verdict-text
-      when scalar-window = 1 and ah-projected >= scalar-low and ah-projected <= scalar-high
-        move 'fail' to verdict-text
-      when other move 'pass' to verdict-text
-    end-evaluate.
+    perform filter-scalar
+    if verdict-text = 'reject' exit paragraph end-if
+    if scalar-window = 1
+        move replay-draw to rec-window-value
+        perform rec-check-window
+        if rec-failed = 1 move 'fail' to verdict-text end-if
+    end-if.
+
+project-scalar.
+    move scalar-factor to factor-text
+    move scalar-bias to bias-text
+    perform project-digits
+    move replay-number to replay-draw.
+
+filter-scalar.
+    move 'pass' to verdict-text
+    if require-even = 0 and divisor = 1 exit paragraph end-if
+    compute scalar-end = function length(function trim(replay-draw))
+    if require-even = 1 and function mod(function ord(replay-draw(scalar-end:1)) - 49, 2) not = 0
+        move 'reject' to verdict-text exit paragraph
+    end-if
+    if divisor = 1 exit paragraph end-if
+    move 0 to scalar-rem
+    move 1 to scalar-at
+    if replay-draw(1:1) = '-' move 2 to scalar-at end-if
+    perform until scalar-at > scalar-end
+        compute scalar-rem = function mod(10 * scalar-rem + function ord(replay-draw(scalar-at:1)) - 49, divisor)
+        add 1 to scalar-at
+    end-perform
+    if scalar-rem not = 0 move 'reject' to verdict-text end-if.
 
 sh-evaluate.
     move ah-value to output-number
@@ -754,8 +772,7 @@ copy "save-inputs.cpy".
 
 emit-value.
     if boolean-case = 4
-        move ah-projected to replay-text
-        move function trim(replay-text) to replay-number
+        move replay-draw to replay-number
         perform display-integer
     else
         perform emit-raw
@@ -885,39 +902,29 @@ replay-case.
         if function length(function trim(rec-value)) > 20
             perform unsupported exit paragraph
         end-if
-        move '"scale":' to field-name perform affine-operand
+        perform read-scalar-map
         if rec-ok = 0 perform unsupported exit paragraph end-if
-        compute replay-scale = function numval(field-token)
-        move '"offset":' to field-name perform affine-operand
-        if rec-ok = 0 perform unsupported exit paragraph end-if
-        compute replay-offset = function numval(field-token)
-        compute replay-result = function numval(rec-value) * replay-scale + replay-offset
-            on size error perform unsupported exit paragraph
-        end-compute
-        move replay-result to replay-text
-        move function trim(replay-text) to replay-draw
+        compute factor-sign = function numval(rec-value)
+        perform project-scalar
     end-if
     if replay-list = 0 and replay-counted = 0
+        move 1 to divisor
         move '"multiple_of":' to field-name perform extract-field
         if field-token not = spaces
             if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
                 perform unsupported exit paragraph
             end-if
-            compute rec-multiple = function numval(field-token)
-            if rec-multiple < 1 perform unsupported exit paragraph end-if
+            compute divisor = function numval(field-token)
+            if divisor < 1 perform unsupported exit paragraph end-if
         end-if
         move '"even_only":' to field-name perform extract-field
-        if rec-multiple > 1 or field-token = 'true'
-            if replay-affine = 0
-                if function length(function trim(rec-value)) > 20 perform unsupported exit paragraph end-if
-                compute replay-result = function numval(rec-value)
-            end-if
-            if function mod(replay-result, rec-multiple) not = 0
-                or (field-token = 'true' and function mod(replay-result, 2) not = 0)
-                move '"observe_rejection":' to field-name perform extract-field
-                if field-token not = 'true' perform unsupported exit paragraph end-if
-                move 1 to replay-rejected
-            end-if
+        move 0 to require-even
+        if field-token = 'true' move 1 to require-even end-if
+        perform filter-scalar
+        if verdict-text = 'reject'
+            move '"observe_rejection":' to field-name perform extract-field
+            if field-token not = 'true' perform unsupported exit paragraph end-if
+            move 1 to replay-rejected
         end-if
     end-if
     if replay-counted = 0
@@ -1009,11 +1016,25 @@ replay-field.
     perform extract-field
     if function length(function trim(field-token)) > length of rec-value move 0 to rec-ok end-if.
 
+read-scalar-map.
+    move '"scale":' to field-name perform affine-operand
+    move field-token to scalar-factor
+    move '"offset":' to field-name perform affine-operand
+    move field-token to scalar-bias.
+
 affine-operand.
     perform extract-field
-    if function length(function trim(field-token)) > 18 or function test-numval(field-token) not = 0
+    perform validate-scalar
+    if function length(function trim(field-token)) > 512 and field-token(1:1) not = '-'
+        or function length(function trim(field-token)) > 513
         move 0 to rec-ok
     end-if.
+
+validate-scalar.
+    if function length(function trim(field-token)) > length of rec-a
+        move 0 to rec-ok exit paragraph
+    end-if
+    move field-token to rec-a move '0' to rec-b perform rec-compare.
 
 display-integer.
     move replay-number to rec-a

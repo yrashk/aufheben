@@ -1,17 +1,20 @@
-*> Coefficients are canonical signed decimals. Raw choices stay bounded
-*> by compile-integer, so each column fits a binary-long.
+*> Tuple and scalar requests share signed decimal columns. A raw value
+*> with at most 20 digits times a single digit plus carry fits 23 digits.
 project-tuple.
     move leaf-scale(item-at) to factor-text
     move leaf-offset(item-at) to bias-text
     move current-value(item-at) to factor-sign
+    perform project-digits.
+
+project-digits.
     move 1 to bias-sign
     if factor-text(1:1) = '-'
         compute factor-sign = 0 - factor-sign
-        move leaf-scale(item-at)(2:) to factor-text
+        move factor-text(2:) to factor-text
     end-if
     if bias-text(1:1) = '-'
         move -1 to bias-sign
-        move leaf-offset(item-at)(2:) to bias-text
+        move bias-text(2:) to bias-text
     end-if
     compute factor-size = function length(function trim(factor-text))
     compute bias-size = function length(function trim(bias-text))
