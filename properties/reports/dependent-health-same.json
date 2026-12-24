@@ -1,0 +1,103 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "fb50e42aa587cc942dd3b5661743121dbb1ad25b",
+  "sources": {
+    "c-dependent-1479251.json": {
+      "count": 147,
+      "sha256": "4fe0e8e54fe12a2af35a9c41ea51a2c0eb7dd60d0d36cb3627a78a21e0cfadd4",
+      "start": 714
+    },
+    "dependent-health-streams.json": {
+      "count": 192,
+      "sha256": "1bd57e8f60f0be4a58d518c1e3afc27e61c665f063575f15d4434ad95bce682a",
+      "start": 0
+    },
+    "dependent-meetings.json": {
+      "count": 192,
+      "sha256": "fea3304b6b41173f1b0c57b662c94f04733463de1c484bd04bd0ba447eb50e11",
+      "start": 384
+    },
+    "dependent-schedule.json": {
+      "count": 42,
+      "sha256": "0e67c4db03e91948e1dcfe9d0788b02e2fec1bb2d5c207249c4fe1577ee67b52",
+      "start": 672
+    },
+    "dependent-switch-streams.json": {
+      "count": 192,
+      "sha256": "b6987087dde73c542fa24d1fe6dc9e0b306503937de74334a4d2b15d7126ef25",
+      "start": 192
+    },
+    "whole-word-intervals.json": {
+      "count": 96,
+      "sha256": "ee96a164fda90dacde960bef8cd7d0276acd771562b685c7c8456e960eb06ab8",
+      "start": 576
+    }
+  },
+  "workers": {
+    "ada": {
+      "c-dependent-1479251.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 147
+      },
+      "dependent-health-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "dependent-switch-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "pascal": {
+      "c-dependent-1479251.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 147
+      },
+      "dependent-health-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "dependent-switch-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

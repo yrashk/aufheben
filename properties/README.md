@@ -10206,3 +10206,63 @@ sh check_dependent_switch.sh
 python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1513423 --out /tmp/streams.json --worker "$KOTLIN_WORKER"
 python report_matrix.py reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker kotlin "$KOTLIN_WORKER" --worker cpp "$CPP_WORKER" --worker cpp-adapted "$CPP_ADAPTED_WORKER" --out /tmp/same.json
 ```
+
+## Dependent health checks
+
+[dependent-health](dependent_health.py) combines the
+[dependent interval histories](#dependent-interval-histories) with
+[filter-budget](filter_budget.py). A callback draws two endpoints
+and a third integer between them. Only the third faces the divisibility
+test. The generated range crosses zero, −2^53 or 2^63. Change the
+width, divisor, inner seed and accepted budget together.
+
+The [pinned check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L653-L667)
+runs on rejections while fewer than ten cases have passed.
+[Only valid fresh callbacks can start a copy round](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L715-L721).
+The [invalid budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1326-L1340)
+is independent of suppression. Each callback must satisfy
+[the sorted dynamic constraints](oracle.py) and the expected verdict.
+
+| Subset | Required observation |
+|---|---|
+| suppressed | Reach 13–19 passes. Require a rejection after pass ten and a donor with unequal endpoints followed by a collapsed triple whose third value changed. |
+| checked | Enable the check on the same stream. Three histories per seed stop on rejection 50. Three reach ten passes first and complete the full run. |
+| nine | Stop on the ninth pass of the suppressed trace. |
+| ten | Stop on the tenth pass, before the first copy round. |
+
+Seed zero separately scores checked and suppressed at budget 11.
+The range [1, 2] with divisor three accepts nothing. The range [1, 10000]
+with divisor 10000 accepts one case. Checked stops at rejection 50 for
+both. Suppressed finishes after 459 and 560 callbacks respectively.
+Zero valid cases must be unsatisfiable. One valid case gives a pass
+despite the remaining budget.
+
+| Seed | Before | After | Original and native Python |
+|---|---|---|---|
+| 1514101 | [workers](reports/dependent-health-before.json) | [workers](reports/dependent-health.json) | [callbacks](reports/dependent-health-public.json) |
+| 1514257 | [workers](reports/dependent-health-before-fresh.json) | [workers](reports/dependent-health-fresh.json) | [callbacks](reports/dependent-health-public-fresh.json) |
+| 0 | [workers](reports/dependent-health-before-edge.json) | [workers](reports/dependent-health-edge.json) | [callbacks](reports/dependent-health-public-edge.json) |
+
+The [generation controls](reports/dependent-health-control.json) delay
+the check by one rejection in Ada or allow rejected Pascal donors.
+The delay loses three checked traces. The donor fault changes nine
+choice sequences and leaves the nine and ten subsets intact.
+The [exhaustion controls](reports/dependent-health-control-edge.json)
+catch one extra rejection in checked and one missing rejection in
+suppressed.
+
+Run in properties with hegeltest 0.6.1 and libhegel 0.53.8 after the
+[Ada](../implementations/ada/MAINTENANCE.md) and
+[Pascal](../implementations/pascal/MAINTENANCE.md) builds.
+
+```sh
+export ADA_WORKER=../implementations/ada/build/worker
+export PASCAL_WORKER=../implementations/pascal/build/worker
+python dependent_health.py --seed 1514101 --worker ada "$ADA_WORKER" --worker pascal "$PASCAL_WORKER" --out /tmp/health.json
+python dependent_health.py --seed 0 --subset suppressed --worker ada "$ADA_WORKER" --out /tmp/exhaustion.json
+python dependent_public.py --health --seed 1514257 --subset checked
+python -m unittest test_dependent_health test_dependent_switch test_dependent_history test_ada_recordings
+sh check_dependent_health.sh
+python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1514423 --out /tmp/streams.json --worker "$ADA_WORKER"
+python report_matrix.py reports/dependent-health-streams.json reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker ada "$ADA_WORKER" --worker pascal "$PASCAL_WORKER" --out /tmp/same.json
+```

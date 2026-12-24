@@ -1,0 +1,67 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 2,
+      "divisor": 3,
+      "budget": 11,
+      "mode": "none"
+    },
+    {
+      "seed": 0,
+      "lo": 1,
+      "hi": 10000,
+      "divisor": 10000,
+      "budget": 11,
+      "mode": "partial"
+    }
+  ],
+  "sha256": "339cea21fb586253adfc95ad7ab33138e615eedb29e72a9663dfb8d86eb8f651",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "late": {
+      "suppressed": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "checked": {
+        "counts": {
+          "length:rust:filter_too_much:candidate:filter_too_much": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length:rust:filter_too_much:candidate:filter_too_much",
+            "rust": 50,
+            "candidate": 51
+          }
+        }
+      }
+    },
+    "limit": {
+      "suppressed": {
+        "counts": {
+          "length": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length",
+            "rust": 459,
+            "candidate": 458
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    }
+  },
+  "revision": "ffa720fc9d336771f235d31c23eda9438b4fe960"
+}

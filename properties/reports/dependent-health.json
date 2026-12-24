@@ -1,0 +1,411 @@
+{
+  "seed": 1514101,
+  "examples": [
+    {
+      "seed": 28782861,
+      "lo": -11,
+      "hi": 116,
+      "divisor": 10,
+      "budget": 13,
+      "mode": "early"
+    },
+    {
+      "seed": 1514327,
+      "lo": -19,
+      "hi": 108,
+      "divisor": 4,
+      "budget": 16,
+      "mode": "late"
+    },
+    {
+      "seed": 1514106,
+      "lo": -9007199254741092,
+      "hi": -9007199254740068,
+      "divisor": 11,
+      "budget": 14,
+      "mode": "early"
+    },
+    {
+      "seed": 698830772,
+      "lo": -9007199254741190,
+      "hi": -9007199254740166,
+      "divisor": 8,
+      "budget": 16,
+      "mode": "late"
+    },
+    {
+      "seed": 1514890,
+      "lo": 9223372036854775777,
+      "hi": 9223372036854776801,
+      "divisor": 11,
+      "budget": 18,
+      "mode": "early"
+    },
+    {
+      "seed": 1513986,
+      "lo": 9223372036854775632,
+      "hi": 9223372036854775889,
+      "divisor": 4,
+      "budget": 15,
+      "mode": "late"
+    }
+  ],
+  "sha256": "a1f24d8b0f33e2cad79ef2fa5e87b0d82536b2539f00581fd44724f4e4873907",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "pascal": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "fortran": {
+      "suppressed": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "nine": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "ten": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp-adapted": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "lua": {
+      "suppressed": {
+        "counts": {
+          "exact": 4,
+          "worker": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 4,
+          "worker": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 4,
+          "worker": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 4,
+          "worker": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "suppressed": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "nine": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "ten": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "fb50e42aa587cc942dd3b5661743121dbb1ad25b"
+}

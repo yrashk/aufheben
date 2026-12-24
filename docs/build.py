@@ -973,6 +973,68 @@ def translated_law(data):
     {code}</details>"""
 
 
+def update_dependent(batch, slug, suffix):
+    path = ROOT / f'properties/reports/health-{slug}{suffix}.json'
+    updated = json.loads(path.read_text())
+    require(all(batch[k] == updated[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
+            and set(updated['workers']) == {'ada','pascal'}, f'Changed dependent inputs in {path}')
+    batch['workers'].update(updated['workers'])
+
+
+def dependent_health_law(data):
+    steps = ['suppressed','checked','nine','ten']
+    matched, rows, code = history_results(data,'dependent-health',6,steps)
+    headers = ''.join(f'<th>{name.title()}</th>' for name in steps)
+    directory = ROOT / 'properties/reports'
+    labels, profiles = worker_labels(data), profile_links(data)
+    edge = json.loads((directory/'dependent-health-edge.json').read_text())
+    boundary = []
+    for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
+        require(set(groups) == set(steps[:2]) and all(sum(g['counts'].values()) == 2
+                for g in groups.values()), f'Incomplete dependent exhaustion for {key}')
+        cells = ''.join(f'<td>{groups[s]["counts"].get("exact",0)}</td>' for s in steps[:2])
+        boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    links = []
+    for slug in ('dependent-history','dependent-switch'):
+        for suffix in (['','-fresh','-edge'] if slug=='dependent-switch' else ['','-fresh']):
+            name = slug + suffix
+            links.append(f'<a href="{BLOB}/properties/reports/health-{name}.json">{name}</a>')
+    return f"""<details class="prose" id="dependent-health">
+    <summary>Do rejected dependent draws count toward the copy threshold?</summary>
+    <p>Filter the third draw by divisibility. Suppressed runs through the
+    requested valid budget. Checked enables the early health check. Half
+    of the histories reach 50 rejections before the tenth pass. The rest
+    reach ten passes first and continue copying after more rejections.
+    Nine and Ten stop at those valid counts with the check suppressed.</p>
+    <p>{matched} of {len(rows)} native paths matched every generated step.
+    Each cell scores 12 histories across two seeds. Errors count as misses.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('dependent-health','Native results')} ·
+    <a href="{BLOB}/properties/reports/dependent-health-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/dependent-health-control.json">Late check and rejected donor mutations</a></p>
+    <h3>Exhaustion with zero or one pass</h3>
+    <p>With the check enabled both stop on rejection 50. With suppression,
+    459 rejections and no pass give an unsatisfiable result. One pass
+    and 559 rejections give a partial pass. Each cell scores two runs.</p>
+    <table><thead><tr><th>Path</th><th>Suppressed</th><th>Checked</th></tr></thead>
+    <tbody>{''.join(boundary)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/dependent-health-before-edge.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-health-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-health-control-edge.json">Off-by-one mutations</a></p>
+    <h3>Original and native Python</h3>
+    <p>Each column compares six callback histories per seed.
+    <a href="{BLOB}/properties/reports/dependent-health-public-edge.json">Exhaustion callbacks</a>
+    use the same two boundary programs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('dependent-health',steps,6)}</tbody></table>
+    <h3>Ada and Pascal rechecks</h3>
+    <p>Updated scores on earlier inputs appear in the two preceding tables.
+    {' · '.join(links)}</p>
+    <p>The separate generation comparison covers 854 distinct inputs in 861 rows.</p>
+    {supplemental_table('dependent-health-same','dependent-health-same.json',data)}
+    <details><summary>Read the executable law</summary>{code}</details></details>"""
+
+
 def dependent_switch_law(data):
     steps = 'before_copy copy filtered original reverse repair collapsed'.split()
     matched, rows, code = history_results(data, 'dependent-switch', 8, steps)
@@ -981,6 +1043,7 @@ def dependent_switch_law(data):
     directory = ROOT / 'properties/reports'
     reduced = ['filtered','original','repair']
     edge = json.loads((directory/'dependent-switch-edge.json').read_text())
+    update_dependent(edge,'dependent-switch','-edge')
     small = []
     for key, groups in sorted(edge['workers'].items(), key=lambda item: labels[item[0]]):
         require(set(groups) == set(reduced) and all(sum(g['counts'].values()) == 3
@@ -1301,6 +1364,9 @@ def history_results(data, slug, count, steps):
                     and set(updated['workers']) == {'cpp','cpp-adapted','kotlin'},
                     f'Changed dependent histories in {path}')
             batch['workers'].update(updated['workers'])
+    if slug in ('dependent-history','dependent-switch'):
+        update_dependent(current,slug,'')
+        update_dependent(fresh,slug,'-fresh')
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -4803,6 +4869,7 @@ def guide(items, branches, source, data):
     {dependent_law(data)}
     {dependent_history_law(data)}
     {dependent_switch_law(data)}
+    {dependent_health_law(data)}
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}

@@ -1,0 +1,153 @@
+{
+  "seed": 1514101,
+  "examples": [
+    {
+      "seed": 28782861,
+      "lo": -11,
+      "hi": 116,
+      "divisor": 10,
+      "budget": 13,
+      "mode": "early"
+    },
+    {
+      "seed": 1514327,
+      "lo": -19,
+      "hi": 108,
+      "divisor": 4,
+      "budget": 16,
+      "mode": "late"
+    },
+    {
+      "seed": 1514106,
+      "lo": -9007199254741092,
+      "hi": -9007199254740068,
+      "divisor": 11,
+      "budget": 14,
+      "mode": "early"
+    },
+    {
+      "seed": 698830772,
+      "lo": -9007199254741190,
+      "hi": -9007199254740166,
+      "divisor": 8,
+      "budget": 16,
+      "mode": "late"
+    },
+    {
+      "seed": 1514890,
+      "lo": 9223372036854775777,
+      "hi": 9223372036854776801,
+      "divisor": 11,
+      "budget": 18,
+      "mode": "early"
+    },
+    {
+      "seed": 1513986,
+      "lo": 9223372036854775632,
+      "hi": 9223372036854775889,
+      "divisor": 4,
+      "budget": 15,
+      "mode": "late"
+    }
+  ],
+  "sha256": "a1f24d8b0f33e2cad79ef2fa5e87b0d82536b2539f00581fd44724f4e4873907",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "late": {
+      "suppressed": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "checked": {
+        "counts": {
+          "length:rust:filter_too_much:candidate:filter_too_much": 3,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length:rust:filter_too_much:candidate:filter_too_much",
+            "rust": 57,
+            "candidate": 58
+          }
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "donor": {
+      "suppressed": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 66,
+            "field": ".choice_nodes[0].value",
+            "rust": 6,
+            "candidate": 0,
+            "rust_draws": [
+              6,
+              6,
+              6
+            ],
+            "candidate_draws": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "checked": {
+        "counts": {
+          "exact": 3,
+          "generate:.choice_nodes": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 37,
+            "field": ".choice_nodes[0].value",
+            "rust": 5,
+            "candidate": 7,
+            "rust_draws": [
+              5,
+              4,
+              5
+            ],
+            "candidate_draws": [
+              7,
+              7,
+              7
+            ]
+          }
+        }
+      },
+      "nine": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "ten": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "ffa720fc9d336771f235d31c23eda9438b4fe960"
+}

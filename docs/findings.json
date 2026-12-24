@@ -2869,7 +2869,14 @@
       "category": "Replay",
       "title": "A dependent filter must test the third draw",
       "case": "Seed 7, one accepted case. Choose two values in [−1, 0] and a third between them. Require the last one to be even. Reject [0, −1, −1] and accept [−1, 0, 0]. AXicY2YAAi5GIPEfQkF5DAAQ/wEk fails at zero and passes at one.",
-      "body": "The [earlier C++ workers](properties/reports/dependent-switch-before-edge.json) refused the filter or accepted the first callback. Neither could replay the triple. Moving both endpoints up by 2^63 also exposed Kotlin’s bound conversion. [All three now match](properties/reports/dependent-switch-edge.json). The [wider histories](properties/reports/dependent-switch.json) check changing bounds and copy collapse separately. Ada and Pascal still report some incorrect verdicts."
+      "body": "The [earlier C++ workers](properties/reports/dependent-switch-before-edge.json) refused the filter or accepted the first callback. Neither could replay the triple. Moving both endpoints up by 2^63 also exposed Kotlin’s bound conversion. [All three now match](properties/reports/dependent-switch-edge.json). The [wider histories](properties/reports/dependent-switch.json) check changing bounds and copy collapse separately. F341 follows up on the incorrect Ada and Pascal verdicts."
+    },
+    {
+      "id": "F341",
+      "category": "Generation",
+      "title": "Rejected dependent triples consumed the valid budget",
+      "case": "Seed 7, budget one. An even filter on the third draw in [−1, 0] rejects [0, −1, −1]. The first pass is [−1, 0, 0]. At seed zero, switch to [1, 2] and require a multiple of three. No triple qualifies.",
+      "body": "The [earlier Ada and Pascal workers](properties/reports/dependent-switch-edge.json) returned pass on the first rejection. They now [filter the last value](properties/reports/health-dependent-switch-edge.json). With no valid value, [enabling the health check](properties/reports/dependent-health-edge.json) stops at 50 rejections. Suppression permits 459. Both [off-by-one mutations](properties/reports/dependent-health-control-edge.json) change the callback count even when the final status agrees."
     }
   ]
 }

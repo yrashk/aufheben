@@ -6430,3 +6430,27 @@ inputs. Both C++ paths retained 1,020 of 1,020 ranked matches.
 Kotlin moved from 546 to 556 with gains in dependent-pool,
 dependent-span and dependent-unsigned. Specialized Kotlin list and
 counted bounds still use Long.
+
+### Dependent filter termination and F341
+
+The [dependent-health law](properties/README.md#dependent-health-checks)
+scores 48 generated requests plus four exhaustion requests. Nine paths
+matched all 52. Lua matched 36 and refused the 16 wide requests.
+Fortran and COBOL refused all 52. Original and native Python agreed on
+the same 52 callback sequences and termination statuses.
+
+Ada and Pascal each matched 96 of 121 earlier dependent-switch requests.
+This includes all 70 replays with the same or changed predicates.
+Each worker also refused all 16 stale third choices. Generation outside
+signed 128-bit bounds accounts for the 25 remaining errors per worker.
+The updated rows replace previous measurements on identical inputs.
+
+| Recheck | First seed | Second seed | Adjacent integers |
+|---|---|---|---|
+| Dependent history | [70/70](properties/reports/health-dependent-history.json) | [70/70](properties/reports/health-dependent-history-fresh.json) | — |
+| Dynamic widths | [44/56](properties/reports/health-dependent-switch.json) | [44/56](properties/reports/health-dependent-switch-fresh.json) | [8/9](properties/reports/health-dependent-switch-edge.json) |
+
+The [generation campaign](properties/reports/dependent-health-same.json)
+matched all 192 new and 669 earlier rows on both workers. There were
+854 distinct requests. The general matrix stayed at 398/1,020 for
+Ada and 395/1,020 for Pascal. Dependent shrink traces remain open.

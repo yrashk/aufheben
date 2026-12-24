@@ -1,0 +1,73 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "end": 0,
+      "seed": 7
+    },
+    {
+      "end": 9223372036854775808,
+      "seed": 7
+    },
+    {
+      "end": 170141183460469231731687303715884105728,
+      "seed": 64
+    }
+  ],
+  "sha256": "ba147d6cbd84b06b37e5abcf38565c99d6bea7437ad53a71dcbc138c9579d226",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "filtered": {
+        "counts": {
+          "exact": 2,
+          "worker": 1
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "pascal": {
+      "filtered": {
+        "counts": {
+          "exact": 2,
+          "worker": 1
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    }
+  },
+  "revision": "fb50e42aa587cc942dd3b5661743121dbb1ad25b"
+}

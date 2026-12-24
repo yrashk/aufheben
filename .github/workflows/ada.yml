@@ -1,14 +1,18 @@
-name: Check Ada scalar windows
+name: Check Ada scalar windows and dependent filters
 on:
   push:
     branches: [master]
     paths:
       - implementations/ada/**
+      - implementations/pascal/**
+      - baselines/python_replay.py
       - properties/**
       - .github/workflows/ada.yml
   pull_request:
     paths:
       - implementations/ada/**
+      - implementations/pascal/**
+      - baselines/python_replay.py
       - properties/**
       - .github/workflows/ada.yml
   workflow_dispatch:
@@ -27,8 +31,10 @@ jobs:
       - name: Compile the worker and check the Ada modules
         run: |
           sudo apt-get update
-          sudo apt-get install -y gnat zlib1g-dev
+          sudo apt-get install -y gnat zlib1g-dev fp-compiler fp-units-base fp-units-fcl
           gnat --version
+          sh implementations/pascal/build.sh
+          implementations/pascal/build/tests
           cd implementations/ada
           sh build.sh
           build/tests
@@ -46,3 +52,7 @@ jobs:
           ADA_WORKER=../implementations/ada/build/worker python -m unittest test_cancel_filter test_ada_recordings test_inner_prefix
           sh check_cancel_mutations.sh
           sh check_inner_mutations.sh
+          export ADA_WORKER=../implementations/ada/build/worker
+          export PASCAL_WORKER=../implementations/pascal/build/worker
+          python -m unittest test_dependent_health
+          sh check_dependent_health.sh
