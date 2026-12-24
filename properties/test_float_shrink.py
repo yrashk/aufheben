@@ -351,3 +351,40 @@ class NaNTie(unittest.TestCase):
             raw['trace'][10]['accepted'] = True
             with self.assertRaisesRegex(ValueError,'accepted equal-ranked'):
                 law.oracle.float_history(p,raw,1)
+
+
+class FloatSuffix(unittest.TestCase):
+    def test_before(self):
+        import float_suffix as law
+        shapes = set()
+        for suffix,seed in [('',1596101),('-fresh',1596259)]:
+            rows,cases,digest = law.campaign(seed)
+            shapes.update((r['nested'],r['count']) for r in rows)
+            report = json.loads(Path(f'reports/float-suffix{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual(len(report['workers']),15)
+            for groups in report['workers'].values():
+                self.assertEqual(set(groups),set(law.STEPS))
+                for g in groups.values():
+                    self.assertEqual(sum(g['counts'].values()),12)
+                    self.assertNotIn('exact',g['counts'])
+                self.assertEqual(groups['exhaust']['counts'],{'control:replay:error':12})
+        self.assertEqual(len(shapes),6)
+
+    def test_shorter_is_not_a_tie(self):
+        import float_suffix as law
+        for seed in (84,324):
+            cases = {k:(q,r) for k,q,r in law.probes(32,seed,1,1,False,True)}
+            q,expected = cases['shorten']
+            self.assertEqual(expected['result']['blob'],'AAEAAAACAAAAAAAA+H8=')
+            self.assertEqual(cases['fixed'][1]['result']['blob'],'AAIAAAACAAAAAAAA+H8BAA==')
+            mutant = copy.deepcopy(expected)
+            probe = next(e for e in mutant['trace'] if e['phase']=='shrink' and law.pattern(e)==law.CANON)
+            self.assertTrue(probe['accepted'])
+            probe['accepted'] = False
+            self.assertEqual(compare(expected,mutant)['category'],'shrink:.accepted')
+            with self.assertRaisesRegex(ValueError,'canonical decision'):
+                law.verify(q['program'],mutant,law.pattern(mutant['trace'][0]),True,False)
+            self.assertEqual(cases['trim'][1]['result'],dict(blob=expected['result']['blob']))
+            self.assertTrue(cases['forced'][1]['trace'][0]['choice_nodes'][1]['was_forced'])
+            self.assertTrue(cases['exhaust'][1]['retry'])

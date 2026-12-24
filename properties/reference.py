@@ -64,6 +64,12 @@ def draw(tc, p, draws):
         draws.append(value)
         return value
 
+    if p["kind"] == "float-prefix":
+        x = take(g.floats(width=p["width"]))
+        if struct.pack(">d",x).hex() != p.get("skip_bits"):
+            for part in p["suffix"]:
+                take(compile_generator(part))
+        return x
     if p["kind"] in ("sequence", "tuple", "branch", "sample", "affine", "constant"):
         return take(compile_generator(p))
     if p["kind"] == "streams":
@@ -127,7 +133,7 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], 
             event["verdict"] = "reject"
             tc.assume(False)
         if "fail_transform" in p:
-            if p["kind"] != "float" or "fail_at" not in p:
+            if p["kind"] not in ("float","float-prefix") or "fail_at" not in p:
                 raise ValueError("expected a scalar float failure window")
             if p["fail_transform"] == "magnitude_bits":
                 value = int.from_bytes(struct.pack(">d", value), "big") & ((1 << 63) - 1)

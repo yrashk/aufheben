@@ -374,3 +374,6 @@ infinity or accept both infinities while rejecting all finite values.
 The scalar window validator requires the last accepted choice to equal
 the final tape. F521–522 visit NaNs during mutations but never start
 from a failing NaN. A raw-payload predicate tests the tie separately.
+
+F523 checks a fixed scalar. It cannot tell an equal-rank replacement
+from an improvement when canonicalization suppresses later draws.

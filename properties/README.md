@@ -12666,3 +12666,28 @@ Allow any NaN, require the original payload, then include both infinities.
 Only the last window reports a strict improvement to positive infinity.
 The [public API regression](../implementations/python/test_frontend.py)
 switches widths and checks the original signaling bits on replay.
+
+### Conditional suffix reduction (F524)
+
+[float_suffix.py](float_suffix.py) uses `kind="float-prefix"` to draw an
+unbounded float of the requested width. Unless its public binary64 hex
+pattern equals `skip_bits`, draw each program in `suffix` in order.
+Apply the scalar failure window to the float. Keep all consumed draws.
+The generator varies seed, width, budget, one to three Boolean leaves,
+tuple grouping and replay width.
+
+```sh
+python float_suffix.py --seed 1596101 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/float-suffix.json
+python -m unittest test_float_shrink.FloatSuffix
+```
+
+Use `--subset fixed` for the tied replacement, `shorten` to suppress the
+suffix on canonical NaN, `retain` to require the original payload, and
+`discover` for generation without shrinking. Replay a longer recording
+with `trim`, then change the short recording's predicate with `tighten`.
+The `forced` replay restores True at probability one. The `exhaust` check
+uses its immediate binary64 predecessor and repeats the forced control
+after the error. [1596101](reports/float-suffix.json) and
+[1596259](reports/float-suffix-fresh.json) each measure 12 histories.
+No path matched a full subset initially. The Python frontend returned a
+short trace. Other paths returned errors. These trials stay outside rank.

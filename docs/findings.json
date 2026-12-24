@@ -4151,6 +4151,13 @@
       "title": "A tied NaN probe can change the final recording",
       "case": "Seed 324, budget 1, width 32. Fail on any NaN, then require the initial payload. Both searches start with negative signaling NaN fff7e8e054619116.",
       "body": "Neither search reports an accepted improvement. The first saves canonical NaN 7ff8000000000000. The second keeps the starting bits. Replaying the canonical recording with the stricter predicate misses four times. The original recording reproduces once under the broader predicate. See the [law](properties/float_nan_tie.py) and [mutation](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F524",
+      "category": "Reports",
+      "title": "Skipping a Boolean turns a tied NaN replacement into an improvement",
+      "case": "At seed 84 and budget 1, draw a binary32 float and a Boolean. Fail on NaN. Then skip the Boolean only when the float has canonical NaN bits.",
+      "body": "Both searches reach the same canonical NaN. Keeping the Boolean gives a tie. Dropping it records an accepted improvement and saves AAEAAAACAAAAAAAA+H8=. Replay with a required Boolean just below probability 1 exhausts the tape. Exactly 1 reconstructs True. See the [law](properties/float_suffix.py) and [mutation](properties/test_float_shrink.py)."
     }
   ]
 }

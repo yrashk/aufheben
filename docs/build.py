@@ -3041,6 +3041,26 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_suffix_law(data):
+    steps = 'fixed shorten retain discover trim tighten forced exhaust'.split()
+    matched, rows, code = history_results(data, 'float-suffix', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-suffix">
+    <summary>F524 · What if a NaN probe consumes fewer choices?</summary>
+    <p>Draw one to three Booleans after the float. Compare a fixed schedule
+    with <a href="findings.html#F524">skipping the suffix on canonical NaN</a>.
+    Change the predicate, disable shrinking, and replay with an optional or forced suffix.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
+    No path matched the forced replay control, so an error on a short tape earns no credit.
+    These trials do not affect rank.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-suffix.json">Seed 1596101</a> ·
+    <a href="{BLOB}/properties/reports/float-suffix-fresh.json">Seed 1596259</a> ·
+    <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_nan_tie_law(data):
     steps = 'any payload tighten relax minus canonical'.split()
     matched, rows, code = history_results(data, 'float-nan-tie', 12, steps, has_before=False)
@@ -6199,6 +6219,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_suffix_law(data)}
     {float_nan_tie_law(data)}
     {float_sign_law(data)}
     {float_infinity_law(data)}
@@ -6692,6 +6713,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F524':
+            extra += '<p><a href="properties.html#float-suffix">See shortened tapes and subset scores</a></p>'
         if e['id'] == 'F523':
             extra += '<p><a href="properties.html#float-nan-tie">See NaN ties and subset scores</a></p>'
         if e['id'] == 'F522':

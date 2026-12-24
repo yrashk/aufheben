@@ -7243,3 +7243,7 @@ this scalar law.
 [Python F523 reruns](properties/README.md#python-nan-tie-reruns)
 distinguish tied scalar NaN replacement from strict improvement to
 infinity. Thirteen paths still miss the complete law.
+
+[F524](properties/README.md#conditional-suffix-reduction-f524) varies
+the consumed Boolean suffix during canonical NaN replacement. It also
+checks changed predicates and recovery after a shortened tape runs out.

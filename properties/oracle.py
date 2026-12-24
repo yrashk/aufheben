@@ -938,6 +938,15 @@ def float_history(p, run, budget):
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
+    if p["kind"] == "float-prefix":
+        phases = ref.PHASES if p.get("shrink", True) else (h.Phase.generate,)
+        run = ref.record(p, seed, budget=budget, phases=phases)
+        for event in run["trace"]:
+            event["draws"] = portable(event["draws"])
+            normalize_floats(event)
+        if "draws" in run["result"]:
+            run["result"]["draws"] = portable(run["result"]["draws"])
+        return run
     if p["kind"] == "counted-sum" and p.get("shrink") is False:
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] == "streams" and not p.get("shrink"):

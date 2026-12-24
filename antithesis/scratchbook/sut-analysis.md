@@ -453,3 +453,6 @@ shrinker rereads the current sign before proposing binary64 maximum.
 
 NaN payloads tie in float sort order. Pinned floats.rs 122–159 can
 replace a failing NaN with a canonical NaN without an improvement.
+
+A NaN replacement can change the remaining draw schedule. Pinned
+floats.rs 134–154 compares actual consumed nodes, including the suffix.

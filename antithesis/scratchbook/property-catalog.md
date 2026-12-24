@@ -1,5 +1,5 @@
 ---
-commit: d0e034eb
+commit: 6180cc1b
 updated: 2026-12-24
 ---
 
@@ -357,3 +357,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   follows accepted and refused sign changes into finite projections and tape reuse.
 * [F523 NaN ties](properties/float-nan-tie.md) (high priority)
   separates losing a payload from reporting an accepted improvement.
+* [F524 conditional suffix](properties/float-suffix.md) (high priority)
+  compares tied and shorter NaN recordings and forced replay after exhaustion.
