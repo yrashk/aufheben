@@ -3976,6 +3976,20 @@
       "title": "Widening changes the bounds recorded for the same finite draw",
       "case": "At width 64 forbid infinity. Replay a finite power of two with NaN admission on and off.",
       "body": "**Before the Python repair.** The callback agrees in both cases. Pinned observations retain infinite bounds only with NaNs enabled. The [second campaign](properties/reports/python-float-before/direct-specials-fresh.json) caught a direct worker reporting infinite bounds in both cases. Actual infinity is rejected under the independent infinity flag."
+    },
+    {
+      "id": "F499",
+      "category": "Reports",
+      "title": "A negative zero floor and ceiling can behave differently",
+      "case": "At width 32 replay AAMAAAACAAAAAAAA8EcC/////////8cBAQ== with a negative zero floor on the first float and a negative zero ceiling on the second.",
+      "body": "Pinned replay returns two negative zeros and True. Racket initially lost the sign only at the ceiling. Reversing the order moved the error with that field. Five other paths lost the sign at either endpoint. The [paired probes](properties/zero_projection.py) check both positions and unchanged choice bytes."
+    },
+    {
+      "id": "F500",
+      "category": "Reports",
+      "title": "Two zeros that look alike can make different recordings stale",
+      "case": "Record negative zero at the floor and positive zero at the ceiling directly. Flip the sign of one bound and then restore it.",
+      "body": "A positive floor excludes negative zero. A negative ceiling excludes positive zero. All eight workers that handled the valid tuples also rejected both stale variants and recovered. Seven others errored on valid controls. See the [second campaign](properties/reports/zero-projection-fresh.json)."
     }
   ]
 }

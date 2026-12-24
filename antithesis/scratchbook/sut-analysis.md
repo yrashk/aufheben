@@ -387,3 +387,9 @@ rerouting and the lower bound after exclusion on the same generator.
 Pinned draws.rs:138–148 clips binary32 inputs when infinity is
 forbidden. Compare with unbounded Python under both NaN policies
 and width 64. Verify signed zero when remapping lands on an endpoint.
+
+### Signed-zero projections on both sides
+
+Pinned state.rs:1326–1338 clamps after remapping. Reuse the same
+binary64 choice with opposite zero endpoints on either side, then
+replay the projection directly. Check sign-aware raw admissibility.

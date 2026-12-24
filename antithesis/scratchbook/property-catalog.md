@@ -322,3 +322,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F497–498 independent float flags](properties/specials.md) (high
   priority) separate payload preservation and width-dependent clipping.
   Other ports and non-default host float modes remain open.
+* [F499–500 paired zero projections](properties/zero-projection.md)
+  (high priority) separate sign loss at either endpoint from direct
+  exclusion. Seven paths cannot handle valid controls.

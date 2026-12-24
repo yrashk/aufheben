@@ -314,3 +314,7 @@ around finite overflow nor checks the positive exclusion band.
 F485–496 separate open bounds and finite overflow. The floors law
 always disables NaN via the lower bound. No same-tape crossover yet
 checks unbounded NaN admission when infinity is forbidden.
+
+F490 compares negative overflow at a signed ceiling. F494 checks a
+floor only in Python. Neither pairs both endpoint projections with
+raw zero admission and tuple position across native workers.

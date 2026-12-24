@@ -7096,3 +7096,8 @@ and [independent permissions F497–498](antithesis/scratchbook/properties/speci
 match on 21 and 16 public steps and 18 and 15 direct steps respectively.
 [Earlier discrepancies](properties/reports/python-float-before/) remain
 available. The two paths share an engine. No ranking points were added.
+
+[F499–500](antithesis/scratchbook/properties/zero-projection.md)
+separate floor and ceiling sign loss. All eight workers accepting the
+valid tuples reject the two opposite-sign raw zeros after tightening
+a bound. Seven paths error on valid controls.

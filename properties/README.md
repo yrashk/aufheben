@@ -12031,3 +12031,15 @@ existing checks and have no separate score.
     done
     python float_open_replay.py --worker python 'python -S ../implementations/python/worker.py' \
       --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' --out /tmp/open.json
+
+### Paired signed zeros (F499–500)
+
+    python -m unittest test_zero_projection
+    python zero_projection.py --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/zeros.json
+    python zero_projection.py --seed 1582259 --subset tight_ceiling --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/ceiling.json
+
+[Subset map, source and witnesses](../antithesis/scratchbook/properties/zero-projection.md)
+for hegeltest 0.6.1 and libhegel 0.53.8. Two seeds, 12 rows each,
+nine overlapping subsets and 15 workers. The changed predicate runs
+on original Python. Direct replay of the projected zeros separates
+admission from arithmetic. No ranking change.

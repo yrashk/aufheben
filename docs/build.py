@@ -2995,6 +2995,29 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def zero_projection_law(data):
+    steps = 'both neither floor ceiling returned crossed tight_floor tight_ceiling widen'.split()
+    matched, rows, code = history_results(data, 'zero-projection', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    return f"""<details class="prose" id="zero-projection">
+    <summary>F499 / F500 · Which endpoint chooses the sign of zero?</summary>
+    <p>Replay two finite overflows with a Boolean suffix. Put negative zero
+    at both endpoints, neither endpoint, the floor alone or the ceiling alone.
+    <a href="findings.html#F499">Compare signs</a> before widening to 64 bits.
+    Then <a href="findings.html#F500">record the returned zeros</a> directly.
+    Crossed uses a negative floor and a positive ceiling. Tighten one at
+    a time and require rejection between two successful controls.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Cells count matches in
+    24 trials across 23 distinct parameter sets. Direct zero replays reuse inputs.
+    Seven workers returned errors on valid controls.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/zero-projection.json">Seed 1582101</a> ·
+    <a href="{BLOB}/properties/reports/zero-projection-fresh.json">Seed 1582259</a> ·
+    <a href="{BLOB}/properties/test_zero_projection.py">Changed predicate and mutations</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_collision_law(data):
     steps = 'raw collision sign clipped clamp scalar minus_zero plus_zero cancel positive negative'.split()
     matched, rows, code = history_results(data, 'float-collision', 12, steps, has_before=False)
@@ -5662,6 +5685,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {zero_projection_law(data)}
     {float_collision_law(data)}
     {float_transfer_law(data)}
     {masked_distance_law(data)}
@@ -6139,6 +6163,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F499', 'F500'):
+            extra += '<p><a href="properties.html#zero-projection">See the signed-zero law and subset scores</a></p>'
         if e['id'] in ('F488', 'F489', 'F490'):
             extra += '<p><a href="properties.html#float-collision">See the float collision law and subset scores</a></p>'
         if e['id'] in ('F485', 'F486', 'F487'):
