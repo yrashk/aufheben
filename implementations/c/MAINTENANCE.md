@@ -354,3 +354,18 @@ From properties, run `python cancel_boundary.py --worker c
 requires 192-bit support. Compilers using the 128-bit fallback cannot
 parse that divisor. Scalar projections allocate space per request.
 Tuple projections retain their separate 512-digit coefficient limit.
+
+### Divisors beyond the sampler
+
+The scalar worker now handles divisors beyond both compiler widths
+with decimal long division. The earlier limb restriction applies only
+to the fast path and its wrapping-remainder mutation. With GCC 14.2
+the build, 348 generation runs, 174 replays and both manual exercises
+passed. The mirror and packing mistakes failed. AAEAAAAACgEAAAAB
+reproduced the packing failure and passed after repair.
+
+From properties run `python divisor_edge.py --worker c
+../implementations/c/build/worker --out /tmp/edge.json`. The boundary
+also passed under address and undefined-behavior sanitizers. Use
+`-U__BITINT_MAXWIDTH__` to exercise the 128-bit fallback. Raw input
+bounds and list divisors remain compiler-width limited.

@@ -2,14 +2,16 @@
 ! Pass order and distance searches follow Aufheben's ../c/scalar.inc.
 module scalar_windows
   use aufheben, only: wide, limit
+  use recordings, only: less
   implicit none
   private
   public :: scalar_window, attempt, reduce_window
   type scalar_window
      integer(wide) :: lo,hi,scale=1,offset=0,first,last=limit,divisor=1
      logical :: even=.false.
+     character(:),allocatable :: factor,bias,modulus,lower,upper
    contains
-     procedure :: verdict
+     procedure :: verdict,image,classify
   end type
   type attempt
      integer(wide) :: raw
@@ -19,11 +21,107 @@ module scalar_windows
   integer,parameter :: reduce=1,inspect=2,probe=3
   integer,parameter :: mask=1,shift=2,by_two=3,by_one=4
 contains
+  ! Signed decimal columns as in the Pascal and C projection workers.
+  ! A negative carry past the last guard digit means we need the opposite sign.
+  function image(self,raw) result(text)
+    class(scalar_window),intent(in) :: self
+    character(*),intent(in) :: raw
+    character(:),allocatable :: text
+    integer,allocatable :: columns(:)
+    integer :: i,j,n,k,polarity,carry,total,digit,product_sign,bias_sign
+    if(self%factor=='1'.and.self%bias=='0')then
+       text=raw
+       return
+    end if
+    n=max(len(raw)+len(self%factor),len(self%bias))+1
+    allocate(columns(n),source=0)
+    product_sign=merge(-1,1,(raw(:1)=='-').neqv.(self%factor(:1)=='-'))
+    bias_sign=merge(-1,1,self%bias(:1)=='-')
+    do i=len(self%bias),merge(2,1,bias_sign<0),-1
+       columns(len(self%bias)-i+1)=bias_sign*(iachar(self%bias(i:i))-48)
+    end do
+    do i=len(raw),merge(2,1,raw(:1)=='-'),-1
+       do j=len(self%factor),merge(2,1,self%factor(:1)=='-'),-1
+          k=len(raw)-i+len(self%factor)-j+1
+          columns(k)=columns(k)+product_sign*(iachar(raw(i:i))-48)*(iachar(self%factor(j:j))-48)
+       end do
+    end do
+    allocate(character(n)::text)
+    do polarity=1,-1,-2
+       carry=0
+       do i=1,n
+          total=polarity*columns(i)+carry
+          digit=modulo(total,10)
+          text(n-i+1:n-i+1)=achar(48+digit)
+          carry=(total-digit)/10
+       end do
+       if(carry>=0)exit
+    end do
+    i=verify(text,'0')
+    if(i==0)i=n
+    text=text(i:)
+    if(polarity<0)text='-'//text
+  end function
+
+  logical function divisible(y,d)
+    character(*),intent(in) :: y,d
+    character(:),allocatable :: r
+    integer :: i,j,k,v,borrow
+    divisible=.true.
+    if(d=='1')return
+    r='0'
+    do i=merge(2,1,y(:1)=='-'),len(y)
+       if(r=='0')then
+          r=y(i:i)
+       else
+          r=r//y(i:i)
+       end if
+       ! Appending a digit preserves r < 10*d. At most nine subtractions.
+       do while(.not.less(r,d))
+          borrow=0
+          k=len(d)
+          do j=len(r),1,-1
+             v=iachar(r(j:j))-48-borrow
+             if(k>0)v=v-(iachar(d(k:k))-48)
+             k=k-1
+             borrow=merge(1,0,v<0)
+             r(j:j)=achar(48+v+10*borrow)
+          end do
+          j=verify(r,'0')
+          if(j==0)j=len(r)
+          r=r(j:)
+       end do
+    end do
+    divisible=r=='0'
+  end function
+
+  function classify(self,y) result(status)
+    class(scalar_window),intent(in) :: self
+    character(*),intent(in) :: y
+    character(6) :: status
+    status='reject'
+    if(self%even.and.btest(iachar(y(len(y):)),0))return
+    if(.not.divisible(y,self%modulus))return
+    status='pass'
+    if(len(self%lower)==0)return
+    if(less(y,self%lower))return
+    if(len(self%upper)>0)then
+       if(less(self%upper,y))return
+    end if
+    status='fail'
+  end function
+
   function verdict(self,x) result(status)
     class(scalar_window),intent(in) :: self
     integer(wide),intent(in) :: x
     integer(wide) :: y
     character(6) :: status
+    character(45) :: raw
+    if(allocated(self%factor))then
+       write(raw,'(i0)')x
+       status=self%classify(self%image(trim(raw)))
+       return
+    end if
     y=self%scale*x+self%offset
     if(mod(y,self%divisor)/=0.or.(self%even.and.mod(y,2_wide)/=0))then
        status='reject'

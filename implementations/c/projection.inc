@@ -62,7 +62,7 @@ static void project(projection *p, wide raw) {
 
 /* Scalar requests reuse one scratch area across every shrink attempt. */
 typedef struct {
-    const char *scale, *offset;
+    const char *scale, *offset, *large_divisor;
     size_t width;
     int *cols;
     char *image;
@@ -106,4 +106,34 @@ static bool divisible(const char *s, uwide divisor) {
         }
     }
     return r == 0;
+}
+
+/* For divisors wider than the sampler, perform decimal long division.
+   Projection has finished, so the column storage is available as a
+   byte buffer. The residue never needs more digits than the image. */
+static bool large_multiple(scalar_projection *map) {
+    const char *d = map->large_divisor, *s = map->image;
+    char *r = (char *)map->cols;
+    size_t n = strlen(d), used = 0;
+    if (*s == '-') s++;
+    for (; *s; s++) {
+        if (!used && *s == '0') continue;
+        r[used++] = *s;
+        /* The previous residue was below d, so subtract at most nine times. */
+        while (used > n || (used == n && memcmp(r,d,n) >= 0)) {
+            int borrow = 0;
+            size_t j = n;
+            for (size_t i=used; i; i--) {
+                int v = r[i-1] - '0' - borrow;
+                if (j) v -= d[--j] - '0';
+                borrow = v < 0;
+                r[i-1] = '0' + v + 10*borrow;
+            }
+            size_t skip = 0;
+            while (skip < used && r[skip] == '0') skip++;
+            used -= skip;
+            if (skip) memmove(r,r+skip,used);
+        }
+    }
+    return used == 0;
 }

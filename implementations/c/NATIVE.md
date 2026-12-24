@@ -110,5 +110,7 @@ maps and public callbacks retain their existing limits.
 The scalar worker uses the [tuple decimal arithmetic](projection.inc)
 with scratch space sized from the coefficient strings. It computes
 residues a digit at a time and compares signed decimal window endpoints.
-Only the raw draw enters the tape. The sampler and divisors still use
-signed 192-bit integers where supported and 128 bits otherwise.
+Only the raw draw enters the tape. The sampler uses signed 192-bit
+integers where supported and 128 bits otherwise. Larger scalar divisors
+use decimal long division in the same scratch space after projection.
+List and dependent filters have separate size limits.

@@ -269,3 +269,15 @@ and repeat with `joint_boundary.py` from properties. Seed 7713 reduces
 the raw choice −366 to −96. [Native regression](scalar_tests.f90)
 checks the accepted sequence and changed predicate on the recorded choice.
 These protocol traces do not extend the public callback reducer.
+
+### Decimal projections
+
+With GNU Fortran 14.2, the test target and both examples above passed
+again. The duration mutation failed and the postage mutation reproduced
+one gram before the saved case passed after repair. The native scalar
+tests now exercise exact cancellation, parity and divisibility beyond
+128 bits. From properties run `python projected_release.py --worker
+fortran ../implementations/fortran/build/worker --out /tmp/release.json`
+and `sh check_joint_mutations.sh`. The latter keeps failure-only omissions
+separate from mutations that affect all generation. Scalar shrinking
+retains signed 64-bit input bounds. Tuple maps have their own limits.

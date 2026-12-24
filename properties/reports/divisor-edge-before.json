@@ -1,0 +1,2343 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1
+    }
+  ],
+  "sha256": "a3eaab2736169fe4ef1a7e6ae09a9c4738434b929019fa352a11b80776816414",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "cpp": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "zero_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "zero_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_127_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_inside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_191_outside_strict": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "5b54b2ee03bddc1c5d87fb0602a8f3affb9b7a4e"
+}

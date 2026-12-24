@@ -302,8 +302,11 @@ divisibility and parity on the projection before the failure window.
 The blob stores the underlying integer. This search is local and can
 stop above a smaller failing multiple.
 
-For failures the worker accepts signed 64-bit bounds, scale and offset,
-positive divisors and signed 128-bit thresholds. It uses 128-bit
-intermediates. Nonzero shrink targets, weighted integer choices and
+The JSON-lines worker accepts signed 64-bit raw bounds for failures.
+Generation without a failure window uses the 128-bit sampler. The
+scalar worker uses Fortran decimal columns and long division for maps,
+thresholds and positive divisors, following the Pascal arithmetic.
+Replay and generation classify the same signed decimal images. The
+request reader limits lines to 131,072 characters. Nonzero shrink targets, weighted integer choices and
 general multi-choice reduction remain outside this scalar path. The
 public callback search still uses its own bisection schedule.

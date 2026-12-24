@@ -28,4 +28,16 @@ program scalar_tests
   if(p%verdict(choices(1)%value)/='fail')error stop 'reproduction'
   p%first=115
   if(p%verdict(choices(1)%value)/='pass')error stop 'repaired predicate'
+  ! A 513-digit product collapses to zero. Keep the raw choice for replay.
+  p%factor="4"//repeat("0",511)
+  p%bias="12"//repeat("0",511)
+  p%modulus="170141183460469231731687303715884105727"
+  p%lower="0"
+  p%upper="0"
+  if(p%image("-3")/="0".or.p%verdict(-3_wide)/="fail")error stop "cancellation"
+  p%lower=""
+  if(p%verdict(-3_wide)/="pass")error stop "removed predicate"
+  if(p%classify("-"//p%modulus)/="reject")error stop "odd multiple"
+  if(p%classify("-510423550381407695195061911147652317182")/="reject")error stop "even nonmultiple"
+  if(p%classify("-340282366920938463463374607431768211454")/="pass")error stop "even multiple"
 end program

@@ -194,11 +194,34 @@ contains
          draws//'],"choice_nodes":['//nodes//']}}'
   end function
 
+  logical function configure(p,window)
+    character(*),intent(in)::p
+    type(scalar_window),intent(inout)::window
+    configure=.false.
+    if(field(p,'kind','')=='"affine"')then
+       window%factor=digits(field(p,'scale',''))
+       window%bias=digits(field(p,'offset',''))
+       if(.not.valid_decimal(window%factor).or..not.valid_decimal(window%bias))return
+    else
+       window%factor='1'
+       window%bias='0'
+    end if
+    window%modulus=digits(field(p,'multiple_of','1'))
+    if(.not.valid_decimal(window%modulus))return
+    if(.not.less('0',window%modulus))return
+    window%even=field(p,'even_only','false')=='true'
+    window%lower=digits(field(p,'fail_at',''))
+    window%upper=digits(field(p,'fail_through',''))
+    if(len(window%lower)>0.and..not.valid_decimal(window%lower))return
+    if(len(window%upper)>0.and..not.valid_decimal(window%upper))return
+    configure=.true.
+  end function
+
   function replay(s)result(json)
     character(*),intent(in)::s
-    character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,floor,ceiling,verdict
-    logical::ok,failed
-    integer(wide)::x,scale,offset,divisor
+    character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,verdict
+    logical::ok
+    type(scalar_window)::window
     json='{"error":"invalid or unsupported replay"}'
     p=field(s,'program','')
     kind=field(p,'kind','')
@@ -221,33 +244,10 @@ contains
     if(field(p,'fail_at','')=='')return
     call replay_integer(blob(2:len(blob)-1),lo,hi,raw,canonical,ok)
     if(.not.ok)return
-    value=raw
-    if(kind=='"affine"')then
-       ! Each operand fits signed 64 bits, so the result fits 128 bits.
-       x=number(raw,ok)
-       if(.not.ok.or.x< -2_wide**63.or.x>=2_wide**63)return
-       scale=number(field(p,'scale',''),ok)
-       if(.not.ok.or.scale< -2_wide**63.or.scale>=2_wide**63)return
-       offset=number(field(p,'offset',''),ok)
-       if(.not.ok.or.offset< -2_wide**63.or.offset>=2_wide**63)return
-       value=digits(decimal(x*scale+offset))
-    end if
-    if(field(p,'multiple_of','')/=''.or.field(p,'even_only','false')=='true')then
-       divisor=number(field(p,'multiple_of','1'),ok)
-       if(.not.ok.or.divisor<=0)return
-       x=number(value,ok)
-       if(.not.ok)return
-       if(mod(x,divisor)/=0)return
-       if(field(p,'even_only','false')=='true'.and.mod(x,2_wide)/=0)return
-    end if
-    floor=digits(field(p,'fail_at',''))
-    ceiling=digits(field(p,'fail_through',value))
-    failed=.false.
-    if(len(floor)>0)then
-       if(.not.valid_decimal(floor).or..not.valid_decimal(ceiling))return
-       failed=.not.less(value,floor).and..not.less(ceiling,value)
-    end if
-    verdict=merge('fail','pass',failed)
+    if(.not.configure(p,window))return
+    value=window%image(raw)
+    verdict=trim(window%classify(value))
+    if(verdict=='reject')return
     json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
          tagged(value)//'],"choice_nodes":[{"type":"integer","value":'//tagged(raw)// &
          ',"was_forced":false,"constraints":{"min_value":'//tagged(lo)//',"max_value":'//tagged(hi)// &
@@ -310,7 +310,7 @@ contains
     integer(wide)::final,raw
     character(:),allocatable::value,node,blob,flag
     integer::i
-    value=decimal(initial*p%scale+p%offset)
+    value=tagged(p%image(digits(decimal(initial))))
     do i=1,5
        trace=trace//',{"phase":"unreported","draws":['//value//'],"choice_nodes":null,"verdict":"fail"}'
     end do
@@ -318,12 +318,12 @@ contains
     do i=1,size(steps)
        raw=steps(i)%raw
        node=integer_node(raw,p%lo,p%hi)
-       value=decimal(raw*p%scale+p%offset)
+       value=tagged(p%image(digits(decimal(raw))))
        flag=trim(merge('true ','false',steps(i)%accepted))
        trace=trace//',{"phase":"shrink","draws":['//value//'],"choice_nodes":['//node// &
             '],"verdict":"'//trim(steps(i)%outcome)//'","accepted":'//flag//'}'
     end do
-    value=decimal(final*p%scale+p%offset)
+    value=tagged(p%image(digits(decimal(final))))
     trace=trace//',{"phase":"final","draws":['//value//'],"choice_nodes":['//integer_node(final,p%lo,p%hi)// &
          '],"verdict":"fail"}'
     blob=encode_callback([callback_choice(final,p%lo,p%hi,.false.)])
@@ -360,27 +360,16 @@ contains
     counted=kind=='"counted"'.or.total
     minimum=0
     through=-1
-    scalar=(kind=='"integer"'.or.kind=='"affine"').and.field(program,'fail_at','')/=''
+    scalar=kind=='"integer"'.or.kind=='"affine"'
     if(scalar)then
-       ! Signed 64-bit inputs leave room for distances and products in wide.
        if(field(program,'weights','')/=''.or.field(program,'shrink_towards','')/='')return
+       if(.not.configure(program,window))return
        window%lo=number(field(program,'lo',''),ok)
-       if(.not.ok.or.window%lo< -2_wide**63)return
-       window%hi=number(field(program,'hi',''),ok)
-       if(.not.ok.or.window%hi>=2_wide**63.or.window%lo>window%hi)return
-       if(kind=='"affine"')then
-          window%scale=number(field(program,'scale',''),ok)
-          if(.not.ok.or.window%scale< -2_wide**63.or.window%scale>=2_wide**63)return
-          window%offset=number(field(program,'offset',''),ok)
-          if(.not.ok.or.window%offset< -2_wide**63.or.window%offset>=2_wide**63)return
-       end if
-       window%first=number(field(program,'fail_at',''),ok)
        if(.not.ok)return
-       if(field(program,'fail_through','')/='')then
-          window%last=number(field(program,'fail_through',''),ok)
-          if(.not.ok)return
-       end if
-       window%even=field(program,'even_only','false')=='true'
+       window%hi=number(field(program,'hi',''),ok)
+       if(.not.ok.or.window%lo>window%hi)return
+       ! Only the reduction schedule needs room for signed distance ranks.
+       if(len(window%lower)>0.and.(window%lo< -2_wide**63.or.window%hi>=2_wide**63))return
     else if(total)then
        if(.not.reduce_total.and.field(program,'shrink','')/='false')return
        if(field(program,'even_only','false')/='false'.or.field(program,'suppress_filter','false')/='false')return
@@ -402,14 +391,14 @@ contains
     seed=number(field(s,'seed',''))
     budget=number(field(s,'budget','32'))
     if(seed<0.or.seed>=2_wide**64.or.budget<1.or.budget>1000)return
-    flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'.or.kind=='"affine"'
+    flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'
     if(scalar)then
        lo=window%lo
        hi=window%hi
     else if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
-    else if(kind=='"integer"'.or.kind=='"dependent"'.or.counted)then
+    else if(kind=='"dependent"'.or.counted)then
        lo=number(field(program,'lo',''),ok)
        if(.not.ok)return
        hi=number(field(program,'hi',''),ok)
@@ -417,10 +406,11 @@ contains
     else
        return
     end if
-    multiple=number(field(program,'multiple_of','1'),ok)
-    if(.not.ok)return
-    if(multiple<=0)return
-    window%divisor=multiple
+    multiple=1
+    if(.not.scalar)then
+       multiple=number(field(program,'multiple_of','1'),ok)
+       if(.not.ok.or.multiple<=0)return
+    end if
     if(field(program,'even_only','false')=='true')then
        if(kind=='"tuple"'.or.kind=='"dependent"')return
        if(kind=='"counted"')then
@@ -455,8 +445,9 @@ contains
        if(scalar)then
           call r%next_case(tc)
           raw=tc%integer(lo,hi)
-          x=raw*window%scale+window%offset
-          value=decimal(x)
+          value=window%image(digits(decimal(raw)))
+          verdict=trim(window%classify(value))
+          value=tagged(value)
           node=integer_node(raw,lo,hi)
        else if(counted)then
           call counts%next(readings,accepted)
@@ -472,24 +463,12 @@ contains
        else if(kind=='"tuple"')then
           call product%next_product(r,value,node)
           x=0
-       else if(flag)then
-          call r%next_case(tc)
-          call product%draw(tc,value,node,first)
-          if(kind=='"affine"')then
-             ! The choice node holds the source integer. Filter the projection.
-             x=number(value,ok)
-             if(.not.ok)return
-          else
-             x=merge(1_wide,0_wide,first)
-          end if
        else
           call r%next_case(tc)
-          x=tc%integer(lo,hi)
-          value=decimal(x)
-          node=integer_node(x,lo,hi)
+          call product%draw(tc,value,node,first)
+          x=merge(1_wide,0_wide,first)
        end if
        if(scalar)then
-          verdict=trim(window%verdict(raw))
           accepted=verdict/='reject'
           failing=verdict=='fail'
        else
