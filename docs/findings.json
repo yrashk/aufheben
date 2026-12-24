@@ -3584,6 +3584,27 @@
       "title": "Native Python drops the exception when the only possible input rejects",
       "case": "Draw a union of two nothing() generators. Then wrap each in print_as_repr and repeat with the filtering health check enabled and suppressed.",
       "body": "Both paths reject once without drawing a selector. The original raises Unsatisfiable and native Python returns normally. Wrapping keeps the binary selector. At 50 rejections the filtering check fires. Suppression reaches exhaustion at 459. Those two [traces](properties/reports/public-alternatives.json) differ only in exception wording."
+    },
+    {
+      "id": "F443",
+      "category": "Replay",
+      "title": "Zero UUID words can become the IPv6 address ::7",
+      "case": "Use seed 301, budget one, uuids(allow_nil=True) and a digit. Fail on UUID integer one followed by seven. The recording contains false, zero, zero and seven.",
+      "body": "After drawing the Boolean separately, version four sets the version and variant bits. An unrestricted IPv6 draw consumes seven as its low word and stops before the suffix. The network ::/0 consumes one zero and leaves the other as the suffix. Seed seven instead records true and eight, with no UUID words. Both paths agree on these [replays](properties/reports/public-addresses.json)."
+    },
+    {
+      "id": "F444",
+      "category": "Replay",
+      "title": "An IP version selector changes which digit follows the address",
+      "case": "Replay the integers zero through five. Draw an address and then a digit. Change the version or provide an explicit network.",
+      "body": "The default yields 100.64.0.3 and four. IPv4 yields 1.2.3.4 and five. IPv6 leaves three. A zero-based two-address network leaves one. The [wide network case](properties/reports/public-addresses-fresh.json) also preserves the absolute integer above 2\u00b9\u00b2\u2077 when widening a singleton prefix, and rejects the adjacent singleton."
+    },
+    {
+      "id": "F445",
+      "category": "Reports",
+      "title": "A floating-point UUID version reaches different type errors",
+      "case": "Consume the false flag from the seed 301 recording and pass 1.0 as the UUID version.",
+      "body": "Python equality admits 1.0 through the version check. The original raises TypeError during integer conversion and adds a note identifying version. Native Python raises TypeError on a left shift and omits the note. The [full exception comparison](properties/reports/public-addresses.json) keeps this difference visible."
     }
   ]
 }

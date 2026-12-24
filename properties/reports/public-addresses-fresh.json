@@ -1,0 +1,185 @@
+{
+  "law": "addresses",
+  "seed": 1564259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 398,
+      "seed": 988809,
+      "budget": 2
+    },
+    {
+      "k": 1024,
+      "seed": 159040,
+      "budget": 15
+    },
+    {
+      "k": 664,
+      "seed": 277,
+      "budget": 2
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "4ae09edb33f4b6466faf20fa048c4ee93688019673fc19751bca32e40465aab1",
+  "subsets": {
+    "nil": {
+      "exact": 4,
+      "total": 4
+    },
+    "nil-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "nil-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "nil-kind": {
+      "exact": 4,
+      "total": 4
+    },
+    "nil-consume": {
+      "exact": 4,
+      "total": 4
+    },
+    "words": {
+      "exact": 4,
+      "total": 4
+    },
+    "words-same": {
+      "exact": 4,
+      "total": 4
+    },
+    "words-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "words-kind": {
+      "exact": 4,
+      "total": 4
+    },
+    "words-consume": {
+      "exact": 4,
+      "total": 4
+    },
+    "remask": {
+      "exact": 4,
+      "total": 4
+    },
+    "float-version": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][1][0]",
+        "original": {
+          "calls": [
+            [
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "TypeError",
+              [
+                "'float' object cannot be interpreted as an integer"
+              ]
+            ]
+          ],
+          "trailers": [
+            "while processing 'version'"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "TypeError",
+              [
+                "unsupported operand type(s) for <<: 'float' and 'int'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "nil-version": {
+      "exact": 4,
+      "total": 4
+    },
+    "short-ip": {
+      "exact": 4,
+      "total": 4
+    },
+    "full-network": {
+      "exact": 4,
+      "total": 4
+    },
+    "either": {
+      "exact": 4,
+      "total": 4
+    },
+    "four": {
+      "exact": 4,
+      "total": 4
+    },
+    "six": {
+      "exact": 4,
+      "total": 4
+    },
+    "pair": {
+      "exact": 4,
+      "total": 4
+    },
+    "object": {
+      "exact": 4,
+      "total": 4
+    },
+    "moved": {
+      "exact": 4,
+      "total": 4
+    },
+    "conflict": {
+      "exact": 4,
+      "total": 4
+    },
+    "host-bits": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide": {
+      "exact": 4,
+      "total": 4
+    },
+    "widen": {
+      "exact": 4,
+      "total": 4
+    },
+    "widen-miss": {
+      "exact": 4,
+      "total": 4
+    },
+    "adjacent": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-uuid": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

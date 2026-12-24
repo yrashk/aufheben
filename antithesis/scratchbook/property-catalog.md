@@ -277,3 +277,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   missing suffix reports and nested printability on replay.
 * [F440–442 alternatives](properties/alternatives.md) check selection,
   replay and rejection with empty, wrapped and deferred branches.
+* [F443–445 public address replay](properties/addresses.md) distinguish
+  nil from zero words, IP suffix positions and version diagnostics.

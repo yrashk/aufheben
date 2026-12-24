@@ -6972,3 +6972,10 @@ observation as a frontend issue pending upstream review.
 compare branch normalization, selector reuse, health checks and exhaustion.
 Keep the missing native Python Unsatisfiable exception separate from
 message differences when a wrapped empty alternative consumes a choice.
+
+### Typed address replay
+
+[F443–F445](properties/README.md#public-addresses-and-uuids-f443f445)
+exercise Python public UUID and IP constructors, absolute IPv6 network
+bounds and suffix positions. Native Python still differs on the
+floating-point version diagnostic. General shrinking remains open.

@@ -253,3 +253,11 @@ constructs and consumes alternative branches. Focus on integrity,
 recovery, validation and replay across nested unions, wrappers and
 empty inputs. Check branch entry, rejection and suffix choices using
 small digit recordings. No concurrency or durable database state.
+
+### Public IP and UUID replay
+
+Pinned Python generators/strings.py:564–576,613–682 chooses between
+unrestricted IP generation, integer network bounds and UUID generation.
+Study typed values, representation and failure recordings across versions,
+prefixes, masks and changed predicates. Focus integrity, boundaries,
+recovery and replay. No external network, timing or durable state.

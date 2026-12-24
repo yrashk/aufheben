@@ -11447,3 +11447,25 @@ terminal exceptions. Native Python returns normally after the single
 no-data rejection. With wrapped branches the exception types agree
 but their messages differ after 50 and 459 rejections. The reports share
 a smallest example and remain separate from worker results.
+
+### Public addresses and UUIDs (F443–F445)
+
+```sh
+python public_history.py addresses --subset words-consume
+python public_history.py addresses --subset short-ip
+python public_history.py addresses --seed 1564259 --subset widen
+python public_history.py addresses --subset float-version
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2871-L2965) checks typed values, display,
+version and exact choice nodes. It changes the nil flag consumer, version
+bits and suffix predicate, then varies IP version and network bounds.
+The [primary](reports/public-addresses.json) and
+[fresh](reports/public-addresses-fresh.json) batches each match 108/112
+comparisons across 28 subsets. They share the smallest example and
+fixed seed 301 for the all-zero words. The only discrepancy here is the
+TypeError message and missing note for version 1.0. The integer tape
+for the family selector is produced separately by singleton draws.
+Keep this public replay evidence separate from worker generation scores.

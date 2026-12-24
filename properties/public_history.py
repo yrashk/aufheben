@@ -2868,7 +2868,105 @@ def alternatives(k,seed,budget):
     yield 'exhaust',dict(base,alternatives='filtered',suppress=True),None
 
 
+def addresses(k,seed,budget):
+    import ipaddress
+    import uuid
+    from tree_markers import FALSE, TRUE, number
+    from wide_replay import envelope
+    base = dict(seed=seed,budget=budget,quiet=True,addresses='ip')
+    def typed(obj):
+        return [type(obj).__name__,str(obj),int(obj),obj.version]
+    def replay(name,p,row,goal,error=None,notes=()):
+        hit = len(row)>=5 and row[-3:]==goal
+        exc = error or (['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]])
+        return name,dict(p,goal=goal),dict(calls=[row]*(1 if hit or error else 4),
+                                           events=[],hints=[],failures=[exc],trailers=list(notes))
+    def event(phase,nil,t):
+        item = uuid.UUID(int=int(not nil))
+        nodes = [dict(type='boolean',value=nil,constraints=dict(p=0.1),was_forced=False)]
+        if not nil:
+            nodes.extend([alternative_node(0,['integer',str(2**64-1)])]*2)
+        nodes.append(alternative_node(t,9))
+        return [phase,'failed' if t else 'passed',dict(item_1=repr(item),tail_1=t),nodes,
+                f'item_1 = {item!r}\ntail_1 = {t}']
+
+    version = 1+(k+1)%5
+    for nil,(inner,t) in [(True,[(7,8),(45,5),(52,1),(55,2)][seed%4]),(False,(301,7))]:
+        mode = 'nil' if nil else 'words'
+        records = [TRUE,number(t)] if nil else [FALSE,number(0),number(0),number(t)]
+        blob = envelope(len(records).to_bytes(4,'little')+b''.join(records),compressed=not nil)
+        row = typed(uuid.UUID(int=int(not nil)))+[t]
+        p = dict(base,addresses='uuid',seed=inner,nil=True,goal=row[-3:])
+        calls = [row]*6
+        events = [event('generate',nil,t),event(None,nil,t)]
+        if budget>1:
+            calls.insert(0,typed(uuid.UUID(int=1))+[0])
+            events.insert(0,event('generate',False,0))
+        yield mode,p,dict(calls=calls,events=events,hints=[blob],failures=[['ValueError',[str(t)]]],trailers=['saved'])
+        q = dict(p,blob=blob)
+        yield replay(mode+'-same',q,row,p['goal'])
+        yield replay(mode+'-miss',q,row,[int(nil),None,t])
+        yield replay(mode+'-kind',dict(q,nil=False,v=version),[],p['goal'])
+        q = dict(q,nil=False,v=version,prefix=True)
+        masked = typed(uuid.UUID(int=(version<<76)|(1<<63)))+[t]
+        yield replay(mode+'-consume',q,[nil] if nil else [nil]+masked,masked[-3:])
+
+    yield replay('remask',dict(q,v=version%5+1),[False]+typed(
+        uuid.UUID(int=((version%5+1)<<76)|(1<<63)))+[t],masked[-3:])
+    yield replay('float-version',dict(q,v=1.0),[False],masked[-3:],
+                 ['TypeError',["'float' object cannot be interpreted as an integer"]],["while processing 'version'"])
+    yield replay('nil-version',dict(q,nil=True),[False],masked[-3:],
+                 ['InvalidArgument',[f'Cannot have allow_nil=True with version={version}: the nil UUID has no version']])
+    q = dict(base,blob=blob,prefix=True)
+    yield replay('short-ip',dict(q,v=6),[False]+typed(ipaddress.IPv6Address(t)),[t,6,0])
+    yield replay('full-network',dict(q,net='::/0'),[False]+typed(ipaddress.IPv6Address(0))+[0],[0,6,0])
+
+    # A common integer tape routes the suffix to four different positions.
+    a = 2  # special IPv4 range 100.64.0.0/10
+    b,c,d = [(k+i)%10 for i in range(1,4)]
+    q = dict(base,blob=canonical((0,1,a,b,c,d)))
+    for name,opts,item,suffix in [
+        ('either',{},ipaddress.IPv4Address(0x64400000+b),c),
+        ('four',dict(v=4),ipaddress.IPv4Address(bytes([1,a,b,c])),d),
+        ('six',dict(v=6),ipaddress.IPv6Address((1<<64)+a),b),
+        ('pair',dict(net='0.0.0.0/31'),ipaddress.IPv4Address(0),1),
+        ('object',dict(net='::/127',object=True),ipaddress.IPv6Address(0),1),
+    ]:
+        row = typed(item)+[suffix]
+        yield replay(name,dict(q,**opts),row,row[-3:])
+    yield replay('moved',dict(q,net='::2/127'),[],[2,6,1])
+    yield replay('conflict',dict(q,net='::/127',object=True,v=4),[],[0,6,1],
+                 ['InvalidArgument',["network=IPv6Network('::/127') is IPv6 but v=4"]])
+    yield replay('host-bits',dict(q,net='::1/127'),[],[1,6,1],['ValueError',['::1/127 has host bits set']])
+
+    # Absolute network bounds exceed both signed and unsigned 64-bit ranges.
+    inner,t = [(0,7),(1,5),(3,4),(4,8)][seed%4]
+    number128 = (1<<127)+k
+    item = ipaddress.IPv6Address(number128)
+    encoded = ['integer',str(number128)]
+    node = alternative_node(encoded,encoded)
+    node['constraints']['min_value'] = encoded
+    def network_event(phase,y):
+        return [phase,'failed' if y else 'passed',dict(item_1=repr(item),tail_1=y),
+                [node,alternative_node(y,9)],f'item_1 = {item!r}\ntail_1 = {y}']
+    row = typed(item)+[t]
+    p = dict(base,net=f'{item}/128',seed=inner,goal=row[-3:])
+    calls = [row]*6
+    events = [network_event('generate',t),network_event(None,t)]
+    if budget>1:
+        calls.insert(0,typed(item)+[0])
+        events.insert(0,network_event('generate',0))
+    blob = canonical((number128,t))
+    yield 'wide',p,dict(calls=calls,events=events,hints=[blob],failures=[['ValueError',[str(t)]]],trailers=['saved'])
+    q = dict(p,blob=blob,object=True,net='8000::/116')
+    yield replay('widen',q,row,p['goal'])
+    yield replay('widen-miss',q,row,[number128-1,6,t])
+    yield replay('adjacent',dict(q,net=f'{item-1}/128'),[],p['goal'])
+    yield replay('wide-uuid',dict(base,blob=blob,addresses='uuid'),[],p['goal'])
+
+
 seeds = {
+    1564101:(addresses,),
     1563101:(alternatives,),
     1562101:(rendering,),
     1561101:(calendar,),

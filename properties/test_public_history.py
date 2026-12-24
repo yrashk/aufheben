@@ -1277,3 +1277,47 @@ class Histories(unittest.TestCase):
                 else:
                     self.assertEqual(rows['wrapped'],rows['flat'])
                     self.assertEqual(rows['group']['calls'],[[]]*4)
+
+    def test_address_histories(self):
+        for seed,tail in [(1564101,''),(1564259,'-fresh')]:
+            batch = law.run(law.addresses,seed)
+            self.assertEqual(batch,report('public-addresses'+tail))
+            self.assertEqual(len(batch['subsets']),28)
+            for name,r in batch['subsets'].items():
+                if name!='float-version':
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                a,b = (r['first'][path] for path in ('original','native'))
+                self.assertEqual(a['trailers'],["while processing 'version'"])
+                self.assertEqual(b['trailers'],[])
+                self.assertEqual(a['failures'][0][0],b['failures'][0][0])
+                self.assertNotEqual(a['failures'],b['failures'])
+
+    def test_address_mutations(self):
+        steps = {name:q for name,q,_ in law.addresses(2,0,1)}
+        self.assertEqual(steps['either']['blob'],'AXicY2MAAi5GBjjFCKGYIBQzhGKBUKwAB+YAWA==')
+        for flag in ('-I','-S'):
+            sources = [(name,steps[name],None) for name in ('nil','words','wide')]
+            captures, = law.execute([sources],flag)
+            nil,words,wide = [r['hints'][0] for r in captures]
+            self.assertEqual(nil,'AAIAAAABAQAKAQAAAAg=')
+            self.assertEqual(words,'AXicY2FgYGBkYOACYgZUih0AAk8ALg==')
+            self.assertEqual(wide,'AXicY2IAAi5BIMHEgAIagMKMQJodAAhcALI=')
+            mutations = [
+                dict(steps['words-consume'],blob=nil),
+                dict(steps['words-consume'],blob=words),
+                dict(steps['short-ip'],blob=words),
+                dict(steps['full-network'],blob=words),
+                dict(steps['widen'],blob=wide,net='8000::2/127'),
+                dict(steps['widen'],blob=wide,net='8000::/127'),
+                dict(steps['either'],blob=law.canonical((0,1,6,3,4,5))),
+            ]
+            results, = law.execute([[('',p,None) for p in mutations]],flag)
+            self.assertEqual(results[0]['calls'],[[True]]*4)
+            self.assertEqual(results[1]['calls'][0][-3:],[(4<<76)|(1<<63),4,7])
+            self.assertEqual(results[2]['calls'],[[False,'IPv6Address','::7',7,6]]*4)
+            self.assertEqual(results[3]['calls'],[[False,'IPv6Address','::',0,6,0]])
+            self.assertEqual(results[4]['calls'],[['IPv6Address','8000::2',2**127+2,6,7]])
+            self.assertEqual(results[5]['calls'],[[]]*4)
+            self.assertEqual(results[6]['calls'],[['IPv4Address','192.0.0.3',0xc0000003,4,4]]*4)

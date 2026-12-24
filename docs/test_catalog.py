@@ -1850,3 +1850,16 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.TestCase.draw' in calls,step not in ('empty','invalid'))
                     self.assertEqual('hegel.TestCase.reject' in calls,step in ('no-data','filter','exhaust'))
                     self.assertEqual('hegel.generators.integers' in calls,step in ('flat','deferred'))
+
+    def test_address_replay_reach(self):
+        law = self.data['laws']['addresses']
+        for path in ('original','native'):
+            for step in ('words','nil','short-ip','full-network','conflict','wide','adjacent'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    uuid = step in ('words','nil')
+                    self.assertEqual('hegel.generators.uuids' in calls,uuid)
+                    self.assertEqual('hegel.generators.ip_addresses' in calls,not uuid)
+                    self.assertEqual('hegel.generators.booleans' in calls,step in ('short-ip','full-network'))
+                    self.assertEqual('hegel.TestCase.draw' in calls,step!='conflict')
+                    self.assertEqual('hegel.generators.integers' in calls,step!='conflict')

@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if 'rendering' in p or 'alternatives' in p:
+    if 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'addresses' in p:
+            return addresses(tc,p,row)
         if 'alternatives' in p:
             return alternatives(tc,p,row)
         def show(x,printer):
@@ -1304,6 +1306,24 @@ def alternatives(tc,p,row):
     row.append(tail)
     if [value,tail]==p['goal']:
         raise ValueError(tail)
+
+
+def addresses(tc,p,row):
+    if p.get('prefix'):
+        row.append(tc.draw(g.booleans(),name='flag'))
+    import ipaddress
+    if p['addresses']=='uuid':
+        gen = g.uuids(version=p.get('v'),allow_nil=p.get('nil',False))
+    else:
+        net = p.get('net')
+        if p.get('object'):
+            net = ipaddress.ip_network(net)
+        gen = g.ip_addresses(v=p.get('v'),network=net)
+    value = tc.draw(gen,name='item')
+    row.extend([type(value).__name__,str(value),int(value),value.version])
+    row.append(tc.draw(g.integers(0,9),name='tail'))
+    if row[-3:]==p['goal']:
+        raise ValueError(row[-1])
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

@@ -190,3 +190,10 @@ history calls for nothing. test_generators_combinators.py:112–135
 checks flattening, invalid arguments, first-branch shrinking and
 printing. No existing public history changes empty-branch placement
 on the same saved tape to test suffix consumption or exhaustion.
+
+### Public IP and UUID replay
+
+At ddafd392 neither public constructor has a Python history entry.
+test_generators_strings.py:241 onward covers version and network validity.
+The address law compares raw UUID words and worker masks. Focusing on
+typed cross-generator replay adds coverage beyond those worker results.
