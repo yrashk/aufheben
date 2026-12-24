@@ -2604,6 +2604,20 @@
       "title": "Packet totals still need confirmation when shrinking is off",
       "case": "Seed 0, maximum 11, budget 32. Fail when the readings sum to at least one. Change the threshold to 122 and replay.",
       "body": "The [earlier comparison](properties/reports/count-total-history-before.json) exposed worker limits at maximum ten and budget 24 in Java and Racket, and missing confirmations in Lua. All six paths match the [fresh histories](properties/reports/count-total-history-fresh.json). The [shortened confirmation control](properties/reports/count-total-history-control.json) changes every failure trace."
+    },
+    {
+      "id": "F303",
+      "category": "Replay",
+      "title": "A forced stop consumes a slot even when it contains an integer",
+      "case": "Seed 0, budget 11. Draw two rows of one or two integers in [−3, 3], then an integer in [101, 119]. Replace the first required continuation with false and the first forced stop with −1.",
+      "body": "Racket [rejected the changed recording](properties/reports/nested-marker-history-before.json). Reading the forced slot before checking its type preserves both rows and the trailing 119. The [same histories](properties/reports/nested-marker-history.json) now match. Ordinary markers still require Booleans."
+    },
+    {
+      "id": "F304",
+      "category": "Replay",
+      "title": "A copied branch can put an integer in a Boolean slot",
+      "case": "Seed 2784038555190317249, budget 64. Repeat a pair of lists one or two times. The first has zero or one item and the second has two. Each item chooses a Boolean or a singleton sample.",
+      "body": "The [reduced program](properties/reports/kotlin-nested-1483187-before.json) exposed a Kotlin generation error after a span copy. Generation substitutes the Boolean unit for an incompatible proposed choice. Strict replay still rejects an integer in an ordinary Boolean slot. The [historical recheck](properties/reports/kotlin-nested-recheck.json) includes the reduction and the [second campaign](properties/reports/kotlin-nested-1483319.json) varies the schedule."
     }
   ]
 }

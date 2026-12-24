@@ -1,0 +1,221 @@
+{
+  "seed": 1483001,
+  "examples": [
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 0,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 4,
+        "rows": 3,
+        "bound": 128
+      },
+      "seed": 511,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 4,
+        "rows": 3,
+        "bound": 32768
+      },
+      "seed": 26184740,
+      "budget": 16
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 3,
+        "bound": 3
+      },
+      "seed": 31,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 3,
+        "bound": 128
+      },
+      "seed": 3218586324,
+      "budget": 15
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 4,
+        "rows": 3,
+        "bound": 129
+      },
+      "seed": 8847,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 2,
+        "bound": 32768
+      },
+      "seed": 15,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 5,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 16777216,
+      "budget": 16
+    },
+    {
+      "shape": {
+        "low": 3,
+        "high": 6,
+        "rows": 4,
+        "bound": 32768
+      },
+      "seed": 73642,
+      "budget": 14
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 2,
+        "bound": 128
+      },
+      "seed": 127,
+      "budget": 13
+    }
+  ],
+  "sha256": "3f69d37b592ef6db0808c72a707506895f68a9e1b994c4cd8a93565529f62fed",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin-high-byte": {
+      "prefix": {
+        "counts": {
+          "generate:.choice_nodes": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 2,
+            "field": ".choice_nodes[7].value",
+            "rust": false,
+            "candidate": true,
+            "rust_draws": [
+              [
+                [
+                  [
+                    -1,
+                    3
+                  ],
+                  [
+                    3
+                  ]
+                ],
+                119
+              ]
+            ],
+            "candidate_draws": [
+              [
+                [
+                  [
+                    -1,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                105
+              ]
+            ]
+          }
+        }
+      },
+      "extended": {
+        "counts": {
+          "generate:.choice_nodes": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 2,
+            "field": ".choice_nodes[7].value",
+            "rust": false,
+            "candidate": true,
+            "rust_draws": [
+              [
+                [
+                  [
+                    -1,
+                    3
+                  ],
+                  [
+                    3
+                  ]
+                ],
+                119
+              ]
+            ],
+            "candidate_draws": [
+              [
+                [
+                  [
+                    -1,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                105
+              ]
+            ]
+          }
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "bca6db8e8ce233fa0536520d026d227a5d03115d"
+}

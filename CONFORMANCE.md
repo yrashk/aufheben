@@ -5340,3 +5340,51 @@ python differential.py --vary-budget --cases 32 --seed 1482231 --family dependen
 python recording_widths.py --compression-edges --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
   --out /tmp/compression.json
 ```
+
+### Nested rows, forced stops and mixed branches
+
+The [nested marker law](properties/README.md#nested-marker-alignment)
+covers the interaction between a forced stop, sibling rows and the
+following draw. With hegeltest 0.6.1 and libhegel 0.53.8, Kotlin went
+from 0/60 to 60/60 and Racket from 50/60 to 60/60. Java, Lua and both
+native Python paths matched both runs. All six matched the fresh 60.
+Racket had rejected an integer in a forced Boolean slot. The [matrix](properties/reports/matrix.json)
+retains Racket's 1,020 matches. Kotlin now matches 318 (previously 202)
+with 702 errors. The following supplemental comparisons carry no points.
+
+| Kotlin law | Earlier matches | Same inputs | Fresh | Fresh seed |
+| --- | --- | --- | --- | --- |
+| List schedule | [0/96](properties/reports/kotlin-list-schedule-before.json) | [96](properties/reports/kotlin-list-schedule.json) | [96](properties/reports/kotlin-list-schedule-fresh.json) | 1477119 |
+| List exhaustion | [0/18](properties/reports/kotlin-list-exhaustion-before.json) | [18](properties/reports/kotlin-list-exhaustion.json) | [18](properties/reports/kotlin-list-exhaustion-fresh.json) | 1478149 |
+| Precision filter | [0/12](properties/reports/kotlin-list-precision-filter-before.json) | [12](properties/reports/kotlin-list-precision-filter.json) | [12](properties/reports/kotlin-list-precision-filter-fresh.json) | 1478161 |
+| Variable markers | [288 differences, 144 untested](properties/reports/kotlin-variable-markers-before.json) | [432](properties/reports/kotlin-variable-markers.json) | [432](properties/reports/kotlin-variable-markers-fresh.json) | 8423149 |
+
+An [intermediate campaign](properties/reports/kotlin-nested-1483187-before.json)
+exposed a copied integer in a Boolean slot. The reduction retains seed
+2784038555190317249 and budget 64. Kotlin now repairs that generation
+proposal and rejects the same type mismatch in strict replay. The
+[rerun](properties/reports/kotlin-nested-1483187.json) and
+[fresh comparison](properties/reports/kotlin-nested-1483319.json)
+each matched 144/144. The five [historical reports](properties/reports/kotlin-nested-recheck.json)
+overlap each other and the rerun. Kotlin and Racket matched 579 executions
+each covering 458 distinct requests including reductions. The
+[pre-list Kotlin worker](properties/reports/kotlin-nested-recheck-before.json)
+errored throughout. The [Kotlin verifier](implementations/kotlin/MAINTENANCE.md#list-markers-and-nested-sequences)
+still skips 58 list shrink schedules and requires Long elements.
+
+Run from properties after worker setup. For the four table rows run
+`list_schedule.py`, `list_exhaustion.py`, `list_precision_filter.py` and
+`variable_markers.py` with `--worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/result.json`,
+then repeat with the listed `--seed`.
+
+```sh
+python report_matrix.py reports/kotlin-nested-1483187-before.json reports/java-nested-limits.json \
+  reports/swift-nested-before.json reports/lua-lists-1478251.json reports/c-lists-1478251-before.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/history.json
+for seed in 1483187 1483319; do
+  python differential.py --vary-budget --cases 24 --seed "$seed" --family list --family nested \
+    --family nested-limits --family nested-alias-paths --family records --family list-precision \
+    --out "/tmp/nested-$seed.json" --worker sh ../implementations/kotlin/worker.sh
+done
+```

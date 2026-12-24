@@ -1205,7 +1205,8 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    extras = {'list-schedule': ['c'], 'affine-history': ['lua'], 'filtered-history': ['lua'],
+    extras = {'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
+              'list-precision-filter': ['kotlin'], 'affine-history': ['lua'], 'filtered-history': ['lua'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1363,6 +1364,28 @@ def stacked_replay_law():
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
 
+def nested_marker_law(data):
+    steps = ['prefix', 'extended', 'nested', 'replace', 'project', 'repair']
+    matched, rows, code = history_results(data, 'nested-marker-history', 10, steps)
+    headers = ''.join(f'<th>{s}</th>' for s in steps)
+    return f'''<details class="prose" id="nested-marker-history">
+    <summary>Does a forced stop consume a slot? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Fill the first row, stop another early and draw an integer after the rows.
+    Replace the first required continuation with false and its forced stop with an integer.
+    Replay must still reproduce the siblings and the trailing integer. Extract the first
+    row and raise its failure threshold by one to check the passing callback.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches in 20 executions. The two seeds cover 114 distinct
+    requests per path outside the ranking. Racket previously rejected all ten edited tapes.
+    The <a href="{BLOB}/properties/reports/nested-marker-history-control.json">high byte mutation</a>
+    changed both generation schedules and preserved all four replay checks.</p>
+    <p>{history_links('nested-marker-history', 'All six paths')}</p>
+    <p>On the separate <a href="#variable-markers">single list checks</a>, Kotlin previously
+    had 288 differences and 144 untested probes. Both reruns matched 432 of 432.
+    {history_links('kotlin-variable-markers', 'Kotlin')}</p>
+    <details><summary>Read the executable law</summary>{code}</details></details>'''
+
+
 def list_filter_laws(data):
     sections = []
     for slug, steps, title, explanation in [
@@ -1388,8 +1411,8 @@ def list_filter_laws(data):
         <p>{explanation}</p>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>Each cell counts exact matches out of twelve trials against the pinned Python oracle.
-        The table covers only the five measured paths and contributes no ranking points.</p>
-        <p>{links}</p><details><summary>Read the executable law</summary>{code}</details></details>''')
+        The table covers only the six measured paths and contributes no ranking points.</p>
+        <p>{links} · {history_links("kotlin-"+slug, "Kotlin")}</p><details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
 
 
@@ -1411,11 +1434,12 @@ def list_schedule_law(data):
     <p>Each cell counts exact matches in 24 trials across two seeds.
     The batches share one history and contain 184 distinct requests.
     C originally returned errors throughout. The table includes its later rerun. These checks leave matrix
-    scores unchanged. Only the five paths shown were measured.</p>
+    scores unchanged. Only the six paths shown were measured.</p>
     <p><a href="{BLOB}/properties/reports/list-schedule-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-raw.json">Intermediate Lua writer</a> ·
     <a href="{BLOB}/properties/reports/list-schedule.json">Recheck</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-fresh.json">Fresh</a> ·
+    {history_links("kotlin-list-schedule", "Kotlin")} ·
     <a href="{BLOB}/properties/reports/c-list-schedule.json">C recheck</a> ·
     <a href="{BLOB}/properties/reports/c-list-schedule-fresh.json">C fresh</a> ·
     <a href="{BLOB}/properties/reports/list-matrix-regressions.json">Earlier trace differences</a></p>
@@ -3371,6 +3395,7 @@ def guide(items, branches, source, data):
     {stacked_replay_law()}
     {list_filter_laws(data)}
     {list_schedule_law(data)}
+    {nested_marker_law(data)}
     {anchored_history_law(data)}
     {distant_history_law(data)}
     {filtered_history_law(data)}

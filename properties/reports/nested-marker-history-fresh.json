@@ -1,0 +1,303 @@
+{
+  "seed": 1483149,
+  "examples": [
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 0,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 2,
+        "rows": 4,
+        "bound": 3
+      },
+      "seed": 2247446,
+      "budget": 12
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 5,
+        "rows": 4,
+        "bound": 3
+      },
+      "seed": 279,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 3,
+        "bound": 3
+      },
+      "seed": 1790,
+      "budget": 11
+    },
+    {
+      "shape": {
+        "low": 3,
+        "high": 6,
+        "rows": 3,
+        "bound": 129
+      },
+      "seed": 9570,
+      "budget": 20
+    },
+    {
+      "shape": {
+        "low": 3,
+        "high": 6,
+        "rows": 3,
+        "bound": 3
+      },
+      "seed": 942,
+      "budget": 16
+    },
+    {
+      "shape": {
+        "low": 3,
+        "high": 5,
+        "rows": 3,
+        "bound": 128
+      },
+      "seed": 405,
+      "budget": 19
+    },
+    {
+      "shape": {
+        "low": 1,
+        "high": 3,
+        "rows": 2,
+        "bound": 3
+      },
+      "seed": 208,
+      "budget": 15
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 3,
+        "rows": 4,
+        "bound": 3
+      },
+      "seed": 172577,
+      "budget": 19
+    },
+    {
+      "shape": {
+        "low": 2,
+        "high": 5,
+        "rows": 3,
+        "bound": 129
+      },
+      "seed": 3782,
+      "budget": 11
+    }
+  ],
+  "sha256": "05d9fc32a197cb6c260e75ca6860e7afa485bcdd00f0e5e0dbe9e9de67c35e0b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "prefix": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replace": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "project": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "bca6db8e8ce233fa0536520d026d227a5d03115d"
+}

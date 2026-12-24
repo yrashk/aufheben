@@ -20155,7 +20155,7 @@
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "fefccc27b79b372548934a2a519bfbc52656a956",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "kotlin": "9cb82c24666f45cf43dba2ff77c942b306aa03e9",
+  "kotlin": "bca6db8e8ce233fa0536520d026d227a5d03115d",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
@@ -20169,7 +20169,7 @@
   "prolog": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "python": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "python-frontend": "e48d9aaf63022585b9cc6041ce1a841978768c78",
-  "racket": "fefccc27b79b372548934a2a519bfbc52656a956",
+  "racket": "bca6db8e8ce233fa0536520d026d227a5d03115d",
   "rattle": "0a7a645445d37bd3890f27dd668b67d6e6f4c2d7",
   "rust": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "rust-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -39709,12 +39709,8 @@
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
@@ -39768,12 +39764,8 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "unsupported generator"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
@@ -40322,55 +40314,43 @@
     "differences": 0,
     "error": {
      "index": 552,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "fixed-pair-sum": {
     "differences": 0,
     "error": {
      "index": 546,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-window": {
     "differences": 0,
     "error": {
      "index": 1008,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "fixed-vector-copies": {
     "differences": 0,
-    "error": {
-     "index": 618,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flags": {
     "differences": 0,
-    "error": {
-     "index": 48,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flatmap": {
     "differences": 0,
@@ -40579,39 +40559,23 @@
    },
    "list": {
     "differences": 0,
-    "error": {
-     "index": 24,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 270,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-precision": {
     "differences": 0,
-    "error": {
-     "index": 480,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-saturation": {
     "differences": 0,
-    "error": {
-     "index": 582,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped": {
     "differences": 0,
@@ -40642,12 +40606,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -40660,30 +40620,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-alias-paths": {
     "differences": 0,
-    "error": {
-     "index": 966,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -40696,12 +40644,8 @@
    },
    "palette": {
     "differences": 0,
-    "error": {
-     "index": 54,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "permutation": {
     "differences": 0,
@@ -40739,12 +40683,8 @@
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
@@ -40867,26 +40807,26 @@
    "sum": {
     "differences": 0,
     "error": {
-     "index": 42,
-     "message": "unsupported generator"
+     "index": 43,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "sum-byte-boundaries": {
     "differences": 0,
     "error": {
-     "index": 492,
-     "message": "unsupported generator"
+     "index": 495,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "sum-continuation": {
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -40895,7 +40835,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -40904,7 +40844,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -40912,35 +40852,35 @@
    "sum-pairs": {
     "differences": 0,
     "error": {
-     "index": 408,
-     "message": "unsupported generator"
+     "index": 409,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "sum-required-four": {
     "differences": 0,
     "error": {
-     "index": 588,
-     "message": "unsupported generator"
+     "index": 593,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 1,
+    "matched": 5
    },
    "sum-required-triples": {
     "differences": 0,
     "error": {
-     "index": 420,
-     "message": "unsupported generator"
+     "index": 422,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "sum-span": {
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -40949,7 +40889,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -40958,19 +40898,19 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "sum-window": {
     "differences": 0,
     "error": {
      "index": 1014,
-     "message": "unsupported generator"
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "text": {
     "differences": 0,

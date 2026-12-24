@@ -1,0 +1,88 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "bca6db8e8ce233fa0536520d026d227a5d03115d",
+  "sources": {
+    "c-lists-1478251-before.json": {
+      "count": 121,
+      "sha256": "828215b7c6db401d23419e139bda706fc6731181d92a573b0e99e41b6e623d86",
+      "start": 458
+    },
+    "java-nested-limits.json": {
+      "count": 96,
+      "sha256": "2c5a27683724c76a97da243c5e372773d745b6dc2c07c31ef0ef0e9794e95ee1",
+      "start": 145
+    },
+    "kotlin-nested-1483187-before.json": {
+      "count": 145,
+      "sha256": "f58e03f128788db3431c2a61b447cb5dee01848792be5e639123236d0984a291",
+      "start": 0
+    },
+    "lua-lists-1478251.json": {
+      "count": 120,
+      "sha256": "fa9a5a7a7184d0052dc3d1e90e42621ee0a3a3687f355eb906a024c80270f487",
+      "start": 338
+    },
+    "swift-nested-before.json": {
+      "count": 97,
+      "sha256": "e243703f3c421a8639e2c30045fe4eae6936372a92216c72513c2bc70a209d77",
+      "start": 241
+    }
+  },
+  "workers": {
+    "kotlin": {
+      "c-lists-1478251-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 121
+      },
+      "java-nested-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "kotlin-nested-1483187-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 145
+      },
+      "lua-lists-1478251.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 120
+      },
+      "swift-nested-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      }
+    },
+    "racket": {
+      "c-lists-1478251-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 121
+      },
+      "java-nested-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "kotlin-nested-1483187-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 145
+      },
+      "lua-lists-1478251.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 120
+      },
+      "swift-nested-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      }
+    }
+  }
+}

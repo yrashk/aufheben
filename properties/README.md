@@ -8251,3 +8251,58 @@ cp ../implementations/lua/*.lua "$dir/"
 sed 's/for i = 1, 5 do/for i = 2, 5 do/' ../implementations/lua/protocol.lua >"$dir/protocol.lua"
 python count_total_history.py --worker lua-short "lua $dir/worker.lua" --out /tmp/short.json
 ```
+
+### Nested marker alignment
+
+[nested-marker-history](nested_marker_history.py) exercises the pinned
+[byte threshold](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1392-L1409),
+[forced slots](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3420-L3440)
+and [proposal repair](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528-L3555).
+Draw two to four rows and a trailing integer. Require a full first row
+and an early stop in another row in the first ten calls. The row minimum
+varies from one to three, the extra capacity from one to three and the
+symmetric integer bound ranges over 3, 128, 129 and 32768.
+
+| Subset | Required observation |
+| --- | --- |
+| prefix | Ten callbacks with reconstructed marker types, forced flags and constraints |
+| extended | Same ten calls followed by the rest of an 11–21 case schedule |
+| nested | Replay a separately serialized full tuple including the trailing integer |
+| replace | Overwrite the first forced continuation with false and its forced stop with −1, preserve sibling values and normalize the recording |
+| project | Replay the first row alone at its exact failure sum |
+| repair | Pass on the same recording with the threshold raised by one |
+
+Explicit oracle replay exposes callback values. The expected final nodes
+come from the generation trace and are checked against the shape. The
+recording is built independently from the rows and checked against a
+forced scalar recording. The first [witness](reports/nested-marker-history-before.json)
+uses seed 0, budget 11 and rows [−1, 3] and [3] followed by 119.
+The [same inputs](reports/nested-marker-history.json) and
+[fresh batch](reports/nested-marker-history-fresh.json) contain 114 distinct
+requests in 120 executions per path. Select one step with `--subset replace`
+or omit that flag for all six.
+
+```sh
+python nested_marker_history.py --seed 1483001 --out /tmp/nested.json \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker java 'sh ../implementations/java/worker.sh' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+python -m unittest test_nested_marker_history
+```
+
+Repeat with seed 1483149. The [mutation](reports/nested-marker-history-control.json)
+uses the high byte for continuation. It changes all twenty generation
+traces and leaves the forty replay checks intact on seed 1483001.
+
+```sh
+cd ../implementations/kotlin
+mkdir -p build/marker
+sed 's/(word() and 255L)/((word() ushr 56) and 255L)/' Aufheben.kt >build/marker/Aufheben.kt
+kotlinc build/marker/Aufheben.kt Worker.kt -cp "$GSON_JAR" -include-runtime -d build/marker.jar
+cd ../../properties
+python nested_marker_history.py --out /tmp/high-byte.json \
+  --worker kotlin-high-byte "java -cp ../implementations/kotlin/build/marker.jar:$GSON_JAR aufheben.WorkerKt"
+```
