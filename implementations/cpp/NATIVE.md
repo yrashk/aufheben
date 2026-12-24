@@ -251,3 +251,9 @@ Both workers now use [worker_codec.h](worker_codec.h) for dependent
 integer draws. Each uses its own frontend to draw the endpoints and
 the integer between them. The third value controls rejection and replay.
 The common C++ engine still owns the schedule and recording.
+
+[Dependent replay](../../properties/dependent_gate.py) checks parity
+and divisibility on the third choice before the assertion. With
+`observe_rejection: true` a rejected callback returns the consumed
+prefix and all three choice nodes. Ordinary failure replay still
+reports an error on rejection.

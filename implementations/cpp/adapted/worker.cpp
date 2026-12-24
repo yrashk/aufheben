@@ -138,6 +138,8 @@ void validate(const json& p, bool child = false, bool replay = false) {
     } else if ((kind == "integer" && (!child || p.size()==3)) ||
                (kind == "affine" && (!child || p.size()==5)) ||
                (kind == "dependent" && !child)) {
+        if (kind=="dependent" && p.contains("multiple_of") && big_bound(p.at("multiple_of"))<=0)
+            throw std::invalid_argument("invalid divisor");
         if (!needs_big(p)) unsigned_bounds(p);
     } else if (kind != "boolean" && kind != "weighted" && kind != "float" &&
                kind != "constant" && kind != "sample") {
@@ -310,12 +312,18 @@ json execute(const json& request) {
             hegel::test([&](hegel::TestCase& tc) {
                 bool failed = p.at("kind")=="tree" || address_program(p.at("kind")) ||
                     p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters" || p.at("kind")=="float";
+                bool rejected = false;
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
+                catch (const engine::detail::Rejected&) {
+                    if (p.at("kind")!="dependent" || draws.size()!=3 ||
+                        !request.value("observe_rejection",false)) throw;
+                    rejected = true;
+                }
                 if (tuple) failed = tuple_failure(p,draws.at(0));
                 bool inspect = tuple || p.at("kind") == "dependent" || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
-                throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
+                throw Replay{{{"phase","final"},{"verdict",rejected ? "reject" : failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},
                              engine::detail::blob(tc.state().consumed())};
             }, {}, {request.at("blob").get<std::string>()});

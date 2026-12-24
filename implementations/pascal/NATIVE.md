@@ -252,3 +252,9 @@ The worker caches accepted and rejected triples and starts copy attempts
 only after an accepted fresh triple and ten valid cases. Replay uses
 ReplayIntegers and decimal comparisons to check the third value against
 the actual endpoints. This allows wider recordings than generation.
+
+[Dependent replay](../../properties/dependent_gate.py) checks parity
+and divisibility on the third choice before the assertion. With
+`observe_rejection: true` a rejected callback returns the consumed
+prefix and all three choice nodes. Ordinary failure replay still
+reports an error on rejection.

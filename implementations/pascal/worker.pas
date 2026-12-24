@@ -173,10 +173,10 @@ begin
     + ',"max_value":' + Tagged(Upper) + ',"weights":null,"shrink_towards":0}}';
 end;
 
-function ReplayDependent(P: TJSONObject; const Blob, Lo, Hi: String): String;
+function ReplayDependent(P: TJSONObject; const Blob, Lo, Hi: String; Observe: Boolean): String;
 var
   Tape: TRecordedList;
-  X, Y, Z, A, B: String;
+  X, Y, Z, A, B, Verdict: String;
 begin
   Tape := ReplayIntegers(Blob, Lo, Hi, 3);
   X := Tape.Values[0];
@@ -186,16 +186,17 @@ begin
   else begin A := Y; B := X; end;
   if (CompareInteger(Z,A) < 0) or (CompareInteger(Z,B) > 0) then
     raise ERecording.Create('outside dependent bounds');
-  if (P.Find('multiple_of') <> nil) and not IsMultiple(Z, Digits(P.Elements['multiple_of'])) then
-    raise EUnsupported.Create('filtered choice');
-  if P.Get('even_only',False) and Odd(Ord(Z[Length(Z)])) then
-    raise EUnsupported.Create('odd choice');
-  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + ReplayVerdict(P,Z)
+  if ((P.Find('multiple_of') <> nil) and not IsMultiple(Z, Digits(P.Elements['multiple_of'])))
+      or (P.Get('even_only',False) and Odd(Ord(Z[Length(Z)]))) then begin
+    if not Observe then raise EUnsupported.Create('filtered choice');
+    Verdict := 'reject';
+  end else Verdict := ReplayVerdict(P,Z);
+  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict
     + '","draws":[' + Tagged(X) + ',' + Tagged(Y) + ',' + Tagged(Z)
     + '],"choice_nodes":[' + TripleNode(Lo,Hi,X) + ',' + TripleNode(Lo,Hi,Y) + ',' + TripleNode(A,B,Z) + ']}}';
 end;
 
-function Replay(P: TJSONObject; const Blob: String): String;
+function Replay(P: TJSONObject; const Blob: String; Observe: Boolean): String;
 var
   Choice: TRecordedInteger;
   A, B, Value, Verdict: String;
@@ -210,7 +211,7 @@ begin
   A := Digits(P.Elements['lo']);
   B := Digits(P.Elements['hi']);
   if P.Find('fail_at') = nil then raise EUnsupported.Create('missing replay predicate');
-  if P.Strings['kind'] = 'dependent' then Exit(ReplayDependent(P,Blob,A,B));
+  if P.Strings['kind'] = 'dependent' then Exit(ReplayDependent(P,Blob,A,B,Observe));
   Choice := ReplayInteger(Blob, A, B);
   Value := Choice.Value;
   if P.Strings['kind'] = 'affine' then
@@ -591,7 +592,7 @@ begin
     if (Kind = 'counted') or (Kind = 'counted-sum') then Exit(CountedEvent(P, Input.Strings['blob']));
     if Kind = 'tuple' then Exit(ProductHistory(True));
     if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
-    Exit(Replay(P, Input.Strings['blob']));
+    Exit(Replay(P, Input.Strings['blob'], Input.Get('observe_rejection', False)));
   end;
   Failed := False;
   UseTotal := Kind = 'counted-sum';

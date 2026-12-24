@@ -391,7 +391,7 @@ void replay_integer(const json& p, const json& result) {
     throw std::runtime_error("wrong failure replay");
 }
 
-json replay_program(const json& p, const std::string& blob);
+json replay_program(const json& p, const std::string& blob, bool observe_rejection = false);
 
 void verify(const fs::path& root) {
     size_t runs = 0, calls = 0, replays = 0;
@@ -430,7 +430,7 @@ void verify(const fs::path& root) {
               << replays << " failure replays\n";
 }
 
-json replay_program(const json& p, const std::string& blob) {
+json replay_program(const json& p, const std::string& blob, bool observe_rejection) {
     if (p.at("kind")=="streams") return stream_program(p,0,0,blob);
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
@@ -452,7 +452,13 @@ json replay_program(const json& p, const std::string& blob) {
             const char* verdict = "fail";
             if (dependent) {
                 if (!p.contains("fail_at")) return;
-                if (!dependent_failure(tc,p,draw)) verdict = "pass";
+                try {
+                    if (!dependent_failure(tc,p,draw)) verdict = "pass";
+                } catch (const hegel::detail::Rejected&) {
+                    // A stale third choice can interrupt before the assumption.
+                    if (!observe_rejection || draw.size()!=3) throw;
+                    verdict = "reject";
+                }
             } else if (counted) {
                 if (!p.contains("fail_at")) return;
                 if (!counted_failure(tc,p,draw)) verdict = "pass";
@@ -507,7 +513,8 @@ int main(int argc, char** argv) {
             auto req = json::parse(line);
             auto op = req.value("op","run");
             if (op!="run" && op!="replay") throw std::invalid_argument("unsupported operation");
-            auto result = op=="replay" ? replay_program(req.at("program"),req.at("blob").get<std::string>())
+            auto result = op=="replay" ? replay_program(req.at("program"),
+                req.at("blob").get<std::string>(),req.value("observe_rejection",false))
                 : run(req.at("program"), number(req.at("seed")), number(req.at("budget")));
             std::cout << result.dump() << std::endl;
         } catch (const std::exception& error) {

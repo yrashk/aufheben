@@ -332,7 +332,7 @@ procedure Worker is
         & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
    end Counted_Event;
 
-   function Replay_Fails (P, Value : String) return Boolean is
+   function Replay_Verdict (P, Value : String; Observe : Boolean := False) return String is
       use Ada.Numerics.Big_Numbers.Big_Integers;
       use Hegel.Recordings;
       function Read (Name : String) return String is (Decimal_Field (P, Name));
@@ -370,17 +370,18 @@ procedure Worker is
       then
          raise Unsupported;
       end if;
-      if Divisor <= To_Big_Integer (0)
-        or else not Divisible
+      if Divisor <= To_Big_Integer (0) then raise Unsupported; end if;
+      if not Divisible
         or else (Wire.Field (P, "even_only") = "true" and then
                  Value (Value'Last) not in '0' | '2' | '4' | '6' | '8')
       then
+         if Observe then return "reject"; end if;
          raise Unsupported;
       end if;
-      return Failed;
-   end Replay_Fails;
+      return (if Failed then "fail" else "pass");
+   end Replay_Verdict;
 
-   function Replay_Dependent (P, Blob : String) return String is
+   function Replay_Dependent (P, Blob : String; Observe : Boolean) return String is
       use Hegel.Recordings;
       Lo : constant String := Decimal_Field (P, "lo");
       Hi : constant String := Decimal_Field (P, "hi");
@@ -397,7 +398,7 @@ procedure Worker is
    begin
       if Less (Z, A) or Less (B, Z) then raise Invalid_Recording; end if;
       return "{""blob"":""" & To_String (Tape.Blob) & """,""event"":{""phase"":""final"","
-        & """verdict"":""" & (if Replay_Fails (P, Z) then "fail" else "pass") & """,""draws"":["
+        & """verdict"":""" & Replay_Verdict (P, Z, Observe) & """,""draws"":["
         & Encoded (X) & "," & Encoded (Y) & "," & Encoded (Z) & "],""choice_nodes"":["
         & Choice (Lo, Hi, X) & "," & Choice (Lo, Hi, Y) & "," & Choice (A, B, Z) & "]}}";
    end Replay_Dependent;
@@ -425,7 +426,7 @@ procedure Worker is
    begin
       if Kind /= "integer" and Kind /= "affine" then raise Unsupported; end if;
       return "{""blob"":""" & To_String (Choice.Blob) & """,""event"":{""phase"":""final"","
-        & """verdict"":""" & (if Replay_Fails (P, Value) then "fail" else "pass") & """,""draws"":[" & Encoded (Value)
+        & """verdict"":""" & Replay_Verdict (P, Value) & """,""draws"":[" & Encoded (Value)
         & "],""choice_nodes"":[{""type"":""integer"",""value"":" & Encoded (X)
         & ",""was_forced"":false,""constraints"":{""min_value"":" & Encoded (A)
         & ",""max_value"":" & Encoded (B) & ",""weights"":null,""shrink_towards"":0}}]}}";
@@ -661,7 +662,8 @@ begin
                Put_Line (To_String (Trace));
             end;
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """dependent""" then
-            Put_Line (Replay_Dependent (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
+            Put_Line (Replay_Dependent (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob")),
+                                        Wire.Field (Line, "observe_rejection") = "true"));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
             Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          else

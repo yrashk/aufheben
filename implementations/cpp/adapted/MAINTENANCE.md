@@ -175,3 +175,15 @@ and seeds 1513101, 1513257 and 0. All 121 requests matched. The
 two original dependent_history.py seeds matched 140 rows. These
 tests cover filtering and final replay. Exact shrinking of dependent
 failures remains unverified.
+
+### Observing rejected dependent recordings
+
+Manual edition 2. G++ 14.2.0 passed `sh test.sh`, tables and shipping. Strict seating
+capacity and removing +999 both failed. The manual uses assert, which
+aborts before recording. The worker tests use catchable failures.
+
+From properties run `python dependent_gate.py --seed 0 --worker cpp-adapted
+../implementations/cpp/build/adapted-worker --out /tmp/gate.json`. The worker reports
+the rejected callback only with `observe_rejection` enabled. An incomplete
+triple or stale final choice remains a replay error. The check covers
+completed recordings. F342 search histories remain open.

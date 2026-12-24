@@ -220,3 +220,9 @@ the five copy attempts after ten passes. The procedure overload retains
 its original behavior by accepting all visits. The worker applies the
 predicate to the third value and uses the decimal recording reader to
 check that value against both replayed endpoints.
+
+[Dependent replay](../../properties/dependent_gate.py) checks parity
+and divisibility on the third choice before the assertion. With
+`observe_rejection: true` a rejected callback returns the consumed
+prefix and all three choice nodes. Ordinary failure replay still
+reports an error on rejection.

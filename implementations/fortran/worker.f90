@@ -234,7 +234,8 @@ contains
          value//'],"choice_nodes":['//nodes//']}}'
   end function
 
-  function dependent_event(p,blob,lo,hi)result(json)
+  function dependent_event(p,blob,lo,hi,observe)result(json)
+    logical,intent(in)::observe
     character(*),intent(in)::p,blob,lo,hi
     character(:),allocatable::json,canonical,x,y,z,a,b,verdict
     type(recorded_integer)::items(3)
@@ -257,7 +258,7 @@ contains
     end if
     if(less(z,a).or.less(b,z))return
     verdict=trim(window%classify(z))
-    if(verdict=='reject')return
+    if(verdict=='reject'.and..not.observe)return
     json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
          tagged(x)//','//tagged(y)//','//tagged(z)//'],"choice_nodes":['//decimal_node(x,lo,hi)//','// &
          decimal_node(y,lo,hi)//','//decimal_node(z,a,b)//']}}'
@@ -293,7 +294,7 @@ contains
        return
     end if
     if(kind=='"dependent"')then
-       json=dependent_event(p,blob(2:len(blob)-1),lo,hi)
+       json=dependent_event(p,blob(2:len(blob)-1),lo,hi,field(s,'observe_rejection','false')=='true')
        return
     end if
     if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return

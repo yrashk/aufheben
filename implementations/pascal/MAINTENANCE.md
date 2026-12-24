@@ -319,3 +319,15 @@ The dependent-switch histories matched 96 of 121 including all
 limit too. Generation remains limited to signed 128-bit bounds.
 General dependent shrinking and filtering through arbitrary public
 callbacks remain open.
+
+### Observing rejected dependent recordings
+
+Manual edition 2. Free Pascal 3.2.2 passed `sh build.sh`, `build/tests`, balance and boxes.
+Single negation failed. Removing +11 failed at one egg and again on
+AAEAAAAACgEAAAAB. Restoring +11 passed that recording.
+
+From properties run `python dependent_gate.py --seed 0 --worker pascal
+../implementations/pascal/build/worker --out /tmp/gate.json`. The worker reports
+the rejected callback only with `observe_rejection` enabled. An incomplete
+triple or stale final choice remains a replay error. The check covers
+completed recordings. F342 search histories remain open.

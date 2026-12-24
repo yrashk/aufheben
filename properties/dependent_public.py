@@ -91,5 +91,11 @@ if __name__ == '__main__':
     group.add_argument('--switch', action='store_true')
     group.add_argument('--health', action='store_true')
     group.add_argument('--failure', action='store_true')
+    group.add_argument("--gate", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, args.switch, args.health, args.failure), indent=2))
+    if args.gate:
+        from dependent_gate import public
+        data = public(args.seed,args.subset)
+    else:
+        data = run(args.seed, args.subset, args.switch, args.health, args.failure)
+    print(json.dumps(data,indent=2))

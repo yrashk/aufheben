@@ -271,3 +271,15 @@ Repeat with 1514257 and 0. All 52 requests matched.
 The dependent-switch histories matched 96 of 121 including all
 70 replays. Generation still needs signed 128-bit bounds. General
 dependent shrinking and arbitrary filtered callback shapes remain open.
+
+### Observing rejected dependent recordings
+
+Manual edition 2. GNAT 14.2.0 passed `sh build.sh`, `build/tests`, example and trays.
+Single negation failed at −1. Removing +5 failed at one pastry and
+failed again on AAEAAAAACgEAAAAB. Restoring +5 passed that recording.
+
+From properties run `python dependent_gate.py --seed 0 --worker ada
+../implementations/ada/build/worker --out /tmp/gate.json`. The worker reports
+the rejected callback only with `observe_rejection` enabled. An incomplete
+triple or stale final choice remains a replay error. The check covers
+completed recordings. F342 search histories remain open.

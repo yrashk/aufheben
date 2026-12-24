@@ -312,3 +312,15 @@ steps match. The worker lacks dependent failure shrinking, including
 confirmation and interrupted probes. Generation past the signed 128-bit
 limit remains unsupported. At seeds 1515101 and 1515257 each run matched
 19/24 steps, including all four replay variants for each triple.
+
+### Observing rejected dependent recordings
+
+Manual edition 2. GNU Fortran 14.2.0 passed `make -B test`, including duration and postage.
+Omitting the remainder failed. Removing +99 failed at one gram and again
+on AAEAAAAACgEAAAAB. Restoring +99 passed that recording.
+
+From properties run `python dependent_gate.py --seed 0 --worker fortran
+../implementations/fortran/build/worker --out /tmp/gate.json`. The worker reports
+the rejected callback only with `observe_rejection` enabled. An incomplete
+triple or stale final choice remains a replay error. The check covers
+completed recordings. F342 search histories remain open.

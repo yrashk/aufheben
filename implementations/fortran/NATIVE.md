@@ -338,3 +338,9 @@ endpoints on replay and returns the consumed prefix with its constraints.
 Generation uses signed 128-bit bounds. Decimal replay can cross that limit.
 [Filtered search](../../properties/dependent_failure.py) still exposes
 missing shrink histories.
+
+[Dependent replay](../../properties/dependent_gate.py) checks parity
+and divisibility on the third choice before the assertion. With
+`observe_rejection: true` a rejected callback returns the consumed
+prefix and all three choice nodes. Ordinary failure replay still
+reports an error on rejection.

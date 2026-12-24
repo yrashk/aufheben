@@ -216,6 +216,7 @@ def affine(request):
 def dependent(request):
     p = request["program"]
     calls = []
+    reached = []
     integers = g.integers(p["lo"], p["hi"])
 
     def prop(tc):
@@ -225,7 +226,10 @@ def dependent(request):
         values.append(tc.draw(integers))
         x = tc.draw(g.integers(min(values), max(values)))
         values.append(x)
+        reached.append(False)
+        tc.assume(not p.get("even_only") or x % 2 == 0)
         tc.assume(x % p.get("multiple_of", 1) == 0)
+        reached[-1] = True
         if "fail_at" in p and p["fail_at"] <= x <= p.get("fail_through", x):
             raise AssertionError("interval")
 
@@ -247,6 +251,8 @@ def dependent(request):
         status = "failure"
     else:
         status = "returned"
+    if request.get("observe_rejection"):
+        return dict(calls=calls, reached_assertion=reached, status=status)
     return dict(calls=calls, status=status)
 
 
