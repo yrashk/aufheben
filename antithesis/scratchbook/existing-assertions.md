@@ -94,3 +94,6 @@ The integer competition and cadence laws cannot distinguish ff from
 F389–395 vary schedules and byte widths within one node. They cannot
 detect reuse of a stale downstream choice after a controlling draw changes
 the number or kinds of nodes.
+
+Walks F378–381 train exclusively on generation. Their shared spans and
+recombination probes do not require a nontrivial value reduction.

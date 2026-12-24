@@ -710,3 +710,39 @@ class Histories(unittest.TestCase):
             self.assertEqual(result['hints'],[])
             self.assertNotIn([220066,6],result['calls'])
         self.assertEqual(changed[0],rows['accept'][1])
+
+    def test_graph_minima(self):
+        for seed,tail in [(1549101,''),(1549259,'-fresh')]:
+            batch = law.run(law.minima,seed)
+            self.assertEqual(batch,report('public-minima'+tail))
+            self.assertEqual(len(batch['subsets']),27)
+            for name,r in batch['subsets'].items():
+                exact = name in ('flat-left','flat-repair')
+                error = name.startswith('graph-') and not name.endswith('-save')
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4 if exact else 0,4 if error else 0))
+                if error:
+                    native = r['first']['native']
+                    self.assertEqual(native['calls'],[])
+                    self.assertEqual(native['failures'],[['ValueError',['expected raw blob']]])
+
+    def test_replay_both_shrunk_paths(self):
+        steps = list(law.minima(2,0,1))
+        results, = law.execute([steps],'-I')
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,results,strict=True)}
+        for variant,values,attempts in [('shared',[7,7],1),('apart',[3,7],29),
+                                        ('shared-bound',[9,9],1),('apart-bound',[3,9],2)]:
+            prefix = 'graph-'+variant+'-'
+            saved = rows[prefix+'save'][1]
+            self.assertEqual([rows[prefix+side][1]['calls'][0][0] for side in ('left','right')],values)
+            self.assertEqual(rows[prefix+'repair'][0]['blob'],saved['hints'][0])
+            self.assertEqual(len(rows[prefix+'shift'][1]['calls']),attempts)
+            self.assertEqual(len(rows[prefix+'repair'][1]['calls']),29)
+        # Merge both value addresses, and separately erase the stricter
+        # bound. Replay each mutated recording under the original cutoffs.
+        for old,new in [('apart','shared'),('apart-bound','apart')]:
+            p,expected = rows['graph-'+old+'-shift']
+            q = rows['graph-'+new+'-shift'][0]
+            changed, = law.execute([[('mutant',dict(q,cutoffs=p['cutoffs']),None)]],'-I')[0]
+            self.assertNotEqual(changed['failures'],expected['failures'])
+        self.assertEqual(len(rows['flat-repair'][1]['calls']),4)

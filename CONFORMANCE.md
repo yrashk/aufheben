@@ -6838,3 +6838,14 @@ repeated replay controls, outside the worker ranking.
 [These histories](antithesis/scratchbook/properties/suffix.md) distinguish
 interrupted draws from completed rejections and changes in sequence length
 from changes in choice type. They do not affect worker scores.
+
+### Shrinking alternating paths
+
+| Law | 1549101 | 1549259 | Native limitation |
+| --- | --- | --- | --- |
+| F399–400 minima | [8/108](properties/reports/public-minima.json) | [8/108](properties/reports/public-minima-fresh.json) | 80 graph replay errors, 16 divergent graph captures and four flat shrink trace differences per batch. Both flat replay controls agree. |
+
+The [alternating path model](antithesis/scratchbook/properties/minima.md)
+checks the saved minimum on each path. Native Python saves flat recordings
+and rejects the original graphs before entering the test. These histories
+remain outside the worker ranking.

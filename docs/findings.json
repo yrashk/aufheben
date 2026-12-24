@@ -3276,6 +3276,20 @@
       "title": "An incompatible choice can be replaced in search and stop replay",
       "case": "Keep the number of draws fixed. When the first integer crosses the score plateau, replace the singleton ten with an integer from zero through nine or a Boolean.",
       "body": "At seed zero the original fills the slot with one or true. Both paths advance across the plateau and keep their new values. Changing a saved integer slot to a Boolean during [strict replay](properties/reports/public-suffix-fresh.json) stops before the Boolean returns. Both Python paths agree on that interruption."
+    },
+    {
+      "id": "F399",
+      "category": "Shrinking",
+      "title": "Sharing one draw changes how far two failures shrink",
+      "case": "At seed zero alternate paths that fail at three and seven. Change the first exception to trigger graph recording. Give the first integer a shared span or distinct spans.",
+      "body": "The shared draw shrinks to seven on both paths. With separate spans the [same two paths](properties/reports/public-minima.json) replay three and seven. Raising both thresholds by one still fails immediately on the shared recording. The separate recording passes all 29 attempts."
+    },
+    {
+      "id": "F400",
+      "category": "Replay",
+      "title": "A lower bound on the second path can change the first failure",
+      "case": "Keep thresholds three and seven but require at least nine on the second path. Replay each path alone and then alternate with thresholds four and eight.",
+      "body": "The shared recording now returns nine even on the first path. Separate spans give three and nine. Under the new thresholds the first path passes and the second fails. Native Python [rejects the graph before either path runs](properties/reports/public-minima-fresh.json). The flat control reproduces and repairs on both Python paths."
     }
   ]
 }

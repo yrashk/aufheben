@@ -247,3 +247,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   fixed-width search through changed-predicate and changed-bound replay.
 * [F396–398 changing draw sequences](properties/suffix.md) cover tied score
   acceptance, rejected probes and strict replay after replacing a choice.
+* [F399–400 alternating minima](properties/minima.md) shrink real
+  graphs and distinguish shared constraints from path-local predicates.

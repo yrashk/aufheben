@@ -263,6 +263,8 @@ def walk(tc,p,calls):
     row.append('end')
     if p.get('change') and i==0:
         raise KeyError('first')
+    if 'cutoffs' in p and row[0]<p['cutoffs'][i%len(p['paths'])]:
+        return
     if i+1>=p.get('until',1):
         raise ValueError('hit')
 

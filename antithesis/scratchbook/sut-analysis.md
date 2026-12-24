@@ -129,3 +129,9 @@ exact length edits. Keep input bytes separate from reported bytes.
 Pinned targeting.rs:252–266, 317–429 extends trial prefixes and decides
 ties by realized length. Focus on growth, loss of suffixes, kind changes,
 rejected candidates, equal scores and subsequent replay. Exclude races.
+
+### Shrinking competing paths
+Pinned graph_shrink.rs:1–37 reduces values through repeated graph
+judgments. Contrast a shared integer draw with distinct local draws in
+two alternating paths that need different minima. Control flat replay
+and compare callback phases, graph identity and per-path repairs.

@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'minima': ('F399','F400'),
     'suffix': ('F396','F397','F398'),
     'cadence': ('F392','F393'), 'octets': ('F394','F395'),
     'reentrant': ('F388',), 'competition': ('F389','F390','F391'),
@@ -1764,6 +1765,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('minima','Can one failure recording hold two different minima?',
+         'Alternate two paths. Share a draw or separate its spans, then raise just '
+         'the second lower bound. Replay both paths and change their thresholds. '
+         'Native Python saves a flat recording and rejects the original graphs.'),
         ('suffix','When can search keep a changed sequence of draws?',
          'Insert, remove or replace a choice while crossing a score plateau. Reject '
          'an improving proposal and watch which draw the next probe changes. Native '

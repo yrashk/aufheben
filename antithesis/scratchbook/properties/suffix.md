@@ -12,8 +12,8 @@ distinguishes probe replacement from stopping on divergence.
 
 ## Witness
 
-Run [suffix](../../../properties/public_history.py#L1450-L1511) through
-the [public driver](../../../baselines/python_history.py#L510-L534).
+Run [suffix](https://github.com/yrashk/aufheben/blob/2133b671da0e5808299d0e0a5453c4bfacfdee95/properties/public_history.py#L1450-L1511) through
+the [public driver](https://github.com/yrashk/aufheben/blob/2133b671da0e5808299d0e0a5453c4bfacfdee95/baselines/python_history.py#L510-L534).
 At seed zero draw x from 0 through 1000000. The first ten plain draws
 have maximum m = 220065. Enable generation and targeting only.
 

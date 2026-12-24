@@ -1510,6 +1510,87 @@ def suffix(k,seed,budget):
                           completed=[name in ('replay','repair')]*len(calls))
 
 
+def minima(k,seed,budget):
+    import base64
+    import zlib
+    # Inner seeds have two viable starting paths before value shrinking.
+    inner = [0,1,2,3,4,5,7,8,9,10,11,12,14,15,18,21][seed%16]
+    left = 3+(k-2)%7
+    right = left+4+(budget-1)%6
+    depth = (budget-1)%3
+    def slot(label,lo,hi):
+        op = dict(low=lo,high=hi)
+        for index in range(depth):
+            op = dict(span=10+index,body=[op])
+        return dict(span=label,body=[op])
+    sources = []
+    for name in ('shared','apart','shared-bound','apart-bound','flat'):
+        ids = [2] if name=='flat' else [2,3]
+        paths = [[slot(i if name.startswith('apart') else 1,right+2 if i==3 and name.endswith('bound') else 0,100),slot(i,i,i)] for i in ids]
+        p = dict(paths=paths,seed=inner,budget=1,change=name!='flat',
+                 phases=['generate','shrink'],cutoffs=[left,right][:len(ids)])
+        sources.append((name,p,None))
+    captures, = execute([sources],'-I')
+    for (name,p,_),r in zip(sources,captures,strict=True):
+        flat = name=='flat'
+        prefix = name if flat else 'graph-'+name
+        minimum = right+2 if name.endswith('bound') else right
+        values = [minimum if name.startswith('shared') else left,minimum][:len(p['paths'])]
+        paths = p['paths']
+        size = len(paths)
+        error = ['ValueError',['hit']]
+        if r['failures']!=[error] or len(r['hints'])!=1:
+            raise ValueError((name,'missing failure'))
+        blob, = r['hints']
+        if flat:
+            if blob!=canonical((left,2)):
+                raise ValueError('wrong flat minimum')
+        else:
+            raw = base64.b64decode(blob,validate=True)
+            graph = zlib.decompress(raw[1:]) if raw[0]==3 else raw[1:]
+            if raw[0] not in (2,3) or graph[:5]!=b'\xff'*4+b'\x03':
+                raise ValueError('missing version three graph')
+        events = r['events']
+        phases = [e[0] for e in events]
+        if (phases!=['generate']+['shrink']*(len(events)-2)+[None]
+                or (name!='shared-bound' and not any(e[1]=='passed' for e in events))
+                or events[0][3][0]['value']<=max(values)
+                or not any(e[:2]==['shrink','failed'] for e in events)):
+            raise ValueError((name,'missing shrink judgment'))
+        for i,call in enumerate(r['calls']):
+            if flat and call==[2]:
+                continue
+            x,tag,end = call
+            if end!='end' or tag!=2+i%size or not 0<=x<=100:
+                raise ValueError((name,'wrong path',i,x,tag))
+        for phase,status,args,nodes in events:
+            if flat and phase=='shrink' and status=='gave_up' and [n['value'] for n in nodes]==[2]:
+                continue
+            x,tag = (node['value'] for node in nodes)
+            expected = 'failed' if x>=p['cutoffs'][tag-2] else 'passed'
+            if (args or status!=expected or tag not in range(2,2+size)
+                    or (phase is None and x!=values[tag-2])):
+                raise ValueError((name,'bad judgment',phase,status,x,tag,values))
+        yield prefix+'-save',p,r
+        checks = [('left',[0],[left])]
+        if not flat:
+            checks += [('right',[1],[right]),('tighten',[0,1],[left+1,right]),
+                       ('shift',[0,1],[left+1,right+1])]
+        checks += [('repair',list(range(size)),[x+1 for x in values])]
+        for edit,order,limits in checks:
+            q = dict(p,change=False,paths=[paths[i] for i in order],cutoffs=limits,blob=blob)
+            calls = []
+            failure = ['DidNotReproduce',[]]
+            for attempt in range(4 if flat else 29):
+                j = attempt%len(order)
+                index = order[j]
+                calls.append([values[index],index+2,'end'])
+                if values[index]>=limits[j]:
+                    failure = error
+                    break
+            yield prefix+'-'+edit,q,dict(calls=calls,events=[],hints=[],failures=[failure])
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1545,7 +1626,7 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
-    summarize = {health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
+    summarize = {minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
         pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
@@ -1600,7 +1681,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

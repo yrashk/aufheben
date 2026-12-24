@@ -11102,3 +11102,23 @@ python public_history.py suffix --subset reject
 python public_history.py suffix --seed 1548261 --subset retype
 python -m unittest test_public_history
 ```
+
+### Shrinking alternating paths
+
+[F399–400](../antithesis/scratchbook/properties/minima.md) alternate
+shared or separate draw spans. The generated inner seed indexes a pool
+of viable starting seeds. The integer k sets the left threshold and the
+budget parameter varies the gap and span nesting. Generation uses one
+case. Compare [first](reports/public-minima.json) and
+[fresh](reports/public-minima-fresh.json) separately.
+
+Use graph-shared or graph-apart, optionally followed by -bound, then
+-save, -left, -right, -tighten, -shift or -repair. Flat controls use
+flat-save, flat-left and flat-repair. The original graph is replayed
+directly even when the native capture diverges.
+
+```sh
+python public_history.py minima --subset graph-apart-shift
+python public_history.py minima --seed 1549259 --subset graph-shared-bound-left
+python -m unittest test_public_history
+```
