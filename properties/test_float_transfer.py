@@ -6,6 +6,7 @@ import unittest
 
 import float_transfer as law
 from affine_history import measure
+from check_endpoints import check_lua
 from mixed_campaign import generator
 from recheck import replay_difference
 
@@ -21,6 +22,7 @@ class Transfer(unittest.TestCase):
             rows, cases, digest = law.campaign(seed)
             examples.update(json.dumps(row, sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-transfer{suffix}.json').read_text())
+            report = check_lua(self, 'float-transfer', suffix, report, STEPS)
             self.assertEqual((seed, rows, digest), (report['seed'], report['examples'], report['sha256']))
             self.assertEqual(set(report['workers']), paths | errors)
             for key in ('negative', 'reverse', 'odd', 'tail'):

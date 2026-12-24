@@ -12106,3 +12106,21 @@ Both C++ paths share the engine. Neither sample adds ranking points.
 
 [Seven subsets and two reports](../antithesis/scratchbook/properties/float-slots.md)
 separate replay type checks from forced replacement. No ranking points.
+
+### Lua float replay
+
+    python check_endpoints.py --worker lua 'lua ../implementations/lua/worker.lua'
+    python check_lua_floats.py
+    python float_open_replay.py --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/open.json
+    python differential.py --seed 1584491 --vary-budget --cases 12 --family float32 --family float64 --family float-zero --family float-subnormal --out /tmp/generation.json --worker lua ../implementations/lua/worker.lua
+
+[Prior reports](reports/lua-float-before/) retain both seeds for float
+transfer, collision, zero projection, plateau and mixed slots. Updated
+reports use checkout cd388766 with the Lua changes applied. Nine paths
+matched every step across the five laws. Six workers still error on valid
+controls. Each of 47 subsets has 24 trials with overlap. The Lua mutants
+truncate raw precision, accept an integer as a float or omit the ceiling.
+[Open endpoints](reports/lua-float-open.json) matched all 72 replays.
+[Fresh generation](reports/lua-float-generation.json) returned 48 errors
+on 48 requests. The first reduced case uses width 32, seed
+1270680123051919245 and budget 1. No ranking points were added.

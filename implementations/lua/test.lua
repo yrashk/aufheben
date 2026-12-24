@@ -319,4 +319,58 @@ for _, row in ipairs({
     end)
     assert(result.status == "pass")
 end
+-- A replayed float can compare equal to the next integer but cannot replace it.
+local adjacent = "AAMAAAACAQAAAAAA8D8ACgEAAAABAQE="
+local function compare_slots(width, inverted)
+    return h.replay(adjacent, function(tc)
+        local x = tc:float{width=width}
+        local n, tail = tc:integer(0, 9), tc:boolean()
+        assert(tail and n == 1 and math.type(x) == "float")
+        return (x == n) ~= inverted
+    end)
+end
+assert(compare_slots(32, false).verdict == "pass")
+assert(compare_slots(32, true).verdict == "fail")
+assert(not pcall(h.replay, adjacent, function(tc) return tc:integer(0, 9) == 1 end))
+assert(not pcall(h.replay, adjacent, function(tc)
+    tc:float{width=32}
+    return tc:float{width=32} == 1
+end))
+local wide = compare_slots(64, false)
+assert(wide.verdict == "fail" and wide.blob == adjacent)
+assert(compare_slots(64, true).verdict == "pass")
+local replacement = h.replay(adjacent, function(tc)
+    return not (tc:boolean(1) and tc:integer(0,9) == 1 and tc:boolean())
+end)
+assert(replacement.verdict == "fail" and replacement.nodes[1].was_forced)
+local reread = h.replay(replacement.blob, function(tc)
+    return tc:boolean() and tc:integer(0,9) == 1 and tc:boolean()
+end)
+assert(reread.verdict == "pass" and not reread.nodes[1].was_forced)
+
+local function endpoint(blob, high, expected)
+    local result = h.replay(blob, function(tc)
+        local x = tc:float{width=32, hi=high}
+        return string.pack("<d", x) ~= string.pack("<d", expected)
+    end)
+    assert(result.verdict == "fail" and result.blob == blob)
+end
+endpoint("AAEAAAAC/////////8c=", -0.0, -0.0)
+endpoint("AAEAAAAC/////////8c=", -2^74, -2^74)
+endpoint("AAEAAAAC/v///////8c=", -2^74, -2^76)
+
+-- Self-hosted replay. A one-step change in either direction away from
+-- zero survives in the raw choice and disappears at callback width 32.
+assert(run(1584371, 128, function(tc)
+    local n, tail = tc:integer(1, 127), tc:boolean()
+    if tc:boolean() then n = -n end
+    local bits = string.unpack("<i8", string.pack("<d", n)) + 1
+    local x = string.unpack("<d", string.pack("<i8", bits))
+    local blob = codec.encode({x, n, tail})
+    local result = h.replay(blob, function(child)
+        local y = child:float{width=32}
+        return y == child:integer(-128,128) and child:boolean() == tail
+    end)
+    return result.verdict == "pass" and result.blob == blob and result.nodes[1].value == x
+end).status == "pass")
 print("Lua checks passed")

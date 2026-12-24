@@ -171,68 +171,27 @@
     "lua": {
       "equal": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "adjacent": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "wide": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "as_integer": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "as_float": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "forced": {
@@ -954,5 +913,5 @@
       }
     }
   },
-  "revision": "47cebae10fb274f2119d65ab44c516722fc59705"
+  "revision": "cd388766057897861cbcfc2e63fa858dd907f086"
 }

@@ -197,116 +197,47 @@
     "lua": {
       "both": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "neither": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "floor": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "ceiling": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "returned": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "crossed": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "tight_floor": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "tight_ceiling": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "widen": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       }
     },
@@ -1267,5 +1198,5 @@
       }
     }
   },
-  "revision": "45b69d0e434d2cbbafa6d863ab602409e1ac2727"
+  "revision": "cd388766057897861cbcfc2e63fa858dd907f086"
 }

@@ -6,13 +6,26 @@ from pathlib import Path
 from affine_history import measure
 import float_collision
 import float_plateau
+import float_slots
+import float_transfer
 import zero_projection
 
 REPAIRED = ('cpp', 'cpp-adapted', 'go', 'java', 'typescript')
 
 
+def check_lua(test, slug, suffix, current, steps):
+    """Only Lua moved from unsupported to exact on the mixed replay runs."""
+    before = json.loads(Path(f'reports/lua-float-before/{slug}{suffix}.json').read_text())
+    for field in ('seed', 'examples', 'sha256', 'hegeltest', 'libhegel'):
+        test.assertEqual(before[field], current[field])
+    expected = dict(before['workers'], lua={step: {'counts': {'exact': 12}} for step in steps})
+    test.assertEqual(current['workers'], expected)
+    return before
+
+
 def check_history(test, slug, suffix, current, steps):
     """Check the repair separately from the earlier Python and Racket repairs."""
+    current = check_lua(test, slug, suffix, current, steps)
     before = json.loads(Path(f'reports/endpoint-before/{slug}{suffix}.json').read_text())
     for field in ('seed', 'examples', 'sha256', 'hegeltest', 'libhegel'):
         test.assertEqual(before[field], current[field])
@@ -28,7 +41,7 @@ def main():
     parser.add_argument('--worker', nargs=2, action='append', required=True,
                         metavar=('NAME', 'COMMAND'))
     args = parser.parse_args()
-    for law in (float_collision, zero_projection, float_plateau):
+    for law in (float_collision, zero_projection, float_plateau, float_transfer, float_slots):
         slug = law.__name__.replace('_', '-')
         for suffix in ('', '-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())

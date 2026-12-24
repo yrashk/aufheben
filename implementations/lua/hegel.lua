@@ -1,3 +1,4 @@
+local floats = require "floats"
 local projection = require "projection"
 local stream = require "stream"
 local recording = require "recording"
@@ -77,8 +78,17 @@ function Case:_integer_choice(lo, hi, dependent)
     assert(projection.compare(lo,hi) <= 0, "expected ordered integer bounds")
     local x = choice(self, "integer", {min_value=lo, max_value=hi, shrink_towards=0},
         function() return stream.integer(self.rng, lo, hi) end, nil, dependent)
+    assert(math.type(x) == "integer" or projection.tagged(x), "expected an integer choice")
     assert(projection.compare(lo,x) <= 0 and projection.compare(x,hi) <= 0, "invalid integer replay")
     return x
+end
+
+-- Float sampling and shrinking are not yet available.
+function Case:float(options)
+    assert(self.saved and not self.shrinking, "float requires replay")
+    local constraints = floats.domain(options)
+    local raw = choice(self, "float", constraints)
+    return floats.project(raw, options.width, constraints)
 end
 
 function Case:boolean(p)

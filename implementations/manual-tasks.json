@@ -42,6 +42,18 @@
     "assertion": "display_hour(modulo), ClockBlob, -1, pass"
   },
   {
+    "api": "lua",
+    "task": "Replay a float and compare it to an adjacent integer under a changed predicate",
+    "example": "tc:float{width=32}",
+    "test": "test.lua",
+    "assertion": "assert(compare_slots(32, true).verdict == \"fail\")"
+  },
+  {
+    "api": "lua",
+    "task": "Generate and shrink floats with h.check and replay the reduced recording",
+    "open": true
+  },
+  {
     "api": "nim",
     "task": "Reduce a failing generated integer before replay",
     "example": "weights.check(enough, seed = 17, cases = 64)",

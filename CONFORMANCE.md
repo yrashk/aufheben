@@ -7127,3 +7127,8 @@ paths remain open. These targeted histories do not change ranked scores.
 numeric slots. Initially eight paths accepted both numeric controls,
 twelve replaced the float with a forced Boolean and all fifteen read
 the replacement. Each rejection needs a valid control and a successful retry.
+
+Lua now handles [float replay](properties/README.md#lua-float-replay).
+Nine of fifteen workers matched all five paired laws. Six still error
+on float controls. Lua generation remains open on all four sampled
+families. Replay agreement does not extend to sampling or shrinking.

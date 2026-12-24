@@ -74,3 +74,12 @@ tagged divisors on scalar, affine and dependent values. Dividing zero
 leaves no remainder. The list filter reconstructs the
 signed total from the low word and its overflow count before comparing
 tagged thresholds or divisors. Raw generation still requires machine words.
+
+## Float replay
+
+[floats.lua](floats.lua) implements raw binary64 admission and callback
+projection in Lua. It follows [width conversion](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws.rs#L86-L195)
+and [overflow redistribution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L1326-L1338).
+The recording codec reads and writes tag 2 directly. The worker preserves
+17 significant digits and uses bit tags for negative zero and nonfinite
+nodes. Generation, shrinking and mixed text draws remain open.

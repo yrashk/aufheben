@@ -1848,7 +1848,7 @@ def history_entries(data):
 
 
 def earlier_float_results(slug, language='Python'):
-    archive = {'Python':'python-float-before','Racket':'racket-zero-before','endpoint':'endpoint-before'}[language]
+    archive = {'Python':'python-float-before','Racket':'racket-zero-before','endpoint':'endpoint-before','Lua':'lua-float-before'}[language]
     links = []
     for suffix in ('','-fresh'):
         filename = f'{slug}{suffix}.json'
@@ -3011,6 +3011,10 @@ def float_slots_law(data):
     in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('float-slots','Lua')}
+    <p>Lua also matched <a href="{BLOB}/properties/reports/lua-float-open.json">72 open-bound replays</a>.
+    All <a href="{BLOB}/properties/reports/lua-float-generation.json">48 fresh generation requests</a>
+    returned errors. The Lua float API currently requires a recording.</p>
     <p><a href="{BLOB}/properties/reports/float-slots.json">Seed 1584101</a> ·
     <a href="{BLOB}/properties/reports/float-slots-fresh.json">Seed 1584259</a> ·
     <a href="{BLOB}/properties/test_float_slots.py">Predicate and mutation tests</a></p>
@@ -3029,9 +3033,10 @@ def float_plateau_law(data):
     isolate the <a href="findings.html#F502">two rounding operations</a>.
     Finite adds a lower bound and requires recovery after rejection.</p>
     <p>{matched} of {len(rows)} workers matched every step. Each cell counts matches in
-    24 trials across 23 distinct parameter sets. Seven workers errored on valid controls.</p>
+    24 trials across 23 distinct parameter sets. Six workers errored on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('float-plateau','Lua')}
     {earlier_float_results('float-plateau','endpoint')}
     <p>Go, Java, TypeScript and both C++ frontends also matched
     <a href="{BLOB}/properties/reports/endpoint-varied.json">108 varied-budget inputs</a>
@@ -3057,9 +3062,10 @@ def zero_projection_law(data):
     a time and require rejection between two successful controls.</p>
     <p>{matched} of {len(rows)} paths matched every step. Cells count matches in
     24 trials across 23 distinct parameter sets. Direct zero replays reuse inputs.
-    Seven workers returned errors on valid controls.</p>
+    Six workers returned errors on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('zero-projection','Lua')}
     {earlier_float_results('zero-projection','endpoint')}
     {earlier_float_results('zero-projection','Racket')}
     <p>Racket now retains the sign at both endpoints. Its
@@ -3099,10 +3105,11 @@ def float_collision_law(data):
     Scalar reduces clamp to one choice. Sign requires recovery after rejection.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('float-collision','Lua')}
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Both Python paths, Racket, both C++ paths, Java, Go and TypeScript now match. Seven paths errored on valid replays.</p>
+    <p>Both Python paths, Racket, both C++ paths, Java, Go, Lua and TypeScript now match. Six paths errored on valid replays.</p>
     {earlier_float_results('float-collision','endpoint')}
     {earlier_float_results('float-collision','Racket')}
     {earlier_float_results('float-collision')}
@@ -3130,6 +3137,7 @@ def float_transfer_law(data):
     and after rejection. Zeroes include errors on valid inputs.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('float-transfer','Lua')}
     <p><a href="{BLOB}/properties/reports/float-transfer.json">Seed 1578101</a> ·
     <a href="{BLOB}/properties/reports/float-transfer-fresh.json">Seed 1578259</a> ·
     <a href="{BLOB}/properties/test_float_transfer.py">Predicate and mutation tests</a></p>

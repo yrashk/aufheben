@@ -236,3 +236,19 @@ Lua 5.4.7 passed test.lua, verify.lua (522 traces, 174 replays) and both example
 From properties run
 `python list_total.py --worker lua 'lua5.4 ../implementations/lua/worker.lua' --out /tmp/total.json`.
 Exact replay totals do not extend raw generation beyond a signed word.
+
+## Float replay and numeric slot identity
+
+Lua 5.4.7, dkjson 2.8. Run `lua test.lua` for changed predicates, signed
+endpoints, forced replacement, stale types and 128 self-hosted slot checks.
+`lua verify.lua` checked 522 supported generation traces and 174 final
+replays. These existing corpus counts do not measure float generation.
+Both manual tasks passed. Removing the slot increment failed at position
+one and dropping the nine-row rounding adjustment failed at one row.
+The latter recording AAEAAAAACgEAAAAB fails with the defect and passes
+after restoring the calculation.
+
+See the [five replay laws](../../properties/README.md#lua-float-replay)
+for exact worker commands and live mutants. Widths 32 and 64 support
+replay only. Generation, shrinking, custom magnitude thresholds and
+general predicates on mixed float tuples remain unverified or unsupported.

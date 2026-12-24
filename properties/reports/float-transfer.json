@@ -248,143 +248,57 @@
     "lua": {
       "scalar": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "tie": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "wide": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "narrow": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "quiet": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "exclude_nan": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "raw_bound": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       },
       "large": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "overflow": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "floor": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-          }
+          "exact": 12
         }
       },
       "overflow_bound": {
         "counts": {
-          "control:replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "control:replay:error",
-            "difference": {
-              "category": "replay:error",
-              "error": "../implementations/lua/protocol.lua:37: unsupported generator"
-            }
-          }
+          "exact": 12
         }
       }
     },
@@ -1560,5 +1474,5 @@
       }
     }
   },
-  "revision": "09408058af099da25733e36c97c422a017bd8550"
+  "revision": "cd388766057897861cbcfc2e63fa858dd907f086"
 }

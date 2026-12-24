@@ -3912,14 +3912,14 @@
       "category": "Reports",
       "title": "A negative upper bound can disappear during overflow",
       "case": "Replay AAEAAAAC/////////8c= at width 32 with maximum −1.",
-      "body": "**Before the Python repair.** Adding the scaled interval to its minimum gives zero before the final clamp. Pinned replay and Racket return −1. Seven native paths returned +0. The [independent validator](properties/oracle.py) also omitted this clamp and has been corrected. See the [first campaign](properties/reports/python-float-before/float-collision.json). Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-collision.json) and [after](properties/reports/float-collision.json). Seven workers still error on valid controls."
+      "body": "**Before the Python repair.** Adding the scaled interval to its minimum gives zero before the final clamp. Pinned replay and Racket return −1. Seven native paths returned +0. The [independent validator](properties/oracle.py) also omitted this clamp and has been corrected. See the [first campaign](properties/reports/python-float-before/float-collision.json). Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-collision.json) and [after](properties/reports/float-collision.json). Lua now also matches. Six workers still error on valid controls."
     },
     {
       "id": "F490",
       "category": "Reports",
       "title": "The sign of a zero ceiling survives cancellation",
       "case": "Change the same maximum from +0 to −0. Change only the sign bit in the callback predicate.",
-      "body": "**Before the Python repair.** Pinned Python distinguishes the recordings’ projected signs even though the bytes are identical. All eight paths that accepted the valid inputs returned +0 for both bounds. Seven others errored on valid controls. See the [second campaign](properties/reports/python-float-before/float-collision-fresh.json). Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-collision-fresh.json) and [after](properties/reports/float-collision-fresh.json). Seven workers still error on valid controls."
+      "body": "**Before the Python repair.** Pinned Python distinguishes the recordings’ projected signs even though the bytes are identical. All eight paths that accepted the valid inputs returned +0 for both bounds. Seven others errored on valid controls. See the [second campaign](properties/reports/python-float-before/float-collision-fresh.json). Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-collision-fresh.json) and [after](properties/reports/float-collision-fresh.json). Lua now also matches. Six workers still error on valid controls."
     },
     {
       "id": "F491",
@@ -3982,7 +3982,7 @@
       "category": "Reports",
       "title": "A negative zero floor and ceiling can behave differently",
       "case": "At width 32 replay AAMAAAACAAAAAAAA8EcC/////////8cBAQ== with a negative zero floor on the first float and a negative zero ceiling on the second.",
-      "body": "Pinned replay returns two negative zeros and True. Racket [initially lost the sign](properties/reports/racket-zero-before/zero-projection.json) only at the ceiling. The [repair](implementations/racket/floats.rkt) preserves both signs. Reversing the order moved the error with that field. Five other paths lost the sign at either endpoint. The [paired probes](properties/zero_projection.py) check both positions and unchanged choice bytes. Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/zero-projection.json) and [after](properties/reports/zero-projection.json). Seven workers still error on valid controls."
+      "body": "Pinned replay returns two negative zeros and True. Racket [initially lost the sign](properties/reports/racket-zero-before/zero-projection.json) only at the ceiling. The [repair](implementations/racket/floats.rkt) preserves both signs. Reversing the order moved the error with that field. Five other paths lost the sign at either endpoint. The [paired probes](properties/zero_projection.py) check both positions and unchanged choice bytes. Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/zero-projection.json) and [after](properties/reports/zero-projection.json). Lua now also matches. Six workers still error on valid controls."
     },
     {
       "id": "F500",
@@ -3996,7 +3996,7 @@
       "category": "Reports",
       "title": "Changing a float ceiling by one step can double the magnitude",
       "case": "Replay AAEAAAAC/////////8c= at width 32 with ceiling −2⁷⁴. Decrease the ceiling by 2⁵¹, one binary32 step.",
-      "body": "At the tie, cancellation leaves zero and the final clamp restores the ceiling. The next step gives −2⁷⁵ directly. Five workers initially returned zero at the tie but matched the next step. The [paired cases](properties/float_plateau.py) vary the parity of the tie. Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-plateau.json) and [after](properties/reports/float-plateau.json). Seven workers still error on valid controls."
+      "body": "At the tie, cancellation leaves zero and the final clamp restores the ceiling. The next step gives −2⁷⁵ directly. Five workers initially returned zero at the tie but matched the next step. The [paired cases](properties/float_plateau.py) vary the parity of the tie. Go, Java, TypeScript and both C++ paths now match. Compare [before](properties/reports/endpoint-before/float-plateau.json) and [after](properties/reports/float-plateau.json). Lua now also matches. Six workers still error on valid controls."
     },
     {
       "id": "F502",
@@ -4010,7 +4010,7 @@
       "category": "Reports",
       "title": "A one-bit difference can survive an equal callback",
       "case": "Replay AAMAAAACAQAAAAAA8D8ACgEAAAABAQE= as a float, integer and Boolean.",
-      "body": "Width 32 gives 1, 1 and True. Width 64 reveals that the first value exceeds 1. Neither numeric slot accepts the other type. The [paired probes](properties/float_slots.py) vary order and compression."
+      "body": "Width 32 gives 1, 1 and True. Width 64 reveals that the first value exceeds 1. Neither numeric slot accepts the other type. The [paired probes](properties/float_slots.py) vary order and compression. Lua [previously rejected floats](properties/reports/lua-float-before/float-slots.json) and now matches [both widths](properties/reports/float-slots.json). [New float generation](properties/reports/lua-float-generation.json) remains unsupported."
     },
     {
       "id": "F504",

@@ -38,6 +38,8 @@ local function raw_bytes(values)
     for _, x in ipairs(values) do
         if type(x) == "boolean" then
             out[#out+1] = string.char(1, x and 1 or 0)
+        elseif math.type(x) == "float" then
+            out[#out+1] = string.pack("<Bd", 2, x)
         elseif projection.tagged(x) then
             local bytes = projection.signed_bytes(x)
             out[#out+1] = string.pack("<BBI4", 0, 10, #bytes)..bytes
@@ -96,7 +98,7 @@ local function decode(s)
             local kind, value = take("B"), unsupported
             if kind == 0 then value = integer()
             elseif kind == 1 then value = take("B") ~= 0
-            elseif kind == 2 then skip(8)
+            elseif kind == 2 then value = take("<d")
             elseif kind == 3 then skip(take("<I4"))
             elseif kind == 4 then skip(4 * take("<I4"))
             elseif kind == 5 then read_list(depth + 1)

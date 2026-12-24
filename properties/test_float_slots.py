@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from affine_history import measure
+from check_endpoints import check_lua
 import float_slots as law
 from mixed_campaign import generator
 from recheck import replay_difference
@@ -18,6 +19,7 @@ class Slots(unittest.TestCase):
         seen = set()
         for suffix, seed in [('', 1584101), ('-fresh', 1584259)]:
             report = json.loads(Path(f'reports/float-slots{suffix}.json').read_text())
+            report = check_lua(self, 'float-slots', suffix, report, STEPS)
             rows, cases, digest = law.campaign(seed)
             self.assertEqual((seed, rows, digest), (report['seed'], report['examples'], report['sha256']))
             seen.update(json.dumps(row, sort_keys=True) for row in rows)
@@ -34,6 +36,22 @@ class Slots(unittest.TestCase):
             self.assertEqual(measure('python -S ../implementations/python/worker.py', cases),
                              report['workers']['python'])
         self.assertEqual(len(seen), 23)
+
+    def test_lua_scope(self):
+        opened = json.loads(Path('reports/lua-float-open.json').read_text())
+        self.assertEqual(opened['workers'], {'lua': {}})
+        prior = json.loads(Path('reports/endpoint-open.json').read_text())
+        self.assertEqual(opened['examples'], prior['examples'])
+        generation = json.loads(Path('reports/lua-float-generation.json').read_text())
+        self.assertEqual(generation['seed'], 1584491)
+        self.assertEqual([b['family'] for b in generation['batches']],
+                         ['float32', 'float64', 'float-zero', 'float-subnormal'])
+        for batch in generation['batches']:
+            self.assertEqual((len(batch['inputs']), batch['cases'], batch['failures']), (12, 12, 12))
+            finding, = batch['findings']
+            self.assertEqual(finding['occurrences'], 12)
+            self.assertEqual(finding['difference']['category'], 'worker')
+            self.assertIn('float requires replay', finding['difference']['error'])
 
     def test_precision_and_forcing(self):
         steps = {k:(req, exp) for k,req,exp in law.probes(1,False,True,True,False)}

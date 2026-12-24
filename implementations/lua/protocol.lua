@@ -1,3 +1,4 @@
+local floats = require "floats"
 local h = require "hegel"
 local json = require "dkjson"
 local projection = require "projection"
@@ -16,6 +17,9 @@ end
 local draw
 local function generate(tc, p)
     local k = p.kind
+    if k == "float" then
+        return {"f64", string.format("%016x", floats.bits(tc:float(p)))}
+    end
     if k == "integer" then return tc:_integer(p.lo, p.hi) end
     if k == "boolean" then return tc:_boolean() end
     if k == "weighted" then return tc:_boolean(p.p) end
@@ -125,7 +129,7 @@ local function run(request)
             x = draw(tc,p)
             tc.draws = {x}
         end
-        if replay and p.kind == "tuple" then
+        if replay and (p.kind == "tuple" or p.kind == "float") then
             if not p.fail_at then return false end
             return compare(x, p.fail_at) < 0 or
                 (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
