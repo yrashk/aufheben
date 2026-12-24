@@ -79,3 +79,16 @@ immediately. A [stalled inspection](https://github.com/hegeldev/hegel/blob/d5c3c
 can cache a callback without adopting it. Signed 128-bit intermediates
 hold the complete product of two signed 64-bit coordinates and the
 exact sum during redistribution.
+
+## Copying fixed products
+
+The [worker](tuple.inc) compiles nested products to preorder spans.
+The [native scheduler](product.inc) groups by generator shape, follows
+the [pinned span selection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3707)
+and shares the list engine's execution cache. A proposal compares
+the leading constraints before choosing a direction. It copies raw
+values, checks for a duplicate, and consumes a child stream only
+for a new proposal. The receiving property restores forced flags
+and repairs incompatible interior integers before applying maps.
+The implementation follows the native COBOL scheduler in
+[tuple-copy.cpy](../cobol/tuple-copy.cpy) and runs entirely in C.

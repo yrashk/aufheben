@@ -14,7 +14,7 @@ typedef struct { bool flag; wide value, lo, hi; bool unsupported; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
-    bool simple, replay, proposal, invalid, rejected;
+    bool simple, replay, proposal, invalid, rejected, product;
     unsigned used, limit, list_end, markers, prefix;
     choice tape[129];
 };
@@ -258,6 +258,16 @@ static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
             tc->invalid = true;
             return flag ? 0 : lo;
         }
+    } else if (tc->product && tc->proposal) {
+        v = item->value;
+        if (flag) {
+            if (p == 0 || p == 1) v = p == 1;
+        } else if (v < lo || v > hi) {
+            // A copied interior choice takes the destination's unit.
+            v = lo > 0 ? lo : hi < 0 ? hi : 0;
+            if (v < hi) v++;
+            else if (v > lo) v--;
+        }
     } else if (tc->proposal && tc->used <= tc->prefix && !flag && !item->flag) {
         // A copied endpoint may narrow the next interval. Repair only
         // proposals. A saved recording must still fit the actual bounds.
@@ -295,6 +305,7 @@ bool ah_bool(ah_case *tc, double p) {
 }
 
 #include "list.inc"
+#include "product.inc"
 
 /* V1 recordings with a raw or zlib envelope. */
 static const char digits[] =
@@ -498,7 +509,7 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
 #include "scalar.inc"
 #include "pair.inc"
 
-static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
+static ah_result check(cache *seen, const groups *layout, ah_property property, void *ctx, u64 seed,
                           unsigned cases, bool suppress_filter, ah_observer observe) {
     ah_result result = {.status=AH_INVALID};
     if (!property || !cases) return result;
@@ -511,13 +522,16 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         if (attempts) {
             attempts--;
             tc = base;
-            if (!copy_element(&tc, &parent, seen)) continue;
+            if (layout) {
+                if (!copy_span(layout, &tc, &parent, seen)) continue;
+            } else if (!copy_element(&tc, &parent, seen)) continue;
         }
         if (!tc.simple) spawn(&tc, &parent);
         bool pass = property(&tc, ctx);
         result.cases++;
         if (tc.invalid) return result;
-        if (cases > 10 && copyable(&tc) && !known(&tc, *bucket(seen, &tc))) {
+        bool can_copy = layout ? layout->count > 0 : copyable(&tc);
+        if (cases > 10 && can_copy && !known(&tc, *bucket(seen, &tc))) {
             history *entry = malloc(sizeof(*entry) + tc.used * sizeof(wide));
             if (!entry) return result;
             history **head = bucket(seen, &tc);
@@ -541,7 +555,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         }
         valid++;
         if (pass && !tc.used) break;
-        if (pass && !tc.proposal && copyable(&tc) && valid >= 10) {
+        if (pass && !tc.proposal && can_copy && valid >= 10) {
             base = tc;
             attempts = 5;
         }
@@ -570,10 +584,10 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
     return result;
 }
 
-ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
+static ah_result run(const groups *layout, ah_property property, void *ctx, u64 seed,
                           unsigned cases, bool suppress_filter, ah_observer observe) {
     cache seen = {0};
-    ah_result result = check(&seen, property, ctx, seed, cases, suppress_filter, observe);
+    ah_result result = check(&seen, layout, property, ctx, seed, cases, suppress_filter, observe);
     for (unsigned i=0; i<BUCKETS; i++) {
         history *entry = seen.bucket[i];
         while (entry) {
@@ -583,4 +597,16 @@ ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
         }
     }
     return result;
+}
+
+ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
+                          unsigned cases, bool suppress_filter, ah_observer observe) {
+    return run(NULL, property, ctx, seed, cases, suppress_filter, observe);
+}
+
+ah_result ah_check_product(const ah_product *plan, ah_property property, void *ctx,
+                           u64 seed, unsigned cases, ah_observer observe) {
+    groups layout = {.plan=plan};
+    if (cases > 10) group_spans(&layout);
+    return run(&layout, property, ctx, seed, cases, false, observe);
 }

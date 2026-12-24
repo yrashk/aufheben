@@ -79,6 +79,19 @@ fun main() {
     check(small.draws == listOf(true,1L,false))
     check(replay(small.blob) { list(1,4) { integer(1,8) }.sum() < 2 } == null)
     check(Trial(null, proposal=listOf(0L)).boolean())
+    check(Trial(null, proposal=listOf(0L)).integer(1, 2) == 2L)
+    check(Trial(null, proposal=listOf(0L)).integer(-2, -1) == -2L)
+    check(Trial(null, proposal=listOf(0L)).integer(Long.MAX_VALUE, Long.MAX_VALUE) == Long.MAX_VALUE)
+    val copied = Schedule(1u, 11)
+    repeat(11) { index ->
+        val tc = copied.next()
+        fun pair(lo: Long, hi: Long) = tc.span("pair") {
+            tc.integer(0, 1) to tc.integer(lo, hi)
+        }
+        val blocks = pair(0, 0) to pair(1, 2)
+        if (index == 10) check(blocks == ((0L to 0L) to (0L to 2L)))
+        copied.finish(tc, true, index + 1)
+    }
     check(runCatching { replay(Recording.encode(listOf(0L))) { boolean() } }.isFailure)
     // A negative start must be allowed to cross zero even on a tie.
     val start = Trial(null, listOf(-36L))

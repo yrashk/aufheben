@@ -4,8 +4,9 @@ JSON_LIB ?= -ljson-c
 
 .PHONY: all test
 all: build/worker
+build/worker: tuple.inc
 build/worker build/verify: LDLIBS += $(JSON_LIB)
-build/%: %.c hegel.c hegel.h internal.h big.inc scalar.inc pair.inc list.inc short_deflate.inc
+build/%: %.c hegel.c hegel.h internal.h big.inc scalar.inc pair.inc list.inc product.inc short_deflate.inc
 	mkdir -p build
 	$(CC) -I. $(CPPFLAGS) $(CFLAGS) $< hegel.c $(LDLIBS) -lm -lz -o $@
 test: build/tests build/mirror build/pages build/index

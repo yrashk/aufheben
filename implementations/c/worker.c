@@ -140,6 +140,13 @@ static void emit_list(const program *p) {
     }
 }
 
+static void boolean_node(const program *p) {
+    printf("{\"type\":\"boolean\",\"value\":%s,"
+           "\"was_forced\":%s,\"constraints\":{\"p\":%.17g", flag(p->value), flag(p->p==1 || p->p==0), p->p);
+    if (p->p == 0 || p->p == 1) printf(".0");
+    printf("}}");
+}
+
 static void emit(const program *p, const char *phase, const char *verdict, bool accepted) {
     printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase, verdict);
     if (!strcmp(phase, "unreported")) {
@@ -165,10 +172,8 @@ static void emit(const program *p, const char *phase, const char *verdict, bool 
         integer_node(p, p->raw);
     } else {
         const char *v = flag(p->value);
-        printf("%s],\"choice_nodes\":[{\"type\":\"boolean\",\"value\":%s,"
-               "\"was_forced\":%s,\"constraints\":{\"p\":%.17g", v, v, flag(p->p==1 || p->p==0), p->p);
-        if (p->p == 0 || p->p == 1) printf(".0");
-        printf("}}");
+        printf("%s],\"choice_nodes\":[", v);
+        boolean_node(p);
     }
     putchar(']');
     if (!strcmp(phase, "shrink")) printf(",\"accepted\":%s", flag(accepted));
@@ -192,6 +197,16 @@ static bool filtered_window(const program *p) {
     return first > last;
 }
 
+static bool fits_map(const program *p) {
+    wide left, right;
+    return !__builtin_mul_overflow(p->lo,p->scale,&left) &&
+           !__builtin_mul_overflow(p->hi,p->scale,&right) &&
+           !__builtin_add_overflow(left,p->offset,&left) &&
+           !__builtin_add_overflow(right,p->offset,&right);
+}
+
+#include "tuple.inc"
+
 static bool request(json *input) {
     json *obj = json_object_object_get(input, "program");
     json *kind = json_object_object_get(obj, "kind");
@@ -209,6 +224,7 @@ static bool request(json *input) {
     json *op = json_object_object_get(input, "op");
     if (op && (!json_object_is_type(op, json_type_string) ||
                strcmp(json_object_get_string(op), "replay"))) return false;
+    if (!strcmp(name,"tuple")) return !op && tuple_request(input, obj);
     program p = {.first=true, .p=.5, .scale=1, .ceiling=-1};
     int fields = json_object_object_length(obj);
     bool suppress = false;
@@ -266,13 +282,7 @@ static bool request(json *input) {
             (p.minimum != 1 || p.maximum != 1) &&
             (p.minimum != 2 || p.maximum != 2 || p.lo > 0 || p.hi < 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
-        if (affine) {
-            wide left, right;
-            if (__builtin_mul_overflow(p.lo,p.scale,&left) ||
-                __builtin_mul_overflow(p.hi,p.scale,&right) ||
-                __builtin_add_overflow(left,p.offset,&left) ||
-                __builtin_add_overflow(right,p.offset,&right)) return false;
-        }
+        if (affine && !fits_map(&p)) return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");

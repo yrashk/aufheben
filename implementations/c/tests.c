@@ -1,4 +1,4 @@
-#include "hegel.h"
+#include "internal.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -390,7 +390,31 @@ static void cardinality_tests(void) {
 }
 #endif
 
+static bool two_blocks(ah_case *tc, void *ctx) {
+    unsigned *calls = ctx;
+    int a = ah_int(tc,0,1);
+    int b = ah_int(tc,0,0);
+    int c = ah_int(tc,0,1);
+    int d = ah_int(tc,1,2);
+    if (++*calls == 11) {
+        // Repair copied zero to the first neighbor in [1,2].
+        assert(a == 0 && b == 0 && c == 0 && d == 2);
+    }
+    return true;
+}
+
+static void product_tests(void) {
+    ah_product plan = {.count=7, .leaves=4, .spans={
+        {0,4,7,'T'}, {0,2,4,'T'}, {0,1,3,'I'}, {1,1,4,'I'},
+        {2,2,7,'T'}, {2,1,6,'I'}, {3,1,7,'I'}
+    }};
+    unsigned calls = 0;
+    ah_result r = ah_check_product(&plan, two_blocks, &calls, 1, 11, NULL);
+    assert(r.status == AH_PASS && calls == 11);
+}
+
 int main(void) {
+    product_tests();
 #if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
     cardinality_tests();
 #endif

@@ -59,3 +59,11 @@ For signed lists of length two, a [successful sign change](https://github.com/he
 can immediately lower both distances. After bisection stabilizes, the
 [individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211)
 records the trial one step closer to zero without adopting it.
+
+## Copied values outside a destination interval
+
+[Trial.primitive](Aufheben.kt) follows the [pinned proposal repair](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3543-L3553).
+For a misfit with no realized source node, choose the first neighbor
+of zero clamped to the destination interval. A singleton has no
+neighbor and keeps its only value. Strict recording replay still
+rejects an incompatible choice.

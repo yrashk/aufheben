@@ -22,4 +22,20 @@ double ah_continue_probability(unsigned minimum, unsigned maximum);
 typedef void (*ah_observer)(void *, const char *, enum ah_status, bool);
 ah_result ah_check_traced(ah_property property, void *ctx, uint64_t seed,
                           unsigned cases, bool suppress_filter, ah_observer observe);
+
+/* Generator spans in preorder. A map encloses its integer generator.
+   Each subtree covers contiguous ranges of spans and raw choices. */
+enum { AH_MAX_SPANS = 2048 };
+typedef struct {
+    unsigned first, width, end;
+    char kind;
+} ah_span;
+typedef struct {
+    ah_span spans[AH_MAX_SPANS];
+    double probability[64];
+    unsigned count, leaves;
+} ah_product;
+
+ah_result ah_check_product(const ah_product *plan, ah_property property, void *ctx,
+                           uint64_t seed, unsigned cases, ah_observer observe);
 #endif

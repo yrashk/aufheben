@@ -290,3 +290,20 @@ Both batches of pair-filter-history, pair-health-history,
 singleton-history and singleton-stalled retained their original input
 digests and scores (326 checks). See the [precision law](../../properties/signed_pair_precision.py)
 for cancellation and changed-predicate replay above 2⁵³.
+
+## Fixed tuple generation
+
+GCC 14.2 passed the commands at the top of this file. Verify matched
+348 generation runs and 174 replays without skips. The mirror and
+pages programs passed. Changing 7 to 8 failed at column zero. Removing
+the rounding term failed at one row. AAEAAAAACgEAAAAB failed before
+repair and passed afterward. AddressSanitizer and UndefinedBehaviorSanitizer
+passed the native suite and the 40 first-seed copy requests on the worker.
+
+From properties run
+`python diffuse_copy.py --worker c ../implementations/c/build/worker --out /tmp/copy.json`.
+The worker accepts nonempty products through depth 32, 64 choices
+and 2048 spans including map wrappers. Integer, affine, Boolean and
+weighted Boolean leaves can be combined. Unsupported shapes, tuple
+failure windows and tuple recording requests return errors. The public
+callback API does not infer nested generator boundaries.

@@ -169,3 +169,17 @@ The worker can expose a rejected callback on explicit replay with
 rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
 covers fixed homogeneous signed pairs. Nested pairs and changes in the
 number of draws during an inspection remain outside this evidence.
+
+## Copied tuple interiors
+
+Kotlin 2.1.21 passed the edition 2 Days and Delivery examples and
+`sh test.sh`. Keeping one digit failed at 10 and the strict discount
+failed at 5. Replaying AAEAAAAACgEAAAAF reproduced the latter and
+passed after repair. Verify matched 522 traces and 174 controlled replays.
+
+At seed 1, budget 11, two pairs with first entries from 0 through 1
+and final entries from 0 through 0 and 1 through 2 expose the repair.
+A copied zero becomes 2 in the second interval. A saved zero remains
+invalid there. The [copy checks](../../properties/diffuse_copy.py)
+cover fixed tuple shapes and Long ranges. They do not establish
+general repair behavior for changing types or lengths.

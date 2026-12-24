@@ -184,13 +184,13 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         var x = next() ?: stream?.integer(lo, hi) ?: 0L.coerceIn(lo, hi)
         if (x !is Long || x !in lo..hi) {
             if (proposal == null) throw InvalidChoice("incompatible integer")
-            // A copied endpoint can change the range of a later draw.
+            // A copied block may have different interior bounds. A misfit
+            // takes the first neighbor of the clamped target, if one exists.
+            val center = 0L.coerceIn(lo, hi)
             x = when {
-                lo > 0 -> lo
-                hi < 0 -> hi
-                hi > 0 -> 1L
-                lo < 0 -> -1L
-                else -> 0L
+                center < hi -> center + 1
+                center > lo -> center - 1
+                else -> center
             }
         }
         choices += Choice("integer", x, mapOf("min_value" to lo, "max_value" to hi,
