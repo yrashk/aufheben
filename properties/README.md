@@ -8640,3 +8640,43 @@ python differential.py --seed 1489187 --vary-budget --cases 16 \
 python report_matrix.py reports/singleton-crossing-before.json \
   --worker python 'python -S ../implementations/python/worker.py' --out reduced.json
 ```
+
+### Signed pairs and filtered windows
+
+The supplemental parent [signed-pair-history](signed_pair_history.py#L9-L60)
+specializes [pair-filter-history](pair_filter_history.py#L39-L112) to two
+integers with equal bounds spanning zero. In the pinned
+[integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465),
+redistribution can preserve a sum even as one component grows. Compare
+coordinates lexicographically by magnitude, positive first on ties.
+For a novel last sum t divisible by d, the expected right component is
+t clamped to the input interval. The left gets the remainder.
+
+| Subset | Required observation |
+| --- | --- |
+| raw | The first failure is the final generated pair. Check accepted moves and decoded recording. |
+| short | One fewer valid draw stops at the preceding accepted generation. |
+| filtered | Reject nonmultiples during generation and shrinking. Preserve the complete sequence of choices. |
+| wide | Widen failure by d−1 on each side. Require a rejected sum inside the new interval and identical attempts. |
+| replay | Replay the actual recording against the exact sum. |
+| repair | Move failure to t+d and require the same draws to pass. |
+
+From this directory, omit the subset argument to run every step.
+Use seed 1490127 for the second batch.
+
+```sh
+python signed_pair_history.py --seed 1490001 --subset wide --out wide.json \
+  --worker python 'python -S ../implementations/python/worker.py'
+python list_shrink_public.py signed --seed 1490001 > public.json
+python differential.py --seed 1490187 --cases 24 --vary-budget \
+  --family pair-crossing-window --family pair-divisible-window \
+  --out sweep.json --worker python -S ../implementations/python/worker.py
+python -m unittest test_signed_pair_history
+```
+
+The two sweep families use the scalar parents' streams with a fixed pair
+wrapper. [F312](../docs/findings.json) records the zero probe regression.
+The [control](reports/signed-pair-history-control.json) returns immediately
+from Python's transfer pass for signed lists. It changes nine of ten
+traces in each of raw, filtered and wide. The [prior zero-based
+law](reports/pair-filter-history.json) remains independently runnable.

@@ -1371,6 +1371,12 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('signed', ['raw','short','filtered','wide','replay','repair'], 108,
+         'Can a negative pair transfer its entire sum?',
+         'Draw twice from −9 through 9. At seed 0 the seventh pair [−3, −3] shrinks to '
+         '[0, −6]. Keeping even sums and widening failure to −7 through −5 preserves '
+         'the attempts because both odd neighbours are rejected. With one extra draw, '
+         'target 14 instead. The right bound now stops transfer at [5, 9].'),
         ('singleton', ['scalar','single','unbox','box','repair'], 90,
          'Does wrapping an integer change its recording?',
          'With seed 0, keep even integers from −100 through 100 and fail at −9 or below. '
@@ -1414,13 +1420,15 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = {'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
+        count = {'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
         executions = sum(count) if isinstance(count, tuple) else 2*count
-        slug = {'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
+        slug = {'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
                 'health': 'pair-health-history', 'singleton': 'singleton-history',
                 'stalled': 'singleton-stalled'}.get(
             name, f'list-{name}-history')
-        earlier = ('C, Java and Kotlin rejected singleton searches. Racket stopped early and '
+        earlier = ('C still returns errors for all four searches. Lua handles the short search '
+                   'and returns errors for the other three.' if name == 'signed'
+                   else 'C, Java and Kotlin rejected singleton searches. Racket stopped early and '
                    'Python added list flags to shrink attempts.' if name in ('singleton', 'stalled')
                    else 'C and Java previously returned errors on empty and blocked runs.' if name == 'health'
                    else 'C previously returned errors on raw, short and filtered runs.' if name == 'pair'

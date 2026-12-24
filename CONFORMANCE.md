@@ -5631,3 +5631,37 @@ includes that reduction and the original 16 inputs, which overlap the
 first campaign. No supplemental result increases the ranking. All
 seven matrix scores stayed unchanged. General signed lists of length
 greater than one remain open.
+
+### Signed pair transfers across zero
+
+With hegeltest 0.6.1 and libhegel 0.53.8, the [six named checks](properties/README.md#signed-pairs-and-filtered-windows)
+exercise a negative transfer and a positive transfer stopped by the upper
+bound. Seed 0 and budget 7 give [−3, −3] then [0, −6] with recording
+`AXicY2IAAi5GBjj1CwAB/wET`. Budget 8 targets [7, 7] then [5, 9].
+
+| Native path | [Before](properties/reports/signed-pair-history-before.json) | [Same inputs](properties/reports/signed-pair-history.json) | [Fresh](properties/reports/signed-pair-history-fresh.json) |
+| --- | ---: | ---: | ---: |
+| Python direct | 33/60 | 60/60 | 60/60 |
+| Python adapted, Racket, Kotlin each | 30/60 | 60/60 | 60/60 |
+| Java | 20/60 | 60/60 | 60/60 |
+| Lua | 30/60 | 30/60 | 30/60 |
+| C | 20/60 | 20/60 | 20/60 |
+
+C returned worker errors on every search, Lua on all except short.
+Both handled replay and repair. The [original Python comparison](properties/reports/list-signed-public.json)
+and [fresh comparison](properties/reports/list-signed-public-fresh.json)
+matched all public callbacks and outcomes. Repeated boundary rows give
+108 distinct requests across 120 executions. These results are supplemental.
+Both Python paths share the native search. Across those paths, Racket, Java
+and Kotlin, rerunning both prior pair-filter batches retained the same
+input digests and all 100 matches per path.
+
+In the [intermediate Racket run](properties/reports/signed-pair-intermediate.json)
+two filtered cases skipped a zero probe. Python reproduced the same
+reduced case, seed 5868043997076835003 with budget 8. Reduction reached
+a time limit in Python, so minimality is unknown. The [recheck](properties/reports/signed-pair-recheck.json)
+matched all five repaired paths on 96 generated programs across seeds
+[1490187](properties/reports/signed-pair-sweep-1490187.json) and
+[1490397](properties/reports/signed-pair-sweep-1490397.json), plus the
+reduction. Its 145 comparisons per path include 48 repeated inputs.
+Variable lengths and arbitrary predicates remain open.

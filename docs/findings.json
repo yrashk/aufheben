@@ -2667,6 +2667,13 @@
       "title": "A smaller failing multiple can remain after shrinking",
       "case": "Seed 134, budget 9, integers from −723 to 941. Keep multiples of three and fail at 127 or above.",
       "body": "The pinned engine stops at 483. Drawing 129 from a singleton domain records a smaller failure that replays under the original bounds. Both values fail, with or without a one-element list wrapper. The [three initial cases](properties/reports/singleton-stalled.json) and [four fresh cases](properties/reports/singleton-stalled-fresh.json) check each search against its actual trace. The [public Python comparison](properties/reports/list-stalled-public.json) also verifies the closer recording. This limits what the oracle establishes about minimality."
+    },
+    {
+      "id": "F312",
+      "category": "Replay",
+      "title": "A missed zero probe survives a minimum-only check",
+      "case": "Seed 5868043997076835003, budget 8. Draw two integers from −15 through 15, keep sums divisible by three and fail from 1 through 6.",
+      "body": "The [intermediate Racket search](properties/reports/signed-pair-intermediate.json) and Python both tried [−2, 5] where the reference tried [0, 6] at trace index 60. After changing one coordinate the search needs to retry zero on the other. Two of 24 filtered programs exposed this difference. Both reduced to the same witness across engines. The [recheck](properties/reports/signed-pair-recheck.json) includes both original inputs and the reduction. A separate [transfer mutation](properties/reports/signed-pair-history-control.json) changed 27 search traces while preserving all replay checks."
     }
   ]
 }

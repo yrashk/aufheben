@@ -1,0 +1,109 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "5d482e0cc12400df99791287ef2bae360dec233b",
+  "sources": {
+    "signed-pair-intermediate.json": {
+      "count": 49,
+      "sha256": "a9af69671b3511813e1620fb35d8f124a70fff5901677156e9a34de89ee9758f",
+      "start": 96
+    },
+    "signed-pair-sweep-1490187.json": {
+      "count": 48,
+      "sha256": "57d9bb0e94766777fa13f633c972679aea81c8b01c4ca00af97a664e615c0399",
+      "start": 0
+    },
+    "signed-pair-sweep-1490397.json": {
+      "count": 48,
+      "sha256": "3ab994408f03f4381de9ee7dc347da4e64c09826984ee4c66e9244be3a5c1f51",
+      "start": 48
+    }
+  },
+  "workers": {
+    "java": {
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "kotlin": {
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python": {
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python-frontend": {
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "racket": {
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    }
+  }
+}
