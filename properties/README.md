@@ -10507,3 +10507,41 @@ python -m unittest test_dependent_decimal
 sh check_dependent_decimal.sh
 python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$COBOL_WORKER" --ids cobol --record /tmp/replay.json
 ```
+
+## Signed limits in dependent intervals
+
+[dependent-sign](dependent_sign.py) is the binary profile of
+[dependent-decimal](dependent_decimal.py#L11-L72). Keep the six
+[subset IDs and constraints](#decimal-dependent-intervals) under each
+profile. Both use the pinned [single-tape replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/replay.rs#L350-L358).
+Here each center is the signed minimum or maximum for 128, 192, 1088
+or 2048 bits. The outer interval straddles that limit. The generated
+distance on either side is 1 to 255. Parent order and the suffix vary.
+Seed zero retains F347 with reversed parents, unit distances and no
+suffix. The third value fits the sampler even when a parent does not.
+
+| Seed | Previous workers | Same inputs | Original and native Python |
+|---|---|---|---|
+| 1521101 | [before](reports/dependent-sign-before.json) | [after](reports/dependent-sign.json) | [callbacks](reports/dependent-sign-public.json) |
+| 1521259 | [before](reports/dependent-sign-before-fresh.json) | [after](reports/dependent-sign-fresh.json) | [callbacks](reports/dependent-sign-public-fresh.json) |
+| 0, F347 | [before](reports/dependent-sign-before-edge.json) | [after](reports/dependent-sign-edge.json) | [callbacks](reports/dependent-sign-public-edge.json) |
+
+The [mutations](reports/dependent-sign-control.json) each miss 24/48 at
+seed 1521101. Omitting the final carry changes negative values in all six
+subsets. Dropping the extra sign byte leaves the draws intact and changes
+the canonical tape in interior and repair, plus half the controls for
+below and above. Collapse and singleton still match. The 102 scored
+requests use 51 compatibility calls, including 17 repeated collapse
+inputs. Count 136 distinct inputs with controls.
+
+Run from properties after `make -B -C implementations/c test build/worker`
+at the checkout root. Omit `--subset` to replay the entire batch.
+
+```sh
+export SIGN_C=../implementations/c/build/worker
+python dependent_sign.py --seed 1521101 --subset repair --worker c "$SIGN_C" --out /tmp/repair.json
+python dependent_public.py --sign --seed 0 --subset collapse
+python -m unittest test_dependent_sign
+sh check_dependent_sign.sh
+python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$SIGN_C" --ids c --record /tmp/replay.json
+```

@@ -6532,7 +6532,7 @@ and exact dependent shrink traces remain open.
 
 ### Decimal dependent replay in COBOL
 
-Eleven of twelve workers matched all 102 scored requests for
+In the first COBOL rerun, eleven of twelve workers matched all 102 scored requests for
 [decimal dependent intervals](properties/README.md#decimal-dependent-intervals).
 C matched 90. Two programs exceeded its 1,088-bit limit at exponent 329.
 The 51 compatibility calls include 17 repeats of the collapse input,
@@ -6554,3 +6554,21 @@ The [strict recheck](properties/reports/dependent-decimal-replay.json)
 matched all nine F342 blobs and all nine changed predicates. These checks
 overlap the histories and stay separate from the general matrix.
 COBOL remains at 320/1,020. Dependent generation and shrink search remain open.
+
+### Signed limits in C dependent replay
+
+All twelve workers matched the [binary profile](properties/README.md#signed-limits-in-dependent-intervals)
+at both signs of four integer widths and on F347. The C worker now
+compares the decoded values in decimal and returns canonical signed
+bytes. The public callback type and generation limits are unchanged.
+
+| C replay | First seed | Fresh seed | Boundary |
+|---|---|---|---|
+| Signed limits | [24 → 48/48](properties/reports/dependent-sign.json) | [24 → 48/48](properties/reports/dependent-sign-fresh.json) | [0 → 6/6](properties/reports/dependent-sign-edge.json) |
+| Earlier decimal powers | [42 → 48/48](properties/reports/c-dependent-decimal.json) | [42 → 48/48](properties/reports/c-dependent-decimal-fresh.json) | [6/6](properties/reports/c-dependent-decimal-edge.json) |
+
+Each profile scores 102 requests. Each has 136 distinct inputs including
+compatibility controls. The [negative carry and sign byte mutations](properties/reports/dependent-sign-control.json)
+lose different checks. All [nine historical recordings and changed predicates](properties/reports/dependent-sign-replay.json)
+matched on strict replay. These overlapping checks do not increase the
+general matrix score. Dependent failure search in C remains unsupported.

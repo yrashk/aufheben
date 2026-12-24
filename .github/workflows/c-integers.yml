@@ -5,11 +5,13 @@ on:
     paths:
       - implementations/c/**
       - properties/**
+      - baselines/python_replay.py
       - .github/workflows/c-integers.yml
   pull_request:
     paths:
       - implementations/c/**
       - properties/**
+      - baselines/python_replay.py
       - .github/workflows/c-integers.yml
   workflow_dispatch:
 
@@ -44,3 +46,5 @@ jobs:
           python -m pip install -r requirements.txt
           GIANT_C=../implementations/c/build/worker python -m unittest test_giant_translation
           CC=gcc-14 sh check_giant_mutations.sh
+          SIGN_C=../implementations/c/build/worker python -m unittest test_dependent_sign
+          CC=gcc-14 sh check_dependent_sign.sh

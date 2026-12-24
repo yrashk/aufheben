@@ -992,6 +992,13 @@ def dependent_numeric_laws(data):
             links.append(f'<a href="{BLOB}/properties/reports/lua-{name}.json">{name}</a>')
     sections = []
     for slug,steps,n,m,title,description in [
+        ('dependent-sign','interior repair collapse below above singleton',8,1,
+         'Can a dependent interval cross the sampler’s signed limit?',
+         'Place the child at the signed minimum or maximum for 128, 192, 1088 and 2048 bits. '
+         'The parent interval extends beyond that limit. Move the predicate up one, collapse '
+         'the interval, then check stale values on both sides and at a singleton. '
+         'Seed zero crosses the 1088-bit maximum by one without a suffix. '
+         'The 102 scored requests and 51 compatibility calls contain 136 distinct inputs.'),
         ('dependent-decimal','interior repair collapse below above singleton',8,1,
          'Does a stale choice fit the outer bounds but miss the inner interval?',
          'Replay an interior value, move the failure up one and collapse both parents. '
@@ -1016,6 +1023,8 @@ def dependent_numeric_laws(data):
         matched,rows,code = history_results(data,slug,n,steps)
         headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
         edge = json.loads((directory/f'{slug}-edge.json').read_text())
+        if slug == 'dependent-decimal':
+            update_dependent(edge,slug,'-edge','c')
         if slug in ('dependent-width','dependent-round'):
             update_dependent(edge,slug,'-edge','cobol')
         small = []
@@ -1052,8 +1061,15 @@ def dependent_numeric_laws(data):
     <p>{' · '.join(cobol_links)}</p>
     <p><a href="{BLOB}/properties/reports/dependent-decimal-control.json">Disabled lower and upper checks</a> ·
     <a href="{BLOB}/properties/reports/dependent-decimal-replay.json">Nine original and edited recordings</a></p>
-    <p>C returned errors on both 330-digit histories. An error on a valid
-    control also counts as a miss for the paired stale check.</p>
+    </details><details class="prose" id="c-dependent">
+    <summary>Which signed intervals can C replay?</summary>
+    <p>The C worker now replays both 330-digit histories. See the
+    <a href="{BLOB}/properties/reports/c-dependent-decimal.json">first seed</a>,
+    <a href="{BLOB}/properties/reports/c-dependent-decimal-fresh.json">fresh seed</a> and
+    <a href="{BLOB}/properties/reports/c-dependent-decimal-edge.json">boundary</a>.
+    The signed limit checks include
+    <a href="{BLOB}/properties/reports/dependent-sign-control.json">two C mutations</a> and
+    <a href="{BLOB}/properties/reports/dependent-sign-replay.json">nine changed predicates</a>.</p>
     </details><details class="prose" id="lua-dependent">
     <summary>Which Lua results changed?</summary>
     <p>The previous tables include these rechecks. {' · '.join(links)}</p>
@@ -1564,6 +1580,9 @@ def history_results(data, slug, count, steps):
                 'dependent-width','dependent-round'):
         update_dependent(current,slug,'','cobol')
         update_dependent(fresh,slug,'-fresh','cobol')
+    if slug == 'dependent-decimal':
+        update_dependent(current,slug,'','c')
+        update_dependent(fresh,slug,'-fresh','c')
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -1582,7 +1601,7 @@ def history_results(data, slug, count, steps):
         cells = ''.join(f'<td>{score}</td>' for score in scores)
         name = worker_link(labels[key], key, profiles)
         rows.append(f'<tr><th>{name}</th>{cells}</tr>')
-    filename = slug.replace('-', '_') + '.py'
+    filename = ('dependent_decimal' if slug=='dependent-sign' else slug.replace('-', '_')) + '.py'
     source = (ROOT / 'properties' / filename).read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, filename)

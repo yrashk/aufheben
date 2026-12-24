@@ -2911,7 +2911,14 @@
       "category": "Replay",
       "title": "A stale third choice can still fit the outer interval",
       "case": "Use outer bounds [−1, 1] and fail at zero. AXicY2YAAi5GBgwKAAIOACU= replays three zeros. AXicY2YAAi5GBnSKEQACDwAm moves the third choice to one. Both parents are still zero. Each public retry must stop before returning the third draw.",
-      "body": "The [previous COBOL worker](properties/reports/dependent-decimal-before-edge.json) refused both tapes. The [new reader](implementations/cobol/recordings.cpy) keeps parent order and checks the third value against their sorted bounds. [Dropping the upper check](properties/reports/dependent-decimal-control.json) accepts the singleton and above cases. [C](properties/reports/dependent-decimal.json) still misses the largest decimal intervals, including their valid controls."
+      "body": "The [previous COBOL worker](properties/reports/dependent-decimal-before-edge.json) refused both tapes. The [new reader](implementations/cobol/recordings.cpy) keeps parent order and checks the third value against their sorted bounds. [Dropping the upper check](properties/reports/dependent-decimal-control.json) accepts the singleton and above cases. [The earlier C worker](properties/reports/dependent-decimal.json) also missed the largest decimal intervals, including their valid controls."
+    },
+    {
+      "id": "F347",
+      "category": "Replay",
+      "title": "A valid child can fit the sampler while its parent interval does not",
+      "case": "Set x = 2¹⁰⁸⁷ − 1. Record x + 1, x − 1, x in that order under [x − 1, x + 1]. Fail at x. Moving the failure point to x + 1 must pass on the same recording.",
+      "body": "The [earlier C worker](properties/reports/dependent-sign-before-edge.json) refused even the collapsed triple of three x values because the outer upper bound exceeded the sampler width. The [new reader](implementations/c/dependent.inc) checks decimal values and returns the [canonical prefix](properties/reports/dependent-sign-edge.json). [Removing the sign byte](properties/reports/dependent-sign-control.json) loses tape equality even when all three draws agree. Callback generation remains width limited."
     }
   ]
 }
