@@ -236,6 +236,21 @@ widens a small recording and checks 128 dependent trials.
 From properties run
 `python width_switch.py --seed 1512101 --worker kotlin ../implementations/kotlin/worker.sh --out ../.venv/switch.json`.
 Repeat with 1512257. Both matched all 60 requests. The JSON adapter
-supports wide integer and affine leaves. Its counted, dependent and
+supports wide integer and affine leaves. Its counted and
 specialized list generators still require Long bounds. General mixed
 shrink schedules and arbitrary-precision list search remain open.
+
+## Dependent integer widths
+
+The worker now uses the public BigInteger overload for all three
+dependent draws. Tests.kt checks a first callback at seed 2 whose
+derived bounds fit signed 128 bits and whose parent bounds do not.
+The saved tape reproduces the predicate and passes its inverse.
+
+Kotlin 2.1.21 on JDK 21 passed the commands above including 522 traces
+and 174 final replays with controls. Days and Delivery passed. The
+one-digit change failed at 10 and the strict discount failed at 5.
+From properties run dependent_switch.py with the same worker options
+as width_switch.py and seeds 1513101, 1513257 and 0. All 121 requests
+matched. Both older dependent histories matched 140 rows. General
+dependent shrink schedules remain unverified.

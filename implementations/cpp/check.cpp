@@ -70,11 +70,9 @@ bool supported(const json& p) {
                && (!p.at("allow_nil").get<bool>() || number(p.at("version")) == 0);
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
-    if (k == "dependent") {
-        if (p.size() != 3) return false;
-    } else if (k != "integer" && k != "affine") return false;
+    if (k != "dependent" && k != "integer" && k != "affine") return false;
     if (k == "affine" && (!p.contains("scale") || !p.contains("offset"))) return false;
-    if (k == "integer" && (p.contains("scale") || p.contains("offset"))) return false;
+    if (k != "affine" && (p.contains("scale") || p.contains("offset"))) return false;
     static const std::set<std::string> keys{"kind","lo","hi","fail_at","fail_through","multiple_of",
                                             "even_only","suppress_filter","scale","offset"};
     for (const auto& item : p.items()) if (!keys.contains(item.key())) return false;
@@ -112,27 +110,6 @@ template<class T> hegel::Labeled<json> float_generator(const json& p) {
         bits << std::hex << std::setw(16) << std::setfill('0') << std::bit_cast<uint64_t>(value);
         return json::array({"f64",bits.str()});
     }};
-}
-
-template<class T>
-json dependent_draws(hegel::TestCase& tc, const json& p) {
-    auto ints = gs::integers<T>({T(bound(p.at("lo"))),T(bound(p.at("hi")))});
-    auto a = tc.draw(ints);
-    auto b = tc.draw(ints);
-    auto c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
-    return json::array({encode(a),encode(b),encode(c)});
-}
-
-json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
-    auto draw = needs_big(p) ? big_dependent<hegel::TestCase> :
-        bound(p.at("hi")) > INT64_MAX ? dependent_draws<uint64_t> : dependent_draws<int64_t>;
-    auto trace = json::array();
-    hegel::test([&](hegel::TestCase& tc) {
-        auto draws = draw(tc,p);
-        trace.push_back({{"draws",draws}, {"verdict","pass"},
-                         {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
-    }, {.test_cases = budget, .seed = seed});
-    return {{"trace",trace}, {"result",{{"status","pass"}}}};
 }
 
 json integer_run(const json& p, uint64_t seed, uint64_t budget) {
@@ -265,15 +242,16 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     hegel::detail::Tape failure_choices;
     json output;
     const bool total = p.at("kind")=="counted-sum";
-    const bool counted = p.at("kind")=="counted" || total;
+    const bool dependent = p.at("kind")=="dependent";
+    const bool separate = dependent || p.at("kind")=="counted" || total;
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
     if (p.at("kind")=="tree") composed = compile(p);
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
-        if (counted) {
+        if (separate) {
             output = json::array();
-            if (counted_failure(tc,p,output)) {
+            if (dependent ? dependent_failure(tc,p,output) : counted_failure(tc,p,output)) {
                 failure_choices = tc.consumed();
                 throw Failure{};
             }
@@ -324,8 +302,8 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
         }
     };
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
-        bool interrupted = status == Status::reject && (!counted || output.empty());
-        auto draws = counted ? (interrupted ? counted_values(tc) : output)
+        bool interrupted = status == Status::reject && (!separate || output.empty());
+        auto draws = separate ? (interrupted && !dependent ? counted_values(tc) : output)
                              : (interrupted ? json::array() : json::array({output}));
         auto verdict = interrupted ? "interrupted" : status == Status::reject ? "reject" :
                        status == Status::fail ? "fail" : "pass";
@@ -345,7 +323,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
             settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
         hegel::detail::run(body,settings,observe);
     } catch (const Failure&) {
-        result = {{"status","fail"}, {"draws",counted ? output : json::array({output})},
+        result = {{"status","fail"}, {"draws",separate ? output : json::array({output})},
                   {"blob",hegel::detail::blob(failure_choices)}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
@@ -380,7 +358,7 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         return vector_run(program,seed,budget);
     if (kind=="float" || kind=="text" || kind=="binary" || kind=="characters" || address_program(kind))
         return vector_run(program,seed,budget);
-    if (kind == "dependent") return dependent_run(program,seed,budget);
+    if (kind == "dependent") return vector_run(program,seed,budget);
     if (kind == "integer" || kind == "affine") return integer_run(program, seed, budget);
     const auto gen = kind == "boolean" ? gs::booleans() :
                      gs::weighted_booleans(program.at("p").get<double>());
@@ -458,7 +436,8 @@ json replay_program(const json& p, const std::string& blob) {
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
     bool counted = p.at("kind")=="counted" || p.at("kind")=="counted-sum";
     bool address = address_program(p.at("kind"));
-    bool probe = address || p.at("kind")=="binary" || p.at("kind")=="text" ||
+    bool dependent = p.at("kind")=="dependent";
+    bool probe = dependent || address || p.at("kind")=="binary" || p.at("kind")=="text" ||
                  p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (list && !p.contains("fail_at"))
         throw std::invalid_argument("list replay requires a failure predicate");
@@ -471,7 +450,10 @@ json replay_program(const json& p, const std::string& blob) {
         hegel::test([&](hegel::TestCase& tc) {
             json draw;
             const char* verdict = "fail";
-            if (counted) {
+            if (dependent) {
+                if (!p.contains("fail_at")) return;
+                if (!dependent_failure(tc,p,draw)) verdict = "pass";
+            } else if (counted) {
                 if (!p.contains("fail_at")) return;
                 if (!counted_failure(tc,p,draw)) verdict = "pass";
             } else if (list) {
@@ -499,7 +481,7 @@ json replay_program(const json& p, const std::string& blob) {
                 draw = tc.draw(compile(p));
                 if (tuple && !tuple_failure(p,draw)) verdict = "pass";
             }
-            throw Replay{{{"draws",counted ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
+            throw Replay{{{"draws",(counted || dependent) ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
         }, {}, {blob});
     } catch (const hegel::detail::Rejected&) {

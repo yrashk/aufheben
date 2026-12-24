@@ -76,8 +76,10 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
     fun int() = integer(p.long("lo"), p.long("hi"))
     val draws = when (p.kind()) {
         "dependent" -> {
-            val a = int()
-            val b = int()
+            val lo = p["lo"].number().toBigInteger()
+            val hi = p["hi"].number().toBigInteger()
+            val a = integer(lo, hi)
+            val b = integer(lo, hi)
             listOf(a, b, integer(minOf(a, b), maxOf(a, b)))
         }
         "counted", "counted-sum" -> {

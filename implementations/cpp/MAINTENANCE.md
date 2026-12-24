@@ -604,3 +604,19 @@ From properties run
 `python inner_prefix.py --worker cpp ../implementations/cpp/build/check --out /tmp/cpp-inner.json`.
 Repeat with seed zero for the one-flag recording and repaired predicate.
 These checks cover explicit replay. They leave general tuple shrinking open.
+
+## Dependent filters and replay
+
+GCC 14.2.0 passed the native test script, including 739 corpus runs,
+25,261 calls and 198 replays. Timer passed. Dropping the remainder failed the seconds assertion.
+Shipping passed and removing the rounding term broke the capacity
+assertion. The shared test_dependent_replay.sh rejects both earlier
+workers. At seed 7, budget one and bounds −1 through zero, the
+even filter rejects [0, −1, −1] and accepts [−1, 0, 0].
+AXicY2YAAi5GIPEfQkF5DAAQ/wEk fails at zero and passes at one.
+
+From properties run dependent_switch.py with the worker built above
+and seeds 1513101, 1513257 and 0. All 121 requests matched. The
+two original dependent_history.py seeds matched 140 rows. These
+tests cover filtering and final replay. Exact shrinking of dependent
+failures remains unverified.

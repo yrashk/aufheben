@@ -20,6 +20,16 @@ fun main() {
         integer(minOf(a, b), maxOf(a, b)) in minOf(a, b)..maxOf(a, b)
     } == null)
 
+    val boundary = java.math.BigInteger.ONE shl 127
+    val interval: Trial.() -> Boolean = {
+        val a = integer(boundary - 256.toBigInteger(), boundary + java.math.BigInteger.ONE)
+        val b = integer(boundary - 256.toBigInteger(), boundary + java.math.BigInteger.ONE)
+        integer(minOf(a,b), maxOf(a,b)) < boundary - 234.toBigInteger()
+    }
+    val witness = checkNotNull(forAll(2u, cases = 1, shrink = false, property = interval))
+    check(witness.draws == listOf(74,252,234).map { boundary - it.toBigInteger() })
+    check(replay(witness.blob, interval) == witness)
+    check(replay(witness.blob) { !interval() } == null)
     val tail = checkNotNull(forAll(15483723u, cases = 1, shrink = false) {
         integer(-140737488420352L, -140737488354817L)
         false

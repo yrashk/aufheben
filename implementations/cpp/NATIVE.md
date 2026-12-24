@@ -246,3 +246,8 @@ endpoints replace one slot even when the tape held an integer or ended
 there. Ordinary draws still require the recorded type. The
 [nested prefix checks](../../properties/inner_prefix.py) compare the
 resulting choices and consumed recording through both workers.
+
+Both workers now use [worker_codec.h](worker_codec.h) for dependent
+integer draws. Each uses its own frontend to draw the endpoints and
+the integer between them. The third value controls rejection and replay.
+The common C++ engine still owns the schedule and recording.

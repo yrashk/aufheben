@@ -31,12 +31,6 @@ json encode_drawn_float(const hegel::TestCase& tc, double x) {
 
 template<class T> void integral(const hegel::TestCase& tc, const json& p, json& draws) {
     auto ints = gs::integers<T>({T(bound(p.at("lo"))), T(bound(p.at("hi")))});
-    if (p.at("kind") == "dependent") {
-        T a = tc.draw(ints), b = tc.draw(ints);
-        T c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
-        draws = json::array({encode(a),encode(b),encode(c)});
-        return;
-    }
     Big value;
     if (p.at("kind") == "affine") {
         value = tc.draw(affine(ints,p));
@@ -266,8 +260,8 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     } else if (kind == "boolean" || kind == "weighted") {
         draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
                                 gs::weighted_booleans(p.at("p").get<double>())));
-    } else if (kind == "dependent" && needs_big(p)) {
-        draws = big_dependent(tc,p);
+    } else if (kind == "dependent") {
+        if (dependent_failure(tc,p,draws)) throw Failure{};
     } else if (needs_big(p)) {
         Big x = draw_big_scalar(tc,p);
         draws.push_back(encode_big(x));
@@ -319,7 +313,7 @@ json execute(const json& request) {
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
                 if (tuple) failed = tuple_failure(p,draws.at(0));
-                bool inspect = tuple || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
+                bool inspect = tuple || p.at("kind") == "dependent" || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},

@@ -45,3 +45,4 @@ leaf='["integer","-9223372036854775808"]'
 printf '{"program":{"kind":"tree","depth":1,"leaves":2,"lo":%s,"hi":%s},"seed":1451980,"budget":8}\n' "$leaf" "$leaf" |
     build/adapted-worker | grep -Fq "\"draws\":[[$leaf,$leaf]]"
 sh test_affine_width.sh build/adapted-worker
+sh test_dependent_replay.sh build/adapted-worker

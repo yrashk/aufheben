@@ -115,6 +115,34 @@ json big_dependent(Case& tc, const json& p) {
     return json::array({encode_big(a),encode_big(b),encode_big(c)});
 }
 
+// Use the typed frontend for machine bounds on each path. Only the
+// derived choice participates in filtering and failure comparisons.
+template<class T, class Case>
+json dependent_draws(Case& tc, const json& p) {
+    auto ints = gs::integers<T>({T(bound(p.at("lo"))),T(bound(p.at("hi")))});
+    T a = tc.draw(ints);
+    T b = tc.draw(ints);
+    T c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
+    return json::array({encode(a),encode(b),encode(c)});
+}
+
+template<class Case>
+bool dependent_failure(Case& tc, const json& p, json& draws) {
+    draws = json::array();
+    if (needs_big(p)) draws = big_dependent(tc,p);
+    else if (bound(p.at("hi")) > INT64_MAX) draws = dependent_draws<uint64_t>(tc,p);
+    else draws = dependent_draws<int64_t>(tc,p);
+    Big value = big_bound(draws.at(2));
+    if (p.value("even_only",false)) tc.assume(value % 2 == 0);
+    if (p.contains("multiple_of")) {
+        Big divisor = big_bound(p.at("multiple_of"));
+        if (divisor <= 0) throw std::invalid_argument("invalid divisor");
+        tc.assume(value % divisor == 0);
+    }
+    return p.contains("fail_at") && value >= big_bound(p.at("fail_at")) &&
+        (!p.contains("fail_through") || value <= big_bound(p.at("fail_through")));
+}
+
 json float_tag(double x) {
     uint64_t bits = std::bit_cast<uint64_t>(x);
     if (!std::isfinite(x) || bits == (uint64_t(1)<<63)) return json::array({"float",encode(bits)});
