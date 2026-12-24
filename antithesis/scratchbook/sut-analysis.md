@@ -465,3 +465,7 @@ F526 scope is generation-time observation of labels across clones.
 Pinned data_source.rs 557–590 stores targets and events by family.
 test_runner.rs 3155–3157 limits learning to valid or interesting cases,
 while 3284–3314 passes recorded targets to observation independently.
+
+F527 scope is restoring borrowed pool entries after a failed filter.
+Python stateful.py 1030–1081 delegates selection and restoration to
+the handle. Pinned native/data_source.rs 510–554 selects active IDs.

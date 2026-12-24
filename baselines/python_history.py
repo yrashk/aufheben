@@ -25,6 +25,39 @@ elif (h.__version__, h._native.version()) != ("0.6.1", "0.53.8"):
     raise RuntimeError("wrong original package")
 
 
+def restoration(tc,p,row):
+    pool = h.Pool(tc)
+    objects = [[] for _ in range(p['count']+1)]
+    def identity(item):
+        return next(i for i,obj in enumerate(objects) if item is obj)
+    for obj in objects[:-1]:
+        pool.add(obj)
+    def inspect(item):
+        row['seen'].append([identity(item),len(pool)])
+        if len(row['seen'])==1:
+            pool.add(objects[-1])
+            row['peek'] = identity(tc.draw(pool.values_reusable()))
+        if len(row['seen'])<p['decision']:
+            return False
+        if p['restoration']=='raise':
+            raise LookupError('predicate')
+        if p['restoration']=='reject':
+            tc.reject()
+        return True
+    try:
+        item = tc.draw(pool.values_consumed().filter(inspect))
+        row['taken'] = identity(item)
+    except LookupError:
+        row['taken'] = None
+    row['size'] = len(pool)
+    row['drain'] = []
+    while len(pool):
+        row['drain'].append(identity(tc.draw(pool.values_consumed())))
+    row['tail'] = tc.draw(g.integers(0,p['hi']))
+    if not p.get('repair'):
+        raise ValueError(row['tail'])
+
+
 def machine(tc,p):
     pool = h.Pool(tc)
     for item in p['items']:
@@ -652,6 +685,10 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'restoration' in p:
+            row = dict(seen=[])
+            calls.append(row)
+            return restoration(tc,p,row)
         if 'masking' in p:
             x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
             calls.append(x)
@@ -809,7 +846,7 @@ def run(p, db):
             if 'limit' in p:
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
                 return
-            if 'items' in p or 'trigger' in p:
+            if 'items' in p or 'trigger' in p or 'restoration' in p:
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])

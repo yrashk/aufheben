@@ -4172,6 +4172,13 @@
       "title": "An event can hide a target without releasing its label",
       "case": "At seed zero and budget three draw an integer from 0 to 100. A clone targets x. Only at zero, write −3 then −7 to target:x across the parent and clone. Reject zero and fail on the next draw.",
       "body": "The rejected observation shows −7. The failure and final confirmation both show 79. Reversing event and score registration preserves the last event. A second target still fails on the occupied label. See the [law](properties/public_history.py) and [driver](baselines/python_history.py)."
+    },
+    {
+      "id": "F527",
+      "category": "Generation",
+      "title": "A pool filter can add an equal object while borrowing another",
+      "case": "At seed zero start with two distinct empty lists. Reject the second list after adding a third and peeking. Raise and catch LookupError on the next candidate.",
+      "body": "All three objects survive and drain in insertion order. The next integer is 7. Accepting the third list on replay leaves two entries. The shorter drain moves the next integer to 2. See the [model](properties/public_history.py) and [identity checks](properties/test_public_history.py)."
     }
   ]
 }

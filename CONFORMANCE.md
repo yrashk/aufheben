@@ -7271,3 +7271,7 @@ batch, all from replay. The 48 generation steps errored on target.
 match all 16 F526 subsets and eight older laws in both batches. The
 original failures, intermediate replay results and current reports are
 separate. The measurements cover deterministic Python callbacks.
+
+[F527 pool restoration](properties/README.md#pool-restoration-f527)
+checks exception cleanup, identity, fresh ID windows and changed
+predicates. Native Python initially errored on all 40 steps per batch.

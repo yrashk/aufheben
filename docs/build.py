@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'restoration': ('F527',),
     'masking': ('F526',),
     'reservations': ('F525',),
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
@@ -2173,6 +2174,10 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('restoration','Which pool entries survive a predicate exception?',
+         'Borrow one of several equal lists, add another and draw again while the first '
+         'entry is unavailable. Change the predicate on replay and check each remaining '
+         'object by identity, including a choice that falls in a gap between IDs.'),
         ('pool','When does a rejected step consume a pool item?',
          'Reject in a consuming predicate, just after the draw, or after all candidates fail. '
          'Compare the retry drain and intermediate pool sizes. The native handle lacks new_pool.'),

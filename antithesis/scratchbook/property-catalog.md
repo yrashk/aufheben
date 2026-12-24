@@ -1,5 +1,5 @@
 ---
-commit: 50cc0c17
+commit: 7b5fa3de
 updated: 2026-12-24
 ---
 
@@ -363,3 +363,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   tests caught nonfinite scores and duplicate precedence across clone and replay boundaries.
 * [F526 feature collisions](properties/feature-collisions.md) (high priority)
   distinguishes score reservations from visible events across generation and confirmation.
+* [F527 pool restoration](properties/pool-restoration.md) (high priority)
+  follows equal objects through a throwing filter, new entries and replay gaps.

@@ -12806,3 +12806,25 @@ initial score of 10¹⁰. The first three target values are 220065,
 For an expanding tape, rejecting 220068 must revisit (220066, 5)
 before advancing to (220066, 6). A premature restart removed a callback
 in three historical trials. The final recording alone missed this error.
+
+### Pool restoration (F527)
+
+[restoration](public_history.py) varies the number of equal lists, the
+attempt that terminates a consuming filter, the seed and the suffix bound.
+The pinned [filter](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/stateful.py#L1043-L1081)
+temporarily borrows entries. Add a list and draw a reusable entry during
+the predicate. Check the actual integer tape against an independent map
+of IDs to insertion positions. Compare by object identity. The generator
+and all five failure confirmations must agree.
+
+```sh
+python public_history.py restoration --subset predecessor
+python -m unittest test_public_history.Histories.test_pool_restoration test_public_history.Histories.test_restored_identity
+```
+
+[1599101](reports/public-restoration.json) and
+[1599259](reports/public-restoration-fresh.json) each run four programs
+across ten subsets. Record, raise, accept, reject and repair share the
+generated sequence. Predecessor, swap, duplicate, outside and short edit
+the tape to distinguish a missing member from an invalid recording.
+The batches overlap at seed zero and stay outside the worker ranking.

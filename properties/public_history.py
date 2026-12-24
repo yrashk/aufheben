@@ -117,6 +117,82 @@ def origins(k,**_):
                 yield step,p,observed(p,calls,visits,finals,exception)
 
 
+def restoration(k,seed,budget):
+    """Borrow by ID, keep intervening additions and restore only rejected entries."""
+    from mixed_campaign import payload
+    from pair_replay import body
+    from wide_replay import envelope
+    n,decision = 2+(k-2)%5,2+(budget-1)%2
+    base = dict(restoration='raise',count=n,decision=decision,hi=k+8,
+                seed=seed,budget=1,phases=['generate'])
+    recorded = execute([[('record',base,None)]],'-I')[0][0]
+    blob, = recorded['hints']
+    values = [node['value'] for node in recorded['events'][0][2]]
+    if payload(blob)!=body(values) or values[:n]!=list(range(n)) or values[n+1]!=n:
+        raise ValueError('wrong fresh IDs or encoding')
+    if len(values)!=2*n+decision+4:
+        raise ValueError('wrong consumption')
+    def predict(p,tape,generate=False):
+        labels = dict(zip(tape[:n],range(n)))
+        active = set(labels)
+        row = dict(seen=[])
+        source = iter(tape[n:])
+        def choose():
+            raw = next(source)
+            if generate and raw not in active:
+                raise ValueError('generated a missing ID')
+            return max((v for v in active if v<=raw),default=min(active))
+        failed = False
+        if len(labels)==n:
+            for i in range(decision):
+                selected = choose()
+                active.remove(selected)
+                row['seen'].append([labels[selected],len(labels)])
+                if i==0:
+                    new = next(source)
+                    labels[new] = n
+                    active.add(new)
+                    if tape[n+2]>max(labels)+1:
+                        break
+                    row['peek'] = labels[choose()]
+            else:
+                if p['restoration']!='reject':
+                    row['taken'] = labels[selected] if p['restoration']=='accept' else None
+                    active = set(labels)
+                    if row['taken'] is not None:
+                        active.remove(selected)
+                    row['size'] = len(active)
+                    row['drain'] = []
+                    while active:
+                        item = choose()
+                        row['drain'].append(labels[item])
+                        active.remove(item)
+                    tail = next(source,None)
+                    if tail is not None:
+                        row['tail'] = tail
+                        failed = not p.get('repair')
+        error = ['ValueError',[str(row['tail'])]] if failed else ['DidNotReproduce',[]]
+        if not generate:
+            return dict(calls=[row]*(1 if failed else 4),events=[],hints=[],failures=[error])
+        bounds = list(range(1,n+1))+[n]+[n+1]*(len(tape)-n-2)+[p['hi']]
+        nodes = [dict(type='integer',value=x,was_forced=False,
+                      constraints=dict(min_value=0,max_value=hi,shrink_towards=0,weights=None))
+                 for x,hi in zip(tape,bounds,strict=True)]
+        return dict(calls=[row]*6,events=[[phase,'failed',nodes] for phase in ('generate',None)],
+                    hints=[blob],failures=[error])
+
+    yield 'record',base,predict(base,values,True)
+    for mode in ('raise','accept','reject','repair'):
+        p = dict(base,blob=blob,restoration='raise' if mode=='repair' else mode,repair=mode=='repair')
+        yield mode,p,predict(p,values)
+    hole = values.copy()
+    hole[n] = hole[n+2] = hole[n+3] = 1
+    for name,tape in [('predecessor',hole),('swap',[1,0]+hole[2:]),('duplicate',[0,0]+hole[2:]),
+                      ('outside',hole[:n+2]+[n+2]+hole[n+3:]),('short',hole[:-1])]:
+        p = dict(base,blob=envelope(body(tape)))
+        yield name,p,predict(p,tape)
+
+
 def pool(k,seed,budget):
     n = 2+(k-2)%5
     decision = 2+(budget-1)%min(n-1,2)
@@ -4227,6 +4303,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1599101:(restoration,),
     1598101:(masking,),
     1597101:(reservations,),
     1558101:(dispatch,),

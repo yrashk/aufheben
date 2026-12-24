@@ -46,6 +46,33 @@ class Histories(unittest.TestCase):
         self.assertEqual([e[2]['x_1'] for e in negative['events'][-2:]],[-2,-1])
         self.assertEqual(len(runs['negative-lower-collapse']['failures']),1)
 
+    def test_pool_restoration(self):
+        for seed,suffix in [(1599101,''),(1599259,'-fresh')]:
+            batch = law.run(law.restoration,seed)
+            self.assertEqual(batch,report('public-restoration'+suffix))
+            self.assertEqual(len(batch['subsets']),10)
+            for r in batch['subsets'].values():
+                self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
+                self.assertIn('new_pool',r['first']['native']['failures'][0][1][0])
+
+    def test_restored_identity(self):
+        steps = list(law.restoration(2,0,1))
+        results, = law.execute([steps],'-I')
+        cases = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        row = cases['record']['calls'][0]
+        self.assertEqual(row,dict(seen=[[1,2],[2,3]],peek=2,taken=None,size=3,
+                                  drain=[0,1,2],tail=7))
+        self.assertEqual(cases['record']['hints'],['AXicbcoxCgAACMPA1EXo/x+skyA0yy0xm8WhRyVISw8UqgCL'])
+        self.assertEqual(cases['raise']['calls'],[row])
+        self.assertEqual(cases['repair']['calls'],[row]*4)
+        self.assertEqual(cases['accept']['calls'][0],dict(row,taken=2,size=2,drain=[0,1],tail=2))
+        self.assertEqual(cases['predecessor']['calls'][0]['peek'],0)
+        self.assertEqual(cases['swap']['calls'][0]['drain'],[1,0,2])
+        self.assertEqual(cases['duplicate']['calls'],[dict(seen=[])]*4)
+        self.assertEqual(cases['outside']['calls'],[dict(seen=[[1,2]])]*4)
+        for mutation in (dict(peek=1),dict(drain=[0,2,1]),dict(size=1),dict(tail=2)):
+            self.assertIsNotNone(law.difference(row,dict(row,**mutation)))
+
     def test_pool_and_target(self):
         import json
         for campaign,subsets,total,method in [(law.pool,3,21,'new_pool'),(law.search,6,42,'target')]:
