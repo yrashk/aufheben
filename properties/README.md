@@ -11264,3 +11264,27 @@ comparisons across 17 subsets, including a common smallest input.
 All four shrink traces differ even though the minima and blobs match.
 The common observation loss is a pinned Python behavior, outside the
 portable worker ranking.
+
+### Set representatives and finite sampling (F419–F421)
+
+Run here in the pinned Python environment.
+
+```sh
+python public_history.py representatives --subset exclude-hit
+python public_history.py representatives --subset replace
+python public_history.py representatives --seed 1556259 --subset opposite-sign
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2202-L2308) consumes positions from the
+recording and uses a list to model first admission under Python equality.
+Compare typed candidates, filter results, the returned collection type
+and the next integer. The shrink schedule includes four partial draws.
+The [primary](reports/public-representatives.json) and
+[fresh](reports/public-representatives-fresh.json) batches each give
+76/80 exact comparisons across 20 subsets. The smallest example overlaps.
+The native shrink subset matches the final failures and recordings
+but misses exact traces. These Python comparisons leave worker ranks
+unchanged. Numeric set members are sorted in callbacks. The argument
+order in observations is specific to the selected CPython inputs.

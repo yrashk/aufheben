@@ -3416,6 +3416,27 @@
       "title": "Shrinking an optional field can finish the dictionary and exhaust the suffix",
       "case": "Use seed zero and budget 32. Require an integer key with null value. Fail when the optional text key is present with null value and the final Boolean is true.",
       "body": "The original makes 16 calls. Two shrink probes deliver a non-null optional value and then exhaust the recording before the suffix. Native Python makes 11 calls. Both save the [same three choices](properties/reports/public-fields.json). Removing the key during replay keeps the observed key spelling but changes the typed predicate."
+    },
+    {
+      "id": "F419",
+      "category": "Replay",
+      "title": "Filtering a Boolean changes which equal object survives in a set",
+      "case": "Map three sampled positions to integer zero, false and two. With seed ten and budget one, draw a set of size two and then an integer from zero through nine.",
+      "body": "The Boolean arrives first. Zero counts as a duplicate, and two completes the set. Excluding Booleans keeps integer zero instead. The sets compare equal and both suffixes are four. The [typed predicate](properties/reports/public-representatives.json) still switches between one failure and four misses."
+    },
+    {
+      "id": "F420",
+      "category": "Replay",
+      "title": "A rejected last candidate can become the next integer",
+      "case": "Replay choices 1, 0, 0, 4. Exclude two. False and zero collide, so exhausting the population interrupts the set draw. Change the projected zero to one.",
+      "body": "The two accepted values now fill the set before the excluded candidate is tried. The unused zero becomes the suffix. Sampling all three positions as a list instead preserves the suffix four but changes the final element from two to zero when replacement is enabled. See the [position and replacement checks](properties/reports/public-representatives-fresh.json)."
+    },
+    {
+      "id": "F421",
+      "category": "Generation",
+      "title": "Four interrupted set draws disappear behind a matching signed zero",
+      "case": "Sample false, negative zero and one. Exclude Booleans and require two distinct members. Fail on a positive suffix from zero through five. Use seed zero and budget twenty.",
+      "body": "Both Python paths save choices 0, 0, 0, 1 and retain negative zero. The original makes 24 calls including four partial selections. Native Python makes 17. The [recorded traces](properties/reports/public-representatives.json) include every candidate. Accepting the Boolean on replay keeps false instead of negative zero."
     }
   ]
 }

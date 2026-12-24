@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'representatives': ('F419','F420','F421'),
     'fields': ('F416','F417','F418'),
     'picks': ('F413','F414','F415'),
     'registry': ('F410','F411','F412'),
@@ -1826,6 +1827,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('representatives','Which equal element survives a set draw?',
+         'Track the type of each candidate as a filter changes. Compare sets, frozen sets and '
+         'samples with and without replacement. The original and native paths save the same '
+         'signed zero and recording but take different shrink steps.'),
         ('fields','Did the optional key appear, or did its value become null?',
          'Compare typed entries with the observation after two keys collapse to the same text. '
          'Move a presence decision from the key to its value and replay a Boolean continuation. '

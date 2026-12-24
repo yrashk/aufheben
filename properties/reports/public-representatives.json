@@ -1,0 +1,2697 @@
+{
+  "law": "representatives",
+  "seed": 1556101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 15,
+      "seed": 8192,
+      "budget": 3
+    },
+    {
+      "k": 391,
+      "seed": 1,
+      "budget": 6
+    },
+    {
+      "k": 2490,
+      "seed": 15,
+      "budget": 8
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "8677224059b32c42a00ca86236a830a1dc7d26d0de4261aadbb6567e709ba97b",
+  "subsets": {
+    "collision": {
+      "exact": 4,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4
+    },
+    "repeat": {
+      "exact": 4,
+      "total": 4
+    },
+    "freeze": {
+      "exact": 4,
+      "total": 4
+    },
+    "exclude": {
+      "exact": 4,
+      "total": 4
+    },
+    "exclude-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exhaust": {
+      "exact": 4,
+      "total": 4
+    },
+    "extra-alias": {
+      "exact": 4,
+      "total": 4
+    },
+    "split": {
+      "exact": 4,
+      "total": 4
+    },
+    "split-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "singleton": {
+      "exact": 4,
+      "total": 4
+    },
+    "positions": {
+      "exact": 4,
+      "total": 4
+    },
+    "replace": {
+      "exact": 4,
+      "total": 4
+    },
+    "replace-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shrink": {
+      "exact": 0,
+      "total": 4,
+      "same_minimum": 4,
+      "same_blob": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[4][0][0][0]",
+        "original": {
+          "calls": [
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              2
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              5
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              4
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 5
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "shrink",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 4
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2EAAi5GBhwUIwADcwAy"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              3
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              0
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ],
+            [
+              [
+                [
+                  0,
+                  "bool",
+                  false,
+                  false
+                ],
+                [
+                  1,
+                  "float",
+                  -0.0,
+                  true
+                ],
+                [
+                  2,
+                  "int",
+                  1,
+                  true
+                ]
+              ],
+              "set",
+              [
+                [
+                  "float",
+                  -0.0
+                ],
+                [
+                  "int",
+                  1
+                ]
+              ],
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "passed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 0
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 3
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "members_1": [
+                  -0.0,
+                  1
+                ],
+                "suffix_1": 1
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 0,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2EAAi5GBhwUIwADcwAy"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "zero": {
+      "exact": 4,
+      "total": 4
+    },
+    "allow-bool": {
+      "exact": 4,
+      "total": 4
+    },
+    "opposite-sign": {
+      "exact": 4,
+      "total": 4
+    },
+    "zero-exhaust": {
+      "exact": 4,
+      "total": 4
+    },
+    "earlier": {
+      "exact": 4,
+      "total": 4
+    },
+    "lower": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

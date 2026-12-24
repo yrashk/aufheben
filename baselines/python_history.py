@@ -634,6 +634,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'representatives' in p:
+            return representatives(tc,p,calls)
         if 'fields' in p:
             return fields(tc,p,calls)
         if 'picks' in p:
@@ -935,6 +937,34 @@ def fields(tc,p,calls):
     row.append(tail)
     if row==p['goal']:
         raise ValueError(tail)
+
+
+def representatives(tc,p,calls):
+    attempts = []
+    row = [attempts]
+    calls.append(row)
+    def project(i):
+        attempts.append([i])
+        return p['representatives'][i]
+    def admit(x):
+        ok = type(x).__name__!=p.get('exclude') and x!=p.get('ban')
+        attempts[-1].extend([type(x).__name__,x,ok])
+        return ok
+    count = p.get('count',2)
+    if 'replacement' in p:
+        gen = g.samples(p['representatives'],min_size=count,max_size=count,replacement=p['replacement'])
+    else:
+        source = g.sampled_from(range(len(p['representatives']))).map(project).filter(admit)
+        constructor = g.frozensets if p.get('freeze') else g.sets
+        gen = constructor(source,min_size=count,max_size=count)
+    result = tc.draw(gen,name='members')
+    ordered = result if isinstance(result,list) else sorted(result)
+    members = [[type(x).__name__,x] for x in ordered]
+    row.extend([type(result).__name__,members])
+    suffix = tc.draw(g.integers(0,p.get('high',9)),name='suffix')
+    row.append(suffix)
+    if (suffix>=p['threshold'] if 'threshold' in p else [members,suffix]==p['goal']):
+        raise ValueError(suffix)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

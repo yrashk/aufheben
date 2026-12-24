@@ -974,3 +974,43 @@ class Histories(unittest.TestCase):
             self.assertEqual(rows['required-nested']['calls'],rows['nullable-repeat']['calls'])
             self.assertEqual(rows['constant']['calls'],rows['shift']['calls']*4)
             self.assertEqual(rows['shift']['calls'],[[[[2,2],['2',None]],False]])
+
+    def test_set_representatives(self):
+        for seed,tail in [(1556101,''),(1556259,'-fresh')]:
+            batch = law.run(law.representatives,seed)
+            self.assertEqual(batch,report('public-representatives'+tail))
+            self.assertEqual(len(batch['subsets']),20)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(0 if name=='shrink' else 4,4),name)
+            r = batch['subsets']['shrink']
+            self.assertEqual((r['same_minimum'],r['same_blob']),(4,4))
+            a,b = (r['first'][key] for key in ('original','native'))
+            self.assertEqual([len(a['calls']),len(b['calls'])],[24,17])
+            self.assertEqual([e[1] for e in a['events']].count('gave_up'),4)
+            self.assertTrue(all(e[0]!='shrink' for e in b['events']))
+
+    def test_representative_mutations(self):
+        steps = list(law.representatives(2,0,1))
+        params = {name:p for name,p,_ in steps}
+        self.assertEqual(params['repeat']['blob'],'AXicY2EAAi5GIMEIoRhQKBYAA4wANg==')
+        self.assertEqual(params['zero']['blob'],'AXicY2EAAi5GBhwUIwADcwAy')
+        # Swap the first two candidates, then remove the final singleton.
+        steps.append(('swap',dict(params['repeat'],blob=law.canonical((0,0,0,4))),None))
+        steps.append(('cut',dict(params['repeat'],blob=law.canonical((1,0,4))),None))
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {name:r['calls'] for (name,_,_),r in zip(steps,results,strict=True)}
+            self.assertEqual(rows['repeat'][0][2][0],['bool',False])
+            self.assertEqual(rows['swap'][0][2][0],['int',0])
+            self.assertEqual(len(rows['swap']),4)
+            self.assertEqual(rows['swap'][0][2:],rows['exclude'][0][2:])
+            self.assertEqual([len(row[0]) for row in rows['cut']],[2]*4)
+            self.assertEqual([len(row[0]) for row in rows['exhaust']],[3]*4)
+            self.assertEqual(rows['freeze'][0][1],'frozenset')
+            self.assertEqual(rows['positions'][0][2][-1],['int',2])
+            self.assertEqual(rows['replace'][0][2][-1],['int',0])
+            self.assertEqual(rows['zero'][0][2][0][1].hex(),(-0.0).hex())
+            self.assertEqual(rows['opposite-sign'][0][2][0][1].hex(),0.0.hex())
+            self.assertEqual(rows['allow-bool'][0][2][0],['bool',False])
+            self.assertEqual(rows['earlier'],rows['lower']*4)
+            self.assertEqual(rows['lower'][0][-1],0)

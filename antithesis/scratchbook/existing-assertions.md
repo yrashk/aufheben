@@ -138,3 +138,9 @@ tests/test_generators_collections.py:212–240 covers key overlap, optional
 presence and validation. Ordinary sampled dictionaries and repeated
 position histories do not settle typed key collisions in observations
 or distinguish a missing key from an explicit null during replay.
+
+Through F418 neither sets nor frozensets is entered by public histories.
+tests/test_generators_collections.py:62–133 covers type, capacity and
+drawing the full population. F367–368 project independent list keys and
+dict keys, F413–415 replay selections of equal lists. None measures
+which equal set representative survives a changed filter on replay.

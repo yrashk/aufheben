@@ -6907,3 +6907,11 @@ compare typed dictionary entries with their observation representation.
 Original Python and the native adaptation both lose colliding key types
 during observation conversion. Keep that shared reporting limitation
 separate from the native shrink trace discrepancy on nullable fields.
+
+### Numeric set representatives
+
+[F419–F421](properties/README.md#set-representatives-and-finite-sampling-f419f421)
+add Python comparisons for retained types, signed zeros, population
+exhaustion and sample replacement. Both paths replay the typed predicates.
+F421 keeps the native shrink callback and observation differences open
+even when signed zeros and final recordings match.

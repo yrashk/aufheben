@@ -261,3 +261,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   snapshots, changed bounds and equal-count shrink divergence.
 * [F416–418 optional fields](properties/fields.md) track typed key
   collisions, nullable decisions and suffix exhaustion during shrinking.
+* [F419–421 set representatives](properties/representatives.md) distinguish
+  equal typed elements, sample replacement and interrupted shrink probes.

@@ -180,3 +180,12 @@ Cross optional values and optional keys. Test typed keys that print
 alike in observations. Focus on data integrity, failure recovery,
 observation protocol, lifecycle and replay. Bound nesting and exclude
 parallel clients, host version changes and external state.
+
+### Set representatives and finite populations
+
+Python 0.6.1 generators/collections.py:72–166,282–316 tests capacity
+before sampling and tracks positions across map and filter layers.
+Check representatives equal under Python equality but distinguishable
+by type, and exhaustion after projected collisions. Focus on integrity,
+protocol, lifecycle, finite resources and replay. Exclude hash-dependent
+display order, parallel mutation, external services and version changes.

@@ -1909,8 +1909,8 @@ def run(law,seed,subset=None):
             group = groups.setdefault(name,dict(exact=0,total=0))
             group['total'] += 1
             diff = difference(a,b)
-            if law in (spines,picks,fields) and 'blob' not in p:
-                same = a['failures']==b['failures'] and a['calls'][-1:]==b['calls'][-1:]
+            if law in (spines,picks,fields,representatives) and 'blob' not in p:
+                same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
             if law in (listeners,reentrant):
@@ -2199,7 +2199,117 @@ def fields(k,seed,budget):
     yield replay('omit-hit',dict(q,omit=True,goal=[absent,True]),[absent,True],True)
 
 
+def representatives(k,seed,budget):
+    def tagged(values):
+        return [[type(v).__name__,v] for v in values]
+
+    def model(q,tape):
+        # Sample by position. Equality gates admission, but never replaces
+        # the first retained object. A sample list preserves multiplicity.
+        attempts = []
+        row = [attempts]
+        remaining = list(enumerate(q['representatives']))
+        selected,nodes = [],[]
+        for digit in tape:
+            done = len(selected)==q.get('count',2)
+            hi = q.get('high',9) if done else len(remaining)-1
+            if not 0<=digit<=hi:
+                break
+            limits = dict(min_value=0,max_value=hi,weights=None,shrink_towards=0)
+            nodes.append(dict(type='integer',value=digit,constraints=limits,was_forced=False))
+            if done:
+                row.append(digit)
+                break
+            index,x = remaining[digit]
+            if not q.get('replacement'):
+                del remaining[digit]
+            if 'replacement' in q:
+                selected.append(x)
+                kind = 'list'
+            else:
+                allowed = type(x).__name__!=q.get('exclude') and x!=q.get('ban')
+                attempts.append([index,type(x).__name__,x,allowed])
+                if allowed and x not in selected:
+                    selected.append(x)
+                kind = 'frozenset' if q.get('freeze') else 'set'
+            if len(selected)==q.get('count',2):
+                row.extend([kind,tagged(selected if kind=='list' else sorted(selected))])
+        return row,nodes
+
+    def source(name,q,schedule):
+        calls,events = [],[]
+        for phase,tape in schedule:
+            row,nodes = model(q,tape)
+            args = {}
+            status = 'gave_up'
+            if len(row)==4:
+                args = dict(members_1=[x for _,x in row[2]],suffix_1=row[3])
+                hit = row[3]>=q['threshold'] if 'threshold' in q else not difference(q['goal'],row[2:])
+                status = 'failed' if hit else 'passed'
+            count = 1
+            if phase=='generate' and status=='failed':
+                count = 6 if 'shrink' in q['phases'] else 5
+            calls.extend([row]*count)
+            events.append([phase,status,args,nodes])
+        return name,q,dict(calls=calls,events=events,hints=[canonical(tuple(tape))],
+                           failures=[['ValueError',[str(row[3])]]])
+
+    def replay(name,q,tape,hit):
+        row,_ = model(q,tape)
+        error = ['ValueError',[str(row[3])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    # Keep distinct integer hash buckets for the observed set on CPython.
+    large = 2+8*(k-2)
+    equal = (k-2)%2
+    bit = bool(equal)
+    inner,tail = [(10,4),(11,3),(23,6),(31,6),(35,9)][seed%5]
+    tape = [1,0,0,tail]
+    p = dict(representatives=[equal,bit,large],seed=inner,budget=budget,phases=['generate'],
+             freeze=bool(seed%2),goal=[tagged([bit,large]),tail])
+    start = [('generate',[0,0,0,0])] if budget>1 else []
+    step = source('collision',p,start+[('generate',tape),(None,tape)])
+    yield step
+    q = dict(p,blob=step[2]['hints'][0])
+    yield replay('repeat',q,tape,True)
+    yield replay('freeze',dict(q,freeze=not p['freeze']),tape,True)
+    filtered = dict(q,exclude='bool')
+    yield replay('exclude',filtered,tape,False)
+    yield replay('exclude-hit',dict(filtered,goal=[tagged([equal,large]),tail]),tape,True)
+    yield replay('exhaust',dict(q,ban=large),tape,False)
+    yield replay('extra-alias',dict(q,representatives=[equal,bit,equal,large]),tape,False)
+    split = dict(q,representatives=[1-equal,bit,large],ban=large)
+    yield replay('split',split,tape,False)
+    yield replay('split-hit',dict(split,goal=[tagged(sorted([1-equal,bit])),0]),tape,True)
+    yield replay('singleton',dict(q,count=1,goal=[tagged([bit]),0]),tape,True)
+    sample = dict(q,replacement=False,count=3,goal=[tagged([bit,equal,large]),tail])
+    yield replay('positions',sample,tape,True)
+    yield replay('replace',dict(sample,replacement=True),tape,False)
+    yield replay('replace-hit',dict(sample,replacement=True,goal=[tagged([bit,equal,equal]),tail]),tape,True)
+
+    # Shrinking with a rejected Boolean can stop inside the set. Check each
+    # candidate including the shorter path that filled it after two draws.
+    zero = -0.0 if k%2==0 else 0.0
+    p = dict(representatives=[False,zero,1],seed=0,budget=19+budget,high=5,
+             freeze=bool(seed%2),phases=['generate','shrink'],exclude='bool',threshold=1)
+    tape = [0,0,0,1]
+    schedule = [('generate',list(map(int,t))) for t in ('0000','2000','110','1003')]
+    schedule += [('shrink',list(map(int,t))) for t in (
+        '0003','1000','0000','01','01','01','01','0001','1001','2001','0101','0002','0005','0004')]
+    step = source('shrink',p,schedule+[(None,tape)])
+    yield step
+    q = dict(p,blob=step[2]['hints'][0])
+    yield replay('zero',q,tape,True)
+    yield replay('allow-bool',dict(q,exclude=None),tape,True)
+    yield replay('opposite-sign',dict(q,representatives=[False,-zero,1]),tape,True)
+    yield replay('zero-exhaust',dict(q,ban=1),tape,False)
+    plain = dict(q,representatives=[0,1,2])
+    yield replay('earlier',plain,tape,False)
+    yield replay('lower',dict(plain,threshold=0),tape,True)
+
+
 seeds = {
+    1556101:(representatives,),
     1555101:(fields,),
     1554101:(picks,),
     1553101:(registry,),
