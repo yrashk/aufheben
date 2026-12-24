@@ -1973,3 +1973,16 @@ class HistoryEntriesTest(unittest.TestCase):
                                      step not in ('fix-alarm','fix-value','fix-both'))
                     self.assertEqual('hegel.TestCase.reject' in calls,
                                      step in ('mixed','only-control','control-miss'))
+
+    def test_annual_zone_query_reach(self):
+        law = self.data['laws']['annual']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                installs = not step.startswith('invalid-')
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    prefix = 'hegel.generators.temporal.'
+                    self.assertTrue(any(c.startswith(prefix+'RuleDate.') for c in calls))
+                    self.assertEqual(prefix+'ZoneSource.add_zone' in calls,installs)
+                    for method in ('resolve','offset_at'):
+                        self.assertEqual(prefix+'ZoneSource.'+method in calls,installs and path=='original')

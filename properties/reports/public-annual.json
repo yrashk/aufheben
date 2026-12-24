@@ -1,0 +1,1933 @@
+{
+  "law": "annual",
+  "seed": 1574101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 4094,
+      "seed": 19258206,
+      "budget": 5
+    },
+    {
+      "k": 195,
+      "seed": 256,
+      "budget": 4
+    },
+    {
+      "k": 1063,
+      "seed": 1024,
+      "budget": 20
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "6979a7e51e76935a90a7c4496e2c53d5d96af11e0c2087d38ba9954a6e423dad",
+  "subsets": {
+    "generate": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "x_1 = 7"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "x_1 = 7"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "start-before-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-before-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-lower-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-lower-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-last-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:29:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-last-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T17:59:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-after-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "start-after-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-02-28T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-before-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-before-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                18900,
+                18900,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-lower-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "gap",
+                18900,
+                20700,
+                "2024-10-27T18:30:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-lower-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "gap",
+                18900,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-last-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "gap",
+                18900,
+                20700,
+                "2024-10-27T18:59:59.999999+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-last-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "gap",
+                18900,
+                20700,
+                "2024-10-27T19:29:59.999999+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-after-0": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "end-after-1": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-10-27T19:00:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "julian": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "changed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ],
+            [
+              7,
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "replace": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "InvalidArgument",
+                "hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "restore": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "InvalidArgument",
+                "hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "InvalidArgument",
+                "hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "InvalidArgument",
+                "hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ],
+            [
+              7,
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "InvalidArgument",
+                "hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ],
+              [
+                "fold",
+                20700,
+                18900,
+                "2024-02-28T18:00:00+00:00",
+                18900,
+                true,
+                "DST"
+              ],
+              [
+                "unique",
+                20700,
+                20700,
+                "2024-02-28T17:30:00+00:00",
+                20700,
+                false,
+                "STD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_zone'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "invalid-julian": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid-zero": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid-weekday": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid-clock": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

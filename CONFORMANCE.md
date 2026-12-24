@@ -7044,3 +7044,10 @@ Python file output, statistics, choice spans and shrink details.
 extend the supplied-recording checks with group derivation, suppression,
 leaf identity and control-only groups. Both Python paths matched 56/56
 steps per batch. Keep the F278 reproducer regression separate.
+
+### Yearly clock transitions
+
+[F473–F475](properties/README.md#annual-zone-rules-f473f475) compare
+three yearly rule forms, signed transition clocks, wall-time ambiguity
+and replacement. Both Python paths reject the sampled invalid rules.
+The native engine lacks add_zone. Its downstream queries remain untested.

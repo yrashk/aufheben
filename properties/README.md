@@ -11743,3 +11743,41 @@ seeds 0 through 9 also matched. These results concern supplied recordings
 and do not establish discovery or shrinking of multiple failures.
 The primary entry index reaches 130/147 original and 122/147 native
 bodies. All 7,720 earlier per-path entry sets through 99e72391 remain.
+
+### Annual zone rules (F473–F475)
+
+Run from this directory with the pinned Python environment.
+
+    python public_history.py annual
+    python public_history.py annual --seed 1574287
+    python public_history.py annual --subset repair
+    python -m unittest test_public_history.Histories.test_annual_mutations
+
+The [driver](../baselines/python_history.py#L1815-L1866) builds a zone
+from public settings, with no host time-zone files. The [model](public_history.py#L3739-L3804)
+uses March 1 for Julian day 60, adds 59 days to January 1 for the
+zero-based rule and counts back from November for the last weekday
+of October. The generated digit sets the fold bit, inverted for the
+paired run. Signed start clocks precede midnight and end clocks exceed
+24 hours. Transition widths range from half an hour to one hour.
+
+* F473 covers generate, julian, changed and invalid-{julian,zero,weekday,clock}.
+  Replay AAEAAAAACgEAAAAH from k=2 and seed zero with one case. Changing
+  from zero-based to Julian moves the negative shift a day later in
+  2024. The fresh batch adds century years 2000 and 2100 together.
+* F474 covers {start,end}-{before,lower,last,after}-{0,1}. Read the
+  adjacent microseconds at both interval edges. Compare the UTC instant
+  and the offset in force there with the choice of wall-time offset.
+* F475 covers replace, repair and restore. Read the same name after
+  duplicate transitions are rejected, after a valid replacement and
+  after restoring the old rule. Check four misses on a repaired input.
+
+Each [primary](reports/public-annual.json) and [fresh](reports/public-annual-fresh.json)
+batch has 16/104 exact constructor checks and 88 errors. Exploratory
+seeds 0 through 9 reproduced both counts. Native Python reaches the
+public add_zone wrapper but its engine has no add_zone method. The
+missing capability blocks all native resolve and offset_at checks here.
+The mutation test extracts the real generated recording on the original
+path. A matching blob from an AttributeError earns no credit.
+The entry index reaches 135/147 original and 125/147 native Python
+bodies. All 7,832 earlier per-path entry sets through 46b40733 remain.

@@ -298,3 +298,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F470–472 replay partitions](properties/partitions.md) compare
   suppression with predicate repair, duplicate leaf identities and
   nested groups containing real rejection signals.
+* [F473–475 yearly rules](properties/annual.md) check leap counting,
+  signed clock changes, gap and fold edges and failed zone updates.

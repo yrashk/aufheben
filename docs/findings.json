@@ -3794,6 +3794,27 @@
       "title": "A nested rejection changes meaning beside a user error",
       "case": "Catch a real rejection at seven and rethrow it inside a group with a ValueError. Then remove the ValueError while retaining the rejection. Replay five after seven.",
       "body": "With both members the group counts as a failure on the first attempt. With only the rejection, replay retries seven four times before reaching five. The [control cases](properties/reports/public-partitions.json) also remove the failure at five and check DidNotReproduce."
+    },
+    {
+      "id": "F473",
+      "category": "Reports",
+      "title": "Leap day separates two otherwise equivalent start rules",
+      "case": "Set the transition clock to fifteen minutes before midnight. Compare Julian day 60 and zero-based day 59 with the same recording on February 28, 2024 at 23:15.",
+      "body": "With a negative half-hour shift, the zero-based rule repeats this wall time. The Julian rule starts a day later and gives a unique time. The rules agree in common years. The [fresh histories](properties/reports/public-annual-fresh.json) include 2000 and 2100. Native Python validates the constructors but its engine lacks add_zone."
+    },
+    {
+      "id": "F474",
+      "category": "Reports",
+      "title": "An imaginary wall time maps to the opposite offset",
+      "case": "End negative daylight saving at 24:15 on the last Sunday in October. Resolve both fold bits at the lower edge and the last microsecond of the gap, then look up the resulting UTC instants.",
+      "body": "The offset used to interpret a skipped time differs from the offset actually in force at that instant. They agree for repeated times. The [edge checks](properties/reports/public-annual.json) also cover the adjacent unique times. Only the original Python path reaches the offset queries."
+    },
+    {
+      "id": "F475",
+      "category": "Reports",
+      "title": "A rejected zone update leaves the old rule readable",
+      "case": "Install a Julian rule. Try replacing it with two transitions at the same instant, read the zone again, then install a valid zero-based rule and restore the Julian rule.",
+      "body": "On the original path the rejected update preserves the unique reading. The valid update reproduces a fold on the first attempt. Restoring the old rule gives four misses on the same recording. The [recovery checks](properties/reports/public-annual.json) record the native installation error separately from the original validation error."
     }
   ]
 }

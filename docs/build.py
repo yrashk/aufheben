@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'annual': ('F473','F474','F475'),
     'partitions': ('F470','F471','F472'),
     'wire': ('F467','F468','F469'),
     'profiles': ('F464','F465','F466'),
@@ -1845,6 +1846,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('annual','Which offset applies at a yearly clock change?',
+         'Move a rule across leap day, reverse the clock shift and replace a rule '
+         'after a rejected update. Native Python matches constructor errors but '
+         'its engine lacks add_zone. No native offset or wall-time query runs.'),
         ('partitions','What remains after splitting replay failures?',
          'Suppress a failure after replay, then fix it before replay. Compare '
          'the resulting group with a bare error. Partition nested groups and '

@@ -636,7 +636,7 @@ def run(p, db):
             return profiles(p)
     if 'command' in p:
         return command(p,db)
-    if 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'annual' in p or 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1220,6 +1220,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'annual' in p:
+            return annual(tc,p,row)
         if 'layout' in p:
             return layout(tc,p,row)
         if 'workers' in p:
@@ -1808,6 +1810,60 @@ def partitions(p):
             except h.MultipleFailures as residue:
                 remaining = describe(residue)
     return dict(calls=calls,failures=failures,split=split,subgroup=subgroup,remaining=remaining)
+
+
+def annual(tc,p,row):
+    import datetime as dt
+    t = g.temporal
+    delta = dt.timedelta
+    x = tc.draw(g.integers(0,9),name='x')
+    row.append(x)
+    std = t.ZoneType(delta(seconds=p['base']),False,'STD')
+    dst = t.ZoneType(delta(seconds=p['base']+p['shift']),True,'DST')
+    if 'bad_rule' in p:
+        bad = p['bad_rule']
+        if bad=='julian':
+            t.RuleDate.julian(0)
+        elif bad=='zero':
+            t.RuleDate.zero_based(366)
+        elif bad=='weekday':
+            t.RuleDate.month_week_day(10,5,7)
+        else:
+            t.RuleDate.julian(60,delta(hours=167,seconds=1))
+        return
+    def rule(mode):
+        clock = delta(seconds=p['start'])
+        start = t.RuleDate.julian(60,clock) if mode=='julian' else t.RuleDate.zero_based(59,clock)
+        end = t.RuleDate.month_week_day(10,5,p['weekday'],delta(seconds=p['end']))
+        return t.ZoneRule(std,dst,start,end)
+    name = 'Test/Annual'
+    source = t.ZoneSource()
+    def install(mode,transitions=()):
+        data = t.ZoneData(std,transitions,rule=rule(mode))
+        source.add_zone(name,data)
+    def read():
+        wall = dt.datetime.fromisoformat(p['wall']).replace(fold=(x+p['flip'])%2)
+        result = source.resolve(name,wall)
+        local = source.offset_at(name,result.instant)
+        row.append([result.kind,int(result.offset_before.total_seconds()),int(result.offset_after.total_seconds()),
+                    result.instant.isoformat(),int(local.offset.total_seconds()),local.is_dst,local.abbreviation])
+        return result.kind
+    install(p['annual'])
+    kind = read()
+    if p.get('replace'):
+        if p.get('invalid'):
+            try:
+                install('zero',[(0,std),(0,dst)])
+            except h.InvalidArgument as exc:
+                row.append([type(exc).__name__,str(exc)])
+            read()
+        install('zero')
+        kind = read()
+        if p.get('restore'):
+            install('julian')
+            kind = read()
+    if kind==p['goal']:
+        raise ValueError(x)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

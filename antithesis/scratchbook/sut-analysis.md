@@ -327,3 +327,10 @@ MultipleFailures.derive remains outside primary histories through wire.
 The Python replay loop collects each reproduced error. Inspect partition
 order, note retention, nested failures and catchability as Exception
 after changing which saved failures reproduce.
+
+### Yearly rules across a leap boundary
+
+All three RuleDate constructors, ZoneSource.resolve and offset_at
+remain unentered in the primary Python histories through partitions.
+Probe Julian versus zero-based leap counting, last weekday, signed
+transition clocks and which offset reads a skipped or repeated time.

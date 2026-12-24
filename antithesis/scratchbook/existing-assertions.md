@@ -263,3 +263,10 @@ Check real serialized fields and separate process identity from semantics.
 test_explicit_and_errors.py checks split and suppress on hand-constructed
 pairs. Command and wrapper histories check replay order and duplication
 but do not partition groups returned from a sequence of real replays.
+
+### Yearly rules across a leap boundary
+
+test_zone_sources.py checks several 2030 structured rules, invalid
+fields and limit clocks. F449–454 cover civil draws and default-source
+replacement. Compare actual annual-rule queries with independent
+calendar arithmetic at the exact edges and on changed-input replay.

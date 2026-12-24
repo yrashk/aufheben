@@ -1668,3 +1668,42 @@ class Histories(unittest.TestCase):
             self.assertEqual(swap['calls'],[5,7])
             self.assertEqual(mixed['calls'],[7,5])
             self.assertEqual(rejected['calls'],single['calls'])
+
+    def test_annual_histories(self):
+        for seed,suffix in [(1574101,''),(1574287,'-fresh')]:
+            actual = law.run(law.annual,seed)
+            self.assertEqual(actual,report('public-annual'+suffix))
+            self.assertEqual(len(actual['subsets']),26)
+            for name,result in actual['subsets'].items():
+                if name.startswith('invalid-'):
+                    self.assertEqual((result['exact'],result['total']),(4,4))
+                else:
+                    self.assertEqual((result['exact'],result['errors'],result['total']),(0,4,4))
+                    self.assertEqual(result['first']['native']['failures'],
+                                     [['AttributeError',["'ZoneSource' object has no attribute 'add_zone'"]]])
+
+    def test_annual_mutations(self):
+        steps = list(law.annual(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        results, = law.execute([steps],'-I')
+        rows = {n:r for (n,_,_),r in zip(steps,results,strict=True)}
+        tape, = rows['generate']['hints']
+        self.assertEqual(tape,'AAEAAAAACgEAAAAH')
+        names = ['start-lower-0','julian','repair','restore','changed']
+        replay = [(n,dict(inputs[n],blob=tape),None) for n in names]
+        actual, = law.execute([replay],'-I')
+        self.assertEqual(actual,[rows[n] for n in names])
+        self.assertEqual([len(r['calls']) for r in actual],[1,4,1,4,4])
+        _,old,error,unchanged,new = rows['repair']['calls'][0]
+        self.assertEqual(error[0],'InvalidArgument')
+        self.assertEqual(old,unchanged)
+        self.assertEqual((old[0],new[0]),('unique','fold'))
+        self.assertEqual(new[3],'2024-02-28T18:00:00+00:00')
+        self.assertEqual(rows['start-lower-1']['calls'][0][1][3],'2024-02-28T17:30:00+00:00')
+        for side,kind in [('start','fold'),('end','gap')]:
+            for flip in (0,1):
+                readings = [rows[f'{side}-{edge}-{flip}']['calls'][0][1]
+                            for edge in ('before','lower','last','after')]
+                self.assertEqual([r[0] for r in readings],['unique',kind,kind,'unique'])
+                selected = readings[1][1+(7+flip)%2]
+                self.assertEqual(readings[1][4]==selected,side=='start')

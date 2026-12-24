@@ -3736,7 +3736,76 @@ def partitions(k,seed,budget):
     yield step('control-miss','reject','reject',fail=(x,))
 
 
+def annual(k,seed,budget):
+    import datetime as dt
+    delta = dt.timedelta
+    idx = seed%4
+    year,inner,first,base,shift = [(2024,0,7,20700,-1800),(2000,1,5,-12600,3600),
+                                   (2100,3,4,1234,1800),(2023,4,8,-18000,-3600)][idx]
+    x = first if budget==1 else 0
+    weekday = (k+4)%7
+    start = -900-(k-2)%7200
+    end = 87300+(k-2)%7200
+    # Count back from November rather than interpreting a week number.
+    october = dt.datetime(year,11,1)-delta(days=1)
+    last = october-delta(days=(october.weekday()-weekday)%7)
+    julian = dt.datetime(year,3,1)+delta(seconds=start)
+    zero = dt.datetime(year,1,1)+delta(days=59,seconds=start)
+    autumn = last+delta(seconds=end)
+    micro = delta(microseconds=1)
+    def edges(at,change):
+        lo,hi = sorted((at,at+delta(seconds=change)))
+        return [lo-micro,lo,hi-micro,hi]
+    def reading(at,wall,flip):
+        before,after = (base,base+shift) if at!=autumn else (base+shift,base)
+        lo,hi = sorted((at,at+delta(seconds=after-before)))
+        if wall<lo:
+            after = before
+        elif wall>=hi:
+            before = after
+        kind = 'unique' if before==after else 'gap' if before<after else 'fold'
+        offset = [before,after][(x+flip)%2]
+        instant = (wall-delta(seconds=offset)).replace(tzinfo=dt.UTC)
+        actual = before+after-offset if kind=='gap' else offset
+        return [kind,before,after,instant.isoformat(),actual,actual!=base,'STD' if actual==base else 'DST']
+    wall = edges(zero,shift)[1]
+    common = dict(seed=inner,budget=budget,quiet=True,base=base,shift=shift,start=start,end=end,
+                  weekday=weekday,annual='zero',flip=0,wall=wall.isoformat())
+    row = [x,reading(zero,wall,0)]
+    common['goal'] = row[-1][0]
+    tape = canonical((x,))
+    failure = [['ValueError',[str(x)]]]
+    events = [[phase,'failed',dict(x_1=x),[alternative_node(x,9)],f'x_1 = {x}'] for phase in ('generate',None)]
+    yield 'generate',common,dict(calls=[row]*6,events=events,hints=[tape],failures=failure,trailers=['saved'])
+    def replay(name,call,**changes):
+        q = dict(common,blob=tape)
+        q.update(changes)
+        hit = call[-1][0]==q['goal']
+        return name,q,dict(calls=[call]*(1 if hit else 4),events=[],hints=[],trailers=[],
+                           failures=failure if hit else [['DidNotReproduce',[]]])
+    for label,at,change in [('start',zero,shift),('end',autumn,-shift)]:
+        for point,w in zip(('before','lower','last','after'),edges(at,change),strict=True):
+            for flip in (0,1):
+                goal = 'gap' if change>0 else 'fold'
+                yield replay(f'{label}-{point}-{flip}',[x,reading(at,w,flip)],wall=w.isoformat(),flip=flip,goal=goal)
+    old = reading(julian,wall,0)
+    yield replay('julian',[x,old],annual='julian')
+    yield replay('changed',row,goal='unique')
+    yield replay('replace',[x,old,row[1]],annual='julian',replace=True)
+    error = ['InvalidArgument','hegel_zone_source_add_zone: zone Test/Annual: transitions are not strictly ascending']
+    repaired = [x,old,error,old,row[1]]
+    yield replay('repair',repaired,annual='julian',replace=True,invalid=True)
+    yield replay('restore',repaired+[old],annual='julian',replace=True,invalid=True,restore=True)
+    for bad,message in [('julian','day=0 must be an int from 1 to 365'),('zero','day=366 must be an int from 0 to 365'),
+                        ('weekday','weekday=7 must be an int from 0 to 6'),
+                        ('clock','time=datetime.timedelta(days=6, seconds=82801) must be a whole number of seconds, '
+                         'at most 6 days, 23:00:00 from zero')]:
+        yield 'invalid-'+bad,dict(common,blob=tape,bad_rule=bad),dict(calls=[[x]],events=[],hints=[],trailers=[],
+                                                                     failures=[['InvalidArgument',[message]]])
+
+
 seeds = {
+    1574101:(annual,),
     1573101:(partitions,),
     1572101:(wire,),
     1571101:(profiles,),
