@@ -279,3 +279,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   replay and rejection with empty, wrapped and deferred branches.
 * [F443–445 public address replay](properties/addresses.md) distinguish
   nil from zero words, IP suffix positions and version diagnostics.
+* [F446–448 internet strings](properties/internet.md) check domain
+  omission, total email length and per-character fragment flags.

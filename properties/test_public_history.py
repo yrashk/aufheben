@@ -1321,3 +1321,43 @@ class Histories(unittest.TestCase):
             self.assertEqual(results[4]['calls'],[['IPv6Address','8000::2',2**127+2,6,7]])
             self.assertEqual(results[5]['calls'],[[]]*4)
             self.assertEqual(results[6]['calls'],[['IPv4Address','192.0.0.3',0xc0000003,4,4]]*4)
+
+    def test_internet_histories(self):
+        for seed,tail in [(1565101,''),(1565259,'-fresh')]:
+            batch = law.run(law.internet,seed)
+            self.assertEqual(batch,report('public-internet'+tail))
+            self.assertEqual(len(batch['subsets']),26)
+            missing = set()
+            for name,r in batch['subsets'].items():
+                if name=='invalid':
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                missing.add(error[1][0].split("'")[-2])
+            self.assertEqual(missing,{'domain','email','url'})
+
+    def test_internet_mutations(self):
+        steps = list(law.internet(2,0,1))
+        inputs = {name:q for name,q,_ in steps}
+        actual, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,actual,strict=True)}
+        for mode in ('short','domain','email','url'):
+            blob, = rows[mode]['hints']
+            for suffix in ('-same','-miss'):
+                key = mode+suffix
+                replay, = law.execute([[('',dict(inputs[key],blob=blob),None)]],'-I')[0]
+                self.assertEqual(replay,rows[key])
+        self.assertEqual(rows['bare']['calls'],[['COM',7]])
+        self.assertEqual(rows['at-limit']['calls'],[['aa.COM',7]]*4)
+        self.assertEqual(rows['skip']['calls'],[['b.COM',7]]*4)
+        self.assertEqual(rows['prepend']['calls'],[['b.aa.COM',7]]*4)
+        self.assertEqual(rows['fits']['calls'],rows['fits-parts']['calls'])
+        self.assertEqual(rows['over']['calls'],[[]]*4)
+        self.assertEqual(len(rows['over-parts']['calls'][0][0]),255)
+        self.assertEqual(rows['literal'],rows['unsafe'])
+        self.assertEqual(rows['short-fragment']['calls'],[[]]*4)
+        changed = dict(inputs['literal'],blob=inputs['forced']['blob'])
+        miss, = law.execute([[('',changed,None)]],'-I')[0]
+        self.assertEqual(miss['calls'],[['https://a.COM:1/a%2F%3F#%E9%3F',7]]*4)

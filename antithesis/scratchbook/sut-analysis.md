@@ -261,3 +261,11 @@ unrestricted IP generation, integer network bounds and UUID generation.
 Study typed values, representation and failure recordings across versions,
 prefixes, masks and changed predicates. Focus integrity, boundaries,
 recovery and replay. No external network, timing or durable state.
+
+### Domain length, email and URL replay
+
+Pinned generators/strings.py:521–560 delegates to internet.rs:135–169,
+239–301. Examine label omission when length is tight, TLD selection,
+local parts and optional URL components. Focus on integrity, replay,
+failure recovery and boundary conditions. Generate strings only,
+with no external traffic or host-specific resolution.

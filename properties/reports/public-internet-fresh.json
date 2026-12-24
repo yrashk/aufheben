@@ -1,0 +1,2317 @@
+{
+  "law": "internet",
+  "seed": 1565259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 87,
+      "seed": 201,
+      "budget": 18
+    },
+    {
+      "k": 83,
+      "seed": 1073741824,
+      "budget": 8
+    },
+    {
+      "k": 256,
+      "seed": 3130,
+      "budget": 20
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "47e06c6178a4a7040dc58dc95c190e05d76a0139257f586972b6cbf147db194e",
+  "subsets": {
+    "short": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "a.AC",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 247,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'a.AC'\ntail_1 = 0"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "a.AC",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 247,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'a.AC'\ntail_1 = 0"
+            ]
+          ],
+          "hints": [
+            "AXic42AAAi5GEMkIgowQDiNcDMoAAAVBADs="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "short-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.AC",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "short-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ],
+            [
+              "a.AC",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "domain": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "a.COM",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 463,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'a.COM'\ntail_1 = 0"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "a.COM",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 463,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'a.COM'\ntail_1 = 0"
+            ]
+          ],
+          "hints": [
+            "AXic42QAAi5GEMkIgYwQLiNcFMoAAAWyAD0="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "domain-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.COM",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "domain-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ],
+            [
+              "a.COM",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "email": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "0@a.COM",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        33,
+                        33
+                      ],
+                      [
+                        35,
+                        39
+                      ],
+                      [
+                        42,
+                        43
+                      ],
+                      [
+                        45,
+                        45
+                      ],
+                      [
+                        47,
+                        57
+                      ],
+                      [
+                        61,
+                        61
+                      ],
+                      [
+                        65,
+                        90
+                      ],
+                      [
+                        94,
+                        96
+                      ],
+                      [
+                        97,
+                        122
+                      ],
+                      [
+                        123,
+                        126
+                      ]
+                    ],
+                    "max_size": 64,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "0",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1436,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = '0@a.COM'\ntail_1 = 0"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "0@a.COM",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        33,
+                        33
+                      ],
+                      [
+                        35,
+                        39
+                      ],
+                      [
+                        42,
+                        43
+                      ],
+                      [
+                        45,
+                        45
+                      ],
+                      [
+                        47,
+                        57
+                      ],
+                      [
+                        61,
+                        61
+                      ],
+                      [
+                        65,
+                        90
+                      ],
+                      [
+                        94,
+                        96
+                      ],
+                      [
+                        97,
+                        122
+                      ],
+                      [
+                        123,
+                        126
+                      ]
+                    ],
+                    "max_size": 64,
+                    "min_size": 1
+                  },
+                  "type": "string",
+                  "value": "0",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1436,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = '0@a.COM'\ntail_1 = 0"
+            ]
+          ],
+          "hints": [
+            "AXicPYjBCQAACAJP6NU07T9dhRGinJdAaKam5BJy5Ku3Bw0PCQBz"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'email'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "email-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "0@a.COM",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'email'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "email-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ],
+            [
+              "0@a.COM",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'email'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "url": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "http://a.COM/",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1436,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8333333333333334
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'http://a.COM/'\ntail_1 = 0"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "http://a.COM/",
+                "tail_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1436,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 63,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 51,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8571428571428572
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.8333333333333334
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = 'http://a.COM/'\ntail_1 = 0"
+            ]
+          ],
+          "hints": [
+            "AXicVYrJCQAADMLit9D91+1FHyKChiQgiO6Mje7K6UsFCAkARQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "url-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "http://a.COM/",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "url-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ],
+            [
+              "http://a.COM/",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "bare": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "at-limit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "skip": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "b.COM",
+              7
+            ],
+            [
+              "b.COM",
+              7
+            ],
+            [
+              "b.COM",
+              7
+            ],
+            [
+              "b.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "skip-last": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ],
+            [
+              "aa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "prepend": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "b.aa.COM",
+              7
+            ],
+            [
+              "b.aa.COM",
+              7
+            ],
+            [
+              "b.aa.COM",
+              7
+            ],
+            [
+              "b.aa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "invalid": {
+      "exact": 4,
+      "total": 4
+    },
+    "fits": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@caaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'email'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "fits-parts": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@caaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "over": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'email'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "over-parts": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@caaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.COM",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'domain'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "literal": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "https://a.COM:1/a%2F%3F#%E9?",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "forced": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "https://a.COM:1/a%2F%3F#%E9%3F",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "unsafe": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "https://a.COM:1/a%2F%3F#%E9?",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "short-fragment": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "type object 'StringGenerator' has no attribute 'url'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    }
+  }
+}

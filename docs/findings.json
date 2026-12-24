@@ -3605,6 +3605,27 @@
       "title": "A floating-point UUID version reaches different type errors",
       "case": "Consume the false flag from the seed 301 recording and pass 1.0 as the UUID version.",
       "body": "Python equality admits 1.0 through the version check. The original raises TypeError during integer conversion and adds a note identifying version. Native Python raises TypeError on a left shift and omits the note. The [full exception comparison](properties/reports/public-addresses.json) keeps this difference visible."
+    },
+    {
+      "id": "F446",
+      "category": "Generation",
+      "title": "Skipping an oversized label can leave a bare top-level domain",
+      "case": "Replay COM with a two-letter label aa and suffix seven. Require a dot. Raise the length bound from five to six, then add a second label b.",
+      "body": "The original returns COM at five and aa.COM at six. With both labels it returns b.COM, aa.COM and b.aa.COM at five, six and eight. It keeps drawing after skipping a label. The [bare result](properties/reports/public-internet.json) conflicts with the dot assertion in the pinned Python tests. Native Python reaches length validation but lacks StringGenerator.domain."
+    },
+    {
+      "id": "F447",
+      "category": "Replay",
+      "title": "Email replay rejects a valid domain at the total length boundary",
+      "case": "Use a 64-character local part and three domain labels of lengths 63, 63 and 57, followed by COM. Add one character to the last generated label.",
+      "body": "At 254 characters the original returns the email and seven. At 255 it interrupts all four attempts. Drawing text and domain separately [returns both parts and seven](properties/reports/public-internet-fresh.json) at either length. Native Python lacks the email and domain methods."
+    },
+    {
+      "id": "F448",
+      "category": "Encoding",
+      "title": "A URL fragment consumes a flag even for a character that must be escaped",
+      "case": "Replay a path component a/? and a fragment \u00e9? with two encoding flags. Toggle each flag separately, then delete one.",
+      "body": "The path becomes a%2F%3F. The original encodes \u00e9 as %E9 either way. The second flag switches ? to %3F. Deleting a flag [interrupts replay](properties/reports/public-internet.json) because the suffix integer cannot supply a Boolean. Native Python lacks StringGenerator.url."
     }
   ]
 }

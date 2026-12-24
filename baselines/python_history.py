@@ -626,7 +626,7 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
-    if 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1194,6 +1194,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'internet' in p:
+            return internet(tc,p,row)
         if 'addresses' in p:
             return addresses(tc,p,row)
         if 'alternatives' in p:
@@ -1323,6 +1325,27 @@ def addresses(tc,p,row):
     row.extend([type(value).__name__,str(value),int(value),value.version])
     row.append(tc.draw(g.integers(0,9),name='tail'))
     if row[-3:]==p['goal']:
+        raise ValueError(row[-1])
+
+
+def internet(tc,p,row):
+    mode = p['internet']
+    if mode=='domain':
+        gen = g.domains(max_length=p['limit'])
+    elif mode=='email':
+        gen = g.emails()
+    elif mode=='parts':
+        local = tc.draw(g.text('a',min_size=p['size'],max_size=p['size']))
+        gen = g.domains()
+    elif mode=='url':
+        gen = g.urls()
+    else:
+        raise ValueError(mode)
+    row.append(tc.draw(gen,name='item'))
+    if mode=='parts':
+        row[0] = local+'@'+row[0]
+    row.append(tc.draw(g.integers(0,9),name='tail'))
+    if row==p['goal'] or (p.get('require_dot') and '.' not in row[0]):
         raise ValueError(row[-1])
 
 

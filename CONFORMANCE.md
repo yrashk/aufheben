@@ -6979,3 +6979,12 @@ message differences when a wrapped empty alternative consumes a choice.
 exercise Python public UUID and IP constructors, absolute IPv6 network
 bounds and suffix positions. Native Python still differs on the
 floating-point version diagnostic. General shrinking remains open.
+
+### Internet string boundaries
+
+[F446–F448](properties/README.md#domain-email-and-url-boundaries-f446f448)
+track three missing native Python string generators. Pinned domain
+generation can omit every label and contradict the upstream dot check.
+Keep that finding separate from the native capability errors. Compare
+whole email length against its valid parts and URL fragment flags
+against path escaping.

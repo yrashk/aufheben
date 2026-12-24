@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'internet': ('F446','F447','F448'),
     'addresses': ('F443','F444','F445'),
     'alternatives': ('F440','F441','F442'),
     'rendering': ('F437','F438','F439'),
@@ -1835,6 +1836,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('internet','Can a domain lose every label before the suffix?',
+         'Move a length bound across a DNS label, replay email parts at the total length '
+         'limit and change URL fragment encoding. Native Python matches the invalid bound '
+         'control but lacks all three string generators.'),
         ('addresses','Where does a UUID end when replayed as an IP address?',
          'Consume the nil flag, change version bits and replay the same words as IPv6. '
          'Check absolute network bounds above 2¹²⁷. Native Python changes the diagnostic '

@@ -11469,3 +11469,28 @@ fixed seed 301 for the all-zero words. The only discrepancy here is the
 TypeError message and missing note for version 1.0. The integer tape
 for the family selector is produced separately by singleton draws.
 Keep this public replay evidence separate from worker generation scores.
+
+### Domain, email and URL boundaries (F446–F448)
+
+```sh
+python public_history.py internet --subset bare
+python public_history.py internet --subset over-parts
+python public_history.py internet --seed 1565259 --subset short-fragment
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2968-L3071) starts with at least two
+cases in the budget to exercise the simplest generated input. It
+checks choice constraints, forced flags and decompressed records.
+The differential includes the exact compressed blobs. Regression tests
+replay each original recording with both predicates. Additional synthetic
+recordings vary DNS label lengths, email sizes, ports, fragment flags
+and suffixes. No network service participates.
+
+The [primary](reports/public-internet.json) and
+[fresh](reports/public-internet-fresh.json) batches share the smallest
+example. Each scores 4/104 matches for native Python, all from invalid
+domain length. The other 100 comparisons error at missing domain, email
+or URL methods. These are three capability gaps across 25 subsets.
+They do not affect worker scores.

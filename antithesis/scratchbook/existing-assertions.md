@@ -197,3 +197,10 @@ At ddafd392 neither public constructor has a Python history entry.
 test_generators_strings.py:241 onward covers version and network validity.
 The address law compares raw UUID words and worker masks. Focusing on
 typed cross-generator replay adds coverage beyond those worker results.
+
+### Domain length, email and URL replay
+
+The entry audit through addresses lacks all three public generators.
+test_generators_strings.py:230–238 checks punctuation, a length bound
+and validation. There are no typed histories for the effect on the
+suffix of changing a domain length, local part or URL option.

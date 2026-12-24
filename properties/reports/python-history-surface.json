@@ -1611,6 +1611,314 @@
     }
   },
   "laws": {
+    "internet": {
+      "seed": 1565101,
+      "sha256": "8aeb27482ec8db7cc1d857e4805a29c220ea0d29d5c0223754c5bfd19dcaed15",
+      "profiles": [
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.emails",
+            "hegel.generators.integers",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.emails",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.urls",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.urls",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.generators.integers",
+            "hegel.generators.text",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.domains",
+            "hegel.generators.text",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.emails",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.emails",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.urls",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.urls",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "short": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "short-same": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "short-miss": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "domain": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "domain-same": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "domain-miss": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "email": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "email-same": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "email-miss": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "url": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "url-same": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "url-miss": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "bare": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "at-limit": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "skip": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "skip-last": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "prepend": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "fits": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "fits-parts": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "over": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "over-parts": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "literal": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "forced": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "unsafe": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "short-fragment": [
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
     "addresses": {
       "seed": 1564101,
       "sha256": "74b08767db5c3feb245258d15490f096fea3a6025991db155d99acfebbdeea5d",

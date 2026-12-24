@@ -1893,7 +1893,7 @@ def run(law,seed,subset=None):
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
     verifier = {
-        alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
+        internet:verify_internet, alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
     }.get(law)
@@ -2965,7 +2965,114 @@ def addresses(k,seed,budget):
     yield replay('wide-uuid',dict(base,blob=blob,addresses='uuid'),[],p['goal'])
 
 
+def internet_blob(values):
+    from pair_replay import body
+    from wide_replay import envelope
+    def encode(x):
+        if isinstance(x,bool):
+            return bytes([1,x])
+        if isinstance(x,str):
+            return b'\x04'+len(x).to_bytes(4,'little')+x.encode('utf-32-le')
+        return body((x,))[4:]
+    return envelope(len(values).to_bytes(4,'little')+b''.join(map(encode,values)),compressed=True)
+
+
+def verify_internet(history,results):
+    from mixed_campaign import payload
+    for (name,p,expected),actual in zip(history,results,strict=True):
+        # The model writes zlib and Rust writes miniz. Compare all bytes
+        # after inflation here. The native differential keeps both envelopes.
+        if expected['hints']:
+            encoded, = actual['hints']
+            if payload(encoded)!=payload(expected['hints'][0]):
+                raise ValueError((name,'changed internet recording'))
+            expected = dict(expected,hints=[encoded])
+        diff = difference(expected,actual)
+        if diff:
+            raise ValueError((name,p,diff))
+
+
+def internet(k,seed,budget):
+    base = dict(seed=seed,budget=budget+1,quiet=True)
+    def bit(x,p=0.5,forced=False):
+        return dict(type='boolean',value=x,constraints=dict(p=p),was_forced=forced)
+    def source(mode,limit,item,upper):
+        tld = 2 if limit==4 else 3
+        extend = 1-1/7
+        length = alternative_node(1,63)
+        length['constraints']['min_value'] = 1
+        nodes = [alternative_node(0,upper)]+[bit(False)]*tld+[
+            bit(True,extend,True),length,alternative_node(0,51),bit(False,extend)]
+        if mode=='email':
+            intervals = [[33,33],[35,39],[42,43],[45,45],[47,57],[61,61],[65,90],[94,96],[97,122],[123,126]]
+            nodes.insert(0,dict(type='string',value='0',was_forced=False,
+                                constraints=dict(intervals=intervals,min_size=1,max_size=64)))
+        if mode=='url':
+            nodes = [bit(False)]+nodes+[bit(False),bit(False,5/6),bit(False)]
+        nodes.append(alternative_node(0,9))
+        blob = internet_blob([n['value'] for n in nodes])
+        p = dict(base,internet=mode,limit=limit,goal=[item,0])
+        events = [[phase,'failed',dict(item_1=item,tail_1=0),nodes,f'item_1 = {item!r}\ntail_1 = 0']
+                  for phase in ('generate',None)]
+        return p,dict(calls=[[item,0]]*6,events=events,hints=[blob],failures=[['ValueError',['0']]],trailers=['saved'])
+
+    def replay(name,p,blob,row,goal,hit):
+        error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,dict(p,blob=blob,goal=goal),dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error],trailers=[])
+
+    for name,mode,limit,item,upper in [
+        ('short','domain',4,'a.AC',247),('domain','domain',5,'a.COM',463),
+        ('email','email',255,'0@a.COM',1436),('url','url',255,'http://a.COM/',1436),
+    ]:
+        p,r = source(mode,limit,item,upper)
+        yield name,p,r
+        blob, = r['hints']
+        yield replay(name+'-same',p,blob,p['goal'],p['goal'],True)
+        yield replay(name+'-miss',p,blob,p['goal'],[item,1],False)
+
+    tail = (seed+7)%10
+    def domain(widths):
+        records = [0,False,False,False]
+        for i,width in enumerate(widths):
+            records.extend([True,width,i]+[0]*(width-1))
+        return records+[False]
+    width = 2+(k-2)%61
+    label = 'a'*width
+    for name,widths,limit,text in [
+        ('bare',[width],width+3,'COM'),('at-limit',[width],width+4,label+'.COM'),
+        ('skip',[width,1],width+3,'b.COM'),('skip-last',[width,1],width+4,label+'.COM'),
+        ('prepend',[width,1],width+6,'b.'+label+'.COM'),
+    ]:
+        p = dict(base,internet='domain',limit=limit,require_dot=True)
+        yield replay(name,p,internet_blob(domain(widths)+[tail]),[text,tail],[],name=='bare')
+    yield 'invalid',dict(base,internet='domain',limit=3,goal=[]),dict(
+        calls=[[]],events=[],hints=[],failures=[['InvalidArgument',['max_length=3 must be between 4 and 255']]],trailers=[])
+
+    size = 64-(k-2)%6
+    for name,total in [('fits',254),('over',255)]:
+        last = total-size-133
+        blob = internet_blob(['a'*size]+domain([63,63,last])+[tail])
+        email = 'a'*size+'@c'+'a'*(last-1)+'.b'+'a'*62+'.'+'a'*63+'.COM'
+        assert len(email)==total
+        row = [email,tail]
+        yield replay(name,dict(base,internet='email'),blob,row if total==254 else [],row,total==254)
+        yield replay(name+'-parts',dict(base,internet='parts',size=size),blob,row,row,True)
+
+    p = dict(base,internet='url')
+    port = 1+(k-2)%65535
+    start = [True]+domain([1])+[True,port,True,'a/?',False,True]
+    root = f'https://a.COM:{port}/a%2F%3F#'
+    for name,fragment,bits,encoded in [
+        ('literal','é?',[False,False],'%E9?'),('forced','é?',[False,True],'%E9%3F'),
+        ('unsafe','é?',[True,False],'%E9?'),
+    ]:
+        row = [root+encoded,tail]
+        yield replay(name,p,internet_blob(start+[fragment]+bits+[tail]),row,row,True)
+    yield replay('short-fragment',p,internet_blob(start+['é?',False,tail]),[],row,False)
+
+
 seeds = {
+    1565101:(internet,),
     1564101:(addresses,),
     1563101:(alternatives,),
     1562101:(rendering,),

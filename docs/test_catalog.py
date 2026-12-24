@@ -1863,3 +1863,16 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.generators.booleans' in calls,step in ('short-ip','full-network'))
                     self.assertEqual('hegel.TestCase.draw' in calls,step!='conflict')
                     self.assertEqual('hegel.generators.integers' in calls,step!='conflict')
+
+    def test_internet_constructor_reach(self):
+        law = self.data['laws']['internet']
+        for path in ('original','native'):
+            for step,method in [('invalid','domains'),('bare','domains'),('over','emails'),
+                                ('over-parts','domains'),('short-fragment','urls')]:
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.generators.'+method,calls)
+                    self.assertEqual('hegel.TestCase.draw' in calls,
+                                     step=='over-parts' or (path=='original' and step!='invalid'))
+                    self.assertEqual('hegel.generators.integers' in calls,
+                                     path=='original' and step in ('bare','over-parts'))
