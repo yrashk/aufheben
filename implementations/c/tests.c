@@ -413,7 +413,31 @@ static void product_tests(void) {
     assert(r.status == AH_PASS && calls == 11);
 }
 
+static bool forced_field(ah_case *tc, void *ctx) {
+    bool flag = ah_bool(tc, 1);
+    int x = ah_int(tc, 1, 9);
+    return !flag || x != *(int *)ctx;
+}
+
+static bool forced_tail(ah_case *tc, void *ctx) {
+    (void)ctx;
+    return ah_int(tc, 1, 9) != 5 || ah_bool(tc, 0);
+}
+
+static void forced_tests(void) {
+    int target = 6;
+    const char *tape = "AAIAAAAACgEAAAAFAAoBAAAABg==";
+    ah_result r = ah_replay(forced_field, &target, tape);
+    assert(r.status == AH_FAIL && !strcmp(r.blob, "AAIAAAABAQAKAQAAAAY="));
+    target = 7;
+    assert(ah_replay(forced_field, &target, tape).status == AH_PASS);
+    assert(ah_replay(forced_field, &target, "AAEAAAAACgEAAAAF").status == AH_INVALID);
+    r = ah_replay(forced_tail, NULL, "AAEAAAAACgEAAAAF");
+    assert(r.status == AH_FAIL && !strcmp(r.blob, "AAIAAAAACgEAAAAFAQA="));
+}
+
 int main(void) {
+    forced_tests();
     product_tests();
 #if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
     cardinality_tests();

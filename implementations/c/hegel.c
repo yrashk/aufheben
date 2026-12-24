@@ -246,13 +246,18 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
 }
 
 static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
-    if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used - tc->markers >= 64 || tc->used >= tc->limit) {
+    bool forced = flag && (p == 0 || p == 1);
+    if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used - tc->markers >= 64 ||
+        (tc->used >= tc->limit && !(tc->replay && forced))) {
         tc->invalid = true;
         return flag ? 0 : lo;
     }
     choice *item = &tc->tape[tc->used++];
     wide v;
-    if (tc->replay) {
+    if (tc->replay && forced) {
+        // Still advance one slot. A later ordinary draw cannot reuse it.
+        v = p == 1;
+    } else if (tc->replay) {
         v = item->value;
         if (item->unsupported || item->flag != flag || v < lo || v > hi) {
             tc->invalid = true;

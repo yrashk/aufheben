@@ -92,3 +92,12 @@ for a new proposal. The receiving property restores forced flags
 and repairs incompatible interior integers before applying maps.
 The implementation follows the native COBOL scheduler in
 [tuple-copy.cpy](../cobol/tuple-copy.cpy) and runs entirely in C.
+
+## Forced tuple replay
+
+The [tuple adapter](tuple.inc) runs the same draws through ah_replay.
+It compares nested fields in display order and uses length to break
+a prefix tie. The [engine](hegel.c) handles forced probabilities before
+reading a saved value, following the pinned
+[Boolean path](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3420-L3445).
+The recorder emits only the resulting choices in draw order.

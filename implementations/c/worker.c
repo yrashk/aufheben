@@ -224,7 +224,7 @@ static bool request(json *input) {
     json *op = json_object_object_get(input, "op");
     if (op && (!json_object_is_type(op, json_type_string) ||
                strcmp(json_object_get_string(op), "replay"))) return false;
-    if (!strcmp(name,"tuple")) return !op && tuple_request(input, obj);
+    if (!strcmp(name,"tuple")) return !specified && tuple_request(input, obj, op != NULL);
     program p = {.first=true, .p=.5, .scale=1, .ceiling=-1};
     int fields = json_object_object_length(obj);
     bool suppress = false;

@@ -67,3 +67,9 @@ For a misfit with no realized source node, choose the first neighbor
 of zero clamped to the destination interval. A singleton has no
 neighbor and keeps its only value. Strict recording replay still
 rejects an incompatible choice.
+
+For [forced product replay](../../properties/forced_product.py), Trial
+records the Boolean fixed by its probability without consulting the
+saved slot. Later choices retain their original positions. The worker
+compares displayed nested tuple values to inclusive bounds in field
+order and records the consumed raw values.

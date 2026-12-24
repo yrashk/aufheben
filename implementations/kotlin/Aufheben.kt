@@ -204,9 +204,10 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         require(p in 0.0..1.0)
         val forced = p == 0.0 || p == 1.0
         // A copied branch can leave an integer at a Boolean position.
-        // Repair proposals with the Boolean unit. Recorded input remains strict.
+        // Forced replay replaces this position, even beyond the saved
+        // prefix. Ordinary choices still use next() and require their slot.
         val x = when {
-            forced && proposal != null -> p == 1.0
+            forced && !shrinking -> p == 1.0
             proposal != null && choices.size < proposal.size -> proposal[choices.size] != false
             else -> next() ?: if (forced) p == 1.0 else stream?.boolean(p) ?: false
         }

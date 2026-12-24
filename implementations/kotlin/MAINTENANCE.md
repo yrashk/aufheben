@@ -183,3 +183,14 @@ A copied zero becomes 2 in the second interval. A saved zero remains
 invalid there. The [copy checks](../../properties/diffuse_copy.py)
 cover fixed tuple shapes and Long ranges. They do not establish
 general repair behavior for changing types or lengths.
+
+## Forced product replay
+
+Kotlin 2.1.21 passed the Days and Delivery examples, Tests and Verify
+with 522 traces and 174 replays. The manual mutations failed at 10 and
+5. AAEAAAAACgEAAAAF reproduced the discount error and passed after
+repair. The worker matched all 80 forced_product.py requests at seed
+1497001 and all eight mapped_replay.py steps on 29 programs. Replay
+windows compare displayed tuple fields lexicographically. Arithmetic
+for mapped leaves remains limited to Long. These checks do not extend
+tuple shrinking.

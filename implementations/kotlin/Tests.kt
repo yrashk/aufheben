@@ -82,6 +82,19 @@ fun main() {
     check(Trial(null, proposal=listOf(0L)).integer(1, 2) == 2L)
     check(Trial(null, proposal=listOf(0L)).integer(-2, -1) == -2L)
     check(Trial(null, proposal=listOf(0L)).integer(Long.MAX_VALUE, Long.MAX_VALUE) == Long.MAX_VALUE)
+    val forcedReplay: Trial.() -> Boolean = {
+        val flag = boolean(1.0)
+        val x = integer(1, 9)
+        !(flag && x == 6L)
+    }
+    val edited = Recording.encode(listOf(5L, 6L))
+    check(checkNotNull(replay(edited, forcedReplay)).draws == listOf(true, 6L))
+    check(replay(edited) { boolean(1.0) && integer(1, 9) == 6L } == null)
+    check(runCatching { replay(Recording.encode(listOf(5L)), forcedReplay) }.isFailure)
+    check(checkNotNull(replay(Recording.encode(listOf(5L))) {
+        integer(1, 9)
+        boolean(0.0)
+    }).draws == listOf(5L, false))
     val copied = Schedule(1u, 11)
     repeat(11) { index ->
         val tc = copied.next()

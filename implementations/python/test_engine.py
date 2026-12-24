@@ -11,6 +11,20 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_forced_product_consumes_one_slot(self):
+        flag = dict(kind="weighted", p=1.0)
+        number = dict(kind="integer", lo=1, hi=9)
+        pair = dict(kind="tuple", parts=[flag, number])
+        event = replay(pair, blob([5, 6]), fail_always=True)
+        self.assertEqual(event["draws"], [[True, 6]])
+        self.assertTrue(event["choice_nodes"][0]["was_forced"])
+        with self.assertRaises(ValueError):
+            replay(pair, blob([5]), fail_always=True)
+        with self.assertRaises(ValueError):
+            replay(dict(pair, parts=[dict(kind="boolean"), number]), blob([5, 6]), fail_always=True)
+        tail = replay(dict(pair, parts=[number, flag]), blob([5]), fail_always=True)
+        self.assertEqual(tail["draws"], [[5, True]])
+
     def test_dependent_predicate(self):
         p = dict(kind="dependent", lo=0, hi=4, multiple_of=2)
         trace, _ = run_program(p, 0, 11)

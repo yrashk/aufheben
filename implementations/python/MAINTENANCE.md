@@ -278,3 +278,13 @@ The worker can expose a rejected callback on explicit replay with
 rejection as nonreproduction. The [pass-order law](../../properties/signed_pair_passes.py)
 covers fixed homogeneous signed pairs. Nested pairs and changes in the
 number of draws during an inspection remain outside this evidence.
+
+## Forced product replay
+
+CPython 3.12.14 passed both edition 2 examples. Strict inequalities
+failed on the zero interval. Adding a dollar failed at zero cents and
+reproduced with AAEAAAAACgEAAAAA. Removing the extra dollar gave
+DidNotReproduce. The native command above passed 70 tests. Both worker
+paths matched all 80 requests in forced_product.py at seed 1497001.
+Forced Booleans replace their replay positions. A later ordinary choice
+must still exist. The tests do not establish arbitrary graph replay.

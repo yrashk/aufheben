@@ -1,0 +1,833 @@
+{
+  "seed": 1497001,
+  "examples": [
+    {
+      "lo": 65278,
+      "width": 149,
+      "scale": 3,
+      "offset": -21,
+      "seed": 1494841,
+      "budget": 18
+    },
+    {
+      "lo": 32768,
+      "width": 38,
+      "scale": 1,
+      "offset": -30,
+      "seed": 1497007,
+      "budget": 25
+    },
+    {
+      "lo": 65278,
+      "width": 175,
+      "scale": 5,
+      "offset": -64,
+      "seed": 34084201,
+      "budget": 25
+    },
+    {
+      "lo": 49152,
+      "width": 63,
+      "scale": 1,
+      "offset": 100,
+      "seed": 1498482,
+      "budget": 20
+    },
+    {
+      "lo": 49152,
+      "width": 140,
+      "scale": 1,
+      "offset": 7,
+      "seed": 1496472,
+      "budget": 12
+    },
+    {
+      "lo": 65000,
+      "width": 63,
+      "scale": 7,
+      "offset": -42,
+      "seed": 1453196,
+      "budget": 19
+    },
+    {
+      "lo": 65278,
+      "width": 39,
+      "scale": 1,
+      "offset": -32,
+      "seed": 1491077,
+      "budget": 22
+    },
+    {
+      "lo": 49152,
+      "width": 150,
+      "scale": 3,
+      "offset": -83,
+      "seed": 1496927,
+      "budget": 22
+    },
+    {
+      "lo": 32768,
+      "width": 244,
+      "scale": 3,
+      "offset": -88,
+      "seed": 1369391,
+      "budget": 16
+    },
+    {
+      "lo": 65000,
+      "width": 65,
+      "scale": 1,
+      "offset": -56,
+      "seed": 30332432,
+      "budget": 14
+    }
+  ],
+  "sha256": "faea81bcd539d03fb0b4ef3edfa3e60179f5b01fb13ce95abe3973ebefe1cd85",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "original": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:97: invalid boolean replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid choice shape or value"
+          }
+        }
+      }
+    },
+    "python-frontend": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+          }
+        }
+      }
+    },
+    "kotlin": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "incompatible boolean"
+          }
+        }
+      }
+    },
+    "racket": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: choice required normalization"
+          }
+        }
+      }
+    },
+    "java": {
+      "original": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Expected Boolean"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Incompatible Boolean"
+          }
+        }
+      }
+    },
+    "c": {
+      "original": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "swap": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "retype": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "extend": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "exact": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    }
+  },
+  "revision": "8b6dc19a09ad4b0fa46144743e7c773758f71059"
+}

@@ -304,6 +304,22 @@ From properties run
 `python diffuse_copy.py --worker c ../implementations/c/build/worker --out /tmp/copy.json`.
 The worker accepts nonempty products through depth 32, 64 choices
 and 2048 spans including map wrappers. Integer, affine, Boolean and
-weighted Boolean leaves can be combined. Unsupported shapes, tuple
-failure windows and tuple recording requests return errors. The public
+weighted Boolean leaves can be combined. Unsupported shapes and tuple
+failure windows during generation return errors. The public
 callback API does not infer nested generator boundaries.
+
+## Tuple replay and forced probabilities
+
+GCC 14.2 passed `make test build/verify` and Verify matched 348
+generation runs and 174 final replays. The mirror and pages mutations
+failed on zero and one. Replaying AAEAAAAACgEAAAAB failed before
+repair and passed after it. The sanitized worker matched 80 requests
+from forced_product.py at seed 1497001. The offline prefix-integers
+campaign matched 64 programs including all shorter tuple prefixes.
+
+Tuple replay supports nested Boolean and integer fields, affine maps,
+empty prefixes and inclusive lexicographic windows on displayed values.
+The generation limits on depth, spans and leaf count still apply.
+Tuple failure search remains unsupported. Forced Boolean draws replace
+their positions even if the tape has ended. They cannot supply a
+subsequent ordinary draw.

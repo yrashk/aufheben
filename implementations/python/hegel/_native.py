@@ -280,7 +280,10 @@ class TestCase(Case):
         self.notes.append(message)
 
     def boolean(self, q, forced=None, collection=False):
-        if self.strict_prefix and len(self.nodes) >= len(self.prefix) and len(self.nodes) not in self.forced_slots:
+        # A replay can supply a forced value beyond the tape. A shrink
+        # attempt must still stop at the end of its proposed prefix.
+        if self.strict_prefix and len(self.nodes) >= len(self.prefix) and not (
+                self.replaying and forced is not None):
             self._miss()
         return super().boolean(q, forced, collection)
 

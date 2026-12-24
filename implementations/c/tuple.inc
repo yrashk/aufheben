@@ -3,7 +3,8 @@
 typedef struct {
     ah_product plan;
     program leaf[64];
-    bool first;
+    bool first, replay, invalid;
+    json *low, *high;
 } tuple_context;
 
 static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
@@ -18,8 +19,18 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
     span->first = p->leaves;
     if (!strcmp(name,"tuple")) {
         json *parts = json_object_object_get(obj,"parts");
+        if (depth == 1 && t->replay) {
+            if (json_object_object_get_ex(obj,"fail_at",&t->low)) {
+                if (!json_object_is_type(t->low,json_type_array)) return false;
+                fields--;
+                if (json_object_object_get_ex(obj,"fail_through",&t->high)) {
+                    if (!json_object_is_type(t->high,json_type_array)) return false;
+                    fields--;
+                }
+            }
+        }
         if (fields != 2 || !json_object_is_type(parts,json_type_array) ||
-            !json_object_array_length(parts)) return false;
+            (!t->replay && !json_object_array_length(parts))) return false;
         span->kind = 'T';
         for (size_t i=0; i<json_object_array_length(parts); i++)
             if (!compile_part(t,json_object_array_get_idx(parts,i),depth+1)) return false;
@@ -62,6 +73,32 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
     return true;
 }
 
+/* Tuple ordering compares displayed values, including nested prefix
+   lengths. Do not compare the flattened raw tape or encoded JSON text. */
+static int compare_bound(tuple_context *t, unsigned index, json *bound) {
+    const ah_span *s = &t->plan.spans[index];
+    if (s->kind != 'T') {
+        wide limit, value = t->leaf[s->first].value;
+        if (json_object_is_type(bound,json_type_boolean)) limit = json_object_get_boolean(bound);
+        else if (!number(bound,&limit)) {
+            t->invalid = true;
+            return 0;
+        }
+        return (value > limit) - (value < limit);
+    }
+    if (!json_object_is_type(bound,json_type_array)) {
+        t->invalid = true;
+        return 0;
+    }
+    size_t length = json_object_array_length(bound), j = 0;
+    for (unsigned i=index+1; i<s->end; i=t->plan.spans[i].end) {
+        if (j == length) return 1;
+        int order = compare_bound(t,i,json_object_array_get_idx(bound,j++));
+        if (order || t->invalid) return order;
+    }
+    return j < length ? -1 : 0;
+}
+
 static bool tuple_draw(ah_case *tc, void *ctx) {
     tuple_context *t = ctx;
     for (unsigned i=0; i<t->plan.leaves; i++) {
@@ -71,7 +108,9 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
             v->value = v->raw*v->scale + v->offset;
         } else v->value = ah_bool(tc,v->p);
     }
-    return true;
+    if (!t->replay) return true;
+    if (!t->low) return false;
+    return compare_bound(t,0,t->low) < 0 || (t->high && compare_bound(t,0,t->high) > 0);
 }
 
 static void tuple_values(const tuple_context *t, unsigned index) {
@@ -88,12 +127,12 @@ static void tuple_values(const tuple_context *t, unsigned index) {
 }
 
 static void tuple_observe(void *ctx, const char *phase, enum ah_status status, bool accepted) {
-    (void)status;
     (void)accepted;
     tuple_context *t = ctx;
     if (!t->first) putchar(',');
     t->first = false;
-    printf("{\"phase\":\"%s\",\"verdict\":\"pass\",\"draws\":[", phase);
+    printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase,
+           status == AH_FAIL ? "fail" : "pass");
     tuple_values(t,0);
     printf("],\"choice_nodes\":[");
     for (unsigned i=0; i<t->plan.leaves; i++) {
@@ -105,9 +144,19 @@ static void tuple_observe(void *ctx, const char *phase, enum ah_status status, b
     printf("]}");
 }
 
-static bool tuple_request(json *input, json *obj) {
+static bool tuple_request(json *input, json *obj, bool replay) {
     wide seed, budget;
-    tuple_context t = {.first=true};
+    tuple_context t = {.first=true, .replay=replay};
+    if (replay) {
+        json *blob = json_object_object_get(input,"blob");
+        if (!json_object_is_type(blob,json_type_string) || !compile_part(&t,obj,1)) return false;
+        ah_result result = ah_replay(tuple_draw,&t,json_object_get_string(blob));
+        if (result.status == AH_INVALID || t.invalid) return false;
+        printf("{\"blob\":\"%s\",\"event\":",result.blob);
+        tuple_observe(&t,"final",result.status,false);
+        puts("}");
+        return true;
+    }
     if (!number(json_object_object_get(input,"seed"),&seed) || seed < 0 || seed > UINT64_MAX ||
         !number(json_object_object_get(input,"budget"),&budget) || budget < 1 || budget > 100000 ||
         !compile_part(&t,obj,1)) return false;

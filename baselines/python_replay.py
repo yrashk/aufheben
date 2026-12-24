@@ -152,14 +152,29 @@ def tuple_calls(request):
         return gen
 
     calls = []
-    gen = build(request["program"])
+    p = request["program"]
+    gen = build(p)
+
+    def bound(x):
+        return tuple(map(bound, x)) if isinstance(x, list) else x
 
     def prop(tc):
-        calls.append([tc.draw(gen)])
+        value = tc.draw(gen)
+        calls.append([value])
+        if "blob" in request and ("fail_at" not in p or
+                bound(p["fail_at"]) <= value <= bound(p.get("fail_through", value))):
+            raise KeyError(value)
 
-    h.run(prop, database=None, seed=request["seed"], test_cases=request["budget"],
-          phases=[h.Phase.generate])
-    return dict(calls=calls, status="returned")
+    try:
+        h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
+              reproduce_blob=request.get("blob"), phases=[h.Phase.generate])
+    except h.DidNotReproduce:
+        status = "miss"
+    except KeyError as error:
+        status = list(error.args)
+    else:
+        status = "returned"
+    return dict(calls=calls, status=status)
 
 
 def affine(request):

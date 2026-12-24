@@ -45,6 +45,22 @@ private fun Trial.generate(p: JsonObject): Any {
     }
 }
 
+// Compare the displayed product in field order, then compare lengths.
+private fun compareProduct(value: Any?, bound: JsonElement): Int {
+    if (value is List<*>) {
+        val parts = bound.asJsonArray
+        for (i in 0 until minOf(value.size, parts.size())) {
+            val order = compareProduct(value[i], parts[i])
+            if (order != 0) return order
+        }
+        return value.size.compareTo(parts.size())
+    }
+    val actual = if (value is Boolean) (if (value) 1L else 0L) else value as Long
+    val limit = if (bound.isJsonPrimitive && bound.asJsonPrimitive.isBoolean)
+        (if (bound.asBoolean) BigInteger.ONE else BigInteger.ZERO) else bound.number().toBigInteger()
+    return actual.toBigInteger().compareTo(limit)
+}
+
 private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
     fun int() = integer(p.long("lo"), p.long("hi"))
     val draws = when (p.kind()) {
@@ -62,7 +78,12 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
         }
         else -> listOf(draw(p))
     }
-    val verdict = if (final && p.kind() == "tuple") "fail"
+    val verdict = if (final && p.kind() == "tuple") {
+        val value = draws.single()
+        if (!p.has("fail_at") || (compareProduct(value, p["fail_at"]) >= 0 &&
+                (!p.has("fail_through") || compareProduct(value, p["fail_through"]) <= 0)))
+            "fail" else "pass"
+    }
     else if (p.has("fail_at") || p.has("multiple_of") || p.flag("even_only")) {
         fun number(key: String) = p[key].number().toBigInteger()
         val x = when (p.kind()) {

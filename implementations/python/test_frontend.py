@@ -6,6 +6,30 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_replay_forced_flag_occupies_one_slot(self):
+        calls = []
+
+        def prop(tc):
+            flag = tc.draw(g.weighted_booleans(1.0))
+            value = tc.draw(g.integers(1, 9))
+            calls.append((flag, value))
+            raise KeyError(value)
+
+        with self.assertRaises(KeyError):
+            hegel.run(prop, database=None, reproduce_blob=blob([5, 6]))
+        self.assertEqual(calls, [(True, 6)])
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=blob([5]))
+        self.assertEqual(calls, [(True, 6)])
+
+        def extended(tc):
+            value = tc.draw(g.integers(1, 9))
+            if tc.draw(g.weighted_booleans(0.0)) is False:
+                raise KeyError(value)
+
+        with self.assertRaises(KeyError):
+            hegel.run(extended, database=None, reproduce_blob=blob([5]))
+
     def test_replay_reports_first_divergence_only_after_exhaustion(self):
         from hegel.runner import with_output_override
         saved = blob([4, (), (3,)])

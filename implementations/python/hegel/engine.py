@@ -152,6 +152,8 @@ class Case:
 
     def boolean(self, q, forced=None, collection=False):
         if forced is not None:
+            if self.replaying:
+                self.forced_slots.add(len(self.nodes))
             v = forced
         elif len(self.nodes) < len(self.prefix):
             v = self.prefix[len(self.nodes)] is not False
@@ -167,8 +169,6 @@ class Case:
         if a == b:
             return i < a
         forced = False if stop or i >= b else True if i < a else None
-        if forced is not None and self.replaying:
-            self.forced_slots.add(len(self.nodes))
         return self.boolean(probability(p), forced, True)
 
     def sized(self, p):

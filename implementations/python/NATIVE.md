@@ -125,3 +125,9 @@ For signed lists of length two, a [successful sign change](https://github.com/he
 can immediately lower both distances. After bisection stabilizes, the
 [individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211)
 records the trial one step closer to zero without adopting it.
+
+The shared Boolean draw now marks forced replay slots for both weighted
+Boolean generators and collection markers. The public frontend checks
+for a missing ordinary slot before the call returns. The direct worker
+checks the consumed tape after the callback. A shrink probe still has
+a strict prefix budget. See [forced product replay](../../properties/forced_product.py).
