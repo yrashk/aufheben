@@ -11189,8 +11189,8 @@ Use the same step in [the primary report](reports/public-grammar.json) for outco
 
 The inventory includes exported Python functions in hegel, hegel.generators
 and hegel.generators.temporal and public Python methods defined directly on
-TestCase, Generator, Machine, Collection, Pool, ConcurrentPool and StateMachine.
-It groups aliases by unwrapped code object. Constructors, properties, inherited
+the Hegel classes exported there. Accessor names end in .get, .set or .delete.
+It groups aliases by unwrapped code object. Constructors, private names, inherited
 methods on subclasses, extension functions and other modules are outside scope.
 An entry includes indirect calls, joined threads and calls that raise. A step
 without a usable recording can have no entries. The index measures neither
@@ -11594,3 +11594,42 @@ The [primary](reports/public-command.json) and
 All 20 errors are at native set_from_string, including an invalid
 seed that should exit with status two. The smallest example overlaps.
 These are Python public histories and do not extend worker rankings.
+
+### Filtered documents (F461–F463)
+
+Run with the pinned Python environment in this directory.
+
+    python public_history.py layout
+    python public_history.py layout --seed 1570260
+    python public_history.py layout --subset direct
+    python -m unittest test_public_history.Histories.test_layout_mutations
+
+The [model](public_history.py#L3512-L3565) and
+[driver](../baselines/python_history.py#L1594-L1627) vary the attempt
+count, suffix, padding, depth, budget, predicate and available width.
+Each of the [primary](reports/public-layout.json) and
+[fresh](reports/public-layout-fresh.json) batches matches 12/60 steps.
+Each subset has four cases. Seeds 0 through 9 also gave 12/60 each.
+Keep these exploratory batches separate from the published scores.
+
+* F461 covers generate, replay, accept-first-changed, accept-first-restored,
+  missing-tail and exhaust. Seed zero, budget one, k=2 yields
+  AAMAAAABAAEBAQA=. Accept false immediately to move the suffix from
+  false to true. Removing the first choice instead changes the printed
+  attempt index. Only exhaust matches throughout this group.
+* F462 compares direct-early with descendant-early and abort-changed
+  with abort-restored. Only direct-early matches. On the native path
+  nested slots from rejected attempts can still report active after
+  cancellation, even when the resulting document is empty.
+* F463 covers direct, wrap-changed, wrap-restored, first-fit and
+  first-early. Only first-early matches. A direct slot disabled after
+  finish can change native output from (True, 1) on one line to
+  (True, followed by 1late) on the next line at width nine.
+
+The expanded entry index adds 47 bodies per path. Primary histories enter
+125/147 original and 117/147 native bodies. The projection below compares
+all 7,384 earlier per-path entry sets across 49 laws, including source
+metadata and complete trace digests. It does not award conformance credit.
+
+    git show 0d2d67a6:properties/reports/python-history-surface.json > /tmp/aufheben-previous.json
+    python check_history_extension.py /tmp/aufheben-previous.json

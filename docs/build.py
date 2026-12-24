@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'layout': ('F461','F462','F463'),
     'command': ('F458','F459','F460'),
     'workers': ('F455','F456','F457'),
     'sources': ('F452','F453','F454'),
@@ -1829,8 +1830,9 @@ def history_entries(data):
     Follow a law to compare its subset results. Internal calls and calls that raised count as entries.
     Entry alone earns no credit. Other suites and refresh seeds are outside this table.</p>
     <p>Each row represents one Python function or method body. Aliases share a row.
-    The <a href="{BLOB}/baselines/python_history.py">inventory</a> covers selected public modules and classes,
-    excluding constructors and properties. See <a href="{BLOB}/properties/reports/python-history-surface.json">entries by subset and example ↗</a>.</p>
+    The <a href="{BLOB}/baselines/python_history.py">inventory</a> covers selected modules and public methods
+    defined on exported Hegel classes, including property accessors. It excludes constructors,
+    private names, duplicate inherited definitions and extension functions. See <a href="{BLOB}/properties/reports/python-history-surface.json">entries by subset and example ↗</a>.</p>
     <table><thead><tr><th>Function</th><th>Original {esc(data["hegeltest"])}</th><th>Native Python</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table></details>'''
 
@@ -1840,6 +1842,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('layout','Can a rejected draw change a finished document?',
+         'Hold deferred printers across filter attempts. Change which attempt succeeds, '
+         'abort an enclosing group and vary the width by one column. Native Python '
+         'leaves rejected descendants active and accepts late writes after finish.'),
         ('command','Which recordings does the command line replay?',
          'Combine decorator and command-line failures, change the predicate and retry '
          'the same entry point. Native Python matches replay and printer dispatch. '

@@ -1,0 +1,1587 @@
+{
+  "law": "layout",
+  "seed": 1570260,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 599,
+      "seed": 1,
+      "budget": 12
+    },
+    {
+      "k": 797,
+      "seed": 2147483647,
+      "budget": 7
+    },
+    {
+      "k": 75,
+      "seed": 594,
+      "budget": 14
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "15d2b8b36fbd7779bd16d7a693b5c19f7e953f1c2ebb87170e28221cb1e4a62f",
+  "subsets": {
+    "generate": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              ""
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              "tail_1 = False"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": false
+              },
+              [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              "tail_1 = False"
+            ]
+          ],
+          "hints": [
+            "AAMAAAABAAEBAQA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {},
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ],
+              ""
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": false
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ],
+              "tail_1 = False"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": false
+              },
+              [
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                }
+              ],
+              "tail_1 = False"
+            ]
+          ],
+          "hints": [
+            "AAMAAAABAAEBAQA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "replay": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "direct": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][5]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "direct-early": {
+      "exact": 4,
+      "total": 4
+    },
+    "descendant-early": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True, 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "abort-changed": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                false
+              ],
+              "",
+              [
+                false,
+                false,
+                false
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                false
+              ],
+              "",
+              [
+                false,
+                false,
+                false
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                false
+              ],
+              "",
+              [
+                false,
+                false,
+                false
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                false
+              ],
+              "",
+              [
+                false,
+                false,
+                false
+              ],
+              "",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "",
+              [
+                false,
+                true,
+                true
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "",
+              [
+                false,
+                true,
+                true
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "",
+              [
+                false,
+                true,
+                true
+              ],
+              "",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "",
+              [
+                false,
+                true,
+                true
+              ],
+              "",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "abort-restored": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                false
+              ],
+              "",
+              [
+                false,
+                false,
+                false
+              ],
+              "",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "",
+              [
+                false,
+                true,
+                true
+              ],
+              "",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "wrap-changed": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "wrap-restored": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True,\n 1)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True,\n 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)",
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "accept-first-changed": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ],
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "accept-first-restored": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False,\n 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "first-fit": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][4]",
+        "original": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False, 0)",
+              [
+                false,
+                false
+              ],
+              "(False, 0)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              [
+                true
+              ],
+              "(False, 0)",
+              [
+                false,
+                false
+              ],
+              "(False,\n 0late)",
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "first-early": {
+      "exact": 4,
+      "total": 4
+    },
+    "missing-tail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0][2][0]",
+        "original": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)"
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)"
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)"
+            ],
+            [
+              false,
+              true,
+              [
+                false,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                false,
+                false
+              ],
+              "(True, 1)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)"
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)"
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)"
+            ],
+            [
+              false,
+              true,
+              [
+                true,
+                true
+              ],
+              "(True, 1)",
+              [
+                false,
+                true,
+                false
+              ],
+              "(True,\n 1late)"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "exhaust": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

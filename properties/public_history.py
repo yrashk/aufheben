@@ -3509,7 +3509,64 @@ def command(k,seed,budget):
         yield name,dict(pair,argv=pair['argv']+[flag,value]),dict(expected,retry=replay([x],base['fail']))
 
 
+def layout(k,seed,budget):
+    from tree_markers import TRUE,FALSE,blob
+    inner,misses,tail = [(0,1,False),(1,2,False),(2,2,True),(3,1,True)][seed%4]
+    bits = [False]*misses+[True,tail]
+    def tape(xs):
+        return blob([TRUE if x else FALSE for x in xs])
+    def nodes(xs):
+        return [dict(type='boolean',constraints=dict(p=0.5),value=x,was_forced=False) for x in xs]
+    padding = 'a'*((k-2)%16)
+    width = 9+len(padding)
+    p = dict(seed=inner,budget=budget,quiet=True,layout='commit',width=width,
+             padding=padding,depth=1+(k-2)%3)
+    def observed(q):
+        n = 0 if q.get('first') else misses
+        value = bits[n]
+        flat = f'({value}, {n}{padding})'
+        text = flat if len(flat)<=q['width'] else flat.replace(', ', ',\n ')
+        commit = q['layout']=='commit'
+        if not commit:
+            text = ''
+        return bits[:n+1]+[[False]*n+[commit],text,[False]*(n+2),text,bits[n+1]]
+    row = observed(p)
+    p['goal'] = [True,row[-2],tail]
+    skips = int(budget>1)+int(inner==0)
+    rejected = [False]*3
+    events = [['generate','gave_up',{},nodes(rejected),'']]*skips
+    events += [[phase,'failed',dict(tail_1=tail),nodes(bits),f'tail_1 = {tail}']
+               for phase in ('generate',None)]
+    def failure(x):
+        return [['ValueError',[str(x)]]]
+    yield 'generate',p,dict(calls=[rejected]*skips+[row]*6,events=events,
+                            hints=[tape(bits)],failures=failure(tail),trailers=['saved'])
+    def replay(name,restore=False,**changes):
+        q = dict(p,blob=tape(bits),**changes)
+        call = observed(q)
+        goal = [False if q.get('first') else True,call[-2],call[-1]]
+        if restore:
+            q['goal'] = goal
+        hit = q['goal']==goal
+        yield name,q,dict(calls=[call]*(1 if hit else 4),events=[],hints=[],trailers=[],
+                          failures=failure(call[-1]) if hit else [['DidNotReproduce',[]]])
+    yield from replay('replay')
+    yield from replay('direct',depth=0)
+    yield from replay('direct-early',depth=0,late=False)
+    yield from replay('descendant-early',late=False)
+    for name,changes in [('abort',dict(layout='abort')),('wrap',dict(width=width-1)),
+                         ('accept-first',dict(first=True))]:
+        yield from replay(name+'-changed',**changes)
+        yield from replay(name+'-restored',True,**changes)
+    yield from replay('first-fit',True,first=True,width=width+1)
+    yield from replay('first-early',True,first=True,width=width+1,late=False)
+    for name,xs,partial in [('missing-tail',bits[:-1],row[:-1]),('exhaust',rejected,rejected)]:
+        yield name,dict(p,blob=tape(xs)),dict(calls=[partial]*4,events=[],hints=[],trailers=[],
+                                              failures=[['DidNotReproduce',[]]])
+
+
 seeds = {
+    1570101:(layout,),
     1569101:(command,),
     1568101:(workers,),
     1567101:(sources,),

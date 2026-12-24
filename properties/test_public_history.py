@@ -1524,3 +1524,35 @@ class Histories(unittest.TestCase):
             self.assertEqual(out[:-1],[rows[n] for n in names])
             self.assertEqual([r[-1] for r in out[-1]['calls']],[7,9,9,9,9])
             self.assertEqual(len(out[-1]['retry']['calls']),1)
+
+    def test_layout_histories(self):
+        for seed,suffix in [(1570101,''),(1570260,'-fresh')]:
+            actual = law.run(law.layout,seed)
+            self.assertEqual(actual,report('public-layout'+suffix))
+            self.assertEqual(len(actual['subsets']),15)
+            for name,result in actual['subsets'].items():
+                passes = name in ('direct-early','first-early','exhaust')
+                self.assertEqual((result['exact'],result['total']),(4 if passes else 0,4),name)
+            self.assertEqual(actual['subsets']['generate']['first']['field'],'.calls[1][2][0]')
+
+    def test_layout_mutations(self):
+        steps = list(law.layout(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {n:r for (n,_,_),r in zip(steps,results,strict=True)}
+            saved, = rows['generate']['hints']
+            self.assertEqual(saved,'AAMAAAABAAEBAQA=')
+            replay = [('saved',dict(inputs['replay'],blob=saved),None),
+                      ('short',dict(inputs['replay'],blob=law.internet_blob([True,False])),None)]
+            (again,short), = law.execute([replay],flag)
+            self.assertEqual(again,rows['replay'])
+            self.assertEqual(short['calls'][0][:3],[True,[True],'(True, 0)'])
+            self.assertEqual(short['failures'],[['DidNotReproduce',[]]])
+            self.assertEqual(rows['accept-first-changed']['calls'][0][-1],True)
+            self.assertEqual(rows['wrap-restored']['calls'][0][3],'(True,\n 1)')
+            self.assertEqual(rows['abort-restored']['calls'][0][3],'')
+            self.assertEqual(again['calls'][0][2],[flag=='-S',True])
+            direct, = rows['direct']['calls']
+            self.assertEqual(direct[4],[False]*3)
+            self.assertEqual(direct[5],'(True, 1)' if flag=='-I' else '(True,\n 1late)')

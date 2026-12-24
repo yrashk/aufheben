@@ -3710,6 +3710,27 @@
       "title": "Moving a printer outside a mapped call changes its argument",
       "case": "Replay seven with a printer that renders a list containing its input and two. Map by adding two and display the call as add. Move the printer outside that call, then request plain repr.",
       "body": "Both Python paths report add([7, 2]), then [9, 2], then 9. The [callback traces](properties/reports/public-command.json) show exactly which function ran first. Applying print_as_call to the unmapped source instead raises InvalidArgument before either callback."
+    },
+    {
+      "id": "F461",
+      "category": "Reports",
+      "title": "Accepting a filtered draw moves the next choice",
+      "case": "Replay false, true, false. Require a true value, then accept the first draw instead. Keep a deferred printer for each attempt.",
+      "body": "The original renders (True, 1) with a false suffix. Accepting false makes true the suffix and wraps (False, 0) at nine columns. The [attempt traces](properties/reports/public-layout.json) show that native Python leaves the first rejected descendant active even when the suffix agrees."
+    },
+    {
+      "id": "F462",
+      "category": "Reports",
+      "title": "An outer abort invalidates committed descendants",
+      "case": "Commit the inner printer, leave the enclosing speculation without committing, then try to commit it after exit. Write to saved descendants in reverse order.",
+      "body": "Both paths produce empty text. Only the original disables every descendant before those writes. The [abort and replay checks](properties/reports/public-layout-fresh.json) compare the liveness flags separately from the visible result and change the failure predicate to require empty output."
+    },
+    {
+      "id": "F463",
+      "category": "Reports",
+      "title": "Late writes can reflow a finished native document",
+      "case": "Finish (True, 1) at exactly nine columns. Check that the direct deferred printer is inactive, append late and finish again. Also run without the write and at eight columns.",
+      "body": "The original preserves the first result. Native Python accepts the write despite reporting an inactive printer and moves 1late to a new line. The [direct control](properties/reports/public-layout.json) isolates this from nested printer lifetime."
     }
   ]
 }

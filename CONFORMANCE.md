@@ -7017,3 +7017,10 @@ separate from omitted child reports on otherwise matching replays.
 check the one-case entry point, replay order, usage errors and custom
 printer arguments. Native Python still lacks the setting parser used
 by main. Treat engine version strings as implementation identity.
+
+### Filtered document output
+
+[F461–F463](properties/README.md#filtered-documents-f461f463)
+separate choice consumption from deferred output. Native Python can
+keep rejected descendants live and alter a finished document through
+a disabled printer. Preserve the direct and nested controls separately.

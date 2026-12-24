@@ -236,3 +236,11 @@ and the base print_as_call error path. F437–439 use the mapped override.
 test_main.py:42–197 checks option overrides and basic reproduction.
 No public history combines CLI and decorator recordings with changed
 predicates and printer dispatch.
+
+### Document lifetime and speculative output
+
+The matrix through command reaches all 100 selected original entries,
+excluding many public classes and properties. test_printing.py:453–477
+checks deferred death and test_pretty.py:127–155 covers commit and abort.
+F437–439 and F460 test call wrappers. No history combines nested decisions,
+late writes and a width boundary on the same recording.

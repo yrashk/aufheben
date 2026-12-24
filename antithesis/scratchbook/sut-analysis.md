@@ -299,3 +299,10 @@ and __init__.py:142–144. Study CLI options over decorator settings,
 engine version, replay precedence, command errors and custom printer
 dispatch. Exercise only in-process argument lists with fixed program
 names, isolated database and synthetic local data.
+
+### Document lifetime and speculative output
+
+Pinned pretty.py:45–301 exposes layout, speculation, deferred output
+and resolution. Expand the function inventory to public class methods,
+static methods and property accessors. Check nested rollback, output
+width, replay and stale writes with no wall-clock assertions.

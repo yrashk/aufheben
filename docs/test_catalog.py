@@ -1929,3 +1929,14 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.Generator.print_as_call' in calls,step=='unmapped')
                     self.assertEqual('hegel.pretty_print' in calls,
                                      step in ('call','pass','outer') or (step=='override' and path=='original'))
+
+    def test_layout_completion(self):
+        law = self.data['laws']['layout']
+        for path in ('original','native'):
+            for step in ('replay','missing-tail','exhaust'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.PrettyPrinter.should_print.get',calls)
+                    self.assertIn('hegel.TestCase.draw_and_print',calls)
+                    self.assertIn('hegel.Speculation.abort',calls)
+                    self.assertEqual('hegel.Document.finish' in calls,step!='exhaust')

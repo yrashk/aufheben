@@ -628,7 +628,7 @@ def clock(tc,p,calls):
 def run(p, db):
     if 'command' in p:
         return command(p,db)
-    if 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -808,15 +808,31 @@ def trace_entries():
 
     root = Path(h.__file__).parent
     names = defaultdict(list)
-    for owner in (h,g,g.temporal,h.TestCase,h.Generator,h.Machine,h.Collection,
-                  h.Pool,h.ConcurrentPool,h.StateMachine):
-        prefix = owner.__name__ if inspect.ismodule(owner) else 'hegel.'+owner.__name__
-        for name in getattr(owner,'__all__',vars(owner)):
+    def register(key,fn):
+        if inspect.isfunction(fn):
+            code = inspect.unwrap(fn).__code__
+            if key not in names[code]:
+                names[code].append(key)
+    classes = {}
+    for module in (h,g,g.temporal):
+        for name in module.__all__:
+            member = getattr(module,name)
+            key = module.__name__+'.'+name
+            register(key,member)
+            if inspect.isclass(member) and member.__module__.startswith('hegel.'):
+                classes.setdefault(member,key)
+    for owner,prefix in classes.items():
+        for name,member in vars(owner).items():
             if name.startswith('_'):
                 continue
-            fn = getattr(owner,name)
-            if inspect.isfunction(fn):
-                names[inspect.unwrap(fn).__code__].append(prefix+'.'+name)
+            key = prefix+'.'+name
+            if isinstance(member,property):
+                for action,fn in [('get',member.fget),('set',member.fset),('delete',member.fdel)]:
+                    register(key+'.'+action,fn)
+            elif isinstance(member,(classmethod,staticmethod)):
+                register(key,member.__func__)
+            else:
+                register(key,member)
     catalog = {}
     keys = {}
     for code,aliases in names.items():
@@ -1196,6 +1212,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'layout' in p:
+            return layout(tc,p,row)
         if 'workers' in p:
             return workers(tc,p,row)
         if 'sources' in p:
@@ -1571,6 +1589,42 @@ def command(p,db):
         if p.get('retry'):
             result['retry'] = invoke([])
     return result
+
+
+def layout(tc,p,row):
+    doc = h.Document(max_width=p['width'])
+    printer = doc.printer
+    slots = []
+    def write(x,out):
+        row.append(x)
+        with out.speculate() as outer:
+            with out.group('(',')'):
+                out.repr(x)
+                out.separator()
+                with out.speculate() as inner:
+                    slot = out.deferred()
+                    for _ in range(p['depth']):
+                        slot = slot.deferred()
+                    slots.append(slot)
+                    inner.commit()
+            if p['layout']=='commit':
+                outer.commit()
+        outer.commit()
+    gen = g.booleans().print_with(write).filter(lambda x: x or p.get('first'))
+    value = tc.draw_and_print(gen,printer)
+    row.append([slot.should_print for slot in slots])
+    for i in reversed(range(len(slots))):
+        slots[i].text(str(i)+p['padding'])
+    text = doc.finish()
+    row.append(text)
+    row.append([printer.should_print]+[slot.should_print for slot in slots])
+    for slot in slots if p.get('late',True) else ():
+        slot.text('late')
+    row.append(doc.finish())
+    tail = tc.draw(g.booleans(),name='tail')
+    row.append(tail)
+    if p.get('goal') is None or [value,text,tail]==p['goal']:
+        raise ValueError(tail)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

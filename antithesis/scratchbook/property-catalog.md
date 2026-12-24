@@ -289,3 +289,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   exhaustion, pool restoration and inherited worker labels.
 * [F458–460 command line](properties/command.md) cover decorator and
   CLI ordering, settings lifetime and custom printer dispatch.
+* [F461–463 filtered documents](properties/layout.md) distinguish
+  filter retries, nested cancellation and writes after completion.
