@@ -1216,7 +1216,7 @@ def history_results(data, slug, count, steps):
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
               'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
-              'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'],
+              'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1693,19 +1693,80 @@ def anchored_history_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def public_product_rows(slug, steps, count):
+    calls = []
+    for suffix in ('', '-fresh'):
+        name = f'{slug}-public{suffix}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == count for g in groups.values()),
+                f'Incomplete {slug} callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return ''.join(calls)
+
+
+def flag_error_table(data):
+    steps = ['missing-bit', 'missing-int', 'integer-as-bit', 'bit-as-int']
+    labels, profiles = worker_labels(data), profile_links(data)
+    runs = []
+    for suffix in ('', '-fresh'):
+        root = ROOT / 'properties/reports'
+        parent = json.loads((root / f'flag-runs{suffix}.json').read_text())
+        batch = json.loads((root / f'flag-errors{suffix}.json').read_text())
+        require(batch['parent_sha256'] == parent['sha256'] and
+                batch['workers'].keys() == parent['workers'].keys(), 'Different edited flag cohort')
+        runs.append(batch['workers'])
+    rows = []
+    for key in sorted(runs[0], key=labels.get):
+        require(all(set(r[key]) == set(steps) and all(sum(g['counts'].values()) == 12
+                    for g in r[key].values()) for r in runs), 'Incomplete edited flag report')
+        scores = [sum(r[key][s]['counts'].get('refused', 0) for r in runs) for s in steps]
+        cells = ''.join(f'<td>{score}</td>' for score in scores)
+        rows.append(f'<tr><th>{worker_link(labels[key], key, profiles)}</th>{cells}</tr>')
+    return f'''<h3>Missing or mistyped ordinary slots</h3>
+    <p>Each cell counts refusals out of 24. The full recording must first match the expected
+    event and bytes. A failed control earns zero. The error text is outside this check.</p>
+    <table><thead><tr><th>Path</th><th>Missing flag</th><th>Missing integer</th>
+    <th>Integer as flag</th><th>Flag as integer</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/flag_errors.py">Edited recording law</a> ·
+    <a href="{BLOB}/properties/reports/flag-errors.json">First seed</a> ·
+    <a href="{BLOB}/properties/reports/flag-errors-fresh.json">Fresh seed</a> ·
+    <a href="{BLOB}/properties/reports/flag-errors-control.json">Unsupported worker and type mutation</a></p>'''
+
+
+def flag_runs_law(data):
+    steps = ['replace', 'append', 'inside', 'prefix', 'longer']
+    matched, rows, code = history_results(data, 'flag-runs', 12, steps)
+    headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
+    calls = public_product_rows('flag-runs', steps, 12)
+    return f'''<details class="prose" id="flag-runs">
+    <summary>Where does the next ordinary draw land? · {matched} of {len(rows)} paths matched</summary>
+    <p>Put a stored Boolean and a mapped integer between two runs of alternating forced flags.
+    Replace consumes integers in the first run. Append omits the entire final run.
+    Both must return the same choices and recording. Inside lowers an upper bound at the
+    mapped integer. Prefix shortens the upper bound. Longer extends the lower bound.</p>
+    <p>Each cell counts exact events and bytes out of 24. COBOL originally returned
+    errors throughout. These 120 distinct requests add no ranking points.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('flag-runs', 'Native reports')}</p>
+    <p>The <a href="{BLOB}/properties/reports/flag-runs-initial.json">first four subsets</a>
+    <a href="{BLOB}/properties/reports/flag-runs-escape.json">missed a defect</a>.
+    Treating a shorter draw as equal to a longer bound changed none of the 48 verdicts.
+    Longer caught all twelve in the <a href="{BLOB}/properties/reports/flag-runs-control.json">expanded controls</a>.
+    Stopping one forced slot early still breaks Append and Inside.</p>
+    <h3>Original and native Python public replay</h3>
+    <p>Each cell counts callback sequences and outcomes out of twelve on the same requests.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{calls}</tbody></table>
+    {flag_error_table(data)}
+    <details><summary>Read the adjacent flag law</summary>{code}</details></details>'''
+
+
 def forced_product_law(data):
     steps = 'original swap retype cut extend exact repair longer'.split()
     matched, rows, code = history_results(data, 'forced-product', 10, steps)
     headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
-    calls = []
-    for suffix in ('', '-fresh'):
-        name = f'forced-product-public{suffix}.json'
-        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
-        groups = batch['subsets']
-        require(set(groups) == set(steps) and all(g['total'] == 10 for g in groups.values()),
-                'Incomplete forced replay callbacks')
-        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
-        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    calls = public_product_rows('forced-product', steps, 10)
     return f'''<details class="prose" id="forced-product">
     <summary>Can a forced flag replace a saved integer? · {matched} of {len(rows)} paths matched</summary>
     <p>Replay [5, 6] as a guaranteed true followed by an integer from 1 through 9.
@@ -1718,7 +1779,11 @@ def forced_product_law(data):
     Longer extends the lower bound by an empty tuple.</p>
     <p>Each cell counts exact worker events and canonical bytes out of twenty.
     Originally six workers matched Original alone. C and COBOL returned errors
-    throughout. COBOL still reports errors in every column.
+    throughout. The table uses the COBOL reruns on the
+    <a href="{BLOB}/properties/reports/cobol-forced-product.json">same inputs</a> and
+    <a href="{BLOB}/properties/reports/cobol-forced-product-fresh.json">fresh inputs</a>.
+    The <a href="{BLOB}/properties/reports/cobol-forced-product-mapped.json">COBOL historical recheck</a>
+    also matched all 232 steps.
     These 160 requests add no ranking points.</p>
     <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
     <p>{history_links('forced-product', 'Native reports')} ·
@@ -1728,7 +1793,7 @@ def forced_product_law(data):
     <h3>Original and native Python public replay</h3>
     <p>Each cell counts callback sequences and outcomes out of ten on those same inputs.
     The pinned writer supplies the expected recording separately.</p>
-    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(calls)}</tbody></table>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{calls}</tbody></table>
     <details><summary>Read the replay law</summary>{code}</details></details>'''
 
 
@@ -3762,6 +3827,7 @@ def guide(items, branches, source, data):
     {diffuse_law(data)}
     {diffuse_copy_law(data)}
     {forced_product_law(data)}
+    {flag_runs_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.

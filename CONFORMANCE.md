@@ -5940,3 +5940,40 @@ done
 python report_matrix.py /tmp/forced-1497187.json /tmp/forced-1497397.json \
   --worker cobol ../implementations/cobol/build/worker --out /tmp/side.json
 ```
+
+### Runs of forced flags and the COBOL tuple repair
+
+[Adjacent flags](properties/README.md#adjacent-forced-flags-across-ordinary-choices)
+exercises 120 distinct requests at seeds 1498001 and 1498133 with
+hegeltest 0.6.1 over libhegel 0.53.8. At b4c1d282 COBOL returned errors on
+all 60 first-seed requests. At a3dfadba all eight workers matched both
+batches in all five subsets, including exact canonical output. F319
+records a mutation that survived the initial four subsets. Original
+and native Python matched on the same 120 public requests. Keep those
+callback comparisons separate from worker scores.
+
+The [COBOL replay rerun](properties/reports/cobol-forced-product.json)
+and [fresh run](properties/reports/cobol-forced-product-fresh.json)
+replace the earlier 160 errors in the displayed table. The historical
+reports retain the original results. COBOL also matched all 232
+[mapped replay steps](properties/reports/cobol-forced-product-mapped.json),
+all 128 [generation regressions](properties/reports/cobol-flag-side.json)
+and 64 [fresh generation programs](properties/reports/cobol-flag-1498277.json).
+The matrix remains at 277 matches out of 1,020 for COBOL. The product
+worker accepts integer, affine and Boolean fields. General tuple
+shrinking, text and float fields remain open. No ranking points were added.
+
+From properties after `make -B test` in implementations/cobol run
+
+```sh
+python forced_product.py --seed 1497133 --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-product.json
+python mapped_replay.py --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-mapped.json
+python differential.py --seed 1498277 --cases 32 --vary-budget --family tuple-copies --family affine-copies --out /tmp/cobol-fresh.json --worker ../implementations/cobol/build/worker
+```
+
+[Edited recordings](properties/README.md#missing-or-mistyped-ordinary-slots)
+add 96 distinct failures on these two seeds. Each of eight paths first
+matched the complete controls and refused every edited recording.
+[COBOL CI](.github/workflows/cobol.yml) builds the worker, runs the native
+suite and compares both replay laws, the mapped histories, F319 and all
+four edit categories against the reports.

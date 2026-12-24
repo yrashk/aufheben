@@ -1,0 +1,31 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a3dfadba3c2c90e30ab6a49dd2bf90b978f3b329",
+  "sources": {
+    "forced-1497187.json": {
+      "count": 64,
+      "sha256": "a584221970209f384283e73a652ff5343ff6e574e8a7a5626955e94b5d922884",
+      "start": 0
+    },
+    "forced-1497397.json": {
+      "count": 64,
+      "sha256": "1126f019d1976c21a1c0323857b1a1ca402aed127b91376b7990cb2cde45deec",
+      "start": 64
+    }
+  },
+  "workers": {
+    "cobol": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "seed": 1498001,
+  "examples": [
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": 0,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -1023,
+      "width": 127,
+      "p": 0.5,
+      "scale": 3,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 7,
+      "x": -358,
+      "width": 85,
+      "p": 0.5,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 4,
+      "x": 102,
+      "width": 248,
+      "p": 0.5,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -152,
+      "width": 163,
+      "p": 0.75,
+      "scale": -7,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": -7554,
+      "width": 52,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 2,
+      "x": 2988,
+      "width": 204,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 5,
+      "x": -2383,
+      "width": 93,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 4,
+      "x": -12710,
+      "width": 98,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1498001,
+      "size": 3,
+      "x": 200,
+      "width": 253,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": false
+    }
+  ],
+  "sha256": "3faa5a3010dc5e9080acd2fee9838a101373140bca4cde116624a5acd76bb2fa",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "short": {
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "inside": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "prefix": {
+      "replace": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "append": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "inside": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      }
+    }
+  },
+  "revision": "a3dfadba3c2c90e30ab6a49dd2bf90b978f3b329"
+}

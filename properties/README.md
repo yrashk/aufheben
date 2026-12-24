@@ -9012,3 +9012,79 @@ replay limit check for short. In tuple.inc return zero when the left
 tuple ends before the right for prefix. At seed 1497001 short errors
 only on extend and prefix changes only the longer verdict. Each mutation
 misses ten requests.
+
+## Adjacent forced flags across ordinary choices
+
+[flag-runs](flag_runs.py#L27-L59) extends [forced-product](#forced-positions-in-transferred-products)
+with repeated positions on both sides of an ordinary weighted Boolean
+and a mapped integer. Hegel varies the run length from two through eight,
+nesting, stored bit, integer, bounds, coefficient and ordinary probability.
+The campaign seed also shifts the mapped output. The pinned
+[forced branch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3445)
+still [charges the draw budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3453-L3463).
+An ordinary choice [stops on exhaustion](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528-L3559).
+Use the [same writer and projection check](forced_product.py#L13-L42).
+Every event must have exactly two ordinary nodes between the runs.
+
+| Stable subset of flag-runs | Constraint and expected outcome |
+| --- | --- |
+| replace | Replace the initial integers with flags, replay both runs, fail at the exact mapped tuple |
+| append | Remove all records after the integer, require the same event and canonical bytes as replace |
+| inside | Use the short recording and lower the mapped upper coordinate by one, require pass |
+| prefix | Shorten the upper tuple by one item, require pass |
+| longer | Extend the lower tuple by one empty tuple, require pass |
+
+[Initial four subsets](reports/flag-runs-initial.json) ·
+[Initial mutations](reports/flag-runs-escape.json) ·
+[Before repair](reports/flag-runs-before.json) ·
+[Same inputs](reports/flag-runs.json) · [Fresh seed](reports/flag-runs-fresh.json) ·
+[Expanded controls](reports/flag-runs-control.json) ·
+[Public calls](reports/flag-runs-public.json) · [Fresh calls](reports/flag-runs-public-fresh.json)
+
+The first four subsets missed the prefix mutation in F319. In separate
+copies of the COBOL worker, change the shorter draw result from −1 to zero
+in tuple-replay.cpy for prefix and stop the forced extension loop in
+recordings.cpy when rec-taken reaches rec-needed minus one for short.
+Compile each with `cobc -free -x -o build/worker worker.cob -lz`.
+The first mutation changes all twelve longer verdicts. The second still
+breaks all twelve append and twelve inside recordings.
+[test_flag_runs.py](test_flag_runs.py) reconstructs the four-step digest
+from the five-step histories. Only the expanded set contributes observations.
+
+From properties run
+
+```sh
+python flag_runs.py --worker cobol ../implementations/cobol/build/worker --out /tmp/flags.json
+python flag_runs.py --seed 1498133 --subset longer --worker cobol ../implementations/cobol/build/worker --out /tmp/longer.json
+python diffuse_copy_public.py --flag-runs --seed 1498133 --subset append
+python -m unittest test_flag_runs
+```
+
+### Missing or mistyped ordinary slots
+
+[flag-errors](flag_errors.py#L16-L53) edits the replace step of flag-runs.
+Keep the same predicate and [ordinary resolution path](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3489-L3559).
+The pinned callback must stop even when instructed to fail unconditionally.
+The worker must first return the complete event and canonical bytes, then
+report an error without an event. Error text and divergence offsets are
+outside this comparison. The control reuses replace and earns no extra credit.
+
+| Stable subset of flag-errors | Edit immediately after the initial run |
+| --- | --- |
+| missing-bit | End before the ordinary flag |
+| missing-int | End after that flag |
+| integer-as-bit | Substitute integer zero for the flag, retain the raw integer |
+| bit-as-int | Retain the flag, substitute true for the integer |
+
+[First seed](reports/flag-errors.json) · [Fresh seed](reports/flag-errors-fresh.json) ·
+[Controls](reports/flag-errors-control.json). The COBOL worker at b4c1d282
+fails every complete control. At a3dfadba allow tag zero as well as one
+in the B branch of rec-product-choice and rebuild. Only integer-as-bit
+is accepted in all twelve cases. F319 supplies a separate verdict check.
+
+From properties after building COBOL run
+
+```sh
+python flag_errors.py --seed 1498133 --subset missing-int --worker cobol ../implementations/cobol/build/worker --out /tmp/short.json
+python -m unittest check_cobol_products
+```
