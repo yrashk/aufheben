@@ -2996,6 +2996,28 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_shrink_law(data):
+    steps = 'inclusive interior negative collision relax threshold zeros replay repair'.split()
+    matched, rows, code = history_results(data, 'float-shrink', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-shrink">
+    <summary>F507 / F508 · Can a larger float be a simpler failure?</summary>
+    <p>Start with a tiny failing float. Exclude one from the failure window
+    and follow <a href="findings.html#F507">ten increasing fractions</a>.
+    Change the sign, compare signed zeros and vary the threshold and budget.
+    Collision and relax distinguish <a href="findings.html#F508">raw choices</a>
+    that round to the same callback. Repair changes the predicate on a saved failure.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Cells count exact matches in
+    24 trials over 23 distinct parameter sets. Some threshold searches pass
+    without shrinking. Errors and ignored predicates score zero.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
+    <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
+    <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_stream_law(data):
     steps = 'single adjacent longer fresh replay tighten last_half fallback wide'.split()
     matched, rows, code = history_results(data, 'float-stream', 12, steps, has_before=False)
@@ -5775,6 +5797,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_shrink_law(data)}
     {float_stream_law(data)}
     {float_slots_law(data)}
     {float_plateau_law(data)}
@@ -6256,6 +6279,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F507', 'F508'):
+            extra += '<p><a href="properties.html#float-shrink">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F505', 'F506'):
             extra += '<p><a href="properties.html#float-stream">See the stream law and subset scores</a></p>'
         if e['id'] in ('F503', 'F504'):

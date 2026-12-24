@@ -7141,3 +7141,8 @@ Lua generation now matches the [float stream checks](properties/README.md#lua-fl
 including the original 48 errors. Nine of fifteen paths match both seeds
 and all nine subsets. Six still error on float controls. Lua float
 shrinking and general mixed-tuple filtering remain open.
+
+[F507–508](antithesis/scratchbook/properties/float-shrink.md) expose
+scalar float shrinking. Initially none of fifteen workers matched the
+whole history. Seven matched the failing replay and all seven incorrectly
+kept reporting failure under the changed predicate.

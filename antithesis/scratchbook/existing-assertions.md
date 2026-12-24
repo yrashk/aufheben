@@ -330,3 +330,7 @@ equal integer and then forces and rereads a replacement in the same slot.
 Open endpoints compare equivalent domains and numeric slots test typed
 replay. Neither equates the first callback across distinct raw choices
 and observes subsequent draws when an entire category becomes unavailable.
+
+Float streams checked sampling and narrowing without shrink attempts.
+The scalar integer search does not cover reversed fractional bits,
+signed zero ranks or binary32 collisions in accepted raw tapes.

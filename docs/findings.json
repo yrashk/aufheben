@@ -4032,6 +4032,20 @@
       "title": "The last half-integer changes the following draws",
       "case": "Seed 109, budget 1. Draw a float up to 2³⁰, an integer from [0,99] and a Boolean. Raise the minimum from 8388607.5 to 8388608.",
       "body": "Width 32 loses the final exact half-integer and the suffix changes from 50 and False to 90 and True. At width 64 the higher floor still permits half-integers. The [paired campaign](properties/float_stream.py) varies the ceiling and integer range."
+    },
+    {
+      "id": "F507",
+      "category": "Reports",
+      "title": "Shrinking a tiny positive failure can increase its magnitude",
+      "case": "Seed 0, budget 1, width 32, interval [0,1]. Fail on positive draws, then exclude one from the failure window.",
+      "body": "The first search ends at 1. Its blob AAEAAAACAAAAAAAA8D8= stops reproducing. The new search accepts 2⁻¹⁰ through 2⁻¹ and ends at 0.5 with AAEAAAACAAAAAAAA4D8=. The [law](properties/float_shrink.py) checks the accepted sequence and the unsuccessful attempts."
+    },
+    {
+      "id": "F508",
+      "category": "Reports",
+      "title": "Two identical failing callbacks can have opposite shrink decisions",
+      "case": "Seed 0, budget 1, width 32. Draw from [16777216,16777218] and fail only at the lower bound.",
+      "body": "The shrinker accepts 16777216 and rejects 16777217 as an improvement. Both callbacks fail at 16777216. The last trial at 16777218 passes. Relaxing the predicate flips only that verdict. See the [raw-choice regressions](properties/test_float_shrink.py)."
     }
   ]
 }

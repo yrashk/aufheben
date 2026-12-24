@@ -408,3 +408,7 @@ one step apart can print identically with default dkjson.
 F505–506 inspect per-case weights and category fallback. A float consumes
 stream words even at equal bounds. Lua currently samples and discards the
 Dirichlet weights, then refuses generation at the public float draw.
+
+F507–508 inspect the single-float shrink lifecycle. Raw indices are
+ordered separately from callback values. The final candidate probes
+can fail without improving. Lua currently refuses this shape.

@@ -876,6 +876,49 @@ def validate_sized(p, event):
         raise ValueError(("invalid sized choice", mismatch))
 
 
+def float_history(p, run, budget):
+    """Check callback windows, confirmation calls, accepted nodes and the final raw tape."""
+    from mixed_campaign import payload
+    trace = run['trace']
+    first = None
+    for i, event in enumerate(trace):
+        x, = event['draws']
+        failed = p['fail_at'] <= x <= p.get('fail_through', x)
+        if failed != (event['verdict'] == 'fail') or event['verdict'] not in ('pass','fail'):
+            raise ValueError('wrong float predicate')
+        event['draws'] = portable(event['draws'])
+        normalize_floats(event)
+        if first is None:
+            if event['phase'] != 'generate' or i >= budget:
+                raise ValueError('wrong generation budget')
+            if failed:
+                first, best = i, event
+        elif i <= first+5:
+            if event != dict(trace[first], phase='unreported', choice_nodes=None):
+                raise ValueError('unstable float confirmation')
+            continue
+        elif i == len(trace)-1:
+            if event != dict(best, phase='final'):
+                raise ValueError('final float differs from accepted choice')
+        elif event['phase'] != 'shrink' or type(event.get('accepted')) is not bool:
+            raise ValueError('missing shrink decision')
+        elif event['accepted']:
+            if not failed:
+                raise ValueError('accepted passing candidate')
+            best = {k:v for k,v in event.items() if k != 'accepted'}
+        validate_float(p, dict(event,phase='generate',verdict='pass'))
+    if first is None:
+        if len(trace) != budget or run['result'] != {'status':'pass'}:
+            raise ValueError('incomplete passing float search')
+    else:
+        result = run['result']
+        result['draws'] = portable(result['draws'])
+        if len(trace) < first+7 or result['status'] != 'fail' or result['draws'] != best['draws']:
+            raise ValueError('incomplete failing float search')
+        validate_float(p, dict(best,phase='generate',verdict='pass'), payload(result['blob']))
+    return run
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] == "counted-sum" and p.get("shrink") is False:
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
@@ -902,6 +945,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_dependent_run(p, run)
         return run
     run = ref.record(p, seed, budget=budget, generator=generator(p))
+    if p["kind"] == "float" and "fail_at" in p:
+        return float_history(p, run, budget)
     if p["kind"] == "filter":
         validate_filter(p, run, budget)
     for index, event in enumerate(run["trace"]):

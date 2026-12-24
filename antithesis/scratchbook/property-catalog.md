@@ -332,3 +332,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   check raw precision, incompatible positions and forced rewriting.
 * [F505–506 float stream](properties/float-stream.md) (high priority)
   measures hidden consumption through suffixes and a failed category.
+* [F507–508 scalar float shrinking](properties/float-shrink.md) (high
+  priority) distinguishes callback failures from improvements.

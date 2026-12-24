@@ -12159,3 +12159,14 @@ The script repeats varied budgets across nine families. [Seed 1584491](reports/l
 includes all 48 previously failed inputs among 108. [Seed 1585491](reports/lua-sampling-fresh.json)
 adds 108 and [seed 1585683](reports/lua-sampling-expanded.json) adds 900.
 All 1,116 distinct input triples matched. No added ranking points.
+
+### Scalar float shrinking (F507–508)
+
+    python float_shrink.py --seed 1586101 --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/shrink.json
+    python float_shrink.py --seed 1586259 --subset collision --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/collision.json
+    python -m unittest test_float_shrink
+
+[Nine subsets](../antithesis/scratchbook/properties/float-shrink.md)
+compare inclusive failure windows on callback values and exact raw
+recordings. The sign-bit predicate runs separately on pinned Python.
+These histories overlap existing float evidence and add no ranking points.
