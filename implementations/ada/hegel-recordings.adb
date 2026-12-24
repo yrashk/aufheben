@@ -256,6 +256,13 @@ package body Hegel.Recordings is
       return Encode (Short_Envelope (To_String (Data)));
    end Save;
 
+   function Save_Integer (Raw : Number) return Unbounded_String is
+      Tape : Draws.Vector;
+   begin
+      Tape.Append (Draw_Record'(Integer_Draw, Raw, Raw, Raw));
+      return Save (Tape);
+   end Save_Integer;
+
    function Evaluate
      (Tape : in out Draws.Vector;
       Property : not null access function (TC : in out Test_Case) return Boolean)

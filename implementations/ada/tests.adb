@@ -1,3 +1,4 @@
+with Scalar_Windows;
 with Property_Tests;
 with Hegel.Counted;
 with Ada.Strings.Unbounded;
@@ -530,5 +531,25 @@ begin
    pragma Assert (Result = Passed);
    Check (0, 4, Only_False'Access, Result);
    pragma Assert (Result = Falsified);
+   declare
+      use Scalar_Windows;
+      Expected : constant array (1 .. 3) of Number := [15, 7, 5];
+      Index : Natural := 0;
+      Final : Number;
+      function Evaluate (Raw : Number) return Verdict is (if Raw >= 5 then Fail else Pass);
+      procedure Observe (Raw : Number; Result : Verdict; Accepted : Boolean) is
+      begin
+         pragma Assert (Result = Evaluate (Raw));
+         if Accepted then
+            Index := Index + 1;
+            pragma Assert (Raw = Expected (Index));
+         end if;
+      end Observe;
+   begin
+      Reduce (-50, 70, 47, Evaluate'Access, Observe'Access, Final);
+      pragma Assert (Index = Expected'Last and Final = 5);
+      pragma Assert (Ada.Strings.Unbounded.To_String
+        (Hegel.Recordings.Save_Integer (Final)) = "AAEAAAAACgEAAAAF");
+   end;
    Put_Line ("Ada stream, dependent copy, range property and negative control passed");
 end Tests;

@@ -191,3 +191,14 @@ shows how an exact length affects the order of improvements.
 
 A positive count minimum with a maximum above ten remains unsupported
 for shrinking. Counted replay has its own larger limit.
+
+### Scalar failure windows
+
+[Scalar_Windows](scalar_windows.adb) searches signed 128-bit choices in
+Ada. It follows the pass schedule in this repository's C scalar reducer,
+using Ada ordered maps for cached verdicts and big integers for distances.
+The worker tests parity, divisibility and inclusive windows on the affine
+image. Save_Integer records the reduced raw draw. Unmapped decimal replay
+can exceed the arithmetic limit of the compiler. Affine images and filter
+arithmetic remain subject to that limit. See [maintenance](MAINTENANCE.md)
+for reproduction and unsupported settings.

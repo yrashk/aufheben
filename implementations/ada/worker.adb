@@ -1,3 +1,4 @@
+with Scalar_Windows;
 with Hegel.Counted;
 with Ada.Numerics.Big_Numbers.Big_Integers;
 with Ada.Strings.Fixed;
@@ -236,27 +237,29 @@ procedure Worker is
         & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
    end Counted_Event;
 
+   function Decimal_Field (P, Name : String) return String is
+      Text : constant String := Wire.Field (P, Name);
+   begin
+      if Text /= "" and then Text (Text'First) = '[' then
+         for I in Text'Range loop
+            if Text (I) = ',' then
+               return Unquote (Ada.Strings.Fixed.Trim
+                 (Text (I+1 .. Text'Last-1), Ada.Strings.Both));
+            end if;
+         end loop;
+      end if;
+      return Text;
+   end Decimal_Field;
+   function Encoded (Text : String) return String is
+     (if not Hegel.Recordings.Less ("-9223372036854775808", Text) or Hegel.Recordings.Less ("9223372036854775807", Text)
+      then "[""integer"",""" & Text & """]" else Text);
+
    function Replay (Line : String) return String is
       use Ada.Numerics.Big_Numbers.Big_Integers;
       P : constant String := Wire.Field (Line, "program");
       Kind : constant String := Unquote (Wire.Field (P, "kind"));
       use Hegel.Recordings;
-      function Read (Name : String) return String is
-         Text : constant String := Wire.Field (P, Name);
-      begin
-         if Text (Text'First) = '[' then
-            for I in Text'Range loop
-               if Text (I) = ',' then
-                  return Unquote (Ada.Strings.Fixed.Trim
-                    (Text (I+1 .. Text'Last-1), Ada.Strings.Both));
-               end if;
-            end loop;
-         end if;
-         return Text;
-      end Read;
-      function Encoded (Text : String) return String is
-        (if not Less ("-9223372036854775808", Text) or Less ("9223372036854775807", Text)
-         then "[""integer"",""" & Text & """]" else Text);
+      function Read (Name : String) return String is (Decimal_Field (P, Name));
       A : constant String := Read ("lo");
       B : constant String := Read ("hi");
       Choice : constant Decimal_Recording := Replay_Decimal (Unquote (Wire.Field (Line, "blob")), A, B);
@@ -271,9 +274,30 @@ procedure Worker is
          when Storage_Error => raise Unsupported;
       end Project;
       Value : constant String := Project;
+      function Read_Divisor return Big_Integer is
+      begin
+         return From_String (Read ("multiple_of"));
+      exception
+         when Storage_Error => raise Unsupported;
+      end Read_Divisor;
       Divisor : constant Big_Integer :=
         (if Wire.Field (P, "multiple_of") = "" then To_Big_Integer (1)
-         else From_String (Read ("multiple_of")));
+         else Read_Divisor);
+      --  An unprojected recording can exceed the GNAT limb limit.
+      function Divisible return Boolean is
+         Remainder : Big_Integer := 0;
+      begin
+         if Divisor = 1 then return True; end if;
+         for Digit of Value loop
+            if Digit /= '-' then
+               Remainder := (10 * Remainder +
+                 To_Big_Integer (Character'Pos (Digit) - Character'Pos ('0'))) rem Divisor;
+            end if;
+         end loop;
+         return Remainder = 0;
+      exception
+         when Storage_Error => raise Unsupported;
+      end Divisible;
       Failed : constant Boolean :=
         Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
         and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
@@ -285,9 +309,9 @@ procedure Worker is
          raise Unsupported;
       end if;
       if Divisor <= To_Big_Integer (0)
-        or else From_String (Value) rem Divisor /= To_Big_Integer (0)
+        or else not Divisible
         or else (Wire.Field (P, "even_only") = "true" and then
-                 From_String (Value) rem To_Big_Integer (2) /= To_Big_Integer (0))
+                 Value (Value'Last) not in '0' | '2' | '4' | '6' | '8')
       then
          raise Unsupported;
       end if;
@@ -305,9 +329,6 @@ procedure Worker is
       Budget : constant Positive := Positive'Value (Wire.Field (Line, "budget", "10"));
       Lo : constant Number := Parse (Wire.Field (P, "lo", "0"));
       Hi : constant Number := Parse (Wire.Field (P, "hi", "0"));
-      Scale : constant Number := (if Kind = "affine" then Parse (Wire.Field (P, "scale")) else 1);
-      Offset : constant Number := (if Kind = "affine" then Parse (Wire.Field (P, "offset")) else 0);
-      Modulus : constant Number := Parse (Wire.Field (P, "multiple_of", "1"));
       Even : constant Boolean := Wire.Field (P, "even_only") = "true";
       Suppress_Filter : constant Boolean := Wire.Field (P, "suppress_filter") = "true";
       R : Runner := Start (Seed, Budget);
@@ -320,6 +341,84 @@ procedure Worker is
       By_Total : constant Boolean := Kind = "counted-sum";
       Status : Hegel.Counted.Status;
       Failure : Unbounded_String;
+      function Scalar_Run return String is
+         use Ada.Numerics.Big_Numbers.Big_Integers;
+         use Scalar_Windows;
+         function Read (Name : String; Fallback : String := "") return Big_Integer is
+            Text : constant String := Decimal_Field (P, Name);
+         begin
+            return From_String (if Text = "" then Fallback else Text);
+         end Read;
+         Scale : constant Big_Integer := (if Kind = "affine" then Read ("scale") else 1);
+         Offset : constant Big_Integer := (if Kind = "affine" then Read ("offset") else 0);
+         Divisor : constant Big_Integer := Read ("multiple_of", "1");
+         Has_Lower : constant Boolean := Wire.Field (P, "fail_at") /= "";
+         Has_Upper : constant Boolean := Wire.Field (P, "fail_through") /= "";
+         Lower : constant Big_Integer := Read ("fail_at", "0");
+         Upper : constant Big_Integer := Read ("fail_through", "0");
+         package Convert is new Signed_Conversions (Number);
+         function Project (Raw : Number) return Big_Integer is
+           (Convert.To_Big_Integer (Raw) * Scale + Offset);
+         function Display (Raw : Number) return String is
+           (Encoded (Ada.Strings.Fixed.Trim (To_String (Project (Raw)), Ada.Strings.Both)));
+         function Evaluate (Raw : Number) return Verdict is
+            Y : constant Big_Integer := Project (Raw);
+         begin
+            if (Even and then Y rem 2 /= 0) or else Y rem Divisor /= 0 then return Reject; end if;
+            if Has_Lower and then Y >= Lower and then (not Has_Upper or else Y <= Upper) then
+               return Fail;
+            end if;
+            return Pass;
+         end Evaluate;
+
+         procedure Emit (Raw : Number; Result : Verdict; Phase : String; Accepted : Boolean := False) is
+         begin
+            if Length (Trace) > 0 then Append (Trace, ","); end if;
+            Append (Trace, "{""draws"":[" & Display (Raw) & "],""choice_nodes"":" &
+              (if Phase = "unreported" then "null" else "[" & Node (Lo, Hi, Raw) & "]") &
+              ",""phase"":""" & Phase & """,""verdict"":""" &
+              (case Result is when Reject => "reject", when Fail => "fail", when Pass => "pass") & """");
+            if Phase = "shrink" then Append (Trace, ",""accepted"":" & Image (Accepted)); end if;
+            Append (Trace, "}");
+         end Emit;
+         procedure Observe (Raw : Number; Result : Verdict; Accepted : Boolean) is
+         begin
+            Emit (Raw, Result, "shrink", Accepted);
+         end Observe;
+         Raw, Final : Number;
+         Outcome : Verdict;
+      begin
+         if Lo > Hi or Divisor <= 0 or Wire.Field (P, "weights") /= ""
+           or Wire.Field (P, "shrink_towards") /= ""
+         then
+            raise Unsupported;
+         end if;
+         while Valid < Budget loop
+            TC := Next_Case (R);
+            Raw := Draw_Integer (TC, Lo, Hi);
+            Outcome := Evaluate (Raw);
+            Emit (Raw, Outcome, "generate");
+            case Outcome is
+               when Pass => Valid := Valid + 1;
+               when Reject =>
+                  Invalid := Invalid + 1;
+                  if Invalid >= 50 and Valid < 10 and not Suppress_Filter then
+                     return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");
+                  elsif Invalid > 458 + 100 * Valid then
+                     if Valid = 0 then return Finish ("{""status"":""unsatisfiable""}"); end if;
+                     exit;
+                  end if;
+               when Fail =>
+                  for I in 1 .. 5 loop Emit (Raw, Fail, "unreported"); end loop;
+                  Reduce (Lo, Hi, Raw, Evaluate'Access, Observe'Access, Final);
+                  Emit (Final, Fail, "final");
+                  return Finish ("{""status"":""fail"",""draws"":[" & Display (Final) &
+                    "],""blob"":""" & To_String (Hegel.Recordings.Save_Integer (Final)) & """}");
+            end case;
+         end loop;
+         return Finish ("{""status"":""pass""}");
+      end Scalar_Run;
+
       procedure Counted
         (Count : Hegel.Counted.Size; Values : Hegel.Counted.Readings;
          Stage : Hegel.Counted.Phase; Outcome : Hegel.Counted.Verdict; Improved : Boolean)
@@ -371,10 +470,14 @@ procedure Worker is
            & "],""phase"":""generate"",""verdict"":""pass""}");
       end Dependent;
    begin
-      if (Wire.Field (P, "fail_at") /= "" and Kind /= "counted" and not By_Total) or
-        (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
-         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent" and Kind /= "counted" and not By_Total)
-      then
+      if Kind = "integer" or Kind = "affine" then
+         begin
+            return Scalar_Run;
+         exception
+            when Storage_Error => raise Unsupported;
+         end;
+      end if;
+      if Wire.Field (P, "fail_at") /= "" and Kind /= "counted" and not By_Total then
          raise Unsupported;
       end if;
       if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
@@ -393,7 +496,7 @@ procedure Worker is
                else Natural (Parse (Wire.Field (P, "fail_through", Wire.Field (P, "hi")))));
          begin
             Hegel.Counted.Run (Seed, Budget, Hegel.Counted.Size (Hi), Sized, Counted'Access,
-                               Status, Positive (Modulus), Even, Suppress_Filter,
+                               Status, Positive (Parse (Wire.Field (P, "multiple_of", "1"))), Even, Suppress_Filter,
                                (if Wire.Field (P, "fail_at") = "" then -1 else Through),
                                Natural (Parse (Wire.Field (P, "fail_at", "0"))),
                                (if By_Total and Wire.Field (P, "shrink") = "true" then
@@ -413,31 +516,7 @@ procedure Worker is
          Generate (R, Lo, Hi, Budget, Dependent'Access);
          return Finish ("{""status"":""pass""}");
       end if;
-      while Valid < Budget loop
-         TC := Next_Case (R);
-         declare
-            Raw : constant Number := Draw_Integer (TC, Lo, Hi);
-            X : constant Number := Raw * Scale + Offset;
-            Rejected : constant Boolean := (Even and X mod 2 /= 0) or X rem Modulus /= 0;
-         begin
-            if Length (Trace) > 0 then Append (Trace, ","); end if;
-            Append (Trace, "{""draws"":[" & Image (X) & "],""choice_nodes"":[" &
-              Node (Lo, Hi, Raw) & "],""phase"":""generate"",""verdict"":""" &
-              (if Rejected then "reject" else "pass") & """}");
-            if Rejected then
-               Invalid := Invalid + 1;
-               if Invalid >= 50 and Valid < 10 and not Suppress_Filter then
-                  return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");
-               elsif Invalid > 458+100*Valid then
-                  if Valid = 0 then return Finish ("{""status"":""unsatisfiable""}"); end if;
-                  exit;
-               end if;
-            else
-               Valid := Valid+1;
-            end if;
-         end;
-      end loop;
-      return Finish ("{""status"":""pass""}");
+      raise Unsupported;
    end Run;
 begin
    while not End_Of_File loop

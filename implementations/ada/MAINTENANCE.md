@@ -221,3 +221,20 @@ From properties, run projection_replay.py with this worker and
 `--subset rejected` to compare an accepted multiple with the same
 choice mapped one unit higher. Both manual exercises and their
 documented mutations were checked alongside the worker.
+
+## Scalar failure windows
+
+GNAT 14.2 on Linux passed the commands above, including both manual
+exercises. The mirror mutation failed at −1 and omitting the five extra
+units failed with one item. Replaying AAEAAAAACgEAAAAB failed before
+the repair and passed afterwards. The invalid recording was rejected.
+
+Run `build/tests` for the accepted sequence 47 → 15 → 7 → 5 and
+the single-choice encoding. From properties run `python -m unittest
+test_ada_recordings` for the 6,432-bit boundary regression. A filter
+used to force even plain decimal replay through GNAT's limited integer
+conversion. Replay now reduces the digits modulo the divisor and tests
+the final digit for parity. Divisors, intermediate remainders and affine
+arithmetic still need to fit GNAT big integers. Generation needs raw
+bounds in Number. The worker does not support weighted integer windows
+or explicit shrink targets.

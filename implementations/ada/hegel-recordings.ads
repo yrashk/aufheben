@@ -27,6 +27,9 @@ package Hegel.Recordings is
       Blob : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
+   --  Save one signed source draw before any projection.
+   function Save_Integer (Raw : Number) return Ada.Strings.Unbounded.Unbounded_String;
+
    subtype Small_Natural is Natural range 0 .. 127;
    type Small_Choices is array (Positive range <>) of Small_Natural;
    function Save_Small (Values : Small_Choices) return Ada.Strings.Unbounded.Unbounded_String;

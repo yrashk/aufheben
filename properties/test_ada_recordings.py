@@ -28,3 +28,16 @@ class AdaRecordings(unittest.TestCase):
                 self.assertIsNone(mismatch(response, event(p, x, 'fail'), tape(x)), i)
             worker.stdin.close()
             self.assertEqual(worker.wait(), 0)
+
+    def test_long_filtered_repair(self):
+        with subprocess.Popen([WORKER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              text=True) as worker:
+            for x in [2**6432, -3*2**8192, 3*2**8192, 6]:
+                blob = envelope(tape(x), 0)
+                for delta, verdict in enumerate(('fail', 'pass')):
+                    p = dict(kind='integer', lo=x-1, hi=x+1, fail_at=x+delta,
+                             even_only=True, multiple_of=2 if x == 2**6432 else 3)
+                    response = request(worker, dict(op='replay', program=ref.encode(p), blob=blob))
+                    self.assertIsNone(mismatch(response, event(p, x, verdict), tape(x)), delta)
+            worker.stdin.close()
+            self.assertEqual(worker.wait(), 0)
