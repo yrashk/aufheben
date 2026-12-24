@@ -239,3 +239,17 @@ and zero pages. Replaying AAEAAAAACgEAAAAB exited 1 before repair and
 the worker's list shrink support. On an interrupted trial C still runs
 the callback with a fallback value for the missing draw. The engine
 discards that verdict and only reports the available prefix.
+
+## Filtered windows between multiples
+
+A bounded failure window containing no multiple of the list filter
+divisor now runs on any supported list shape. The worker compares the
+ceiling and floor of signed quotients without multiplying back. This
+does not extend the shrinker to signed or variable lists. See the
+[endpoint probes](../../properties/pair_filter_edges.py) for both signs.
+
+With GCC 14.2.0 and json-c 0.18, `make -B test build/worker build/verify`
+and the verifier command above passed 348 runs and 174 replays with no
+skips. Both edition 2 examples passed. Index 8 - i failed with
+AAEAAAAACgEAAAAA and truncated division failed with AAEAAAAACgEAAAAB.
+Replaying the one-row case exited 1 before repair and 0 after repair.

@@ -21,6 +21,23 @@ class NativeTest {
         assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
     }
 
+    @Test void negativeWindowBetweenMultiples() {
+        var p = JsonParser.parseString("""
+            {"kind":"list","minimum":1,"maximum":3,"lo":-4,"hi":-1,"multiple_of":3,
+             "fail_at":-5,"fail_through":-4}
+            """).getAsJsonObject();
+        var run = Check.run(p,0,10);
+        p.remove("fail_at");
+        p.remove("fail_through");
+        assertEquals(Check.run(p,0,10),run);
+        p.addProperty("fail_at",-6);
+        p.addProperty("fail_through",-4);
+        assertThrows(IllegalArgumentException.class, () -> Check.run(p,0,10));
+        p.addProperty("fail_at",-5);
+        p.addProperty("fail_through",-3);
+        assertThrows(IllegalArgumentException.class, () -> Check.run(p,0,10));
+    }
+
     @Test void filteredListBudget() {
         var p = JsonParser.parseString("""
             {"kind":"list","minimum":1,"maximum":2,"lo":-3,"hi":3,"multiple_of":2,"suppress_filter":true}

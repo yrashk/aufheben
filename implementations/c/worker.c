@@ -183,6 +183,15 @@ static void observe(void *ctx, const char *phase, enum ah_status status, bool ac
          status == AH_PASS ? "pass" : "interrupted", accepted);
 }
 
+/* A bounded window with no multiple of the filter divisor cannot
+   reach shrinking. Compare rounded quotients to avoid wide overflow. */
+static bool filtered_window(const program *p) {
+    if (!p->bounded || !p->divisor || p->floor > p->ceiling) return false;
+    wide first = p->floor / p->divisor + (p->floor % p->divisor > 0);
+    wide last = p->ceiling / p->divisor - (p->ceiling % p->divisor < 0);
+    return first > last;
+}
+
 static bool request(json *input) {
     json *obj = json_object_object_get(input, "program");
     json *kind = json_object_object_get(obj, "kind");
@@ -245,7 +254,7 @@ static bool request(json *input) {
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
         if (p.list && (p.lo < INT64_MIN || p.hi > UINT64_MAX ||
                        (p.hi > INT64_MAX && p.lo < 0))) return false;
-        if (p.list && !op && p.threshold &&
+        if (p.list && !op && p.threshold && !filtered_window(&p) &&
             (p.minimum != 2 || p.maximum != 2 || p.lo != 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
         if (affine) {

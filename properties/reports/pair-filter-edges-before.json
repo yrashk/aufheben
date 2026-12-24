@@ -1,0 +1,183 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "divisor": 2,
+      "index": -2,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 2,
+      "index": -1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 2,
+      "index": 0,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 2,
+      "index": 1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 3,
+      "index": -2,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 3,
+      "index": -1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 3,
+      "index": 0,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 3,
+      "index": 1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 5,
+      "index": -2,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 5,
+      "index": -1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 5,
+      "index": 0,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 5,
+      "index": 1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 7,
+      "index": -2,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 7,
+      "index": -1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 7,
+      "index": 0,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "divisor": 7,
+      "index": 1,
+      "seed": 0,
+      "budget": 10
+    }
+  ],
+  "sha256": "56b13b0820de60c4b8800fbafb4fd711cd4dd9a84ec6d57ca88ca242eefd36bb",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "inside": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "left": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "right": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "java": {
+      "inside": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "left": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "right": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      }
+    }
+  },
+  "revision": "6fdc55f495a4e22b28df9d259bdaaf96f16c2335"
+}

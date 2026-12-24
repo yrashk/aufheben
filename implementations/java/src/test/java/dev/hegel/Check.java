@@ -61,6 +61,16 @@ public final class Check {
         return a==depth && b==depth;
     }
 
+    // A window between consecutive multiples can never enter the shrinker.
+    private static boolean filteredWindow(JsonObject p) {
+        if (!p.has("multiple_of") || !p.has("fail_through")) return false;
+        var divisor = number(p.get("multiple_of"));
+        var low = number(p.get("fail_at"));
+        var high = number(p.get("fail_through"));
+        return divisor.signum()>0 && low.compareTo(high)<=0 &&
+            high.subtract(high.mod(divisor)).compareTo(low)<0;
+    }
+
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "streams" -> !p.has("shrink") || !p.get("shrink").getAsBoolean() || shrinkableStreams(p);
@@ -97,8 +107,10 @@ public final class Check {
                     .containsAll(p.keySet()) || p.has("fail_at") &&
                  Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter",
                         "fail_at","fail_through").containsAll(p.keySet()) &&
-                 (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
-                 number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
+                 (filteredWindow(p) ||
+                  (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() ||
+                   p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
+                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0));
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
                 (p.size()==4 || p.size()==5 && p.has("suppress_filter"));
             case "flatmap" -> p.size()==3 && p.has("lo") && p.has("hi");

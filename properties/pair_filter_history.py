@@ -94,9 +94,13 @@ def probes(hi, seed, budget, divisor):
     for label, q, size, run in [('raw', raw, budget, whole), ('short', p, valid-1, short),
                                 ('filtered', p, valid, filtered)]:
         yield label, dict(program=q, seed=seed, budget=size), run
+    yield from replays(p, seed, filtered, divisor)
+
+
+def replays(p, seed, filtered, divisor):
     blob = filtered['result']['blob']
     for label, delta in [('replay', 0), ('repair', divisor)]:
-        q = dict(p, fail_at=totals[-1]+delta, fail_through=totals[-1]+delta)
+        q = dict(p, fail_at=p['fail_at']+delta, fail_through=p['fail_at']+delta)
         oracle_check(q, seed, blob, None if delta else filtered['result']['draws'])
         event = dict(filtered['trace'][-1], verdict='pass' if delta else 'fail')
         yield label, dict(op='replay', program=q, blob=blob), dict(trace=[event], result=dict(blob=blob))

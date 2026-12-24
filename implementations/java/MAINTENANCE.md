@@ -388,3 +388,18 @@ and zero skips. Recompiled the edition 2 tasks and mutations with ECJ
 in build/manual. Booking and Overlap passed. The mutations lost one
 minute and reported a collision at minute 30. Larger fixed vectors and
 signed lists still lack a general exact search.
+
+## Filtered windows between multiples
+
+The worker permits a bounded list failure interval containing no
+multiple of a positive filter divisor. The engine still executes
+the filter, health checks and invalid budget. NativeTest compares
+a signed window with its threshold-free version and checks that
+moving either endpoint onto a multiple retains the unsupported
+response. General signed list shrinking remains open.
+
+OpenJDK 21.0.13, ECJ 3.40.0 and sh test.sh passed 88 tests, 739 runs,
+25,261 callbacks and 198 replays with zero skips. Recompiling both
+edition 2 examples in build/manual passed. Whole-hour conversion lost
+one minute and inclusive overlap reported a collision at 30. Each
+mutation exited 1.
