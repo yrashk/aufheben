@@ -16,7 +16,7 @@ typedef struct {
     scalar_projection *map;
     const char *lower, *upper;
     double p;
-    bool integer, first, even, list, dependent, bounded, threshold;
+    bool integer, first, even, list, dependent, bounded, threshold, zero_sum_only;
     wide values[64];
     unsigned minimum, maximum, size;
 } program;
@@ -101,7 +101,8 @@ static bool evaluate(ah_case *tc, void *ctx) {
         }
         __int128 sum = 0;
         for (unsigned i=0; i<p->size; i++) sum += p->values[i];
-        if ((p->even && sum % 2) || (p->divisor && sum % p->divisor)) return ah_reject(tc);
+        if ((p->zero_sum_only && sum != 0) ||
+            (p->even && sum % 2) || (p->divisor && sum % p->divisor)) return ah_reject(tc);
         return !p->threshold || sum < p->floor || (p->bounded && sum > p->ceiling);
     } else {
         p->raw = p->integer ? sample(tc, p->lo, p->hi) : ah_bool(tc, p->p);
@@ -269,10 +270,16 @@ static bool request(json *input, scalar_projection *map) {
                 if (p.divisor <= 0) return false;
             } else {
                 const char *d = decimal(v);
-                if (p.list || (p.dependent && !op) || !valid_decimal(d, SIZE_MAX) || *d == '-') return false;
-                if (!affine && !p.dependent && !prepare_projection(map, "1", "0")) return false;
-                map->large_divisor = d;
-                p.map = map;
+                if ((p.dependent && !op) || !valid_decimal(d, SIZE_MAX) || *d == '-') return false;
+                if (p.list) {
+                    /* 64 uint64 elements sum to less than 2^70. A positive
+                       divisor outside signed wide can only divide zero. */
+                    p.zero_sum_only = true;
+                } else {
+                    if (!affine && !p.dependent && !prepare_projection(map, "1", "0")) return false;
+                    map->large_divisor = d;
+                    p.map = map;
+                }
             }
             fields--;
         }

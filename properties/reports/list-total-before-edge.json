@@ -1,0 +1,856 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "prefix": [
+        4611686018427387904,
+        4611686018427387904
+      ],
+      "padding": 0,
+      "minimum": 1,
+      "bits": 1087
+    }
+  ],
+  "sha256": "757a6c730a9b05589e141fa22698cff787fe16cf55b47636a7a646aaabf5b275",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "window": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "multiple": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "window": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "multiple": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "window": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "multiple": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "oversized": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "oversized": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "fail"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "fail"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "fail"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "fail"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "oversized": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "window": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "multiple": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "retune": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "oversized": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "marked": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "window": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "multiple": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:76: invalid divisor"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "window": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "multiple": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "retune": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "oversized": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "marked": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "cut": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "ea689643b5a9d50fd2036846b7855299d03ea7a6"
+}

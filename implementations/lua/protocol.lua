@@ -67,28 +67,25 @@ local function parse_seed(seed)
     return value
 end
 
--- Keep a signed low word and its overflow count. Each nonzero carry puts
--- the exact sum outside every signed 64-bit threshold. Reduce separately
--- for divisibility since a wrapped word need not preserve the residue.
+-- Reconstruct the mathematical total before applying either filter.
+-- Each signed overflow contributes one signed multiple of 2^64.
 local function list_verdict(p, values)
-    local sum, carry, residue = 0, 0, 0
-    local d = p.multiple_of
-    if d then assert(math.type(d) == "integer" and d > 0, "invalid divisor") end
+    local sum, carry = 0, 0
     for _, value in ipairs(values) do
-        local next_sum = sum + value
-        if value > 0 and next_sum < sum then carry = carry+1 end
-        if value < 0 and next_sum > sum then carry = carry-1 end
-        sum = next_sum
-        if d then
-            local r = value % d
-            if residue >= d-r then residue = residue-(d-r)
-            else residue = residue+r end
+        if projection.tagged(value) or projection.tagged(sum) then
+            sum = projection.map(1, value, sum)
+        else
+            local next_sum = sum + value
+            if value > 0 and next_sum < sum then carry = carry+1 end
+            if value < 0 and next_sum > sum then carry = carry-1 end
+            sum = next_sum
         end
     end
-    if residue ~= 0 or (p.even_only and sum%2 ~= 0) then return "reject" end
-    if not p.fail_at or carry < 0 then return true end
-    if carry > 0 then return p.fail_through ~= nil end
-    return sum < p.fail_at or (p.fail_through ~= nil and sum > p.fail_through)
+    if carry ~= 0 then sum = projection.map({"integer","18446744073709551616"}, carry, sum) end
+    if (p.even_only and not projection.divisible(sum, 2)) or
+        (p.multiple_of and not projection.divisible(sum, p.multiple_of)) then return "reject" end
+    return not p.fail_at or compare(sum, p.fail_at) < 0 or
+        (p.fail_through ~= nil and compare(sum, p.fail_through) > 0)
 end
 
 local function run(request)

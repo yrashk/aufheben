@@ -80,9 +80,11 @@ contains
          trim(merge('true ','false',forced))//',"value":'//trim(merge('true ','false',value))//'}'
   end function
 
-  function list_event(p,blob,lo,hi)result(json)
+  function list_event(p,blob,lo,hi,observe)result(json)
+    logical,intent(in)::observe
+    type(scalar_window)::window
     character(*),intent(in)::p,blob,lo,hi
-    character(:),allocatable::json,canonical,draws,nodes,threshold,ceiling,verdict,total
+    character(:),allocatable::json,canonical,draws,nodes,verdict,total
     type(recorded_integer),allocatable::items(:)
     integer(wide)::a,b,n,m,x,acc
     integer::i,used
@@ -124,13 +126,9 @@ contains
        nodes=nodes//marker(probability,.false.,used==n)
     end if
     total=digits(decimal(acc))
-    threshold=digits(field(p,'fail_at',''))
-    ceiling=digits(field(p,'fail_through',total))
-    verdict='pass'
-    if(len(threshold)>0)then
-       if(.not.valid_decimal(threshold).or..not.valid_decimal(ceiling))return
-       if(.not.less(total,threshold).and..not.less(ceiling,total))verdict='fail'
-    end if
+    if(.not.configure(p,window))return
+    verdict=trim(window%classify(total))
+    if(verdict=='reject'.and..not.observe)return
     json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":[['// &
          draws//']],"choice_nodes":['//nodes//']}}'
   end function
@@ -299,8 +297,7 @@ contains
     end if
     if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
     if(kind=='"list"')then
-       if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
-       json=list_event(p,blob(2:len(blob)-1),lo,hi)
+       json=list_event(p,blob(2:len(blob)-1),lo,hi,field(s,'observe_rejection','false')=='true')
        return
     end if
     if(field(p,'fail_at','')=='')return

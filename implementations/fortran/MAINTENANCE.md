@@ -324,3 +324,11 @@ From properties run `python dependent_gate.py --seed 0 --worker fortran
 the rejected callback only with `observe_rejection` enabled. An incomplete
 triple or stale final choice remains a replay error. The check covers
 completed recordings. F342 search histories remain open.
+
+### Wide list totals
+
+GFortran 14 passed make -B test. Removing the remaining seconds broke duration and truncating postage failed at one gram. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker fortran ../implementations/fortran/build/worker --out /tmp/total.json`.
+List generation and shrinking remain unsupported.

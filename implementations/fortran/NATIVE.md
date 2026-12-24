@@ -145,8 +145,9 @@ range-checked and saved.
 The sum fails inside the inclusive window from `fail_at` through
 `fail_through`. Omit `fail_through` for a lower threshold alone.
 The [marker comparison](../../properties/variable_markers.py) matched
-432 requests per seed at 8423141 and 8423149. List generation, shrinking
-and filtered replay remain open.
+432 requests per seed at 8423141 and 8423149. Replay tests parity and divisibility on the exact
+sum before the failure window. The worker reports a rejected list only
+when requested. List generation and shrinking remain open.
 
 ## Counted replay
 

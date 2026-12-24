@@ -16,7 +16,8 @@
 01 rec-ok usage binary-char.
 *> Fixed lists have no length marker on tape. Supply rec-list-size separately.
 01 rec-list-size usage binary-long.
-01 rec-list-sum usage binary-long-long.
+*> A sum of 128 signed 64-bit integers has at most 22 decimal digits.
+01 rec-list-sum pic s9(22) packed-decimal.
 *> rec-replay-bounded-list takes these bounds and returns rec-list-size.
 01 rec-list-min usage binary-long.
 01 rec-list-max usage binary-long.
@@ -30,7 +31,7 @@
     88 rec-integer value 2.
 01 rec-capture usage binary-char.
 01 rec-list-values.
-    02 rec-element pic x(11) occurs 1024.
+    02 rec-element pic x(20) occurs 1024.
 *> rec-replay-counted uses the first choice as rec-list-size.
 *> Set rec-sized to 1 to divide rec-high by the count for subsequent draws.
 01 rec-sized usage binary-char.

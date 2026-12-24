@@ -43,6 +43,23 @@ Big big_bound(const json& x) {
     return v;
 }
 
+// Sum signed elements before testing the predicate. The total and divisor
+// can both exceed the range accepted by the size and seed decoder.
+bool list_admitted(const json& p, Wide sum) {
+    if (p.value("even_only",false) && sum%2 != 0) return false;
+    if (!p.contains("multiple_of")) return true;
+    Big divisor = big_bound(p.at("multiple_of"));
+    if (divisor <= 0) throw std::invalid_argument("invalid list divisor");
+    return engine::detail::big(sum)%divisor == 0;
+}
+
+bool list_failure(const json& p, Wide sum) {
+    if (!p.contains("fail_at")) return false;
+    Big total = engine::detail::big(sum);
+    return total >= big_bound(p.at("fail_at")) &&
+           (!p.contains("fail_through") || total <= big_bound(p.at("fail_through")));
+}
+
 json encode_big(const Big& x) {
     if (x<=INT64_MIN || x>INT64_MAX) return json::array({"integer",x.get_str()});
     return x.get_si();

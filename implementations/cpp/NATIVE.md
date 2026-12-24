@@ -112,7 +112,9 @@ It schedules structural and numeric passes locally. Both [the standalone
 worker](check.cpp) and [the adapted worker](adapted/worker.cpp) capture
 list replay data inside the callback, leaving the public reproduction
 contract unchanged. The [worker regression](test_list_replay.sh) runs
-against both paths.
+against both paths. The workers share [sum predicates](worker_codec.h)
+that compare an exact sum with decimal thresholds and apply divisibility
+before the assertion. An interrupted draw cannot count as a filtered list.
 
 ### Recursive generators
 

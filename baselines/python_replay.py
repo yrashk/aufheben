@@ -105,7 +105,7 @@ def divergence(p):
 
 def list_sum(request):
     p = request["program"]
-    calls = []
+    calls, reached = [], []
     gen = g.lists(g.integers(p["lo"], p["hi"]), min_size=p["minimum"], max_size=p["maximum"])
 
     def prop(tc):
@@ -113,8 +113,10 @@ def list_sum(request):
         calls.append([])
         xs = tc.draw(gen)
         calls[-1].append(xs)
+        reached.append(False)
         if "multiple_of" in p:
             tc.assume(sum(xs) % p["multiple_of"] == 0)
+        reached[-1] = True
         if sum(xs) >= p["fail_at"] and ("fail_through" not in p or sum(xs) <= p["fail_through"]):
             raise KeyError(xs)
 
@@ -134,6 +136,8 @@ def list_sum(request):
         status = list(error.args)
     else:
         status = "returned"
+    if request.get("observe_rejection"):
+        return dict(calls=calls, reached_assertion=reached, status=status)
     return dict(calls=calls, status=status)
 
 

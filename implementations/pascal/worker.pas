@@ -58,12 +58,12 @@ begin
 end;
 
 {$push}{$Q+}
-function ReplayList(P: TJSONObject; const Blob: String): String;
+function ReplayList(P: TJSONObject; const Blob: String; Observe: Boolean): String;
 var
   Tape: TRecordedList;
   A, B, Values, Nodes, Constraints, Verdict, Value: String;
   N, I, Minimum, Maximum: Integer;
-  Sum: Int64;
+  Sum: String;
   Probability: String;
 
   function Marker(Index: Integer): String;
@@ -76,7 +76,7 @@ var
 begin
   for I := 0 to P.Count-1 do
     case P.Names[I] of
-      'kind','lo','hi','minimum','maximum','fail_at','fail_through': ;
+      'kind','lo','hi','minimum','maximum','fail_at','fail_through','even_only','multiple_of','suppress_filter': ;
       else raise EUnsupported.Create('list replay modifier');
     end;
   Minimum := StrToInt(Digits(P.Elements['minimum']));
@@ -93,7 +93,7 @@ begin
     + ',"max_value":' + Tagged(B) + ',"weights":null,"shrink_towards":0}}';
   Values := '';
   Nodes := '';
-  Sum := 0;
+  Sum := '0';
   for I := 0 to N-1 do begin
     if I > 0 then begin
       Values := Values + ',';
@@ -103,7 +103,8 @@ begin
     if (CompareInteger(Tape.Values[I], '-9223372036854775808') < 0)
        or (CompareInteger(Tape.Values[I], '9223372036854775807') > 0) then
       raise EUnsupported.Create('list element outside Int64');
-    Sum := Sum + StrToInt64(Tape.Values[I]);
+    { Add in decimal so a wide prefix may cancel before the filter. }
+    Sum := MappedDecimal(Tape.Values[I], '1', Sum);
     Value := Tagged(Tape.Values[I]);
     Values := Values + Value;
     Nodes := Nodes + '{"type":"integer","value":' + Value + Constraints;
@@ -112,7 +113,11 @@ begin
     if N > 0 then Nodes := Nodes + ',';
     Nodes := Nodes + Marker(N);
   end;
-  Verdict := ReplayVerdict(P, IntToStr(Sum));
+  if ((P.Find('multiple_of') <> nil) and not IsMultiple(Sum, Digits(P.Elements['multiple_of'])))
+      or (P.Get('even_only',False) and Odd(Ord(Sum[Length(Sum)]))) then begin
+    if not Observe then raise EUnsupported.Create('filtered list');
+    Verdict := 'reject';
+  end else Verdict := ReplayVerdict(P, Sum);
   Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict
     + '","draws":[[' + Values + ']],"choice_nodes":[' + Nodes + ']}}';
 end;
@@ -591,7 +596,7 @@ begin
   if Input.Get('op','') = 'replay' then begin
     if (Kind = 'counted') or (Kind = 'counted-sum') then Exit(CountedEvent(P, Input.Strings['blob']));
     if Kind = 'tuple' then Exit(ProductHistory(True));
-    if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
+    if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob'], Input.Get('observe_rejection', False)));
     Exit(Replay(P, Input.Strings['blob'], Input.Get('observe_rejection', False)));
   end;
   Failed := False;

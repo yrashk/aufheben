@@ -27,8 +27,9 @@ projections. Generation still uses the existing bounded sampler.
 
 The [worker](worker.pas) replays integer lists with length bounds from zero through 1,025. It
 checks the interval on the consumed prefix only, returns one list draw,
-and evaluates the sum against an inclusive failure window. List elements
-and running sums must fit signed 64-bit integers. An empty list sums to zero.
+and evaluates the sum against an inclusive failure window. Elements fit
+signed 64-bit integers. The worker adds their decimal values and tests
+parity and divisibility on the final sum. An empty list sums to zero.
 
 `ReplayIntegerList` reads a continuation slot before each variable-length
 element. Before the minimum, the slot can contain any well-formed record.

@@ -113,7 +113,8 @@ residues a digit at a time and compares signed decimal window endpoints.
 Only the raw draw enters the tape. The default sampler uses signed 192-bit
 integers where supported and 128 bits otherwise. Larger scalar divisors
 use decimal long division in the same scratch space after projection.
-List and dependent filters have separate size limits.
+A list contains at most 64 machine integers. If a positive divisor
+exceeds the compiled signed width, only a zero sum can pass.
 
 ## Extended integer build
 

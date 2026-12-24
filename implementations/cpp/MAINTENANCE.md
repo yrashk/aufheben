@@ -632,3 +632,11 @@ From properties run `python dependent_gate.py --seed 0 --worker cpp
 the rejected callback only with `observe_rejection` enabled. An incomplete
 triple or stale final choice remains a replay error. The check covers
 completed recordings. F342 search histories remain open.
+
+### Wide list totals
+
+G++ 14 passed test.sh (739 runs and 198 replays), timer and shipping. Removing the remainder or +999 aborted on an assertion. The manual assertions abort before recording.
+
+From properties run
+`python list_total.py --worker cpp ../implementations/cpp/build/check --out /tmp/total.json`.
+Filtered generation without a failure window is supported. General filtered failure reduction remains open.

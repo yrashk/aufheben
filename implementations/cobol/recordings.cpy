@@ -100,12 +100,28 @@ rec-replay-bounded-list.
     if rec-list-min < 0 or rec-list-max > 128 or rec-list-min > rec-list-max
         exit paragraph
     end-if
-    *> 128 signed 32-bit elements need at most 39 signed bits for their sum.
+    *> Preserve the signed 32-bit contract of this entry.
     move 1 to rec-ok rec-list-mode
     move '-2147483648' to rec-a move rec-low to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     move rec-high to rec-a move '2147483647' to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    perform rec-read-list.
+
+rec-replay-wide-list.
+    move 0 to rec-ok rec-list-sum
+    move spaces to rec-list-values rec-canonical
+    if rec-list-min < 0 or rec-list-max > 128 or rec-list-min > rec-list-max
+        exit paragraph
+    end-if
+    move 1 to rec-ok rec-list-mode
+    move '-9223372036854775808' to rec-a move rec-low to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-high to rec-a move '9223372036854775807' to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    perform rec-read-list.
+
+rec-read-list.
     move rec-low to rec-a move rec-high to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     move rec-list-max to rec-needed

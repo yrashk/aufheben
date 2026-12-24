@@ -345,6 +345,29 @@ procedure division.
     move 'AXicY2YAAi5GBgwKAAIOACU=' to rec-blob
     perform rec-replay-dependent
     if rec-ok not = 1 or rec-value not = '0' stop run returning 71 end-if
+    *> The same marked tape cancels to zero at four readings but
+    *> overflows a signed word when the stop is forced at two.
+    move '-4611686018427387904' to rec-low
+    move '4611686018427387904' to rec-high
+    move 'AXichcehAQAACMOwzgFXcTqn4TCIxSUBiQpOm887CzTiAls=' to rec-blob
+    move 1 to rec-list-min
+    move 4 to rec-list-max
+    perform rec-replay-wide-list
+    if rec-ok not = 1 or rec-list-size not = 4 or rec-list-sum not = 0
+        or rec-blob not = rec-canonical stop run returning 72 end-if
+    move 2 to rec-list-max
+    perform rec-replay-wide-list
+    if rec-ok not = 1 or rec-list-size not = 2 or rec-list-sum not = 9223372036854775808
+        or rec-canonical not = 'AXicY2VgYGBkZODiYIADBww+AwAJ+ACv' stop run returning 73 end-if
+    move '9223372036854775808' to rec-fail-at rec-fail-through rec-window-value
+    perform rec-check-window
+    if rec-failed not = 1 stop run returning 74 end-if
+    move rec-canonical to rec-blob
+    perform rec-replay-wide-list
+    move '9223372036854775809' to rec-fail-at rec-fail-through
+    perform rec-check-window
+    if rec-ok not = 1 or rec-list-sum not = 9223372036854775808 or rec-failed not = 0
+        stop run returning 75 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

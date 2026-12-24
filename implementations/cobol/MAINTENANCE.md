@@ -400,3 +400,11 @@ both manual mutations, the one-cent replay before and after repair,
 and all 48 requests from `python divisor_edge.py --seed 0 --worker
 cobol ../implementations/cobol/build/worker --out /tmp/edge.json`
 from properties. The libxml version warning persists.
+
+### Wide list totals
+
+GnuCOBOL 3.2 passed make -B test. Subtraction failed at zero and −1. Dropping the remainder failed at one cent. The libxml version warning persists. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker cobol ../implementations/cobol/build/worker --out /tmp/total.json`.
+The new copybook entry accepts at most 128 signed 64-bit elements. build/recording-tests checks cancellation, a forced stop, the shortened tape and the repaired window.

@@ -71,5 +71,6 @@ See the [signed rounding law](../../properties/dependent_round.py).
 
 The worker uses [decimal long division](projection.lua) for positive
 tagged divisors on scalar, affine and dependent values. Dividing zero
-leaves no remainder. The list filter and generation of raw integers
-still require signed machine words.
+leaves no remainder. The list filter reconstructs the
+signed total from the low word and its overflow count before comparing
+tagged thresholds or divisors. Raw generation still requires machine words.

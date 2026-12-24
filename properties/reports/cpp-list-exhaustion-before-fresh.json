@@ -1,0 +1,148 @@
+{
+  "seed": 1478149,
+  "examples": [
+    {
+      "minimum": 1,
+      "maximum": 1,
+      "hi": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "minimum": 2,
+      "maximum": 5,
+      "hi": 257,
+      "seed": 4294967294,
+      "budget": 11
+    },
+    {
+      "minimum": 2,
+      "maximum": 4,
+      "hi": 257,
+      "seed": 108246,
+      "budget": 11
+    },
+    {
+      "minimum": 4,
+      "maximum": 4,
+      "hi": 257,
+      "seed": 40310,
+      "budget": 2
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "hi": 257,
+      "seed": 511,
+      "budget": 17
+    },
+    {
+      "minimum": 3,
+      "maximum": 3,
+      "hi": 2,
+      "seed": 300015265,
+      "budget": 1
+    }
+  ],
+  "sha256": "c9f62a439113460b1bfd1027cc44fc8e62e74f50980e7d611adffde852be8942",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cpp": {
+      "health": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "exhaust": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "release": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      }
+    },
+    "cpp-adapted": {
+      "health": {
+        "counts": {
+          "generate:.verdict": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                2
+              ]
+            ],
+            "candidate_draws": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      },
+      "exhaust": {
+        "counts": {
+          "generate:.verdict": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "reject",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                2
+              ]
+            ],
+            "candidate_draws": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "ea689643b5a9d50fd2036846b7855299d03ea7a6"
+}

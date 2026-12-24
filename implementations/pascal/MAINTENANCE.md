@@ -331,3 +331,11 @@ From properties run `python dependent_gate.py --seed 0 --worker pascal
 the rejected callback only with `observe_rejection` enabled. An incomplete
 triple or stale final choice remains a replay error. The check covers
 completed recordings. F342 search histories remain open.
+
+### Wide list totals
+
+Free Pascal 3.2.2 passed build.sh, build/tests, balance and boxes. Single negation failed and dropping +11 failed at one egg. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker pascal ../implementations/pascal/build/worker --out /tmp/total.json`.
+Elements remain signed 64-bit. Decimal accumulation avoids overflow on cancelling prefixes.

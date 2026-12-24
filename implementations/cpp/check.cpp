@@ -35,7 +35,10 @@ bool supported(const json& p) {
         return p.size() == 6u + p.contains("fail_through") && p.at("lo") == 0 &&
                (number(p.at("minimum")) < number(p.at("maximum")) ||
                 (p.at("minimum") == 2 && p.at("maximum") == 2)) && bound(p.at("fail_at")) > 0;
-    if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
+    if (k == "list")
+        return p.size() == 5u + p.contains("multiple_of") + p.contains("even_only") +
+                           p.contains("suppress_filter");
+    if (k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k=="tree") return p.size()==5 && number(p.at("leaves"))>0 &&
         bound(p.at("hi")) <= INT64_MAX;
     if (k=="sequence" || k=="branch" || k=="tuple" || k=="sample" || k=="constant")
@@ -230,11 +233,6 @@ hegel::Labeled<json> compile(const json& p) {
     throw std::invalid_argument("unsupported child generator");
 }
 
-bool list_failure(const json& p, Wide sum) {
-    return p.contains("fail_at") && sum >= bound(p.at("fail_at")) &&
-           (!p.contains("fail_through") || sum <= bound(p.at("fail_through")));
-}
-
 json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     auto trace = json::array();
@@ -243,12 +241,14 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json output;
     const bool total = p.at("kind")=="counted-sum";
     const bool dependent = p.at("kind")=="dependent";
+    bool completed_list = false;
     const bool separate = dependent || p.at("kind")=="counted" || total;
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
     if (p.at("kind")=="tree") composed = compile(p);
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
+        completed_list = false;
         if (separate) {
             output = json::array();
             if (dependent ? dependent_failure(tc,p,output) : counted_failure(tc,p,output)) {
@@ -294,6 +294,10 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
                     output.push_back(encode(x));
                     sum += x;
                 }
+                if (k=="list") {
+                    completed_list = true;
+                    tc.assume(list_admitted(p,sum));
+                }
                 if (list_failure(p,sum)) {
                     failure_choices = tc.consumed();
                     throw Failure{};
@@ -302,7 +306,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
         }
     };
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
-        bool interrupted = status == Status::reject && (!separate || output.empty());
+        bool interrupted = status == Status::reject && !completed_list && (!separate || output.empty());
         auto draws = separate ? (interrupted && !dependent ? counted_values(tc) : output)
                              : (interrupted ? json::array() : json::array({output}));
         auto verdict = interrupted ? "interrupted" : status == Status::reject ? "reject" :
@@ -465,9 +469,15 @@ json replay_program(const json& p, const std::string& blob, bool observe_rejecti
             } else if (list) {
                 auto values = tc.draw(integer_vector(p));
                 Wide total = 0;
-                for (auto v : values) total += v;
-                if (!list_failure(p,total)) verdict = "pass";
-                draw = values;
+                draw = json::array();
+                for (auto v : values) {
+                    total += v;
+                    draw.push_back(encode(v));
+                }
+                if (!list_admitted(p,total)) {
+                    if (!observe_rejection) return;
+                    verdict = "reject";
+                } else if (!list_failure(p,total)) verdict = "pass";
             } else if (scalar) {
                 draw = tc.draw(compile(p));
                 Big x = big_bound(draw);

@@ -225,7 +225,56 @@ procedure Worker is
       end;
    end Product_History;
 
-   function Replay_List_Event (P, Blob : String) return String is
+   function Replay_Verdict (P, Value : String; Observe : Boolean := False) return String is
+      use Ada.Numerics.Big_Numbers.Big_Integers;
+      use Hegel.Recordings;
+      function Read (Name : String) return String is (Decimal_Field (P, Name));
+      function Read_Divisor return Big_Integer is
+      begin
+         return From_String (Read ("multiple_of"));
+      exception
+         when Storage_Error => raise Unsupported;
+      end Read_Divisor;
+      Divisor : constant Big_Integer :=
+        (if Wire.Field (P, "multiple_of") = "" then To_Big_Integer (1)
+         else Read_Divisor);
+      --  An unprojected recording can exceed the GNAT limb limit.
+      function Divisible return Boolean is
+         Remainder : Big_Integer := 0;
+      begin
+         if Divisor = 1 then return True; end if;
+         for Digit of Value loop
+            if Digit /= '-' then
+               Remainder := (10 * Remainder +
+                 To_Big_Integer (Character'Pos (Digit) - Character'Pos ('0'))) rem Divisor;
+            end if;
+         end loop;
+         return Remainder = 0;
+      exception
+         when Storage_Error => raise Unsupported;
+      end Divisible;
+      Failed : constant Boolean :=
+        Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
+        and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
+   begin
+      if (Wire.Field (P, "fail_at") = "" and Wire.Field (P, "kind") /= """list""")
+        or Wire.Field (P, "weights") /= ""
+        or Wire.Field (P, "shrink_towards") /= ""
+      then
+         raise Unsupported;
+      end if;
+      if Divisor <= To_Big_Integer (0) then raise Unsupported; end if;
+      if not Divisible
+        or else (Wire.Field (P, "even_only") = "true" and then
+                 Value (Value'Last) not in '0' | '2' | '4' | '6' | '8')
+      then
+         if Observe then return "reject"; end if;
+         raise Unsupported;
+      end if;
+      return (if Failed then "fail" else "pass");
+   end Replay_Verdict;
+
+   function Replay_List_Event (P, Blob : String; Observe : Boolean) return String is
       use Hegel.Recordings;
       Minimum : constant List_Size := List_Size'Value (Wire.Field (P, "minimum"));
       Maximum : constant List_Size := List_Size'Value (Wire.Field (P, "maximum"));
@@ -236,7 +285,6 @@ procedure Worker is
       Hi : constant Number := Parse (Wire.Field (P, "hi"));
       Values, Nodes : Unbounded_String;
       Sum : Number := 0;
-      Failed : Boolean;
 
       procedure Marker (Value, Forced : Boolean) is
       begin
@@ -247,7 +295,6 @@ procedure Worker is
    begin
       if Minimum > Maximum
         or Lo < -2**63 or Hi >= 2**63 or Lo > Hi
-        or Wire.Field (P, "even_only") /= "" or Wire.Field (P, "multiple_of") /= ""
         or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= ""
         or Wire.Field (P, "unique", "false") /= "false"
       then
@@ -288,10 +335,9 @@ procedure Worker is
             if List.Size > 0 then Append (Nodes, ","); end if;
             Marker (False, List.Size = Maximum);
          end if;
-         Failed := Wire.Field (P, "fail_at") /= "" and then Sum >= Parse (Wire.Field (P, "fail_at"))
-           and then (Wire.Field (P, "fail_through") = "" or else Sum <= Parse (Wire.Field (P, "fail_through")));
          return "{""blob"":""" & To_String (List.Blob) & """,""event"":{""phase"":""final"","
-           & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[[" & To_String (Values)
+           & """verdict"":""" & Replay_Verdict (P, Ada.Strings.Fixed.Trim (Sum'Image, Ada.Strings.Both), Observe)
+           & """,""draws"":[[" & To_String (Values)
            & "]],""choice_nodes"":[" & To_String (Nodes) & "]}}";
       end;
    end Replay_List_Event;
@@ -331,55 +377,6 @@ procedure Worker is
         & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[" & To_String (Values)
         & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
    end Counted_Event;
-
-   function Replay_Verdict (P, Value : String; Observe : Boolean := False) return String is
-      use Ada.Numerics.Big_Numbers.Big_Integers;
-      use Hegel.Recordings;
-      function Read (Name : String) return String is (Decimal_Field (P, Name));
-      function Read_Divisor return Big_Integer is
-      begin
-         return From_String (Read ("multiple_of"));
-      exception
-         when Storage_Error => raise Unsupported;
-      end Read_Divisor;
-      Divisor : constant Big_Integer :=
-        (if Wire.Field (P, "multiple_of") = "" then To_Big_Integer (1)
-         else Read_Divisor);
-      --  An unprojected recording can exceed the GNAT limb limit.
-      function Divisible return Boolean is
-         Remainder : Big_Integer := 0;
-      begin
-         if Divisor = 1 then return True; end if;
-         for Digit of Value loop
-            if Digit /= '-' then
-               Remainder := (10 * Remainder +
-                 To_Big_Integer (Character'Pos (Digit) - Character'Pos ('0'))) rem Divisor;
-            end if;
-         end loop;
-         return Remainder = 0;
-      exception
-         when Storage_Error => raise Unsupported;
-      end Divisible;
-      Failed : constant Boolean :=
-        Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
-        and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
-   begin
-      if Wire.Field (P, "fail_at") = ""
-        or Wire.Field (P, "weights") /= ""
-        or Wire.Field (P, "shrink_towards") /= ""
-      then
-         raise Unsupported;
-      end if;
-      if Divisor <= To_Big_Integer (0) then raise Unsupported; end if;
-      if not Divisible
-        or else (Wire.Field (P, "even_only") = "true" and then
-                 Value (Value'Last) not in '0' | '2' | '4' | '6' | '8')
-      then
-         if Observe then return "reject"; end if;
-         raise Unsupported;
-      end if;
-      return (if Failed then "fail" else "pass");
-   end Replay_Verdict;
 
    function Replay_Dependent (P, Blob : String; Observe : Boolean) return String is
       use Hegel.Recordings;
@@ -665,7 +662,8 @@ begin
             Put_Line (Replay_Dependent (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob")),
                                         Wire.Field (Line, "observe_rejection") = "true"));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
-            Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
+            Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob")),
+                                        Wire.Field (Line, "observe_rejection") = "true"));
          else
             Put_Line (Replay (Line));
          end if;

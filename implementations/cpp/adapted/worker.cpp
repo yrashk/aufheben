@@ -104,8 +104,8 @@ void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
         sum+=x;
     }
     draws.push_back(std::move(values));
-    if (p.contains("fail_at") && sum>=bound(p.at("fail_at")) &&
-        (!p.contains("fail_through") || sum<=bound(p.at("fail_through")))) throw Failure{};
+    if (k=="list") tc.assume(list_admitted(p,sum));
+    if (list_failure(p,sum)) throw Failure{};
 }
 
 void validate(const json& p, bool child = false, bool replay = false) {
@@ -316,8 +316,9 @@ json execute(const json& request) {
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
                 catch (const engine::detail::Rejected&) {
-                    if (p.at("kind")!="dependent" || draws.size()!=3 ||
-                        !request.value("observe_rejection",false)) throw;
+                    bool complete = (p.at("kind")=="dependent" && draws.size()==3) ||
+                                    (p.at("kind")=="list" && draws.size()==1);
+                    if (!complete || !request.value("observe_rejection",false)) throw;
                     rejected = true;
                 }
                 if (tuple) failed = tuple_failure(p,draws.at(0));

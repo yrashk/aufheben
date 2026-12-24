@@ -283,3 +283,11 @@ From properties run `python dependent_gate.py --seed 0 --worker ada
 the rejected callback only with `observe_rejection` enabled. An incomplete
 triple or stale final choice remains a replay error. The check covers
 completed recordings. F342 search histories remain open.
+
+### Wide list totals
+
+GNAT 14 passed build.sh, build/tests, example and trays. Single negation failed at −1 and dropping +5 failed at one item. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker ada ../implementations/ada/build/worker --out /tmp/total.json`.
+List generation and shrinking remain unsupported.

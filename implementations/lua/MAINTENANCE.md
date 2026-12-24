@@ -228,3 +228,11 @@ fail then pass after repair. From properties run
 `python dependent_modulus.py --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/modulus.json`.
 Tagged divisors now work on scalar, affine and dependent values.
 List divisors and raw generation remain machine-width limited.
+
+### Wide list totals
+
+Lua 5.4.7 passed test.lua, verify.lua (522 traces, 174 replays) and both examples. Removing +1 failed at position one and truncating pages failed at one row. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker lua 'lua5.4 ../implementations/lua/worker.lua' --out /tmp/total.json`.
+Exact replay totals do not extend raw generation beyond a signed word.

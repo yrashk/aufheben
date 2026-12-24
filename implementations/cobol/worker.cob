@@ -910,12 +910,6 @@ replay-case.
       when other perform unsupported exit paragraph
     end-evaluate
     move 0 to replay-rejected
-    if replay-list = 1
-        move '"even_only":' to field-name perform extract-field
-        if field-token not = spaces perform unsupported exit paragraph end-if
-        move '"multiple_of":' to field-name perform extract-field
-        if field-token not = spaces perform unsupported exit paragraph end-if
-    end-if
     move '"weights":' to field-name perform extract-field
     if field-token not = spaces perform unsupported exit paragraph end-if
     move '"shrink_towards":' to field-name perform extract-field
@@ -968,7 +962,7 @@ replay-case.
         compute factor-sign = function numval(rec-value)
         perform project-scalar
     end-if
-    if replay-list = 0 and replay-counted = 0
+    if replay-counted = 0
         perform read-divisor
         if parse-error = 1 perform unsupported exit paragraph end-if
         move '"even_only":' to field-name perform extract-field
@@ -1020,7 +1014,7 @@ replay-case.
         display '[' with no advancing
         perform varying replay-index from 1 by 1 until replay-index > rec-list-size
             if replay-index > 1 display ',' with no advancing end-if
-            display function trim(rec-element(replay-index)) with no advancing
+            move rec-element(replay-index) to replay-number perform display-integer
         end-perform
         display ']],"choice_nodes":[' with no advancing
         perform varying replay-index from 1 by 1 until replay-index > rec-list-size
@@ -1066,7 +1060,7 @@ bounded-list-replay.
         move 0 to rec-ok exit paragraph
     end-if
     compute rec-list-max = function numval(field-token)
-    perform rec-replay-bounded-list
+    perform rec-replay-wide-list
     move rec-list-sum to replay-text
     move function trim(replay-text) to replay-draw.
 

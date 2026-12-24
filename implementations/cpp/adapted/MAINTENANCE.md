@@ -187,3 +187,11 @@ From properties run `python dependent_gate.py --seed 0 --worker cpp-adapted
 the rejected callback only with `observe_rejection` enabled. An incomplete
 triple or stale final choice remains a replay error. The check covers
 completed recordings. F342 search histories remain open.
+
+### Wide list totals
+
+G++ 14 passed adapted/test.sh (18 upstream cases, 739 corpus runs and 198 replays), tables and shipping. Strict seating capacity and removing +999 both aborted on assertions. The manual assertions abort before recording.
+
+From properties run
+`python list_total.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/total.json`.
+This worker shares the standalone C++ sum predicates. General filtered failure reduction remains open.

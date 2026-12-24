@@ -413,3 +413,11 @@ two mutations and repaired page replay. Both corpora passed with
 `python dependent_modulus.py --worker c ../implementations/c/build/worker --out /tmp/modulus.json`.
 A positive replay divisor may exceed the compiler width. The dependent
 generator still refuses such filters and failure search.
+
+### Wide list totals
+
+GCC 14 passed make -B test build/worker build/verify and both corpora (348 runs and 174 replays). The mirror edit printed AAEAAAAACgEAAAAA and truncation failed at one row. AAEAAAAACgEAAAAB reproduced the second defect and passed after repair.
+
+From properties run
+`python list_total.py --worker c ../implementations/c/build/worker --out /tmp/total.json`.
+The zero-sum shortcut relies on the 64-element cap. Failure windows still need to fit the compiled signed width.
