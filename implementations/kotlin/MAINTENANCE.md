@@ -135,3 +135,13 @@ shapes use local reduction. Empty initial lists, nested lists, signed
 elements and larger fixed vectors have no general exact worker search.
 The public runner has no worker metadata or confirmation schedule.
 The improvement cap is 500. Wall-clock limits are not modeled.
+
+## Signed singleton lists
+
+The worker now routes fixed one-element lists to the same IntegerSearch
+as the public reducer. Larger signed lists still lack exact reductions.
+Kotlin/JVM 2.1.21 and OpenJDK 21.0.13 passed the commands above with
+522 traces, 174 final replays with controls and zero skips. Both edition
+2 examples passed. The first-digit parser failed with [10] and the
+strict delivery threshold with [5]. The recordings were
+AAEAAAAACgEAAAAK and AAEAAAAACgEAAAAF respectively.

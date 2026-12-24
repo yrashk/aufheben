@@ -291,6 +291,16 @@ class Conformance(unittest.TestCase):
                 self.assertFalse(event["accepted"])
                 self.assertEqual([n["value"] for n in event["choice_nodes"]], [True, 0, True, 2, True])
 
+    def test_singleton_choice(self):
+        scalar = dict(kind="integer", lo=-100, hi=100, multiple_of=2, fail_at=-100, fail_through=-9)
+        p = dict(scalar, kind="list", minimum=1, maximum=1)
+        trace, result = run_program(p, 0, 12)
+        raw, expected = run_program(scalar, 0, 12)
+        self.assertEqual(trace, [dict(e, draws=[e["draws"]]) for e in raw])
+        self.assertEqual(result, dict(expected, draws=[[-10]]))
+        self.assertEqual(replay(scalar, result["blob"])["verdict"], "fail")
+        self.assertEqual(replay(dict(p, fail_through=-11), result["blob"])["verdict"], "pass")
+
     def test_scalar_mutation_snapshot(self):
         p = dict(kind="integer", lo=32762, hi=32793, multiple_of=3,
                  fail_at=32764, fail_through=32769, suppress_filter=True)

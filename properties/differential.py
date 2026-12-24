@@ -34,7 +34,16 @@ SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("
 FAMILIES += ADDITIONAL + MORE + ("signed-cardinality",)
 
 
+# Supplemental wrappers share their parent's Hegel stream, including the
+# seed and budget. Keep existing family salts and ranking denominators.
+SINGLETONS = {"singleton-"+name: name for name in
+              ("crossing-window", "negative-window", "divisible-window", "shifted-window")}
+
+
 def program(tc, family):
+    if family in SINGLETONS:
+        return dict(program(tc, SINGLETONS[family]), kind="list", minimum=1, maximum=1)
+
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
@@ -1286,7 +1295,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + tuple(SINGLETONS), action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     budgets = parser.add_mutually_exclusive_group()
@@ -1352,7 +1361,7 @@ def main():
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
-            salt = (args.seed + SALT_ORDER.index(family) * 0x9e3779b97f4a7c15) % 2**64
+            salt = (args.seed + SALT_ORDER.index(SINGLETONS.get(family, family)) * 0x9e3779b97f4a7c15) % 2**64
             batch = exercise(campaign, family, salt, args.cases, args.vary_budget, args.budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")

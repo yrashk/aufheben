@@ -238,3 +238,16 @@ failed again and raised DidNotReproduce after repair. The engine now
 tests the third value. Both workers replay the three recorded choices
 and evaluate a changed predicate. These checks leave dependent shrink
 schedules open. See the [law](../../properties/README.md#dependent-interval-histories).
+
+## Signed singleton lists
+
+The program engine used to insert continuation choices during singleton
+shrinking. It now preserves the scalar tape and wraps the callback value.
+The public frontend already matched these cases. Longer signed lists
+still need general shrink comparisons.
+
+CPython 3.12.14 passed 65 tests with
+`python -S -m unittest -q test_engine test_frontend`. Both edition 2
+snippets passed. Strict picker comparisons failed on three zeroes and
+adding a dollar failed at zero cents. Replaying AAEAAAAACgEAAAAA failed
+again before repair and raised DidNotReproduce afterward.

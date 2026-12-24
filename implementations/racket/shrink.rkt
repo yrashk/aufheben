@@ -331,7 +331,7 @@
               (or (equal? (verdict p '(0)) "fail") (<= (hash-ref p 'hi) 10)))
          (shrink-counted p rng generated xs)]
         [(equal? (hash-ref end 'verdict) "fail")
-         (if (or (equal? (hash-ref p 'kind) "integer")
+         (if (or (singleton? p) (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
                       (or (< (hash-ref p 'minimum) (hash-ref p 'maximum))
                           (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum)))
@@ -343,8 +343,15 @@
          => (lambda (outcome) (values generated outcome))]
         [else (values generated (hash 'status "pass"))]))
 
+;; The scalar schedule applies to a fixed singleton. Only the callback
+;; observes the extra list level, never the integer choice tape.
+(define (singleton? p)
+  (and (equal? (hash-ref p 'kind) "list")
+       (= 1 (hash-ref p 'minimum) (hash-ref p 'maximum))))
+
 (define (shrink p rng generated initial [depth 0] #:child? [child? #f])
-  (define list-mode? (list? (car initial)))
+  (define single? (singleton? p))
+  (define list-mode? (and (not single?) (list? (car initial))))
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
   (define nested-pair? (and fixed-pair? (positive? depth)))
@@ -356,11 +363,11 @@
   (define sign (if reflected? -1 1))
   (define (restore v) (+ origin (* sign v)))
   (define (draws vs)
-    (cond [plain-list? (list vs)] [nested-pair? (list (map restore vs))]
+    (cond [plain-list? (list vs)] [(or single? nested-pair?) (list (map restore vs))]
           [else (list (restore (car vs)))]))
   (define best
     (if plain-list? (car initial)
-        (map (lambda (v) (* sign (- v origin))) (if nested-pair? (car initial) initial))))
+        (map (lambda (v) (* sign (- v origin))) (if (or single? nested-pair?) (car initial) initial))))
   (define lo (if reflected? 0 (- (hash-ref p 'lo) origin)))
   (define hi (if reflected? (- origin (hash-ref p 'lo)) (- (hash-ref p 'hi) origin)))
   (define second-hi
@@ -369,7 +376,7 @@
   ;; Track changed positions against a stable checkpoint, as Hegel
   ;; does for the common-offset pass. Deletion invalidates the positions.
   ;; The coarse branch probe observes zero before adoption from cache.
-  (define coarse? (and (zero? depth) (not list-mode?) (zero? (hash-ref p 'lo)) (<= (car initial) 10)))
+  (define coarse? (and (zero? depth) (not list-mode?) (zero? (hash-ref p 'lo)) (<= (car best) 10)))
   (define checkpoint best)
   (define changed (make-hash))
   (define seen (make-hash))

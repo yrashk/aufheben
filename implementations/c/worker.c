@@ -255,6 +255,7 @@ static bool request(json *input) {
         if (p.list && (p.lo < INT64_MIN || p.hi > UINT64_MAX ||
                        (p.hi > INT64_MAX && p.lo < 0))) return false;
         if (p.list && !op && p.threshold && !filtered_window(&p) &&
+            (p.minimum != 1 || p.maximum != 1) &&
             (p.minimum != 2 || p.maximum != 2 || p.lo != 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
         if (affine) {

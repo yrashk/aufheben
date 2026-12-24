@@ -1,0 +1,308 @@
+{
+  "seed": 1489001,
+  "examples": [
+    {
+      "lo": -723,
+      "hi": 941,
+      "cut": 127,
+      "divisor": 3,
+      "seed": 134,
+      "budget": 9
+    },
+    {
+      "lo": -1056,
+      "hi": 556,
+      "cut": 128,
+      "divisor": 4,
+      "seed": 1396524,
+      "budget": 10
+    },
+    {
+      "lo": -741,
+      "hi": 823,
+      "cut": -125,
+      "divisor": 3,
+      "seed": 2373,
+      "budget": 4
+    }
+  ],
+  "sha256": "e1fbcf5aa39edafbfbcaf882fc81a99710376c817215f711a17722e2b74478dd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "python": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "shrink:.choice_nodes": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "shrink:.choice_nodes",
+            "call": 15,
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 941,
+            "candidate": "missing",
+            "rust_draws": [
+              [
+                0
+              ]
+            ],
+            "candidate_draws": [
+              [
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "python-frontend": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "kotlin": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "worker": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "worker shrink schedule unsupported"
+          }
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "racket": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "length": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length",
+            "rust": 56,
+            "candidate": 10
+          }
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "java": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "worker": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    },
+    "c": {
+      "scalar": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "single": {
+        "counts": {
+          "worker": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    }
+  },
+  "revision": "b2ac32f28c9836701b15e36be9a76650fc12d7cd"
+}

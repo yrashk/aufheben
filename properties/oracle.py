@@ -532,6 +532,19 @@ def validate_sequence(p, run):
             raise ValueError("sequence fields disagree with choices")
 
 
+def validate_singleton(p, seed, budget, run):
+    """A fixed list of one integer must preserve every scalar observation."""
+    scalar = dict(p, kind="integer")
+    del scalar["minimum"], scalar["maximum"]
+    raw = ref.record(scalar, seed, budget=budget)
+    expected = [dict(event, draws=[event["draws"]]) for event in raw["trace"]]
+    result = raw["result"]
+    if "draws" in result:
+        result = dict(result, draws=[result["draws"]])
+    if difference(expected, run["trace"]) or difference(result, run["result"]):
+        raise ValueError("fixed singleton changed scalar choices or result")
+
+
 def validate_sum_history(p, run):
     """Check list sum failure history, allowing silent adoption of cached probes."""
     if not (p["kind"] == "list" and (p["minimum"] < p["maximum"] or p["minimum"] == p["maximum"] == 2)
@@ -806,6 +819,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         if p["kind"] in ("list", "sequence"):
             validate_sequence(p, run)
             validate_sum_history(p, run)
+            if p["kind"] == "list" and p["minimum"] == p["maximum"] == 1:
+                validate_singleton(p, seed, budget, run)
         if p["kind"] == "tuple":
             if "fail_at" in p:
                 validate_tuple_predicate(run)

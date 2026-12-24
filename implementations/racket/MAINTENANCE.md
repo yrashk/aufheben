@@ -242,3 +242,16 @@ A forced nested stop may replace a mismatched choice or complete a
 tape. An ordinary stop still needs a Boolean. The regressions exercise
 nested sequences and following siblings, leaving general type-changing
 replay and reduction outside their scope.
+
+## Signed singleton lists
+
+Fixed lists of length one now use scalar reduction with list-shaped
+callback draws. The regression checks all callbacks, reopens the
+recording as a scalar and changes the list predicate. General signed
+multi-element reduction remains open.
+
+Racket CS 8.16 passed sh test.sh, including the standalone corpus,
+worker and property checks. Both edition 2 examples passed. Removing
+the absolute value failed on (12 -2 0). Using remainder failed at
+offset -1. Replaying AAEAAAAACgEAAAD/ returned fail with remainder and
+pass with modulo.

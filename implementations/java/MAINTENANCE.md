@@ -403,3 +403,12 @@ OpenJDK 21.0.13, ECJ 3.40.0 and sh test.sh passed 88 tests, 739 runs,
 edition 2 examples in build/manual passed. Whole-hour conversion lost
 one minute and inclusive overlap reported a collision at 30. Each
 mutation exited 1.
+
+## Signed singleton lists
+
+The worker admits fixed lists of one integer. Hegel.run already selects
+IntegerShrink for that tape. General signed lists with multiple slots
+remain open. OpenJDK 21.0.13 and ECJ 3.40.0 passed sh test.sh with 88
+tests, 739 runs, 25,261 callbacks, 198 replays and zero skips. Both
+edition 2 programs passed in build/manual. Whole-hour conversion lost
+minute one and inclusive overlap collided at 30. Both mutations exited 1.

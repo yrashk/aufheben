@@ -120,7 +120,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     if p["kind"] in ("counted", "counted-sum"):
         from .counted import shrink_counted
         return shrink_counted(p, trace, rng)
-    lists = p["kind"] == "list"
+    # A fixed singleton has one integer choice and no continuation flags.
+    singleton = p["kind"] == "list" and p["minimum"] == p["maximum"] == 1
+    lists = p["kind"] == "list" and not singleton
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     product = p["kind"] == "tuple"
@@ -211,6 +213,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             draws = [Case(None, tuple(map(restore, xs))).draw(p)]
         elif pair:
             draws = list(map(restore, xs))
+        elif singleton:
+            draws = [[restore(xs[0])]]
         elif lists:
             draws = [list(xs)]
         elif p["kind"] == "affine":

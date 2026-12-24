@@ -140,7 +140,9 @@ def list_sum(request):
 def affine(request):
     p = request["program"]
     calls = []
-    gen = g.integers(p["lo"], p["hi"]).map(lambda x: p["scale"] * x + p["offset"])
+    gen = g.integers(p["lo"], p["hi"])
+    if p["kind"] == "affine":
+        gen = gen.map(lambda x: p["scale"] * x + p["offset"])
 
     def prop(tc):
         y = tc.draw(gen)
@@ -198,7 +200,7 @@ if __name__ == "__main__":
         check = divergence if "actions" in program else replay
         if program.get("program", {}).get("kind") == "dependent":
             check = dependent
-        elif program.get("program", {}).get("kind") == "affine":
+        elif program.get("program", {}).get("kind") in ("integer", "affine"):
             check = affine
         elif program.get("program", {}).get("kind") == "list":
             check = list_sum

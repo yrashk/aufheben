@@ -125,7 +125,8 @@ internal fun respond(request: JsonObject): Any {
             }
             else -> {
                 val listSearch = p.kind() == "list" && trial.supportsListSearch()
-                if ((listSearch || p.kind() in setOf("integer", "affine")) &&
+                val singleton = p.kind() == "list" && trial.listShape == (1 to 1)
+                if ((singleton || listSearch || p.kind() in setOf("integer", "affine")) &&
                     (!p.has("shrink") || p.flag("shrink"))) {
                     val original = Recording.encode(trial.choices.map { it.value })
                     repeat(5) {

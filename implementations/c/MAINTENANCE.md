@@ -253,3 +253,15 @@ and the verifier command above passed 348 runs and 174 replays with no
 skips. Both edition 2 examples passed. Index 8 - i failed with
 AAEAAAAACgEAAAAA and truncated division failed with AAEAAAAACgEAAAAB.
 Replaying the one-row case exited 1 before repair and 0 after repair.
+
+## Signed singleton lists
+
+The worker now admits fixed lists of length one for failure searches.
+The engine already sends the single integer slot to its scalar reducer.
+Signed lists with multiple slots still lack a general reduction schedule.
+
+GCC 14.2.0 and json-c 0.18 passed the test, worker and verifier commands
+above. The verifier compared 348 runs and 174 replays without skips.
+Both edition 2 tasks passed. The index and rounding mutations exited 1
+with AAEAAAAACgEAAAAA and AAEAAAAACgEAAAAB. Replaying the latter
+exited 1 with truncation and 0 after repair.
