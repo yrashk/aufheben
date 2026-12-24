@@ -456,3 +456,7 @@ replace a failing NaN with a canonical NaN without an improvement.
 
 A NaN replacement can change the remaining draw schedule. Pinned
 floats.rs 134–154 compares actual consumed nodes, including the suffix.
+
+Target scores cross Python type validation (test_case.py 354–377)
+and per-family finite and duplicate checks (native/data_source.rs
+557–578). Scope this pass to callbacks on actual replay tapes.

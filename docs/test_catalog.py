@@ -1589,6 +1589,11 @@ class CatalogTest(unittest.TestCase):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
+            section = guide.split('id="public-reservations"')[1].split('</details>')[0]
+            self.assertIn('12 subsets',section)
+            self.assertIn('child-negative-inf-repair',section)
+            self.assertIn('findings.html#F525"',section)
+            self.assertIn('properties.html#public-reservations"',pages['findings.html'].split('id="F525"')[1].split('</details>')[0])
             section = guide.split('id="float-suffix"')[1].split('</details>')[0]
             self.assertIn('2 of 15 paths matched',section)
             for suffix in ('','-fresh','-extra'):

@@ -1,5 +1,5 @@
 ---
-commit: 6180cc1b
+commit: 8a73cf44
 updated: 2026-12-24
 ---
 
@@ -359,3 +359,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   separates losing a payload from reporting an accepted improvement.
 * [F524 conditional suffix](properties/float-suffix.md) (high priority)
   compares tied and shorter NaN recordings and forced replay after exhaustion.
+* [F525 target reservations](properties/target-reservations.md) (high priority)
+  tests caught nonfinite scores and duplicate precedence across clone and replay boundaries.

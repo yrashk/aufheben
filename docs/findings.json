@@ -4158,6 +4158,13 @@
       "title": "Skipping a Boolean turns a tied NaN replacement into an improvement",
       "case": "At seed 84 and budget 1, draw a binary32 float and a Boolean. Fail on NaN. Then skip the Boolean only when the float has canonical NaN bits.",
       "body": "Both searches reach the same canonical NaN. Keeping the Boolean gives a tie. Dropping it records an accepted improvement and saves AAEAAAACAAAAAAAA+H8=. Replay with a required Boolean just below probability 1 exhausts the tape. Exactly 1 reconstructs True. See the [law](properties/float_suffix.py) and [mutation](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F525",
+      "category": "Reports",
+      "title": "A rejected score leaves the target label available across clones",
+      "case": "Replay AAIAAAAFAAAAAAEB. Catch a NaN score on the parent, register a finite score on the clone and repeat the NaN and finite calls.",
+      "body": "The second NaN still fails the finite check. Both handles reject another finite score on that label. A distinct label succeeds and the parent still draws True. Repair the final predicate and each of four attempts starts with an empty registry. See the [law](properties/public_history.py) and [driver](baselines/python_history.py)."
     }
   ]
 }

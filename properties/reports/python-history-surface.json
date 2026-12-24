@@ -11127,6 +11127,117 @@
         ]
       }
     },
+    "reservations": {
+      "seed": 1597101,
+      "sha256": "2b9bdf7f6900114c2b556ac5c66a39442c21a4efce162ed8e09ca2171e6f6b5d",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.booleans",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.TestCase.clone",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "parent-nan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-nan-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-inf": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-inf-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-negative-inf": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-negative-inf-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-nan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-nan-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-inf": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-inf-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-negative-inf": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "child-negative-inf-repair": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "dispatch": {
       "seed": 1558101,
       "sha256": "b6819874a03f5048cb62494a443cb7d445e63f15d76813a339034dc0711cf048",

@@ -7252,3 +7252,8 @@ checks changed predicates and recovery after a shortened tape runs out.
 match on the direct and adapted paths. Both share the same reducer.
 Thirteen paths still miss the law. Forced suffixes are replay controls.
 Search coverage here is limited to unforced NaN and Boolean programs.
+
+[F525 target reservations](properties/README.md#target-reservations-f525)
+separates rejected and successful target calls across clone handles on
+blob replay. Initially the Python adaptation stopped at the first score
+on every history. Generation and target optimization are separate gaps.

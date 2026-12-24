@@ -524,6 +524,42 @@ def persistence(k,**_):
             yield label+'-'+name,p,r
 
 
+def reservations(k,seed,budget):
+    """Score registration is atomic across clones and local to a replay attempt."""
+    depth = 1 + k % 3
+    flags, hints = [], []
+    def record(tc):
+        branch = tc
+        for _ in range(depth):
+            branch = branch.clone()
+        flag = tc.draw(ref.g.booleans())
+        flags.append(flag)
+        raise ValueError(flag)
+    try:
+        ref.h.run(record,seed=seed,test_cases=1,database=None,phases=[ref.h.Phase.generate],
+                  reproducer=lambda b:hints.append(b) or 'recorded')
+    except ValueError:
+        if len(hints)!=1 or len(flags)!=6 or len(set(flags))!=1:
+            raise ValueError('missing stable clone recording')
+    label = ('','é','label"','行\n')[k%4]
+    quoted = json.dumps(label,ensure_ascii=False)
+    for direction in ('parent','child'):
+        for invalid,word in [('nan','NaN'),('inf','inf'),('-inf','-inf')]:
+            finite = f'tc.target({word}, label={quoted}) requires a finite score; got non-finite value'
+            duplicate = (f'tc.target({-k}, label={quoted}) would overwrite previous '
+                         f'tc.target(_, label={quoted}); each label can be observed at most once per test case')
+            steps = [[0,invalid,label],[1,k,label],[0,invalid,label],[0,-k,label],
+                     [1,-k,label],[0,k,'e\u0301']]
+            trace = [finite,None,finite,duplicate,duplicate,None,flags[0]]
+            for change in (False,True):
+                p = dict(seed=seed,budget=budget,phases=['generate'],blob=hints[0],
+                         reservations=steps,levels=depth,reverse=direction=='child',
+                         fail_flag=flags[0]!=change)
+                failure = ['DidNotReproduce',[]] if change else ['ValueError',[str(flags[0])]]
+                name = direction+'-'+invalid.replace('-inf','negative-inf')+('-repair' if change else '')
+                yield name,p,dict(calls=[trace]*(4 if change else 1),events=[],hints=[],failures=[failure])
+
+
 def rounding(k,**_):
     import base64
     import struct
@@ -4153,6 +4189,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1597101:(reservations,),
     1558101:(dispatch,),
     1557101:(wrappers,),
     1556101:(representatives,),

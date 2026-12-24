@@ -562,6 +562,37 @@ class Histories(unittest.TestCase):
         edited = dict(same,hints=list(reversed(same['hints'])))
         self.assertIsNotNone(law.difference(same,edited))
 
+    def test_reservations(self):
+        labels, depths, flags = set(), set(), set()
+        for seed,suffix in [(1597101,''),(1597285,'-fresh'),(1597259,'-extra')]:
+            batch = law.run(law.reservations,seed)
+            self.assertEqual(batch,report('public-reservations'+suffix))
+            self.assertEqual(len(batch['subsets']),12)
+            for r in batch['subsets'].values():
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),(4,0,4))
+                self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+            for row in batch['examples']:
+                _,p,expected = next(law.reservations(**row))
+                labels.add(p['reservations'][0][2])
+                depths.add(p['levels'])
+                flags.add(expected['calls'][0][-1])
+        self.assertEqual((len(labels),depths,flags),(4,{1,2,3},{True,False}))
+
+    def test_reservation_mutations(self):
+        steps = list(law.reservations(3,0,1))
+        observed, = law.execute([steps],'-I')
+        for (name,_,expected),actual in zip(steps,observed,strict=True):
+            self.assertEqual(actual,expected)
+            trace = actual['calls'][0]
+            # Simulate checking duplicates before finiteness, or independent clone labels.
+            for i,value in [(2,trace[3]),(3,None),(5,trace[4])]:
+                edited = trace.copy()
+                edited[i] = value
+                self.assertIsNotNone(law.difference(expected,dict(actual,calls=[edited]+actual['calls'][1:])))
+            if name.endswith('-repair'):
+                self.assertEqual(len(actual['calls']),4)
+                self.assertIsNotNone(law.difference(expected,dict(actual,calls=actual['calls'][:1])))
+
     def test_competing_targets(self):
         for seed,suffix in [(1545101,''),(1545259,'-fresh')]:
             batch = law.run(law.competition,seed)

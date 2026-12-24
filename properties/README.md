@@ -12711,3 +12711,27 @@ first simplify True to False. A fixed schedule keeps False on a tied
 replacement. Skipping the suffix accepts the shorter recording at
 callback index 12. Sixty of the 78 callbacks interrupt while probing
 other float values. Checking only the final blob misses those attempts.
+
+### Target reservations (F525)
+
+[reservations](public_history.py) generates real recordings with one to
+three nested clones and a Boolean. On replay, catch a nonfinite score,
+register on the opposite handle and try the same invalid score again.
+The [pinned family map](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/data_source.rs#L557-L574)
+checks finiteness before collisions. Try both handles on the occupied
+label, then a separate decomposed spelling. A repaired predicate runs
+the same schedule on four independent attempts.
+
+```sh
+python public_history.py reservations --subset child-negative-inf-repair
+python -m unittest test_public_history.Histories.test_reservations test_public_history.Histories.test_reservation_mutations
+```
+
+Use parent or child first, nan, inf or negative-inf and optional -repair.
+[1597101](reports/public-reservations.json) and
+[1597285](reports/public-reservations-fresh.json) cover all three
+depths, both flags and four label spellings together. The additional
+[1597259](reports/public-reservations-extra.json) stresses depth three.
+Each batch checks 12 subsets on four histories. The shared boundary
+case counts once within each batch. No aggregate score or optimizer
+coverage is inferred. The original runs under -I and native under -S.

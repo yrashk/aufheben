@@ -652,6 +652,25 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'reservations' in p:
+            trace = []
+            calls.append(trace)
+            branch = tc
+            for _ in range(p['levels']):
+                branch = branch.clone()
+            handles = (branch,tc) if p['reverse'] else (tc,branch)
+            for index,score,label in p['reservations']:
+                try:
+                    handles[index].target(float(score),label)
+                except h.InvalidArgument as error:
+                    trace.append(str(error))
+                else:
+                    trace.append(None)
+            flag = tc.draw(g.booleans())
+            trace.append(flag)
+            if flag == p['fail_flag']:
+                raise ValueError(flag)
+            return
         if 'calendar' in p:
             return calendar(tc,p,calls)
         if 'ticks' in p:

@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'reservations': ('F525',),
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
     'specials': ('F497','F498'),
@@ -2088,6 +2089,10 @@ def public_history_laws():
          'Predict each fresh draw from its position in a plain run. Alternate generation '
          'and integer climbs, restarting early when a new record appears. Native Python '
          'replays and repairs the saved failure without scoring.'),
+        ('reservations','Does a rejected score reserve its target label?',
+         'Catch a nonfinite score, register a finite score from another handle and try both '
+         'again across nested clones. Reverse the handles. Check the trailing Boolean and '
+         'all four attempts after changing the predicate. These cases exercise replay only.'),
         ('competition','Can a losing probe win for another target?',
          'Give two labels adjacent peaks. Reverse registration, exchange the peaks, '
          'omit a score or reject the whole case. Then put the peaks at opposite bounds '

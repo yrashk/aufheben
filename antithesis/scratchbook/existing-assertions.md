@@ -377,3 +377,6 @@ from a failing NaN. A raw-payload predicate tests the tie separately.
 
 F523 checks a fixed scalar. It cannot tell an equal-rank replacement
 from an improvement when canonicalization suppresses later draws.
+
+F363 drops scoring at replay. F389–391 include uncaught collision and
+scored replay, but no caught collision followed by reuse of a label.
