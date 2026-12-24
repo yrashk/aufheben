@@ -3022,6 +3022,28 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_copy_law(data):
+    steps = 'copy split fresh second-hidden second-visible second-changed first-hidden first-visible first-changed'.split()
+    matched, rows, code = history_results(data, 'float-copy', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-copy">
+    <summary>F519 · Which float did the runner copy?</summary>
+    <p>Two values round to the same binary32 number. Check the
+    <a href="findings.html#F519">raw choices behind three equal callbacks</a>.
+    Split the widths to prevent copying. Vary the seed and budget in fresh.
+    Replay each copy, widen both fields and change the failure threshold.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact
+    outcomes in 24 trials including repeated controls. Five paths diverged
+    during generation. Kotlin matched replay only. Five paths returned errors
+    throughout. These scores do not affect rank.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-copy.json">Seed 1593101</a> ·
+    <a href="{BLOB}/properties/reports/float-copy-fresh.json">Seed 1593259</a> ·
+    <a href="{BLOB}/properties/test_float_copy.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_thirds_law(data):
     steps = [f'{side}-{step}' for side in ('one','two')
              for step in 'left zero alias miss right exact next inward outward'.split()]
@@ -6041,6 +6063,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_copy_law(data)}
     {float_thirds_law(data)}
     {float_overflow_law(data)}
     {float_shape_law(data)}
@@ -6529,6 +6552,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F519':
+            extra += '<p><a href="properties.html#float-copy">See the donor law and subset scores</a></p>'
         if e['id'] == 'F518':
             extra += '<p><a href="properties.html#float-thirds">See the cancellation law and subset scores</a></p>'
         if e['id'] == 'F517':

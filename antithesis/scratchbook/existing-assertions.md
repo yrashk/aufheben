@@ -357,3 +357,6 @@ by sign under a one-sided predicate on a negative overflowing choice.
 F517 tests endpoint fractions. The collision and plateau laws exercise
 halves and near-full fractions. None retarget a zero reached by opening
 a finite bound while keeping an overflowing choice valid.
+
+F518 supplies tapes. The earlier stream law generates one float per
+tuple. Neither makes the runner select donors among hidden raw collisions.

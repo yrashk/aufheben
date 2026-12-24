@@ -7192,3 +7192,7 @@ the Kotlin replay rows for 14 float laws through F518. All 3,302 replay
 steps matched. The 240 generation and shrink requests remain errors.
 Ten paths now match F515–518. Ada, C, COBOL, Fortran and Pascal still
 error on the valid inputs. These unranked probes overlap other campaigns.
+
+[F519](antithesis/scratchbook/properties/float-copy.md) checks the raw
+donor sequence after the tenth valid tuple. Equal projected values
+must preserve distinct serialized choices through copying and replay.

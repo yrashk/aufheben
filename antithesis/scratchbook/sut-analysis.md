@@ -436,3 +436,6 @@ The replay blob retains the signed input even when both callbacks agree.
 F518 follows overflow into an asymmetric finite interval. At one third
 and two thirds the rounded product cancels the floor. Rounding happens
 before addition, so reflecting the domain need not reflect the residual.
+
+F519 follows repeated float spans at the tenth valid callback. The cache
+uses serialized choices. Equal projected tuples can consume separate slots.

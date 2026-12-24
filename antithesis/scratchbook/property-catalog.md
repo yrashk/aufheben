@@ -347,3 +347,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   pairs opposite raw signs with exact lower-only predicate edits.
 * [F518 interior cancellation](properties/float-thirds.md) (high priority)
   compares adjacent fractions after opposite edits to a finite endpoint.
+* [F519 float span copies](properties/float-copy.md) (high priority)
+  checks donor order, incompatible domains and raw cache identity.

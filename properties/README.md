@@ -12431,3 +12431,22 @@ subsets, including these errors. No original binding or matrix scores change.
 A [third Kotlin run](reports/kotlin-thirds-extra.json) at seed 1592377
 matched 216 F518 replay steps outside the table. Reproduce with
 `python float_thirds.py --seed 1592377 --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/thirds.json`.
+
+### Raw float span copies
+
+[F519](../antithesis/scratchbook/properties/float-copy.md) compares
+copy, split and fresh generation, then first-hidden, first-visible,
+first-changed and the same three steps for second. The original
+[1593101](reports/float-copy.json) and [1593259](reports/float-copy-fresh.json)
+runs use 15 workers at bf798a6e with hegeltest 0.6.1 and libhegel 0.53.8.
+Only four matched every step. Five diverged during generation. Kotlin
+matched replay only and five paths errored throughout.
+
+```sh
+python float_copy.py --worker python 'python -S ../implementations/python/worker.py' \
+  --seed 1593101 --subset copy --out /tmp/copies.json
+python -m unittest test_float_copy
+```
+
+Omit --subset for all nine checks. These unranked probes include
+repeated controls and do not measure native float shrinking.

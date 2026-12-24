@@ -4116,6 +4116,13 @@
       "title": "Mirrored float intervals leave unequal steps around zero",
       "case": "Let M be the largest finite binary32 value. Replay AAEAAAACVVVVVVVV9Uc= above a floor of −M/2, then AAEAAAACqqqqqqqq+sc= below a ceiling of M/2.",
       "body": "Both choices project to positive zero. Increment each fraction by one. The positive raw choice now gives 5 × 2⁷⁴ and the negative one gives 4 × 2⁷⁴. A threshold halfway between them separates the verdicts. See the [generated histories](properties/float_thirds.py) and [exact bit checks](properties/test_float_shape.py)."
+    },
+    {
+      "id": "F519",
+      "category": "Reports",
+      "title": "Three equal callbacks conceal three distinct float tapes",
+      "case": "At seed zero and budget 12, draw two width-32 floats between 1 and 1+2⁻²³ followed by a Boolean.",
+      "body": "Callbacks 10 through 12 display (1, 1, false). The first contains two distinct raw values. Hegel copies the second into both slots, then copies the first into both. Widening both slots on replay makes the difference visible. See the [law](properties/float_copy.py) and [reduced witnesses](antithesis/scratchbook/properties/float-copy.md)."
     }
   ]
 }
