@@ -606,8 +606,8 @@ def cumulative(items, labels, report):
         <th scope="row">{label}</th>{''.join(cells)}
         <td data-label="Exact inputs">{matches:,} / {len(worker)*report["count"]:,}</td></tr>'''))
     return f'''<details id="results" class="rollup">
-    <summary>Results by implementation <small>{full} of {len(labels)} workers matched all {len(items)} properties in this sample</small></summary>
-    <p class="note">Select a count to see the properties and jump to a worker’s trace.
+    <summary>Results by implementation <small>{full} of {len(labels)} workers matched every ranked family ({len(items)} sampled)</small></summary>
+    <p class="note">Select a count to see the matrix families and jump to a worker’s trace.
     A match requires all {report["count"]} inputs. A trace difference takes priority over an error.
     Incomplete means at least one unsupported input or worker error. Untested means no run was recorded.
     Exact inputs include individual matches on partially supported properties.</p>
@@ -1743,6 +1743,13 @@ def replay_divergence_law():
     · <a href="{BLOB}/properties/replay_divergence.py">Executable law</a></p></details>'''
 
 
+PUBLIC_FINDINGS = {
+    'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
+    'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'rounding': ('F363',),
+}
+
+
 def public_history_laws():
     source = (ROOT / 'properties/public_history.py').read_text()
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
@@ -1800,8 +1807,10 @@ def public_history_laws():
             rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
         code = ''.join(excerpt(source.splitlines(keepends=True),blocks[key],key,'public_history.py')
                        for key in (name,'verify_'+name) if key in blocks)
-        sections.append(f'''<details class="prose" id="public-{name}"><summary>{title} · {len(rows)} subsets</summary>
-        <p>{detail}</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
+        ids = PUBLIC_FINDINGS[name]
+        findings = ' · '.join(f'<a href="findings.html#{key}">{key}</a>' for key in ids)
+        sections.append(f'''<details class="prose" id="public-{name}"><summary>{" / ".join(ids)} · {title} · {len(rows)} subsets</summary>
+        <p>{detail} See {findings}.</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
         The seeds share a boundary example.</p>
         <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <details><summary>Read the executable law</summary>{code}</details></details>''')
@@ -5701,6 +5710,9 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        for name,keys in PUBLIC_FINDINGS.items():
+            if e['id'] in keys:
+                extra += f'<p><a href="properties.html#public-{name}">See the executable law and subset scores</a></p>'
         if 'followup' in e:
             followup = e['followup']
             extra += '<h4>Follow-up comparison</h4>' + supplemental_table(

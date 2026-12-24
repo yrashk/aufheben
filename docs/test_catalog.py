@@ -1474,7 +1474,7 @@ class CatalogTest(unittest.TestCase):
                                                           field='.draws', oracle=7, actual=9),
                                           error=dict(index=1, message='<invalid>'))}})
         totals = cumulative([dict(id='x')], labels, report)
-        self.assertIn('1 of 4 workers matched all 1 properties', totals)
+        self.assertIn('1 of 4 workers matched every ranked family (1 sampled)', totals)
         self.assertIn('1 / 3', totals)
         self.assertEqual(totals.count('<button '), 4)
         html = matrix('x', labels, report)
@@ -1552,6 +1552,13 @@ class CatalogTest(unittest.TestCase):
             self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
+            for name,keys in build.PUBLIC_FINDINGS.items():
+                self.assertEqual(guide.count(f'data-section="public-{name}"'),1)
+                for key in keys:
+                    self.assertIn(f'findings.html#{key}"',guide)
+                    self.assertIn(f'id="{key}"',pages['findings.html'])
+                self.assertEqual(pages['findings.html'].count(f'properties.html#public-{name}"'),len(keys))
+
 
         for filename, body in pages.items():
             if filename.startswith('implementation-'):
