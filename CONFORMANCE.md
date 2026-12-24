@@ -7079,3 +7079,10 @@ adds separate replay evidence for signaling payloads, midpoint bounds
 and overflow remapping. Eight paths matched both campaigns including
 Racket. Seven errored on controls. Other paths remain unmeasured here.
 The 11 overlapping subsets stay outside the ranked family totals.
+
+[Float collision F488–490](antithesis/scratchbook/properties/float-collision.md)
+finds +0 instead of a negative integer ceiling on both Python and C++
+paths, Java, Go and TypeScript. Racket preserves that ceiling. All eight
+return +0 for a −0 ceiling on the minimized replay. Ada, C, COBOL,
+Fortran, Kotlin, Lua and Pascal error on valid controls. These native
+discrepancies remain open after repairing the independent oracle.

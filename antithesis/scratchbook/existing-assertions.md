@@ -298,3 +298,7 @@ float_nan.py checks 39 generated payloads at both widths. Mixed campaigns
 include seed 84 with a suffix. float_open_replay.py checks raw open
 endpoints. Check signaling and quiet twins, ties and overflow under
 a changed width, both record orders, bounded rejections and recovery.
+
+F487 uses zero mantissas and positive inputs only. validate_float
+checks individual draws. Neither forces cancellation across adjacent
+mantissas nor contrasts sign reversal with asymmetric clipping.

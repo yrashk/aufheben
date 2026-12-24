@@ -363,3 +363,9 @@ values only. V1 records carry raw binary64 bits, including NaN
 payloads. Probe when changing the callback width preserves the tape
 but changes a public value or the permissibility of the same choice.
 Keep a boolean suffix and a bounded sibling to detect misalignment.
+
+### Finite overflow and cancellation
+
+Pinned state.rs:1326–1338 uses magnitude mantissa over 2^52−1,
+adds the clipped minimum after multiplication, then clamps. Check sign
+and exponent erasure in callbacks against raw node and packet retention.

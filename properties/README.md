@@ -11938,3 +11938,23 @@ every step. Ada, C, COBOL, Fortran, Kotlin, Lua and Pascal errored on
 valid inputs. Count each column separately across 24 trials with 23
 distinct parameter sets. Scalar trials can share inputs. Supplied blobs
 exercise replay only. Predicate changes run on original Python only.
+
+### Float collision (F488–490)
+
+Using the same pinned environment as float transfer, run
+
+```sh
+python -m unittest test_float_transfer test_float_collision test_oracle
+python float_collision.py --seed 1578293 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/collision.json
+python float_collision.py --seed 1578467 --subset minus_zero --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/minus-zero.json
+```
+
+[Eleven subsets and source spans](../antithesis/scratchbook/properties/float-collision.md)
+cover the overflow threshold, collisions and final clamp. The
+[primary](reports/float-collision.json) and [fresh](reports/float-collision-fresh.json)
+reports use hegeltest 0.6.1 and libhegel 0.53.8. Compare 24 trials per
+column with 23 distinct parameter sets. Some subsets reuse the same
+inputs. The first scalar reduction has maximum −1 and blob
+`AAEAAAAC/////////8c=`. Change only the ceiling to −0 then +0.
+The corrected validator checks the final clamp. Existing float transfer
+digests and worker evidence remain unchanged.

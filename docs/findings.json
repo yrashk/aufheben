@@ -3899,6 +3899,27 @@
       "title": "A finite overflow can land at the opposite end of the interval",
       "case": "Replay 2¹²⁸ at width 64, then at width 32 with and without a minimum of one.",
       "body": "The zero mantissa maps to the lowest finite binary32 value when unbounded and to one with the lower bound. The raw choice stays positive. Seven paths errored on valid controls in the [second campaign](properties/reports/float-transfer-fresh.json)."
+    },
+    {
+      "id": "F488",
+      "category": "Reports",
+      "title": "Opposite signs can yield identical finite floats",
+      "case": "Replay a positive overflow beside a negative one with the same mantissa and half the magnitude.",
+      "body": "The raw recording distinguishes the pair. At width 32 both values select the same point in the finite interval. Immediately below and at the midpoint mantissa the results jump from −2⁷⁶ to +2⁷⁶. See the [boundary probes](properties/float_collision.py)."
+    },
+    {
+      "id": "F489",
+      "category": "Reports",
+      "title": "A negative upper bound can disappear during overflow",
+      "case": "Replay AAEAAAAC/////////8c= at width 32 with maximum −1.",
+      "body": "Adding the scaled interval to its minimum gives zero before the final clamp. Pinned replay and Racket return −1. Seven native paths returned +0. The [independent validator](properties/oracle.py) also omitted this clamp and has been corrected. See the [first campaign](properties/reports/float-collision.json)."
+    },
+    {
+      "id": "F490",
+      "category": "Reports",
+      "title": "The sign of a zero ceiling survives cancellation",
+      "case": "Change the same maximum from +0 to −0. Change only the sign bit in the callback predicate.",
+      "body": "Pinned Python distinguishes the recordings’ projected signs even though the bytes are identical. All eight paths that accepted the valid inputs returned +0 for both bounds. Seven others errored on valid controls. See the [second campaign](properties/reports/float-collision-fresh.json)."
     }
   ]
 }

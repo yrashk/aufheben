@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 import struct
 import zlib
 
@@ -37,23 +38,36 @@ def examples(seed):
     return rows
 
 
-def float_node(raw, width, lo=None):
-    return dict(type='float', was_forced=False,
-                value=['float', raw] if raw >= INF else struct.unpack('<d', struct.pack('<Q', raw))[0],
-                constraints=dict(min_value=['float', SIGN | INF] if lo is None else float(lo),
-                                 max_value=['float', INF], allow_nan=lo is None,
-                                 allow_infinity=True,
-                                 smallest_nonzero_magnitude=2.0**(-1074 if width == 64 else -149 if lo is None else -126)))
+def float_node(raw, width, lo=None, hi=None):
+    normal, tiny = {32: (-126, -149), 64: (-1022, -1074)}[width]
+    lower = -math.inf if lo is None else float(lo)
+    upper = math.inf if hi is None else float(hi)
+    minimum = tiny if lower < 2.0**normal and upper > -(2.0**normal) else normal
+
+    def wire(value):
+        word, = struct.unpack('<Q', struct.pack('<d', value))
+        return ['float', word] if word == SIGN or not math.isfinite(value) else value
+
+    value = (['float', raw] if (raw & ~SIGN) >= INF or raw == SIGN
+             else struct.unpack('<d', struct.pack('<Q', raw))[0])
+    return dict(type='float', was_forced=False, value=value,
+                constraints=dict(min_value=wire(lower), max_value=wire(upper),
+                                 allow_nan=lo is None and hi is None,
+                                 allow_infinity=lo is None or hi is None,
+                                 smallest_nonzero_magnitude=2.0**minimum))
 
 
 def valid(name, fields, tail=None):
     parts, nodes, values, records = [], [], [], []
-    for raw, width, projected, lo in fields:
+    for raw, width, projected, lo, *upper in fields:
+        hi, = upper or [None]
         part = dict(kind='float', width=width)
         if lo is not None:
             part['lo'] = lo
+        if hi is not None:
+            part['hi'] = hi
         parts.append(part)
-        nodes.append(float_node(raw, width, lo))
+        nodes.append(float_node(raw, width, lo, hi))
         values.append(['f64', f'{projected:016x}'])
         records.append(struct.pack('<BQ', 2, raw))
     if tail is not None:

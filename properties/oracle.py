@@ -833,6 +833,11 @@ def validate_float(p, event, tape=None):
             a, b = max(lo, -largest), min(hi, largest)
             mask = (1 << 52) - 1
             mapped = a + (b - a) * ((bits(raw) & mask) / mask)
+            # Cancellation can lose a one-sided bound altogether.
+            # Preserve the ceiling's zero sign on equality.
+            if 0 < abs(mapped) < minimum:
+                mapped = -minimum if minimum > b else minimum
+            mapped = min(b, max(a, mapped))
             public, = struct.unpack(">f", struct.pack(">f", mapped))
     if event["draws"] != [portable(public)]:
         raise ValueError(("wrong float projection", event["draws"], portable(public)))

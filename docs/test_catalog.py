@@ -1547,11 +1547,14 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(entries,len(self.items)+sum(counts.values()))
             self.assertIn(f'Explore {entries} property guide entries',pages['index.html'])
             self.assertIn(f'{entries} of {entries}',guide)
-            for slug in ('float-transfer','list-copy-budget','list-late-health','public-database','public-origins'):
+            for slug in ('float-collision','float-transfer','list-copy-budget','list-late-health','public-database','public-origins'):
                 self.assertEqual(guide.count(f'data-section="{slug}"'),1)
             self.assertGreater(counts['Laws'],100)
             build.baselines(data)
             build.findings()
+            for key in ('F488','F489','F490'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#float-collision"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for key in ('F485','F486','F487'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-transfer"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])

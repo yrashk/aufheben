@@ -310,3 +310,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F485–487 float transfer](properties/float-transfer.md) (high priority)
   separates raw choice admissibility, bit identity and finite narrowing.
   Seven valid-control failures and other unmeasured workers remain open.
+* [F488–490 overflow collisions](properties/float-collision.md) (high
+  priority) expose a lost upper bound and signed zero. Native repairs
+  and checks on remaining frontends are open.

@@ -2930,6 +2930,45 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_collision_law(data):
+    steps = 'raw collision sign clipped clamp scalar minus_zero plus_zero cancel positive negative'.split()
+    matched, rows, code = history_results(data, 'float-collision', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    reports = [json.loads((ROOT/f'properties/reports/float-collision{suffix}.json').read_text())
+               for suffix in ('', '-fresh')]
+    breakdown = []
+    for step in ('clamp', 'scalar', 'minus_zero', 'plus_zero'):
+        counts = Counter()
+        for report in reports:
+            for groups in report['workers'].values():
+                counts.update(groups[step]['counts'])
+        require(set(counts) <= {'exact', 'replay:event', 'replay:error'}, 'Unexpected collision outcome')
+        breakdown.append(f'<tr><th>{step.replace("_", " ")}</th><td>{counts["exact"]}</td>'
+                         f'<td>{counts["replay:event"]}</td><td>{counts["replay:error"]}</td></tr>')
+    return f"""<details class="prose" id="float-collision">
+    <summary>F488 / F489 / F490 · When can a negative float replay as positive zero?</summary>
+    <p>Two raw values with different signs and exponents can
+    <a href="findings.html#F488">return the same number</a>. Change the upper
+    bound to <a href="findings.html#F489">a negative integer</a> or
+    <a href="findings.html#F490">negative zero</a>. Check the sign after
+    rounding and preserve the original recording.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts matches in
+    24 trials across 23 distinct parameter sets. Positive and negative reuse
+    the same threshold pair in different orders with a Boolean suffix.
+    Scalar reduces clamp to one choice. Sign requires recovery after rejection.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Each row below breaks down the same 360 worker trials for one subset.</p>
+    <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
+    <tbody>{''.join(breakdown)}</tbody></table>
+    <p>Seven paths errored on valid replays. The other eight returned positive
+    zero for a negative zero ceiling. Only Racket restored the negative integer ceiling.</p>
+    <p><a href="{BLOB}/properties/reports/float-collision.json">Seed 1578293</a> ·
+    <a href="{BLOB}/properties/reports/float-collision-fresh.json">Seed 1578467</a> ·
+    <a href="{BLOB}/properties/test_float_collision.py">Predicate and mutation tests</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_transfer_law(data):
     steps = 'scalar tie wide narrow quiet exclude_nan raw_bound large overflow floor overflow_bound'.split()
     matched, rows, code = history_results(data, 'float-transfer', 12, steps, has_before=False)
@@ -5556,6 +5595,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_collision_law(data)}
     {float_transfer_law(data)}
     {masked_distance_law(data)}
     {projected_release_law(data)}
@@ -6032,6 +6072,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F488', 'F489', 'F490'):
+            extra += '<p><a href="properties.html#float-collision">See the float collision law and subset scores</a></p>'
         if e['id'] in ('F485', 'F486', 'F487'):
             extra += '<p><a href="properties.html#float-transfer">See the float replay law and subset scores</a></p>'
         for name,keys in PUBLIC_FINDINGS.items():
