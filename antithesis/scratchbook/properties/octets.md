@@ -4,9 +4,9 @@ High priority, safety and reachability. The [existing scan](../existing-assertio
 at bf8590da distinguishes numeric scores but cannot test width retention.
 The pinned [byte step](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/targeting.rs#L480-L497)
 treats bytes as unsigned big-endian, pads to the current width and
-validates length. The [law](../../../properties/public_history.py#L1405-L1445)
+validates length. The [law](https://github.com/yrashk/aufheben/blob/c5e736e84794521c6dd745a6c7be5ce048502ecd/properties/public_history.py#L1405-L1445)
 uses a plain ten-draw warm-up to verify the starting value before comparing
-the [public calls](../../../baselines/python_history.py#L539-L547).
+the [public calls](https://github.com/yrashk/aufheben/blob/c5e736e84794521c6dd745a6c7be5ce048502ecd/baselines/python_history.py#L539-L547).
 A single raw byte record uses tag 03, a little-endian length and the
 unaltered bytes. Compare the independently assembled hint before accepting
 the replay checks.

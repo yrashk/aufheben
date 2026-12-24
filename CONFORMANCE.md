@@ -6828,3 +6828,13 @@ objectives or every path through a local maximum.
 The [byte law](antithesis/scratchbook/properties/octets.md) checks width
 changes at equal numeric scores. Counts measure histories, including
 repeated replay controls, outside the worker ranking.
+
+### Target search across changing draw sequences
+
+| Law | 1548101 | 1548261 | Native limitation |
+| --- | --- | --- | --- |
+| F396–398 suffix | [20/48](properties/reports/public-suffix.json) | [20/48](properties/reports/public-suffix-fresh.json) | 28 target errors per batch. Five unscored replay subsets agree. |
+
+[These histories](antithesis/scratchbook/properties/suffix.md) distinguish
+interrupted draws from completed rejections and changes in sequence length
+from changes in choice type. They do not affect worker scores.

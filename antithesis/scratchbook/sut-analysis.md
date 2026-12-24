@@ -124,3 +124,8 @@ allocation with a wide integer whose optimum remains distant.
 Pinned targeting.rs:480–497 increments big-endian byte strings, retaining
 the current width. Check overflow, padding and zero representation under
 exact length edits. Keep input bytes separate from reported bytes.
+
+### Changing target shape
+Pinned targeting.rs:252–266, 317–429 extends trial prefixes and decides
+ties by realized length. Focus on growth, loss of suffixes, kind changes,
+rejected candidates, equal scores and subsequent replay. Exclude races.

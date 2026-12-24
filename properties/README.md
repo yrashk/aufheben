@@ -11086,3 +11086,19 @@ python public_history.py octets --subset carry
 python public_history.py octets --seed 1547259 --subset empty-short
 python -m unittest test_public_history
 ```
+
+### Changing draw sequences in target search
+
+[F396–398](../antithesis/scratchbook/properties/suffix.md) use the first
+ten plain integers from [0,1000000+k−2] to locate a plateau. The new
+integer range ends at k+7. The generated budget minus one modulo four
+sets the number of trailing singleton draws. Select warm-ups with room
+for the next probes and an incrementable suffix. The completed flags
+mark passage through the assumption. Compare the [first](reports/public-suffix.json)
+and [fresh](reports/public-suffix-fresh.json) batches separately.
+
+```sh
+python public_history.py suffix --subset reject
+python public_history.py suffix --seed 1548261 --subset retype
+python -m unittest test_public_history
+```

@@ -507,6 +507,33 @@ def reentrant(p):
     return dict(calls=calls,events=events,hints=hints,failures=failures)
 
 
+def suffix(tc,p,calls,completed):
+    completed.append(False)
+    row = []
+    calls.append(row)
+    def draw(generator):
+        value = tc.draw(generator,name='v')
+        row.append(value)
+        return value
+    x = draw(g.integers(0,p['hi']))
+    mode = p['suffix']
+    if x>p['m']:
+        if mode in ('grow','replace'):
+            draw(g.integers(0,p['width']))
+        elif mode=='bit':
+            draw(g.booleans())
+    elif mode in ('drop','replace','bit'):
+        draw(g.integers(p['width']+1,p['width']+1))
+    for i in range(p['tail']):
+        draw(g.integers(i+1,i+1))
+    if 'blob' not in p:
+        tc.target(min(x,p['m']) if p.get('tie') else x,'s')
+    tc.assume(x!=p.get('ban'))
+    completed[-1] = True
+    if row==p.get('fail_row'):
+        raise ValueError(x)
+
+
 def run(p, db):
     if 'outer' in p:
         return reentrant(p)
@@ -514,7 +541,10 @@ def run(p, db):
         return listeners(p)
     calls, events, hints, failures = [], [], [], []
 
+    completed = []
     def prop(tc):
+        if 'suffix' in p:
+            return suffix(tc,p,calls,completed)
         if 'steps' in p:
             return schedule(tc,p,calls)
         if 'paths' in p:
@@ -610,7 +640,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
                 if 'steps' in p:
                     events[-1].append(o.metadata.choice_spans)
-                if 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
+                if 'suffix' in p or 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 
     def hint(blob):
@@ -643,7 +673,10 @@ def run(p, db):
                 elif isinstance(exc,h.Unsatisfiable):
                     args = []
             failures.append([type(exc).__name__,args])
-    return dict(calls=calls,events=events,hints=hints,failures=failures)
+    result = dict(calls=calls,events=events,hints=hints,failures=failures)
+    if 'suffix' in p:
+        result['completed'] = completed
+    return result
 
 
 for line in sys.stdin:

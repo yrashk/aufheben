@@ -3255,6 +3255,27 @@
       "title": "A search from empty bytes returns to zero with one byte",
       "case": "Allow zero through two bytes at seed seven. Score proximity to one. Fail on the single byte 00.",
       "body": "The first target is empty. Probes 01 and 03 precede 00. The original saves a nonempty recording. With a fixed width, [the climb from zero to one](properties/reports/public-octets-fresh.json) retains every leading zero. Both Python paths replay and repair the saved cases without scoring."
+    },
+    {
+      "id": "F396",
+      "category": "Generation",
+      "title": "An extra draw can reverse a search across tied scores",
+      "case": "At seed zero score the smaller of x and 220065. Once x exceeds that limit, add an integer draw from zero through nine.",
+      "body": "The first upward probe reaches 220066 and draws five. The longer case ties but the next probe goes down to 220064. Keeping or shortening the sequence instead [advances to 220068](properties/reports/public-suffix.json)."
+    },
+    {
+      "id": "F397",
+      "category": "Generation",
+      "title": "Rejecting a higher score can expose a failure in a later draw",
+      "case": "Score x without a cap. Reject 220068 after scoring. Fail at the pair 220066 and six with a budget of fourteen valid cases.",
+      "body": "The rejected case retains five from the previous probe. Search returns to 220066 and changes five to six. Accepting 220068 or lowering the budget by one [misses the failure](properties/reports/public-suffix.json). Replacing the second integer with a Boolean interrupts four replay attempts immediately after 220066."
+    },
+    {
+      "id": "F398",
+      "category": "Replay",
+      "title": "An incompatible choice can be replaced in search and stop replay",
+      "case": "Keep the number of draws fixed. When the first integer crosses the score plateau, replace the singleton ten with an integer from zero through nine or a Boolean.",
+      "body": "At seed zero the original fills the slot with one or true. Both paths advance across the plateau and keep their new values. Changing a saved integer slot to a Boolean during [strict replay](properties/reports/public-suffix-fresh.json) stops before the Boolean returns. Both Python paths agree on that interruption."
     }
   ]
 }

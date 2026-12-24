@@ -16,8 +16,8 @@ the pin. No claim about nondeterministic targeting or larger interleaved runs.
 
 ## One-draw witness
 
-Use [competition](../../../properties/public_history.py#L166-L223) with
-[the driver](../../../baselines/python_history.py#L547-L556), seed zero,
+Use [competition](https://github.com/yrashk/aufheben/blob/c5e736e84794521c6dd745a6c7be5ce048502ecd/properties/public_history.py#L166-L223) with
+[the driver](https://github.com/yrashk/aufheben/blob/c5e736e84794521c6dd745a6c7be5ce048502ecd/baselines/python_history.py#L547-L556), seed zero,
 budget 16, database disabled and generate plus target. Draw x from
 [0,1000000]. The largest of ten plain draws is m = 220065. Score the
 negative distance from a center for each label.

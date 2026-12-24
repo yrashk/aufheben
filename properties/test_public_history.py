@@ -673,3 +673,40 @@ class Histories(unittest.TestCase):
             self.assertEqual(rows[name][1]['hints'],[rows[name+'-replay'][0]['blob']])
             self.assertEqual(rows[name+'-short'][1]['calls'],[None]*4)
             self.assertEqual(rows[name+'-repair'][1]['calls'],rows[name+'-replay'][1]['calls']*4)
+
+    def test_suffix_histories(self):
+        for seed,tail in [(1548101,''),(1548261,'-fresh')]:
+            batch = law.run(law.suffix,seed)
+            self.assertEqual(batch,report('public-suffix'+tail))
+            self.assertEqual(len(batch['subsets']),12)
+            for name,r in batch['subsets'].items():
+                replay = name in ('replay','repair','ban','extend','retype')
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if replay else (4,0,4))
+                if not replay:
+                    self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+
+    def test_suffix_edits(self):
+        steps = list(law.suffix(2,0,1))
+        results, = law.execute([steps],'-I')
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,results,strict=True)}
+        for name,third in [('grow',220064),('drop',220068),('flat',220068),
+                           ('range',220068),('kind',220068)]:
+            self.assertEqual(rows[name][1]['calls'][12][0],third)
+        self.assertIs(rows['kind'][1]['calls'][11][1],True)
+        self.assertIs(type(rows['range'][1]['calls'][11][1]),int)
+        self.assertIsNotNone(law.difference(rows['kind'][1]['calls'][11],
+                                            rows['range'][1]['calls'][11]))
+        p,r = rows['reject']
+        self.assertEqual(r['calls'][10:15],[[220065],[220066,5],[220068,5],[220066,5],[220066,6]])
+        self.assertEqual(r['hints'],[rows['replay'][0]['blob']])
+        self.assertEqual(rows['ban'][1]['calls'],rows['repair'][1]['calls'])
+        self.assertNotEqual(rows['ban'][1]['completed'],rows['repair'][1]['completed'])
+        self.assertEqual(rows['retype'][1]['calls'],[[220066]]*4)
+        # Remove rejection, reduce the valid-case budget, or flatten the peak.
+        edits = [dict(ban=None),dict(budget=13),dict(tie=True)]
+        changed, = law.execute([[('edit',dict(p,**edit),None) for edit in edits]],'-I')
+        for result in changed:
+            self.assertEqual(result['hints'],[])
+            self.assertNotIn([220066,6],result['calls'])
+        self.assertEqual(changed[0],rows['accept'][1])

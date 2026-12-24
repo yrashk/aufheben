@@ -90,3 +90,7 @@ early restarts or rounding the remaining allowance up.
 
 The integer competition and cadence laws cannot distinguish ff from
 00ff. Binary draws and blob checks do not alone drive the target optimizer.
+
+F389–395 vary schedules and byte widths within one node. They cannot
+detect reuse of a stale downstream choice after a controlling draw changes
+the number or kinds of nodes.

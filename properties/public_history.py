@@ -22,6 +22,8 @@ def interior(k,seed,budget,law):
     hi = 1000000+k-2
     xs = prefix(0,hi,13)
     best = max(xs[:10])
+    if law==suffix:
+        return 0<best<=hi-6 and ((budget-1)%4!=0 or prefix(0,k+7,12)[11]<k+7)
     if law==competition:
         return xs[0]==0 and 2<best<=hi-15 and not {1,best-1,best-2}.intersection(xs[:10])
     if not 0<best<=hi-3 or xs[:11].count(best)!=1:
@@ -43,7 +45,7 @@ def examples(seed,law=None):
         k = tc.draw(ref.g.integers(2,4095))
         inner = tc.draw(ref.g.integers(0,2**31-1))
         budget = tc.draw(ref.g.integers(1,20))
-        if law in (search,scores,competition):
+        if law in (search,scores,competition,suffix):
             tc.assume(interior(k,inner,budget,law))
         rows.append(dict(k=k,seed=inner,budget=budget))
     ref.h.run(draw,seed=seed,test_cases=4,database='',phases=[ref.h.Phase.generate])
@@ -1445,6 +1447,69 @@ def octets(k,seed,budget):
             yield name+'-'+edit,q,dict(calls=calls,events=[],hints=[],failures=[error])
 
 
+def suffix(k,seed,budget):
+    hi,width = 1000000+k-2,k+7
+    def draws(limit):
+        plain = ref.record(dict(kind='integer',lo=0,hi=limit),seed,budget=12)
+        return [e['draws'][0] for e in plain['trace']]
+    warm = draws(hi)[:10]
+    m = max(warm)
+    last = list(range(1,1+(budget-1)%4))
+    # A new slot consumes a compatible existing choice, or the first
+    # fresh draw from the twelfth generation stream if the tape ended.
+    y = last[0] if last else draws(width)[11]
+    if not 0<m<=hi-6 or y>=width:
+        raise ValueError('need two improving steps and an interior suffix')
+    base = dict(m=m,seed=seed,width=width,hi=hi,phases=['generate','target'])
+    for name,mode in [('grow','grow'),('drop','drop'),('flat','flat'),('range','replace'),
+                      ('kind','bit'),('accept','grow'),('reject','grow')]:
+        tie = name not in ('accept','reject')
+        ban = m+3 if name=='reject' else None
+        fail = None if tie else [m+1,y+1]+last
+        p = dict(base,suffix=mode,tail=len(last),tie=tie,ban=ban,fail_row=fail,budget=13 if tie else 14)
+        before = [width+1] if mode in ('drop','replace','bit') else []
+        after = {'grow':[y],'drop':[],'flat':[],'replace':[1],'bit':[True]}[mode]
+        def row(x):
+            return [x]+(before if x<=m else after)+last
+        trials = [row(m),row(m+1),row(m-1 if tie and mode=='grow' else m+3)]
+        if name=='accept':
+            trials.append(row(m+6))
+        if name=='reject':
+            trials.extend([row(m+1),fail])
+        visits = [('generate',row(x)) for x in warm]+[('target',r) for r in trials]
+        hit = name=='reject'
+        calls = [r for _,r in visits]
+        if hit:
+            calls.extend([fail]*5)
+            source = dict(p,blob=canonical(tuple(fail)))
+            visits.append((None,fail))
+        events = []
+        for phase,r in visits:
+            x = r[0]
+            nodes = []
+            for i,v in enumerate(r):
+                if type(v) is bool:
+                    nodes.append(dict(type='boolean',constraints=dict(p=0.5),value=v,was_forced=False))
+                    continue
+                bounds = (0,hi) if i==0 else (0,width) if i==1 and x>m and after else (v,v)
+                limits = dict(min_value=bounds[0],max_value=bounds[1],weights=None,shrink_towards=0)
+                nodes.append(dict(type='integer',constraints=limits,value=v,was_forced=False))
+            status = 'gave_up' if x==ban else 'failed' if r==fail else 'passed'
+            events.append([phase,status,{f'v_{i+1}':v for i,v in enumerate(r)},nodes,
+                           {'target:s':float(m if tie and x>m else x)}])
+        failure = ['ValueError',[str(m+1)]]
+        yield name,p,dict(calls=calls,events=events,hints=[source['blob']] if hit else [],
+                          failures=[failure] if hit else [],completed=[r[0]!=ban for r in calls])
+    for name,edit in [('replay',{}),('repair',dict(fail_row=None)),('ban',dict(ban=m+1)),
+                      ('retype',dict(suffix='bit')),('extend',dict(tail=len(last)+1))]:
+        q = dict(source,**edit)
+        r = [m+1] if name=='retype' else source['fail_row']
+        calls = [r]*(1 if name=='replay' else 4)
+        error = failure if name=='replay' else ['DidNotReproduce',[]]
+        yield name,q,dict(calls=calls,events=[],hints=[],failures=[error],
+                          completed=[name in ('replay','repair')]*len(calls))
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1535,7 +1600,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'suffix': ('F396','F397','F398'),
     'cadence': ('F392','F393'), 'octets': ('F394','F395'),
     'reentrant': ('F388',), 'competition': ('F389','F390','F391'),
     'listeners': ('F385','F386','F387'),
@@ -1763,6 +1764,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('suffix','When can search keep a changed sequence of draws?',
+         'Insert, remove or replace a choice while crossing a score plateau. Reject '
+         'an improving proposal and watch which draw the next probe changes. Native '
+         'Python matches the unscored replay controls but lacks target scoring.'),
         ('octets','Does a byte search remember its widest step?',
          'Cross the one-byte boundary and step back. Compare an empty value with a '
          'zero byte and change the replay length. Native Python matches the unscored '
