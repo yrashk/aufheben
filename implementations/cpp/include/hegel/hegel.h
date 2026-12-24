@@ -774,8 +774,8 @@ public:
 private:
     bool boolean(double p, std::optional<bool> forced, bool collection) {
         bool value = forced.value_or(false);
-        // Only explicit replay can fill an absent forced continuation.
-        if (!(replaying && collection && forced) && tape && (!source || nodes.size() < tape->size())) {
+        // Forced draws occupy one slot even if the old value is absent or has another type.
+        if (!(replaying && forced) && tape && (!source || nodes.size() < tape->size())) {
             check_remaining();
             auto next = std::get_if<bool>(&(*tape)[nodes.size()]);
             if (next && (!forced || *next == value)) value = *next;

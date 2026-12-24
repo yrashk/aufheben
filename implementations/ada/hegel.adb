@@ -157,6 +157,17 @@ package body Hegel is
    begin
       if P not in 0.0 .. 1.0 then raise Constraint_Error; end if;
       if TC.Mode = Reproducing then
+         if Lo = Hi then
+            --  A forced choice reserves a position without asking the
+            --  old tape for a value. Keep the ordinary suffix aligned.
+            TC.Cursor := TC.Cursor + 1;
+            if TC.Cursor > TC.Tape.Last_Index then
+               TC.Tape.Append (Draw_Record'(Boolean_Draw, Lo, Lo, Hi));
+            else
+               TC.Tape.Replace_Element (TC.Cursor, (Boolean_Draw, Lo, Lo, Hi));
+            end if;
+            return Lo = 1;
+         end if;
          return Recorded (TC, Boolean_Draw, Lo, Hi) = 1;
       end if;
       B := Sample_Boolean (TC, P);

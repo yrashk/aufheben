@@ -397,7 +397,14 @@ int main() {
     expect<std::runtime_error>([&] { hegel::test(fail, {}, {"AAEAAAABAA=="}); });
     expect<std::invalid_argument>([&] { hegel::test(fail, {}, {blob.substr(0,8)}); });
     expect<std::invalid_argument>([&] {
-        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::weighted_booleans(0)); }, {}, {blob});
+        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::booleans()); }, {}, {"AAEAAAAACgEAAAAB"});
+    });
+    // A forced false replaces a saved true. An ordinary flag still needs a Boolean.
+    expect<Failure>([&] {
+        hegel::test([](hegel::TestCase& tc) {
+            assert(!tc.draw(gs::weighted_booleans(0)));
+            throw Failure{};
+        }, {}, {blob});
     });
     expect<Failure>([&] {
         hegel::test([](hegel::TestCase&) { throw Failure{}; }, {}, {blob});

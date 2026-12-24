@@ -41,6 +41,14 @@ procedure Property_Tests is
       if X > 1 then Last := Draw_Integer (TC, 0, X); end if;
       return False;
    end Shorter;
+   function Forced (TC : in out Test_Case) return Boolean is
+      First : constant Boolean := Draw_Boolean (TC, 0.0);
+      Middle : constant Number := Draw_Integer (TC, 0, 100);
+      Final : constant Boolean := Draw_Boolean (TC, 1.0);
+   begin
+      return not First and Middle = 42 and Final;
+   end Forced;
+
    procedure Reject
      (Blob : String; Property : not null access function (TC : in out Test_Case) return Boolean)
    is
@@ -85,6 +93,12 @@ begin
    Reject (To_String (Result.Blob), Below'Access);
    Reject ("AAEAAAAACgEAAAAB", Flag'Access);
    Reject ("AAEAAAAACgEAAAD/", Below'Access);
+   Replay (To_String (Save_Small ((1, 42))), Forced'Access, Result);
+   pragma Assert (Result.Status = Passed);
+   Saved := Result.Blob;
+   Replay (To_String (Saved), Forced'Access, Result);
+   pragma Assert (Result.Status = Passed and Result.Blob = Saved);
+   Reject (To_String (Save_Small (1)), Forced'Access);
    Reject ("not-a-blob", Below'Access);
    begin
       Check (42, 2, Flaky'Access, Result);

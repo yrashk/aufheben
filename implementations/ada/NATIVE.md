@@ -202,3 +202,13 @@ image. Save_Integer records the reduced raw draw. Unmapped decimal replay
 can exceed the arithmetic limit of the compiler. Affine images and filter
 arithmetic remain subject to that limit. See [maintenance](MAINTENANCE.md)
 for reproduction and unsupported settings.
+
+## Forced replay in tuple callbacks
+
+During explicit reproduction, a Boolean with probability zero or one
+replaces one choice or fills the next missing slot. Ordinary draws still
+check the recorded type and value. Replay saves the consumed prefix.
+The tuple worker applies maps with GNAT big integers to signed 128-bit
+source choices. It compares Boolean and integer fields recursively,
+including proper prefixes inside nested tuples. See the
+[replay law](../../properties/inner_prefix.py).

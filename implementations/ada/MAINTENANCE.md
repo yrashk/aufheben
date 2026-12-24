@@ -238,3 +238,19 @@ the final digit for parity. Divisors, intermediate remainders and affine
 arithmetic still need to fit GNAT big integers. Generation needs raw
 bounds in Number. The worker does not support weighted integer windows
 or explicit shrink targets.
+
+## Replay through forced fields
+
+With GNAT 14.2.0, reran the commands under Test the recording callback
+API. Both edition 2 examples passed. Single negation failed at −1 and
+truncating the tray count failed at one. The tray recording reproduced
+the failure and passed after repair. The mutation script now also runs
+the callback regressions in property_tests.adb, including a forced flag
+over an integer, a following ordinary integer, and a missing forced tail.
+
+From properties run
+`python inner_prefix.py --worker ada ../implementations/ada/build/worker --out /tmp/inner.json`
+and `sh check_inner_mutations.sh`. The worker uses the public Replay
+callback for tuples. Its source values must fit signed 128 bits, even
+when a later map would cancel a larger input. Tuple failure search
+remains open. The raw recording parser still validates the whole envelope.

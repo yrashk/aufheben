@@ -64,7 +64,7 @@ package body Wire is
       return Fallback;
    end Field;
 
-   --  A tuple's parts are objects. Match complete subtrees before
+   --  Split both tuple generators and bounds. Match subtrees before
    --  descending so commas and braces inside children stay local.
    procedure For_Each_Part
      (Parts : String; Visit : not null access procedure (Part : String)) is
@@ -82,22 +82,27 @@ package body Wire is
       Space;
       if Parts (I) = ']' then return; end if;
       loop
-         if Parts (I) /= '{' then raise Constraint_Error; end if;
+         if Parts (I) in ',' | ']' then raise Constraint_Error; end if;
          First := I;
          loop
+            exit when not Quoted and Depth = 0 and Parts (I) in ',' | ']';
             if Parts (I) = '"' then
                Quoted := not Quoted;
             elsif Quoted then
                if Parts (I) = '\' then I := I+1; end if;
-            elsif Parts (I) = '{' then
+            elsif Parts (I) in '{' | '[' then
                Depth := Depth+1;
-            elsif Parts (I) = '}' then
+            elsif Parts (I) in '}' | ']' then
                Depth := Depth-1;
             end if;
             I := I+1;
-            exit when Depth = 0;
          end loop;
-         Visit (Parts (First .. I-1));
+         declare
+            Last : Positive := I-1;
+         begin
+            while Parts (Last) <= ' ' loop Last := Last-1; end loop;
+            Visit (Parts (First .. Last));
+         end;
          Space;
          exit when Parts (I) = ']';
          if Parts (I) /= ',' then raise Constraint_Error; end if;

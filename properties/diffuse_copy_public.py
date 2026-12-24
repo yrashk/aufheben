@@ -62,8 +62,12 @@ if __name__ == '__main__':
     group.add_argument('--shifted-tail', action='store_true')
     group.add_argument('--wide-flags', action='store_true')
     group.add_argument('--giant-copy', action='store_true')
+    group.add_argument('--inner-prefix', action='store_true')
     args = parser.parse_args()
-    if args.giant_copy:
+    if args.inner_prefix:
+        from inner_prefix import campaign as inner
+        data = compare_products(inner, 'inner-prefix-public', args.seed, args.subset)
+    elif args.giant_copy:
         from giant_copy import campaign as transferred
         data = compare_products(transferred, 'giant-copy-public', args.seed, args.subset)
     elif args.shifted_tail:

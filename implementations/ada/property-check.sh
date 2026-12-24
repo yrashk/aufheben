@@ -7,9 +7,12 @@ sed 's/-(-X) = X/-X = X/' examples/example.adb > "$tmp/example.adb"
 sed 's|(Items + 5) / 6|Items / 6|' examples/trays.adb > "$tmp/trays.adb"
 base=$(pwd)
 (cd "$tmp"
- for main in example trays; do
-     gnatmake -q -gnat2022 -gnata -I"$base" "$main.adb"
+ for main in example trays property_tests; do
+    src=$main.adb
+    if [ "$main" = property_tests ]; then src=$base/$src; fi
+    gnatmake -q -gnat2022 -gnata -I"$base" "$src"
  done)
+"$tmp/property_tests"
 expect_failure() {
     status=0
     "$@" > "$tmp/out" || status=$?

@@ -147,3 +147,15 @@ Repeat with `--seed 0` for singleton cancellation and a changed upper limit.
 Both APIs share the C++ engine and worker codec. This extends raw affine
 bounds to GMP and tests lexicographic tuple replay for Boolean and integer
 leaves. Tuple failure search and general heterogeneous ordering remain open.
+
+## Forced Boolean replacement
+
+Reran `sh implementations/cpp/adapted/test.sh` with GCC 14.2.0 after
+changing the shared replay engine. All 739 runs and 198 failure replays
+passed. Both edition 2 programs (seating and shipping) passed. The
+mutations, requiring strictly more seats and rounding weight down, each
+aborted at its assertion. An abort produces no recording.
+From properties run
+`python inner_prefix.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/cpp-adapted-inner.json`.
+Repeat with seed zero for the one-flag recording and repaired predicate.
+These checks cover explicit replay. They leave general tuple shrinking open.

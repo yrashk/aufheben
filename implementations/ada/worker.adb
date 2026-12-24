@@ -34,15 +34,87 @@ procedure Worker is
      ("{""type"":""integer"",""constraints"":{""min_value"":" & Image (A)
       & ",""max_value"":" & Image (B) & ",""shrink_towards"":0,""weights"":null},"
       & """was_forced"":false,""value"":" & Image (V) & "}");
+
+   function Decimal_Value (Text : String) return String is
+   begin
+      if Text /= "" and then Text (Text'First) = '[' then
+         for I in Text'Range loop
+            if Text (I) = ',' then
+               return Unquote (Ada.Strings.Fixed.Trim
+                 (Text (I+1 .. Text'Last-1), Ada.Strings.Both));
+            end if;
+         end loop;
+      end if;
+      return Text;
+   end Decimal_Value;
+   function Decimal_Field (P, Name : String) return String is
+     (Decimal_Value (Wire.Field (P, Name)));
+   function Encoded (Text : String) return String is
+     (if not Hegel.Recordings.Less ("-9223372036854775808", Text) or Hegel.Recordings.Less ("9223372036854775807", Text)
+      then "[""integer"",""" & Text & """]" else Text);
+
+   package Tokens is new Ada.Containers.Vectors (Positive, Unbounded_String);
+
+   --  Compare parsed fields recursively. A shorter tuple decides the
+   --  order at its own level, before comparing later siblings.
+   function Compare (A, B : String; Depth : Natural := 0) return Integer is
+      function Is_Tuple (X : String) return Boolean is
+         I : Positive := X'First + 1;
+      begin
+         if X (X'First) /= '[' then return False; end if;
+         while X (I) <= ' ' loop I := I+1; end loop;
+         return X (I) /= '"';
+      end Is_Tuple;
+      function Numeric (X : String) return String is
+        (if X = "true" then "1" elsif X = "false" then "0"
+         else Decimal_Value (X));
+      Left, Right : Tokens.Vector;
+      procedure Add_Left (X : String) is
+      begin
+         Left.Append (To_Unbounded_String (X));
+      end Add_Left;
+      procedure Add_Right (X : String) is
+      begin
+         Right.Append (To_Unbounded_String (X));
+      end Add_Right;
+   begin
+      if Depth > 32 or Is_Tuple (A) /= Is_Tuple (B) then raise Unsupported; end if;
+      if not Is_Tuple (A) then
+         declare
+            use Ada.Numerics.Big_Numbers.Big_Integers;
+            X : constant Big_Integer := From_String (Numeric (A));
+            Y : constant Big_Integer := From_String (Numeric (B));
+         begin
+            return (if X < Y then -1 elsif X > Y then 1 else 0);
+         end;
+      end if;
+      For_Each_Part (A, Add_Left'Access);
+      For_Each_Part (B, Add_Right'Access);
+      for K in 1 .. Natural'Min (Left.Last_Index, Right.Last_Index) loop
+         declare
+            Order : constant Integer := Compare
+              (To_String (Left (K)), To_String (Right (K)), Depth+1);
+         begin
+            if Order /= 0 then return Order; end if;
+         end;
+      end loop;
+      return Left.Last_Index - Right.Last_Index;
+   end Compare;
+
    --  Compile the layout once per program. Save the exact decimal tokens
    --  for the wire format alongside the probabilities used for generation.
    procedure Product_History
-     (R : in out Runner; Program : String; Budget : Positive; Trace : in out Unbounded_String)
+     (R : in out Runner; Program : String; Budget : Positive; Trace : in out Unbounded_String;
+      Blob : String := "")
    is
-      package Tokens is new Ada.Containers.Vectors (Positive, Unbounded_String);
+      use Ada.Numerics.Big_Numbers.Big_Integers;
+      package Convert is new Signed_Conversions (Number);
+      Lower : constant String := Wire.Field (Program, "fail_at");
+      Upper : constant String := Wire.Field (Program, "fail_through");
+      Failed : Boolean := False;
       package Specs is new Ada.Containers.Vectors (Positive, Site);
       type Projection is record
-         Scale, Offset : Number;
+         Scale, Offset : Big_Integer;
       end record;
       package Maps is new Ada.Containers.Vectors (Positive, Projection);
       Transform : Maps.Vector;
@@ -74,8 +146,8 @@ procedure Worker is
          elsif Kind = "integer" or Kind = "affine" then
             if Kind = "affine" then
                Append (Layout, "@");
-               Transform.Append (Projection'(Parse (Wire.Field (Item, "scale")),
-                                             Parse (Wire.Field (Item, "offset"))));
+               Transform.Append (Projection'(From_String (Decimal_Field (Item, "scale")),
+                                             From_String (Decimal_Field (Item, "offset"))));
             else
                Append (Layout, "#");
                Transform.Append (Projection'(1, 0));
@@ -94,20 +166,26 @@ procedure Worker is
          Spec : Sites (1 .. Fields.Last_Index);
          procedure Emit (Values : Choices) is
             I : Natural := 0;
+            Value : Unbounded_String;
          begin
             if Length (Trace) > 0 then Append (Trace, ","); end if;
             Append (Trace, "{""draws"":[");
             for C of Shape loop
                if C in '?' | '#' | '@' then
                   I := I+1;
-                  Append (Trace, (if C = '?' then Image (Values (I) = 1)
-                                  elsif C = '@' then Image
-                                    (Values (I) * Transform (I).Scale + Transform (I).Offset)
+                  Append (Value, (if C = '?' then Image (Values (I) = 1)
+                                  elsif C = '@' then Encoded (Ada.Strings.Fixed.Trim
+                                    (To_String (Convert.To_Big_Integer (Values (I)) * Transform (I).Scale
+                                      + Transform (I).Offset), Ada.Strings.Both))
                                   else Image (Values (I))));
                else
-                  Append (Trace, C);
+                  Append (Value, C);
                end if;
             end loop;
+            Append (Trace, Value);
+            Failed := Blob /= "" and then (Lower = "" or else
+              (Compare (To_String (Value), Lower) >= 0 and then
+               (Upper = "" or else Compare (To_String (Value), Upper) <= 0)));
             Append (Trace, "],""choice_nodes"":[");
             for K in Spec'Range loop
                if K > 1 then Append (Trace, ","); end if;
@@ -120,13 +198,30 @@ procedure Worker is
                   Append (Trace, Node (Spec (K).Lo, Spec (K).Hi, Values (K)));
                end if;
             end loop;
-            Append (Trace, "],""phase"":""generate"",""verdict"":""pass""}");
+            Append (Trace, "],""phase"":""" & (if Blob = "" then "generate" else "final")
+                    & """,""verdict"":""" & (if Failed then "fail" else "pass") & """}");
          end Emit;
+         function Property (TC : in out Test_Case) return Boolean is
+            Values : Choices (Spec'Range);
+         begin
+            for I in Spec'Range loop
+               Values (I) := (if Spec (I).Is_Flag then Boolean'Pos (Draw_Boolean (TC, Spec (I).P))
+                              else Draw_Integer (TC, Spec (I).Lo, Spec (I).Hi));
+            end loop;
+            Emit (Values);
+            return not Failed;
+         end Property;
+         Result : Hegel.Recordings.Run_Result;
       begin
          for K in Spec'Range loop
             Spec (K) := Fields (K);
          end loop;
-         Generate_Product (R, Shape, Spec, Budget, Emit'Access);
+         if Blob = "" then
+            Generate_Product (R, Shape, Spec, Budget, Emit'Access);
+         else
+            Hegel.Recordings.Replay (Blob, Property'Access, Result);
+            Trace := "{""event"":" & Trace & ",""blob"":""" & Result.Blob & """}";
+         end if;
       end;
    end Product_History;
 
@@ -236,23 +331,6 @@ procedure Worker is
         & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[" & To_String (Values)
         & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
    end Counted_Event;
-
-   function Decimal_Field (P, Name : String) return String is
-      Text : constant String := Wire.Field (P, Name);
-   begin
-      if Text /= "" and then Text (Text'First) = '[' then
-         for I in Text'Range loop
-            if Text (I) = ',' then
-               return Unquote (Ada.Strings.Fixed.Trim
-                 (Text (I+1 .. Text'Last-1), Ada.Strings.Both));
-            end if;
-         end loop;
-      end if;
-      return Text;
-   end Decimal_Field;
-   function Encoded (Text : String) return String is
-     (if not Hegel.Recordings.Less ("-9223372036854775808", Text) or Hegel.Recordings.Less ("9223372036854775807", Text)
-      then "[""integer"",""" & Text & """]" else Text);
 
    function Replay (Line : String) return String is
       use Ada.Numerics.Big_Numbers.Big_Integers;
@@ -527,13 +605,23 @@ begin
             Put_Line (Run (Line));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") in """counted""" | """counted-sum""" then
             Put_Line (Counted_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
+         elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """tuple""" then
+            declare
+               Trace : Unbounded_String;
+               R : Runner := Start (0, 1);
+               Blob : constant String := Unquote (Wire.Field (Line, "blob"));
+            begin
+               if Blob = "" then raise Invalid_Recording; end if;
+               Product_History (R, Wire.Field (Line, "program"), 1, Trace, Blob);
+               Put_Line (To_String (Trace));
+            end;
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
             Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          else
             Put_Line (Replay (Line));
          end if;
       exception
-         when Unsupported | Constraint_Error => Put_Line ("{""error"":""unsupported Ada program""}");
+         when Unsupported | Constraint_Error | Invalid_Recording => Put_Line ("{""error"":""unsupported Ada program""}");
       end;
       Flush;
    end loop;

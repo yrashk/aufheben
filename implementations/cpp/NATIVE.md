@@ -240,3 +240,9 @@ failure search remain outside that check.
 The standalone scalar worker now validates positive filter divisors
 with the GMP parser used during evaluation. The adapted worker already
 accepted these large divisors. Both paths share the C++ engine.
+
+Both C++ APIs use the same Boolean replay engine. Forced probability
+endpoints replace one slot even when the tape held an integer or ended
+there. Ordinary draws still require the recorded type. The
+[nested prefix checks](../../properties/inner_prefix.py) compare the
+resulting choices and consumed recording through both workers.
