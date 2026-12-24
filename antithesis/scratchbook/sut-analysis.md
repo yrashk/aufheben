@@ -393,3 +393,9 @@ and width 64. Verify signed zero when remapping lands on an endpoint.
 Pinned state.rs:1326–1338 clamps after remapping. Reuse the same
 binary64 choice with opposite zero endpoints on either side, then
 replay the projection directly. Check sign-aware raw admissibility.
+
+### ULP boundaries after cancellation
+
+Pinned state.rs:1326–1338 rounds the product before addition, then
+clamps. Move a negative ceiling through half an ulp of f32::MAX in
+binary64 and verify the first nonzero result, plateau and next step.

@@ -2996,6 +2996,27 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_plateau_law(data):
+    steps = 'half product below shift_below tie shift_tie above shift_above finite'.split()
+    matched, rows, code = history_results(data, 'float-plateau', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    return f"""<details class="prose" id="float-plateau">
+    <summary>F501 / F502 · When does a one-step bound change double the result?</summary>
+    <p>Change the ceiling by one binary32 step near a
+    <a href="findings.html#F501">rounding tie</a>. Pair even and odd ties,
+    then shift the raw mantissa and keep a Boolean suffix. Half and product
+    isolate the <a href="findings.html#F502">two rounding operations</a>.
+    Finite adds a lower bound and requires recovery after rejection.</p>
+    <p>{matched} of {len(rows)} workers matched every step. Each cell counts matches in
+    24 trials across 23 distinct parameter sets. Seven workers errored on valid controls.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-plateau.json">Seed 1583101</a> ·
+    <a href="{BLOB}/properties/reports/float-plateau-fresh.json">Seed 1583259</a> ·
+    <a href="{BLOB}/properties/test_float_plateau.py">Predicate and mutation tests</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def zero_projection_law(data):
     steps = 'both neither floor ceiling returned crossed tight_floor tight_ceiling widen'.split()
     matched, rows, code = history_results(data, 'zero-projection', 12, steps, has_before=False)
@@ -5690,6 +5711,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_plateau_law(data)}
     {zero_projection_law(data)}
     {float_collision_law(data)}
     {float_transfer_law(data)}
@@ -6168,6 +6190,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F501', 'F502'):
+            extra += '<p><a href="properties.html#float-plateau">See the rounding law and subset scores</a></p>'
         if e['id'] in ('F499', 'F500'):
             extra += '<p><a href="properties.html#zero-projection">See the signed-zero law and subset scores</a></p>'
         if e['id'] in ('F488', 'F489', 'F490'):

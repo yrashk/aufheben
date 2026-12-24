@@ -7110,3 +7110,8 @@ available. Both Python paths matched throughout the paired zero test.
 Both C++ paths, Go, Java and TypeScript still lose a negative zero on
 either side. The 33-family Racket floor and its negative control reran
 unchanged.
+
+[F501–502](antithesis/scratchbook/properties/float-plateau.md) add
+adjacent binary32 ceilings around paired binary64 rounding ties. The
+first comparison found five workers returning values above the ceiling
+on half, below and tie. Seven workers errored on valid controls.

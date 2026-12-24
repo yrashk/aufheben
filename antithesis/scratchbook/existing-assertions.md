@@ -318,3 +318,7 @@ checks unbounded NaN admission when infinity is forbidden.
 F490 compares negative overflow at a signed ceiling. F494 checks a
 floor only in Python. Neither pairs both endpoint projections with
 raw zero admission and tuple position across native workers.
+
+F489 covers integer bounds through 2^24. F499 covers exact zeros.
+Neither crosses the half-ulp boundary where simple endpoint replacement
+can be wrong nor tests adjacent mantissas around that transition.

@@ -325,3 +325,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F499–500 paired zero projections](properties/zero-projection.md)
   (high priority) separate sign loss at either endpoint from direct
   exclusion. Seven paths cannot handle valid controls.
+* [F501–502 cancellation plateaus](properties/float-plateau.md) (high
+  priority) distinguish an endpoint clamp from separate rounding and
+  from unconditional endpoint substitution. Seven worker errors remain.

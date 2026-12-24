@@ -3990,6 +3990,20 @@
       "title": "Two zeros that look alike can make different recordings stale",
       "case": "Record negative zero at the floor and positive zero at the ceiling directly. Flip the sign of one bound and then restore it.",
       "body": "A positive floor excludes negative zero. A negative ceiling excludes positive zero. All eight workers that handled the valid tuples also rejected both stale variants and recovered. Seven others errored on valid controls. See the [second campaign](properties/reports/zero-projection-fresh.json)."
+    },
+    {
+      "id": "F501",
+      "category": "Reports",
+      "title": "Changing a float ceiling by one step can double the magnitude",
+      "case": "Replay AAEAAAAC/////////8c= at width 32 with ceiling −2⁷⁴. Decrease the ceiling by 2⁵¹, one binary32 step.",
+      "body": "At the tie, cancellation leaves zero and the final clamp restores the ceiling. The next step gives −2⁷⁵ directly. Five workers initially returned zero at the tie but matched the next step. The [paired cases](properties/float_plateau.py) vary the parity of the tie."
+    },
+    {
+      "id": "F502",
+      "category": "Reports",
+      "title": "Rounding the multiplication separately changes the callback",
+      "case": "Replay AAEAAAAC/v///////8c= with the same ceiling of −2⁷⁴. The raw mantissa has one fewer set bit.",
+      "body": "The product rounds before the minimum is added back. Pinned replay returns −2⁷⁶. A fused operation gives the adjacent binary32 value toward zero. The [negative controls](properties/test_float_plateau.py) also catch unconditional substitution of the endpoint."
     }
   ]
 }

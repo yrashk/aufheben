@@ -12065,3 +12065,16 @@ in eight control trials at seed 1480799 reproduced the [historical
 reports](reports/racket-floor-1480729.json) and [control](reports/racket-control-1480799.json)
 after JSON decoding. These overlapping checks do not
 change the ranked family totals.
+
+### Cancellation plateaus (F501–502)
+
+    python -m unittest test_float_plateau
+    python float_plateau.py --worker go ../implementations/go/worker --out /tmp/plateau.json
+    python float_plateau.py --seed 1583259 --subset product --worker cpp ../implementations/cpp/build/check --out /tmp/product.json
+
+[Integer model, source and reports](../antithesis/scratchbook/properties/float-plateau.md).
+Build the Go worker with `go build -o worker ./cmd/worker` in its module.
+Both seeds use hegeltest 0.6.1 and libhegel 0.53.8. Each subset has
+24 trials across 23 distinct rows. The scalar reductions repeat packets.
+Changed predicates run on original Python. The nine subsets overlap
+the existing float replay evidence and contribute no ranking points.
