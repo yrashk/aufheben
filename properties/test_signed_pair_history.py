@@ -178,6 +178,9 @@ class SignedPair(unittest.TestCase):
                         self.assertEqual(group['counts'], {expected: 10})
             public = list_shrink_public.run('relax', seed)
             self.assertEqual(public, report('list-relax-public'+suffix))
+            earlier = report('list-relax-public-before'+suffix)
+            self.assertEqual(public['subsets'],earlier['subsets'])
+            self.assertNotEqual(public['sha256'],earlier['sha256'])
             self.assertEqual(public['subsets'], {s: dict(exact=10, total=10) for s in steps})
         self.assertEqual(len(seen), 72)
 

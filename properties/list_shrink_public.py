@@ -53,6 +53,8 @@ def run(law, seed, subset=None):
                 outcome = dict(calls=calls, status='returned')
             if step.endswith('repair') or step in ('refilter', 'rounded'):
                 outcome = dict(calls=calls*4, status='miss')
+            if request.get("observe_rejection"):
+                outcome["reached_assertion"] = [step != "refilter"] * len(outcome["calls"])
             if key in predictions:
                 if predictions[key] != outcome:
                     raise ValueError('inconsistent repeated request')
