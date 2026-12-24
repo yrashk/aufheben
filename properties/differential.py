@@ -34,16 +34,7 @@ SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("
 FAMILIES += ADDITIONAL + MORE + ("signed-cardinality",)
 
 
-# Supplemental wrappers share their parent's Hegel stream, including the
-# seed and budget. Keep existing family salts and ranking denominators.
-SINGLETONS = {"singleton-"+name: name for name in
-              ("crossing-window", "negative-window", "divisible-window", "shifted-window")}
-
-
 def program(tc, family):
-    if family in SINGLETONS:
-        return dict(program(tc, SINGLETONS[family]), kind="list", minimum=1, maximum=1)
-
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
@@ -1107,9 +1098,18 @@ def program(tc, family):
 BUDGETS = (1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33, 64)
 
 
+# Supplemental wrappers share their parent's Hegel stream, including the
+# seed and budget. Keep existing family salts and ranking denominators.
+SINGLETONS = {"singleton-"+name: name for name in
+              ("crossing-window", "negative-window", "divisible-window", "shifted-window")}
+
+
 def draw(tc, family, salt, vary_budget=False, budget=None):
     # Salt edge-biased draws to avoid repeatedly testing seed 0 across campaigns.
-    case = dict(program=program(tc, family), seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
+    p = program(tc, SINGLETONS.get(family, family))
+    if family in SINGLETONS:
+        p = dict(p, kind="list", minimum=1, maximum=1)
+    case = dict(program=p, seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
     if budget is not None:
         case["budget"] = budget
     elif vary_budget:

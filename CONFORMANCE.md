@@ -5597,3 +5597,37 @@ Repeat the preceding differential.py loop with seeds 1488187 and
 1488397 and 16 cases per family. Use separate output files for
 `--worker ../implementations/c/build/worker` and
 `--worker sh ../implementations/java/worker.sh`.
+
+### Signed singleton lists and replay across shapes
+
+The [wrapper law](properties/README.md#signed-singleton-lists-and-scalar-replay)
+supplements the ranked integer and list families. Both Python paths,
+Racket, C, Java, Kotlin and Lua matched [50/50](properties/reports/singleton-history.json)
+and [50/50 fresh](properties/reports/singleton-history-fresh.json) on
+the endpoint histories, covering 90 distinct requests per path.
+[Previously](properties/reports/singleton-history-before.json) the
+Python program worker inserted flags, Racket omitted reduction and
+the C, Java and Kotlin adapters declined all ten singleton searches.
+Lua and the Python frontend already matched. Public Python calls agree
+on the [same seed](properties/reports/list-singleton-public.json) and
+[fresh seed](properties/reports/list-singleton-public-fresh.json).
+
+Results that stop short of the nearest failing multiple have their
+own [baseline](properties/reports/singleton-stalled-before.json),
+[18/18 rerun](properties/reports/singleton-stalled.json) and
+[24/24 fresh](properties/reports/singleton-stalled-fresh.json).
+These 42 distinct requests include explicit replay of a smaller
+failure. The [original and native Python comparison](properties/reports/list-stalled-public.json)
+and [second batch](properties/reports/list-stalled-public-fresh.json)
+measure callbacks and exception outcomes separately.
+
+Across the [first](properties/reports/singleton-sweep-1489187.json) and
+[second](properties/reports/singleton-sweep-1489397.json) varied-budget
+campaigns all seven workers matched [128/128](properties/reports/singleton-sweep.json).
+The [old Python reduction](properties/reports/singleton-crossing-before.json)
+preserves a choice mismatch on [−2,0] with seed 3176700307627326072
+and budget eight. The [recheck](properties/reports/singleton-recheck.json)
+includes that reduction and the original 16 inputs, which overlap the
+first campaign. No supplemental result increases the ranking. All
+seven matrix scores stayed unchanged. General signed lists of length
+greater than one remain open.

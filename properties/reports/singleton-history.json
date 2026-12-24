@@ -1,0 +1,280 @@
+{
+  "seed": 1489001,
+  "examples": [
+    {
+      "lo": -100,
+      "hi": 100,
+      "cut": -9,
+      "divisor": 2,
+      "seed": 0,
+      "budget": 12
+    },
+    {
+      "lo": -100,
+      "hi": 100,
+      "cut": 9,
+      "divisor": 2,
+      "seed": 3,
+      "budget": 12
+    },
+    {
+      "lo": -4096,
+      "hi": 646,
+      "cut": -256,
+      "divisor": 2,
+      "seed": 6,
+      "budget": 6
+    },
+    {
+      "lo": -43,
+      "hi": 89,
+      "cut": 1,
+      "divisor": 5,
+      "seed": 94761198,
+      "budget": 10
+    },
+    {
+      "lo": -168,
+      "hi": 107,
+      "cut": -7,
+      "divisor": 5,
+      "seed": 1903400361,
+      "budget": 14
+    },
+    {
+      "lo": -2047,
+      "hi": 2048,
+      "cut": 255,
+      "divisor": 5,
+      "seed": 200906,
+      "budget": 9
+    },
+    {
+      "lo": -1023,
+      "hi": 1024,
+      "cut": -255,
+      "divisor": 2,
+      "seed": 16,
+      "budget": 16
+    },
+    {
+      "lo": -144,
+      "hi": 202,
+      "cut": 11,
+      "divisor": 5,
+      "seed": 12914323,
+      "budget": 12
+    },
+    {
+      "lo": -1611,
+      "hi": 947,
+      "cut": -128,
+      "divisor": 4,
+      "seed": 1036973361,
+      "budget": 13
+    },
+    {
+      "lo": -491,
+      "hi": 525,
+      "cut": 127,
+      "divisor": 2,
+      "seed": 5034,
+      "budget": 8
+    }
+  ],
+  "sha256": "4dcce4b3c2bc67f977960135ae939a068c90871bc6312e1e750bf5f3cfec48f2",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "scalar": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "caac9d7f2b63d34f33d8bc48c4cd5063bd2722e9"
+}

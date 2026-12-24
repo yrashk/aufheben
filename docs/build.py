@@ -1226,12 +1226,13 @@ def history_results(data, slug, count, steps):
     require(keys == fresh['workers'].keys() <= labels.keys(),
             f'Missing comparison for {slug}')
     rows, matched = [], 0
+    sizes = count if isinstance(count, tuple) else (count, count)
     for key in sorted(keys, key=labels.get):
         runs = [r['workers'][key] for r in (current, fresh)]
-        require(all(set(run) == set(steps) and all(sum(g['counts'].values()) == count
-                    for g in run.values()) for run in runs), f'Incomplete {slug} history for {key}')
+        require(all(set(run) == set(steps) and all(sum(g['counts'].values()) == size
+                    for g in run.values()) for run, size in zip(runs, sizes, strict=True)), f'Incomplete {slug} history for {key}')
         scores = [sum(run[s]['counts'].get('exact', 0) for run in runs) for s in steps]
-        matched += min(scores) == 2*count
+        matched += min(scores) == sum(sizes)
         cells = ''.join(f'<td>{score}</td>' for score in scores)
         name = worker_link(labels[key], key, profiles)
         rows.append(f'<tr><th>{name}</th>{cells}</tr>')
@@ -1370,6 +1371,17 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('singleton', ['scalar','single','unbox','box','repair'], 90,
+         'Does wrapping an integer change its recording?',
+         'With seed 0, keep even integers from −100 through 100 and fail at −9 or below. '
+         'The scalar −32 and the list [−32] take the same steps to −10. Both recordings '
+         'contain one integer. Move the cutoff to −11 and the same recording passes.'),
+        ('stalled', ['scalar','single','unbox','box','repair','nearer'], 42,
+         'Can a smaller failure survive replay?',
+         'Seed 134 reaches 483 when only multiples of three count and failure starts at 127. '
+         'The search stops there. Record 129 separately, then replay it under the original '
+         'bounds. It fails too. Three searches on the first seed and four on the second '
+         'show this gap between a search result and the nearest failing multiple.'),
         ('health', ['strict','late','partial','empty','replay','repair','blocked'], 77,
          'Can a health check hide a shrinking failure?',
          'Keep sums divisible by 149. After one valid pair and 50 rejections the default '
@@ -1402,15 +1414,19 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = {'pair': 10, 'health': 6}.get(name, 8)
+        count = {'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
+        executions = sum(count) if isinstance(count, tuple) else 2*count
         slug = {'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
-                'health': 'pair-health-history'}.get(
+                'health': 'pair-health-history', 'singleton': 'singleton-history',
+                'stalled': 'singleton-stalled'}.get(
             name, f'list-{name}-history')
-        earlier = ('C and Java previously returned errors on empty and blocked runs.' if name == 'health'
+        earlier = ('C, Java and Kotlin rejected singleton searches. Racket stopped early and '
+                   'Python added list flags to shrink attempts.' if name in ('singleton', 'stalled')
+                   else 'C and Java previously returned errors on empty and blocked runs.' if name == 'health'
                    else 'C previously returned errors on raw, short and filtered runs.' if name == 'pair'
                    else 'Java and Lua previously returned errors on both searches.' if name == 'filtered'
                    else 'Kotlin and Lua previously returned errors on the searches.')
-        rerun = '' if name in ('filtered', 'pair', 'health') else (
+        rerun = '' if name not in ('cap', 'transfer') else (
             f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
             f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
         if name == 'health':
@@ -1433,7 +1449,7 @@ def list_shrink_laws(data):
         <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
         <p>{description}</p><h3>Native worker traces</h3>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
-        <p>Each column counts {2*count} executions. The two batches contain {size} distinct requests per
+        <p>Each column counts {executions} executions. The two batches contain {size} distinct requests per
         path outside the ranking. {earlier} The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
         preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}{rerun}</p>
         <h3>Original and native Python public calls</h3>

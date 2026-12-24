@@ -1,0 +1,267 @@
+{
+  "seed": 1489127,
+  "examples": [
+    {
+      "lo": -30,
+      "hi": 124,
+      "cut": -11,
+      "divisor": 4,
+      "seed": 429,
+      "budget": 14
+    },
+    {
+      "lo": -3695,
+      "hi": 3445,
+      "cut": 255,
+      "divisor": 5,
+      "seed": 896547,
+      "budget": 13
+    },
+    {
+      "lo": -2047,
+      "hi": 512,
+      "cut": -127,
+      "divisor": 3,
+      "seed": 64,
+      "budget": 13
+    },
+    {
+      "lo": -171,
+      "hi": 127,
+      "cut": 7,
+      "divisor": 5,
+      "seed": 42,
+      "budget": 8
+    }
+  ],
+  "sha256": "e9bc9602140a0b4392b71b2c2ea926dc5e668f44fa3377c17b53a73769b37d81",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python-frontend": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "kotlin": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "racket": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "java": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "c": {
+      "scalar": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "single": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "unbox": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "box": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "nearer": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "caac9d7f2b63d34f33d8bc48c4cd5063bd2722e9"
+}

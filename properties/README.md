@@ -8575,3 +8575,68 @@ python list_shrink_public.py health --seed 1488001 --subset strict
 python pair_filter_edges.py --subset inside --worker java 'sh ../implementations/java/worker.sh' --out inside.json
 python -m unittest test_pair_health_history test_pair_filter_history
 ```
+
+### Signed singleton lists and scalar replay
+
+[singleton-history](singleton_history.py) wraps one integer in a fixed
+list. The pinned Python 0.6.1 list generator
+(`hegel/generators/collections.py` lines 165–214 and 221–266) calls
+the [collection driver](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws.rs#L432-L437).
+There is no continuation choice at fixed length one. The
+[integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L345)
+can try both signs at a given distance. Compare both shapes through
+generation, five confirmations, every attempt, the final draw and its
+recording. The shared oracle also checks the scalar projection on
+fixed singleton lists outside these campaigns.
+
+Generate intervals crossing zero, divisors 2–5, signed cutoffs with
+magnitudes from 1 to 32767, seeds and budgets 3–16. Keep multiples
+of the divisor. Fail on the side away from zero, including the cutoff.
+The main subset requires generation and shrink rejections and an
+accepted reduction to the nearest permitted multiple. Seed 0, bounds
+[−100,100], divisor 2 and cutoff −9 reduce −32 to −10. Both recordings
+are `AAEAAAAACgEAAAD2`.
+
+| Subset ID | Required observation |
+| --- | --- |
+| scalar | Check the integer predicate, rejection order and each accepted decrease in magnitude |
+| single | Wrap every draw and preserve the exact scalar choices, acceptance decisions and bytes |
+| unbox | Reopen the list recording as a scalar |
+| box | Reopen the scalar recording as a list |
+| repair | Move the failure boundary one unit beyond the observed value and pass on the scalar recording |
+| nearer | In [singleton-stalled](singleton_stalled.py), record the nearest admissible multiple in a singleton domain and reproduce failure under the wider list constraints |
+
+The stalled subset selects searches whose recorded result has greater
+magnitude than the nearest failing multiple. It scores all six steps.
+Seed 134, budget 9, bounds [−723,941], cutoff 127 and divisor 3
+produce 483. The nearer recording for 129 also fails. Keep this
+observation distinct from the cases that reach the endpoint.
+
+Run from properties/ with seeds 1489001 and 1489127. Omit the subset
+selector to measure all steps. The controls insert forced true and
+false flags around the singleton integer in the Python reducer's
+`nodes` function. This changes every singleton search on the first
+seed in [both](reports/singleton-history-control.json)
+[groups](reports/singleton-stalled-control.json), preserving scalar
+searches and explicit replays.
+
+```sh
+python singleton_history.py --subset single --worker c ../implementations/c/build/worker --out single.json
+python singleton_stalled.py --subset nearer --worker racket 'racket ../implementations/racket/worker.rkt' --out nearer.json
+python list_shrink_public.py singleton --seed 1489001
+python list_shrink_public.py stalled --seed 1489001
+python -m unittest test_singleton_history
+```
+
+The optional differential families use the scalar parent's Hegel
+stream, seed salt and budget. Only the list wrapper changes. Repeat
+with 1489397 for the second batch.
+
+```sh
+python differential.py --seed 1489187 --vary-budget --cases 16 \
+  --family singleton-crossing-window --family singleton-negative-window \
+  --family singleton-divisible-window --family singleton-shifted-window \
+  --out wrapped.json --worker python -S ../implementations/python/worker.py
+python report_matrix.py reports/singleton-crossing-before.json \
+  --worker python 'python -S ../implementations/python/worker.py' --out reduced.json
+```
