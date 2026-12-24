@@ -12529,3 +12529,26 @@ the last run with
 `python float_windows.py --worker 'sh ../implementations/kotlin/worker.sh' --seed 1594403 --cases 256 --out /tmp/windows.json`.
 The checks cover finite single-choice failures below 2⁵³ in magnitude.
 No matrix scores change.
+
+### Infinity to finite shrink and replay (F521)
+
+[float_infinity.py](float_infinity.py) generates a seed known to reach
+positive infinity, a budget and a threshold offset of 1 through 2²⁸ binary64
+steps above the binary32 maximum M. Every run checks the actual entry.
+Run from this directory with the pinned oracle environment.
+
+```sh
+python float_infinity.py --seed 1594601 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/float-infinity.json
+python -m unittest test_float_shrink.InfinitySearch
+```
+
+Use `--subset` with `narrow` or `wide` at M, `above-narrow` or `above-wide`
+at the raised threshold. Replay the original narrow winner with the higher
+threshold at width 32 (`exclude`), widen it to 64 (`widen`), then restrict
+the failure window to the threshold alone (`cap`). All three consume the
+same blob. [1594601](reports/float-infinity.json) and
+[1594759](reports/float-infinity-fresh.json) each cover 12 histories per
+path. Some histories share searches. Counts describe trials per subset.
+Ten paths match replay, five return replay errors. Racket, TypeScript and
+adapted C++ diverge during generation. The other twelve return search
+errors. No path matches the entire law. Scores are separate from rank.

@@ -1,5 +1,5 @@
 ---
-commit: 31a1b3b9
+commit: c7ff4d80
 updated: 2026-12-24
 ---
 
@@ -351,3 +351,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   checks donor order, incompatible domains and raw cache identity.
 * [F520 signed ceilings](properties/float-zero-search.md) (high priority)
   checks which raw zero is revisited while shrinking a negative fraction.
+* [F521 infinity entry](properties/float-infinity.md) (high priority)
+  checks the first finite improvement and the width-dependent raw winner.

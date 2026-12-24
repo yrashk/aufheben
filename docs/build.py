@@ -3035,6 +3035,27 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_infinity_law(data):
+    steps = 'narrow wide above-narrow above-wide exclude widen cap'.split()
+    matched, rows, code = history_results(data, 'float-infinity', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-infinity">
+    <summary>F521 · When does infinity survive shrinking?</summary>
+    <p>Start at positive infinity. Fail at the largest finite binary32 value,
+    then raise the threshold. Compare the first finite improvement and the final tape.
+    <a href="findings.html#F521">Widening the replay changes the verdict</a>.
+    Cap the window to exclude the raw winner again.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
+    Ten paths matched replay. Three diverged during generation and twelve returned search errors.
+    These trials do not affect rank.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-infinity.json">Seed 1594601</a> ·
+    <a href="{BLOB}/properties/reports/float-infinity-fresh.json">Seed 1594759</a> ·
+    <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_zero_search_law(data):
     steps = 'positive positive-retain positive-exclude negative negative-retain negative-exclude fresh'.split()
     matched, rows, code = history_results(data, 'float-zero-search', 12, steps, has_before=False)
@@ -6121,6 +6142,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_infinity_law(data)}
     {float_zero_search_law(data)}
     {float_copy_law(data)}
     {float_thirds_law(data)}
@@ -6611,6 +6633,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F521':
+            extra += '<p><a href="properties.html#float-infinity">See infinity searches and subset scores</a></p>'
         if e['id'] == 'F520':
             extra += '<p><a href="properties.html#float-zero-search">See signed ceilings and subset scores</a></p>'
         if e['id'] == 'F519':

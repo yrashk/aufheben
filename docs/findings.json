@@ -4130,6 +4130,13 @@
       "title": "The sign of a zero ceiling changes the shrink trace",
       "case": "At seed 0 and budget 2, draw binary32 floats from −0.75 up to zero. Fail on every negative draw. Change the ceiling from +0 to −0.",
       "body": "Both searches produce AAEAAAACAAAAAAAA4L8= for −0.5. The positive ceiling tests +0 before accepting −0.5 and −0 afterwards. The negative ceiling tests −0 only once. The last two attempts fail without improving the result. See the [law](properties/float_zero_search.py) and [regression](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F521",
+      "category": "Reports",
+      "title": "A finite threshold can leave infinity as the smallest failure",
+      "case": "At seed 25 and budget 1, fail at or above the largest finite binary32 value M. Both widths start at positive infinity and finish at M. Raise the threshold by one binary64 step.",
+      "body": "Binary32 retains infinity. Binary64 reaches the new threshold. Replaying the old binary32 winner AAEAAAAC/P//+///D0g= now passes at width 32 and fails at width 64 because the tape stores a larger raw value. See the [law](properties/float_infinity.py) and [mutation](properties/test_float_shrink.py)."
     }
   ]
 }

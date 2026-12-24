@@ -7214,3 +7214,9 @@ attempt and its acceptance before comparing the shared failure blob.
 [Kotlin scalar reduction](properties/README.md#kotlin-scalar-float-shrinking)
 now matches the 224 previously errored searches and all 168 F520 steps.
 Multiple choices, large magnitudes and nonfinite shrinking remain open.
+
+[F521](antithesis/scratchbook/properties/float-infinity.md) follows a
+positive infinity failure through the binary64 maximum probe, a threshold
+change above binary32 range and three replays of the original tape.
+[Seven subsets](properties/README.md#infinity-to-finite-shrink-and-replay-f521)
+expose the gap between search and replay on the same paths.

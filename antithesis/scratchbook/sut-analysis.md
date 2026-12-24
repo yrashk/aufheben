@@ -443,3 +443,7 @@ uses serialized choices. Equal projected tuples can consume separate slots.
 F520 follows the simplest and nonzero passes into rank bisection.
 A positive zero ceiling allows both signed zeros. Starting with a
 negative zero ceiling removes the later negative zero probe from the cache.
+
+Infinity entry follows the special ±MAX probes before the large finite
+pass in floats.rs. A predicate on the projected value may see a different
+endpoint from the raw candidate.

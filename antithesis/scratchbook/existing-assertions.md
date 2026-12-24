@@ -364,3 +364,6 @@ tuple. Neither makes the runner select donors among hidden raw collisions.
 F507–508 check negative winners and zero-only intervals separately.
 They leave the order of both zero probes around an accepted nonzero
 fraction untested.
+
+F494–498 cover infinity permission. F520 starts with finite negative
+fractions. Neither requires accepting a finite candidate from infinity.

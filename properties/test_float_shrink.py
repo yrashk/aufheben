@@ -165,3 +165,36 @@ class SignedCeiling(unittest.TestCase):
             self.assertEqual(len(attempts),count)
             self.assertEqual([i for i,e in enumerate(attempts) if e['accepted']],[1])
             self.assertEqual(steps[name+'-exclude']['trace'][0]['verdict'],'pass')
+
+
+class InfinitySearch(unittest.TestCase):
+    def test_cohorts(self):
+        import float_infinity as law
+        errors = {'ada','c','cobol','fortran','pascal'}
+        divergent = {'racket','typescript','cpp-adapted'}
+        workers = errors | divergent | {'java','go','python','python-frontend','kotlin','cpp','lua'}
+        for suffix,seed in [('',1594601),('-fresh',1594759)]:
+            report = json.loads(Path(f'reports/float-infinity{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual(len(cases),12)
+            self.assertEqual(set(report['workers']),workers)
+            for path,groups in report['workers'].items():
+                search = 'generate:.verdict' if path in divergent else 'worker'
+                replay = 'replay:error' if path in errors else 'exact'
+                self.assertEqual({k:g['counts'] for k,g in groups.items()},
+                                 {k:{search if i<4 else replay:12} for i,k in enumerate(law.STEPS)})
+
+    def test_raw_max_probe(self):
+        import float_infinity as law
+        cases = {k:v for k,_,v in law.probes(25,1,1)}
+        expected = cases['narrow']
+        self.assertEqual(expected['result']['blob'],'AAEAAAAC/P//+///D0g=')
+        self.assertEqual(cases['above-narrow']['result']['blob'],'AAEAAAACAAAAAAAA8H8=')
+        self.assertEqual([cases[k]['trace'][0]['verdict'] for k in law.STEPS[4:]],
+                         ['pass','fail','pass'])
+        mutant = copy.deepcopy(expected)
+        mutant['trace'][8]['choice_nodes'][0]['value'] = law.MAX
+        self.assertEqual(compare(expected,mutant)['category'],'shrink:.choice_nodes')
+        with self.assertRaisesRegex(ValueError,'wrong finite probe'):
+            law.verify(mutant,32,law.MAX)
