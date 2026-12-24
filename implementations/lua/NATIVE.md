@@ -40,3 +40,12 @@ and [individual inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768d
 The ratio pass uses integer long division to avoid overflowing the product.
 
 Forced Boolean replay consumes one source slot when present. A missing forced tail can be reconstructed. Ordinary draws still require a compatible record. The worker checks inclusive bounds on nested integer and Boolean tuples during replay. See [maintenance](MAINTENANCE.md#forced-boolean-replay).
+
+## Mapped values and narrow pools
+
+The worker computes affine projections with signed decimal columns
+in [projection.lua](projection.lua). The input choice remains a Lua
+integer. Coefficients and results can use the tagged wire format.
+The narrow sampler draws from a sorted union of the two landmark
+sets. Wider intervals keep the two categories separate. See
+[maintenance](MAINTENANCE.md#wide-projections-and-overlapping-integer-pools).

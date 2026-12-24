@@ -172,3 +172,21 @@ regressions at trace indices 13 and 119. See the
 Lua 5.4.7 and dkjson 2.8. `lua test.lua` and `lua verify.lua` passed with 522 generation traces and 174 replays, zero skipped. Slot and pages passed. Dropping the final increment failed at position 1 and rounding down failed at one row. Replaying AAEAAAAACgEAAAAB failed then passed after repair.
 
 Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.
+
+## Wide projections and overlapping integer pools
+
+Lua 5.4.7 with dkjson 2.8. `lua test.lua` and `lua verify.lua`
+passed, including 522 traces and 174 replays with no skips. Both
+manual examples passed. Removing the final increment failed at 1.
+Rounding down failed on one row. The saved case AAEAAAAACgEAAAAB
+failed then passed after repair. The worker matched 60 wide flag
+replays at seed 1499001. A separate comparison against Python integers
+checked 2,500 projections, comparisons and residues at seed 1499441
+with coefficients up to 400 bits. Raw inputs and divisors remain
+limited to signed Lua integers.
+
+The 96 fresh generation requests at seed 1499351 exposed an extra
+copy of 2147483647 in the narrow pool. The one-draw regression uses
+seed 45. All 84 historical pool programs now match, up from 67.
+Run `python wide_flag_runs.py --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/flags.json`
+from properties.

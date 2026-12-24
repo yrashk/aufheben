@@ -235,3 +235,23 @@ assert(not pcall(h.replay, codec.encode({5}), replace_first))
 assert(h.replay(codec.encode({5}), function(tc)
     return tc:integer(1, 9) ~= 5 or tc:boolean(0)
 end).blob == codec.encode({5, false}))
+
+local projection = require "projection"
+local max = math.maxinteger
+local wide = projection.map(1, 1, max)
+assert(wide[1] == "integer" and wide[2] == "9223372036854775808")
+assert(projection.compare(wide, max) > 0)
+assert(projection.compare(math.mininteger, projection.map(-1, 2, -max)) > 0)
+assert(projection.divisible(projection.map(max, max, 0), max))
+assert(not projection.divisible(projection.map(max, max, 1), max))
+assert(projection.map(wide, -1, wide) == 0)
+assert(projection.map(wide, -1, 0) == math.mininteger)
+assert(projection.map(wide, 2, {"integer", "-18446744073709551611"}) == 5)
+
+-- One interior constant belongs to both source pools.
+local first
+run(45, 1, function(tc)
+    first = tc:integer(2147483646, 2147483648)
+    return true
+end)
+assert(first == 2147483646)

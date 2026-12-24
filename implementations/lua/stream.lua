@@ -95,6 +95,19 @@ for i = 5, 18 do power = power*10; add(power) end
 table.sort(special)
 table.sort(diffuse)
 
+-- Narrow intervals use the union. In particular 2^31-1 and -2^31
+-- must not get a second vote or increase the selection probability.
+local pooled, seen = {}, {}
+for _, pool in ipairs{special, diffuse} do
+    for _, v in ipairs(pool) do
+        if not seen[v] then
+            pooled[#pooled+1] = v
+            seen[v] = true
+        end
+    end
+end
+table.sort(pooled)
+
 local function within(pool, lo, hi)
     local xs = {}
     for _, v in ipairs(pool) do
@@ -178,8 +191,7 @@ local function integer(r, lo, hi)
     if not r or lo == hi then return math.max(lo, math.min(hi, 0)) end
     local u = unit(r)
     if math.ult(hi-lo, 256) then
-        local xs = within(special, lo+1, hi-1)
-        for _, v in ipairs(within(diffuse, lo+1, hi-1)) do xs[#xs+1] = v end
+        local xs = within(pooled, lo+1, hi-1)
         xs[#xs+1], xs[#xs+2] = lo, hi
         table.sort(xs)
         if u < math.min(0.5, #xs*0.01) then return pick(r, xs) end

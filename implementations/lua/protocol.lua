@@ -1,5 +1,6 @@
 local h = require "hegel"
 local json = require "dkjson"
+local projection = require "projection"
 
 local function label(p)
     if p.kind == "weighted" then return "boolean" end
@@ -23,7 +24,7 @@ local function generate(tc, p)
         local i = tc:_integer(0,#p.values-1)
         return p.values[1+i]
     end
-    if k == "affine" then return p.offset + p.scale*tc:integer(p.lo,p.hi) end
+    if k == "affine" then return projection.map(p.scale, tc:integer(p.lo,p.hi), p.offset) end
     if k == "branch" then return draw(tc, p.parts[1+tc:_integer(0,#p.parts-1)]) end
     if k == "sequence" then
         return tc:_list(p.minimum, p.maximum, function(child) return draw(child, p.element) end)
@@ -41,7 +42,7 @@ draw = function(tc, p)
 end
 
 local function compare(a, b)
-    if type(a) == "table" then
+    if type(a) == "table" and not projection.tagged(a) then
         for i = 1, math.min(#a, #b) do
             local order = compare(a[i], b[i])
             if order ~= 0 then return order end
@@ -50,6 +51,7 @@ local function compare(a, b)
     end
     if type(a) == "boolean" then a = a and 1 or 0 end
     if type(b) == "boolean" then b = b and 1 or 0 end
+    if projection.tagged(a) or projection.tagged(b) then return projection.compare(a,b) end
     if a == b then return 0 end
     return a < b and -1 or 1
 end
@@ -127,6 +129,14 @@ local function run(request)
         if replay and p.kind == "tuple" then
             if not p.fail_at then return false end
             return compare(x, p.fail_at) < 0 or
+                (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
+        end
+        if p.kind == "affine" then
+            if (p.even_only and not projection.divisible(x, 2)) or
+                (p.multiple_of and not projection.divisible(x, p.multiple_of)) then
+                return "reject"
+            end
+            return not p.fail_at or compare(x, p.fail_at) < 0 or
                 (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
         end
         if type(x) == "boolean" then x = x and 1 or 0 end
