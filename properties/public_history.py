@@ -3804,7 +3804,82 @@ def annual(k,seed,budget):
                                                                      failures=[['InvalidArgument',[message]]])
 
 
+def loading(k,seed,budget):
+    inner,first,offset = [(0,7,20700),(1,5,-12600),(3,4,1234),(4,8,-3600)][seed%4]
+    x = first if budget==1 else 0
+    tape = canonical((x,))
+    base = dict(loading='version',seed=inner,budget=budget,quiet=True,offset=offset,
+                attempts=2+k%3,data='fields',goal='next')
+    failure = [['ValueError',[str(x)]]]
+    version = [x,f'release-{x}',f'release-{x}','next']
+    events = [[phase,'failed',dict(x_1=x),[alternative_node(x,9)],f'x_1 = {x}'] for phase in ('generate',None)]
+    yield 'generate',base,dict(calls=[version]*6,events=events,hints=[tape],failures=failure,trailers=['saved'])
+    def replay(name,p,call,result):
+        hit = result==p['goal']
+        return name,dict(p,blob=tape),dict(calls=[call]*(1 if hit else 4),events=[],hints=[],trailers=[],
+                                           failures=failure if hit else [['DidNotReproduce',[]]])
+    yield replay('version',base,version,'next')
+    yield replay('version-changed',dict(base,goal=version[1]),version,'next')
+    def step(name,mode,goal=offset,**opts):
+        p = dict(base,loading=mode,goal=goal)
+        p.update(opts)
+        row = [x]
+        unknown = 'unknown time zone "Test/Key"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown'
+        def error(message):
+            return ['error','hegel_timezone_offset_at_in: '+message,mode=='raise']
+        def read(year,value):
+            return ['read',year,value,False,'FIX' if value else 'OLD']
+        probes = [['probe',946684800],['after',946684800]] if p['data']=='oracle' else []
+        if mode=='eager':
+            row.extend(probes)
+            row.append('ready')
+            result = offset
+        else:
+            if p.get('alias'):
+                row.append(['first','Test/Alias'])
+            direct_miss = mode=='missing' and not p.get('alias') and not p.get('declare')
+            cached = direct_miss or mode=='positive'
+            for i in range(p['attempts']):
+                if not i or not cached:
+                    row.append(['first','Test/Key'])
+                if mode=='positive':
+                    row.append(read(2000,0))
+                elif mode=='raise':
+                    row.append(error("the zone source's loader for \"Test/Key\" failed: ValueError: busy"))
+                elif p.get('alias'):
+                    row.append(error("the zone source's name \"Test/Alias\" links to \"Test/Key\", which it does not know"))
+                elif p.get('declare'):
+                    row.append(error("the zone source's loader supplied no data for \"Test/Key\""))
+                else:
+                    row.append(error(unknown))
+            row.append('ready')
+            if not cached:
+                row.append(['second','Test/Key'])
+                row.extend(probes)
+            result = None if direct_miss else 0 if cached else offset
+        for year in (1950,2050):
+            row.append(error(unknown) if result is None else read(year,result))
+        if p.get('overwrite'):
+            result = offset
+            row.append(read(2050,result))
+        return replay(name,p,row,result)
+    yield step('missing','missing')
+    yield step('missing-changed','missing',None)
+    yield step('repair-miss','missing',overwrite=True)
+    yield step('cached','positive',0)
+    yield step('cached-changed','positive')
+    yield step('replace-cached','positive',overwrite=True)
+    yield step('alias','missing',alias=True)
+    yield step('alias-error','raise',alias=True,attempts=1)
+    yield step('direct-error','raise')
+    for kind in ('fields','oracle','bytes'):
+        yield step('declared-'+kind,'missing',declare=True,data=kind)
+        if kind!='fields':
+            yield step('eager-'+kind,'eager',data=kind)
+
+
 seeds = {
+    1575101:(loading,),
     1574101:(annual,),
     1573101:(partitions,),
     1572101:(wire,),

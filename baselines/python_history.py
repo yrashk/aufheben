@@ -636,7 +636,7 @@ def run(p, db):
             return profiles(p)
     if 'command' in p:
         return command(p,db)
-    if 'annual' in p or 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
+    if 'loading' in p or 'annual' in p or 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
         return rendering(p)
     if 'dispatch' in p:
         return dispatch(p)
@@ -1220,6 +1220,8 @@ def rendering(p):
     def body(tc):
         row = []
         calls.append(row)
+        if 'loading' in p:
+            return loading(tc,p,row)
         if 'annual' in p:
             return annual(tc,p,row)
         if 'layout' in p:
@@ -1863,6 +1865,91 @@ def annual(tc,p,row):
             install('julian')
             kind = read()
     if kind==p['goal']:
+        raise ValueError(x)
+
+
+def loading(tc,p,row):
+    import datetime as dt
+    import struct
+    import zoneinfo
+    t = g.temporal
+    x = tc.draw(g.integers(0,9),name='x')
+    row.append(x)
+    name,alias = 'Test/Key','Test/Alias'
+    target = alias if p.get('alias') else name
+    value = t.ZoneType(dt.timedelta(seconds=p['offset']),False,'FIX')
+    old = t.ZoneType(dt.timedelta(0),False,'OLD')
+    def tzif():
+        header = b'TZif2'+bytes(15)+struct.pack('>6I',0,0,0,0,1,4)
+        block = header+struct.pack('>iBB',p['offset'],0,0)+b'FIX\0'
+        return block*2+b'\n\n'
+    def probe(when):
+        row.append(['probe',when])
+        return value
+    def after(when):
+        row.append(['after',when])
+        return None
+    oracle = t.ZoneOracle(probe,first_year=2000,last_year=2000,after='hold',next_transition=after)
+    mode = p['loading']
+    source = t.ZoneSource()
+    issue = ValueError('busy')
+    def first(key):
+        row.append(['first',key])
+        if key==alias:
+            return name
+        if mode=='positive':
+            return t.ZoneData(old)
+        if mode=='raise':
+            raise issue
+        return None
+    def second(key):
+        row.append(['second',key])
+        return {'oracle':oracle,'bytes':tzif(),'fields':t.ZoneData(value)}[p['data']]
+    def read(year):
+        try:
+            zone = source.offset_at(target,dt.datetime(year,1,1,x,tzinfo=dt.UTC))
+        except h.InvalidArgument as exc:
+            row.append(['error',str(exc),exc.__cause__ is issue])
+            return None
+        offset = int(zone.offset.total_seconds())
+        row.append(['read',year,offset,zone.is_dst,zone.abbreviation])
+        return offset
+    if mode=='version':
+        previous = zoneinfo.TZPATH
+        with TemporaryDirectory() as directory:
+            try:
+                zoneinfo.reset_tzpath([directory])
+                source = t.ZoneSource.zoneinfo()
+                version = Path(directory)/'+VERSION'
+                version.write_text('release-'+str(x))
+                row.append(source.version)
+                version.write_text('next')
+                row.append(source.version)
+                row.append(t.ZoneSource.zoneinfo().version)
+            finally:
+                zoneinfo.reset_tzpath(previous)
+        result = row[-1]
+    else:
+        if mode=='eager':
+            if p['data']=='bytes':
+                source.add_tzif(name,tzif())
+            else:
+                source.add_oracle(name,oracle)
+        else:
+            if p.get('declare'):
+                source.declare([target])
+            source.set_loader(first)
+            for _ in range(p['attempts']):
+                read(2000)
+            source.set_loader(second)
+        row.append('ready')
+        read(1950)
+        source.set_loader(None)
+        result = read(2050)
+        if p.get('overwrite'):
+            source.add_zone(name,t.ZoneData(value))
+            result = read(2050)
+    if result==p['goal']:
         raise ValueError(x)
 
 

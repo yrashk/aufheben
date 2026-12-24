@@ -334,3 +334,10 @@ All three RuleDate constructors, ZoneSource.resolve and offset_at
 remain unentered in the primary Python histories through partitions.
 Probe Julian versus zero-based leap counting, last weekday, signed
 transition clocks and which offset reads a skipped or repeated time.
+
+### Lazy zone lookup and recovery
+
+ZoneSource.declare and set_loader have no primary entries through annual.
+Separate positive and negative caching, alias traversal, loader replacement,
+retry after a raised error and direct installation. Check the same names
+and instants across equivalent zone data representations.

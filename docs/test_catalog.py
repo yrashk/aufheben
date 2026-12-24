@@ -1986,3 +1986,19 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual(prefix+'ZoneSource.add_zone' in calls,installs)
                     for method in ('resolve','offset_at'):
                         self.assertEqual(prefix+'ZoneSource.'+method in calls,installs and path=='original')
+
+    def test_zone_loading_entries(self):
+        law = self.data['laws']['loading']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    prefix = 'hegel.generators.temporal.ZoneSource.'
+                    version = step in ('generate','version','version-changed')
+                    self.assertEqual(prefix+'zoneinfo' in calls,version)
+                    self.assertEqual(prefix+'declare' in calls,step.startswith('declared-'))
+                    self.assertEqual(prefix+'add_tzif' in calls,step=='eager-bytes')
+                    self.assertEqual(prefix+'add_oracle' in calls,step=='eager-oracle')
+                    query = not version and (path=='original' or not step.startswith('eager-'))
+                    self.assertEqual(prefix+'offset_at' in calls,query)
+                    self.assertEqual(prefix+'set_loader' in calls,query)

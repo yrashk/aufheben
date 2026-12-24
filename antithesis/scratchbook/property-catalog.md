@@ -300,3 +300,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   nested groups containing real rejection signals.
 * [F473–475 yearly rules](properties/annual.md) check leap counting,
   signed clock changes, gap and fold edges and failed zone updates.
+* [F476–478 zone loading](properties/loading.md) compare cached
+  outcomes, alias retries and eager and lazy source preparation.

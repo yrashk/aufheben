@@ -270,3 +270,10 @@ test_zone_sources.py checks several 2030 structured rules, invalid
 fields and limit clocks. F449–454 cover civil draws and default-source
 replacement. Compare actual annual-rule queries with independent
 calendar arithmetic at the exact edges and on changed-input replay.
+
+### Lazy zone lookup and recovery
+
+test_zone_sources.py checks lazy entries, a missing name twice, drop of a
+loader and failures. Annual uses eager structured zones. Probe positive
+and negative answers across replacement and replay, including retries
+after a failed lookup through an alias.

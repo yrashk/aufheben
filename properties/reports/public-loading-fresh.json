@@ -1,0 +1,1550 @@
+{
+  "law": "loading",
+  "seed": 1575271,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 256,
+      "seed": 134209834,
+      "budget": 16
+    },
+    {
+      "k": 2048,
+      "seed": 255,
+      "budget": 6
+    },
+    {
+      "k": 124,
+      "seed": 1,
+      "budget": 13
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9882436137ab73e53f372110a50b4d9043860174d7e734084045ab9b126ea98b",
+  "subsets": {
+    "generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "version": {
+      "exact": 4,
+      "total": 4
+    },
+    "version-changed": {
+      "exact": 4,
+      "total": 4
+    },
+    "missing": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "missing-changed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "repair-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              "ready",
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: unknown time zone \"Test/Key\"; names are matched exactly as the zone source spells them (the bundled database as IANA does), plus Etc/Unknown",
+                false
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "cached": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "cached-changed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ]
+            ],
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "replace-cached": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2000,
+                0,
+                false,
+                "OLD"
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                0,
+                false,
+                "OLD"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "alias": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Alias"
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's name \"Test/Alias\" links to \"Test/Key\", which it does not know",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's name \"Test/Alias\" links to \"Test/Key\", which it does not know",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's name \"Test/Alias\" links to \"Test/Key\", which it does not know",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's name \"Test/Alias\" links to \"Test/Key\", which it does not know",
+                false
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "alias-error": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Alias"
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader for \"Test/Key\" failed: ValueError: busy",
+                true
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "direct-error": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader for \"Test/Key\" failed: ValueError: busy",
+                true
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader for \"Test/Key\" failed: ValueError: busy",
+                true
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader for \"Test/Key\" failed: ValueError: busy",
+                true
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader for \"Test/Key\" failed: ValueError: busy",
+                true
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "declared-fields": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "declared-oracle": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "probe",
+                946684800
+              ],
+              [
+                "after",
+                946684800
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "eager-oracle": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "probe",
+                946684800
+              ],
+              [
+                "after",
+                946684800
+              ],
+              "ready",
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_oracle'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "declared-bytes": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              [
+                "first",
+                "Test/Key"
+              ],
+              [
+                "error",
+                "hegel_timezone_offset_at_in: the zone source's loader supplied no data for \"Test/Key\"",
+                false
+              ],
+              "ready",
+              [
+                "second",
+                "Test/Key"
+              ],
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'timezone_offset_at'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "eager-bytes": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              7,
+              "ready",
+              [
+                "read",
+                1950,
+                20700,
+                false,
+                "FIX"
+              ],
+              [
+                "read",
+                2050,
+                20700,
+                false,
+                "FIX"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            [
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'ZoneSource' object has no attribute 'add_tzif'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    }
+  }
+}

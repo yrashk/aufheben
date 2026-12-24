@@ -1707,3 +1707,43 @@ class Histories(unittest.TestCase):
                 self.assertEqual([r[0] for r in readings],['unique',kind,kind,'unique'])
                 selected = readings[1][1+(7+flip)%2]
                 self.assertEqual(readings[1][4]==selected,side=='start')
+
+    def test_loading_histories(self):
+        for seed,suffix in [(1575101,''),(1575271,'-fresh')]:
+            actual = law.run(law.loading,seed)
+            self.assertEqual(actual,report('public-loading'+suffix))
+            self.assertEqual(len(actual['subsets']),17)
+            for name,result in actual['subsets'].items():
+                if name in ('generate','version','version-changed'):
+                    self.assertEqual((result['exact'],result['total']),(4,4))
+                else:
+                    self.assertEqual((result['exact'],result['errors'],result['total']),(0,4,4))
+                    error, = result['first']['native']['failures']
+                    self.assertEqual(error[0],'AttributeError')
+                    self.assertIn({'eager-oracle':'add_oracle','eager-bytes':'add_tzif'}.get(
+                        name,'timezone_offset_at'),error[1][0])
+
+    def test_loading_mutations(self):
+        steps = list(law.loading(2,0,1))
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            tape, = results[0]['hints']
+            self.assertEqual(tape,'AAEAAAAACgEAAAAH')
+            replay = [(n,dict(p,blob=tape),None) for n,p,_ in steps[1:]]
+            actual, = law.execute([replay],flag)
+            self.assertEqual(actual,results[1:])
+            self.assertEqual([len(r['calls']) for r in actual[:2]],[1,4])
+            if flag=='-S':
+                continue
+            rows = {n:r['calls'][0] for (n,_,_),r in zip(replay,actual,strict=True)}
+            self.assertEqual(rows['missing'].count(['first','Test/Key']),1)
+            self.assertEqual(rows['declared-fields'].count(['first','Test/Key']),4)
+            self.assertEqual(rows['alias-error'][1:3],[['first','Test/Alias'],['first','Test/Key']])
+            self.assertIs(rows['alias-error'][3][-1],True)
+            self.assertEqual(rows['alias-error'][5],['second','Test/Key'])
+            probe = ['probe',946684800]
+            for name,eager in [('eager-oracle',True),('declared-oracle',False)]:
+                row = rows[name]
+                self.assertEqual(row.count(probe),1)
+                self.assertEqual(row.index(probe)<row.index('ready'),eager)
+                self.assertEqual(row[-2:],rows['eager-bytes'][-2:])

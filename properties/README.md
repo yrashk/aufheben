@@ -11781,3 +11781,42 @@ The mutation test extracts the real generated recording on the original
 path. A matching blob from an AttributeError earns no credit.
 The entry index reaches 135/147 original and 125/147 native Python
 bodies. All 7,832 earlier per-path entry sets through 46b40733 remain.
+
+### Lazy zone loading (F476–F478)
+
+Run in the pinned Python environment from this directory.
+
+    python public_history.py loading
+    python public_history.py loading --seed 1575271
+    python public_history.py loading --subset alias-error
+    python -m unittest test_public_history.Histories.test_loading_mutations
+
+The [driver](../baselines/python_history.py#L1871-L1953) records
+loader keys, error causes, query results and oracle probes in order.
+The [model](public_history.py#L3807-L3878) predicts which lookups
+survive replacement and removal. Each attempt constructs its own source.
+The mutation test replays each path's actual generated blob across all
+steps. With seed zero and budget one this is AAEAAAAACgEAAAAH.
+
+* F476 covers missing, missing-changed, repair-miss, cached,
+  cached-changed, replace-cached and declared-fields. Compare a
+  remembered miss with a declared name awaiting data. Change the
+  failure predicate and install an explicit replacement.
+* F477 covers alias, alias-error and direct-error. Check whether the
+  alias or only its target is requested again. The first loader raises
+  a known object so the test can check the cause by identity.
+* F478 covers generate, version, version-changed, declared-oracle,
+  declared-bytes, eager-oracle and eager-bytes. A synthetic TZif v2
+  file and an oracle sampled in 2000 give the same fixed offset in
+  1950 and 2050. The version control writes a temporary +VERSION file
+  after source creation, changes it after first use and checks a new
+  source. It restores the process zoneinfo path even on error.
+
+Each [primary](reports/public-loading.json) and [fresh](reports/public-loading-fresh.json)
+batch matches 12/68 steps. The remaining 56 raise native AttributeError
+before loading or installation. No native cache behavior is inferred.
+Exploratory seeds 0 through 9 produced the same counts.
+The primary inventory reaches 140/147 original and 131/147 native
+Python bodies. All 8,040 earlier per-path entry sets through 02117166
+remain unchanged. Reaching the offset_at wrapper does not establish
+that an offset was returned.

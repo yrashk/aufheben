@@ -7051,3 +7051,10 @@ steps per batch. Keep the F278 reproducer regression separate.
 three yearly rule forms, signed transition clocks, wall-time ambiguity
 and replacement. Both Python paths reject the sampled invalid rules.
 The native engine lacks add_zone. Its downstream queries remain untested.
+
+### Zone loading and cache lifetime
+
+[F476–F478](properties/README.md#lazy-zone-loading-f476f478) check
+declaration, missing and cached values, aliases, cause identity and
+when versions and offsets are read. Native Python matches version
+capture. Its engine lacks timezone_offset_at, add_tzif and add_oracle.

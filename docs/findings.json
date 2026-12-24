@@ -3815,6 +3815,27 @@
       "title": "A rejected zone update leaves the old rule readable",
       "case": "Install a Julian rule. Try replacing it with two transitions at the same instant, read the zone again, then install a valid zero-based rule and restore the Julian rule.",
       "body": "On the original path the rejected update preserves the unique reading. The valid update reproduces a fold on the first attempt. Restoring the old rule gives four misses on the same recording. The [recovery checks](properties/reports/public-annual.json) record the native installation error separately from the original validation error."
+    },
+    {
+      "id": "F476",
+      "category": "Reports",
+      "title": "A declared missing zone gets another chance",
+      "case": "Ask a loader for the same name several times, then replace it with one that knows the name. Repeat with the name declared in advance.",
+      "body": "The original remembers an undeclared miss across replacement. Declaring the name allows retries and the second loader supplies the data. A successful first answer also survives replacement. Direct installation changes either cached result. The [primary histories](properties/reports/public-loading.json) count loader calls. Native Python stops at offset lookup."
+    },
+    {
+      "id": "F477",
+      "category": "Reports",
+      "title": "A retry follows the saved alias without loading it again",
+      "case": "Load an alias, then raise a saved ValueError while loading its target. Switch loaders and read the alias again.",
+      "body": "The original preserves the exact exception as the cause of InvalidArgument. Only the target reaches the replacement loader. The [fresh histories](properties/reports/public-loading-fresh.json) also check an absent target and an error without an alias. Native Python fails before invoking the loader."
+    },
+    {
+      "id": "F478",
+      "category": "Reports",
+      "title": "Zone data and version information load at different times",
+      "case": "Install a fixed offset through a time-zone file or a callback, either directly or through a loader. Separately update a temporary version file before and after reading a source\u2019s version.",
+      "body": "The original probes a directly installed callback immediately. A lazy callback waits for the first lookup. Both hold the offset outside the sampled year. Both Python paths retain the first version read while a new source sees the update. The [timing checks](properties/reports/public-loading.json) report missing native installation and lookup methods."
     }
   ]
 }
