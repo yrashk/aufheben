@@ -1563,6 +1563,9 @@ class CatalogTest(unittest.TestCase):
             for suffix in ('','-fresh'):
                 for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search'):
                     self.assertIn(f'properties/reports/{slug}{suffix}.json',guide)
+            for key in ('F515','F516'):
+                self.assertIn(f'findings.html#{key}"',guide)
+                self.assertIn('properties.html#float-shape"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for key in ('F513','F514'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-product"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])

@@ -12325,3 +12325,20 @@ Repeat the first command with seed 1589797. Omit the subset to include
 recorded. CI checks 496 replay outcomes on each of these paths, plus a
 separate malformed threshold control for Java. C, COBOL, Kotlin, Pascal,
 Fortran and Ada returned errors. Scores do not enter family rankings.
+
+### F515–516 · Scalar and singleton replay
+
+From properties with hegeltest 0.6.1 and libhegel 0.53.8, repeat with
+seed 1590259. Omit the subset to run all fourteen steps.
+
+```sh
+python float_shape.py --seed 1590101 --subset scalar-open --worker cpp ../implementations/cpp/build/check --out shape.json
+python -m unittest test_float_shape test_float_product test_float_verdict test_float_open
+```
+
+[First report](reports/float-shape.json) and [fresh report](reports/float-shape-fresh.json)
+compare 15 paths. Each shape has closed, open, invalid, widen, retarget,
+equal and neighbour subsets. A rejection counts only when identical valid
+controls work on both sides. The worker protocol checks an error and
+absence of an event. Only the pinned callback distinguishes InvalidArgument
+from DidNotReproduce and counts the four passing attempts. No ranking points.

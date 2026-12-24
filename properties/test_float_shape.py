@@ -1,0 +1,56 @@
+import json
+from pathlib import Path
+import unittest
+
+import float_shape as law
+
+STEPS = [f'{shape}-{step}' for shape in ('scalar','wrapped')
+         for step in 'closed open invalid widen retarget equal neighbour'.split()]
+SUPPORTED = {'python','python-frontend','typescript','racket','cpp','cpp-adapted','go','java','lua'}
+ERRORS = {'ada','pascal','c','cobol','kotlin','fortran'}
+
+
+def baseline(worker, name):
+    shape, step = name.split('-')
+    if worker in ERRORS or (worker=='cpp' and shape=='scalar'):
+        return 'control:replay:error' if step in ('open','invalid') else 'replay:error'
+    if step=='invalid' and worker not in {'lua','typescript','python-frontend'}:
+        return 'accepted-invalid'
+    if step in ('equal','neighbour') and (worker=='lua' or
+            (shape=='scalar' and worker in {'cpp-adapted','java','go'})):
+        return 'replay:error'
+    return 'exact'
+
+
+class FloatShape(unittest.TestCase):
+    def test_reports(self):
+        seen = set()
+        for suffix, seed in [('',1590101),('-fresh',1590259)]:
+            rows, cases, digest = law.campaign(seed)
+            seen.update(json.dumps(row,sort_keys=True) for row in rows)
+            report = json.loads(Path(f'reports/float-shape{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual(len(cases),12)
+            self.assertEqual({r['width'] for r in rows},{32,64})
+            self.assertEqual({r['suffix'] for r in rows},{True,False})
+            self.assertEqual(set(report['workers']),SUPPORTED | ERRORS)
+            for worker, groups in report['workers'].items():
+                self.assertEqual(list(groups),STEPS)
+                for name, group in groups.items():
+                    self.assertEqual(group['counts'],{baseline(worker,name):12}, (worker,name))
+        self.assertEqual(len(seen),23)
+
+    def test_consumed_and_compared(self):
+        steps = {name:(req,exp) for name,req,exp in law.probes(0,False,1,True,True,32)}
+        for shape in ('scalar','wrapped'):
+            req, exp = steps[shape+'-closed']
+            self.assertNotEqual(req['blob'],exp['result']['blob'])
+            self.assertEqual(exp['result']['blob'],'AAEAAAAC////HwAA8D8=')
+            self.assertEqual(steps[shape+'-widen'][1]['trace'][0]['verdict'],'pass')
+            self.assertEqual(steps[shape+'-retarget'][1]['trace'][0]['verdict'],'fail')
+        # A lossy conversion makes the two singleton windows indistinguishable.
+        a,b = [int(steps['scalar-'+k][0]['program']['fail_at'][1]) for k in ('equal','neighbour')]
+        self.assertEqual(b,a+1)
+        self.assertEqual(float(a),float(b))
+        self.assertEqual([steps['scalar-'+k][1]['trace'][0]['verdict'] for k in ('equal','neighbour')],
+                         ['fail','pass'])

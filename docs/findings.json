@@ -4088,6 +4088,20 @@
       "title": "A tuple containing NaN can be inside an ordered window",
       "case": "Replay AAMAAAACAAAAEAAA8D8CAQAAAAAA+H8BAQ==. The projected tuple is (1, NaN, true).",
       "body": "Bounds starting at 0 and 2 settle both comparisons. Tying either first field reaches NaN and the failure disappears. The initial native Java worker on this campaign accepted a ClassCastException as a failure. Checking exception identity removed 96 apparent matches over two seeds. Java now checks the exception identity and handles ordered and unordered leaves separately. See the [audit](properties/test_float_product.py)."
+    },
+    {
+      "id": "F515",
+      "category": "Reports",
+      "title": "An excluded raw choice can round to a legal endpoint",
+      "case": "Replay AAEAAAAC////HwAA8D8= in [1,2] at width 32. Fail only at the next binary32 value above 1.",
+      "body": "The raw choice sits one binary64 step below that value. Opening the floor invalidates the tape before the draw completes. At width 64 the open interval accepts it and the predicate passes. Retargeting the raw value restores failure. The [shape law](properties/float_shape.py) also separates an invalid generator argument from an incompatible tape."
+    },
+    {
+      "id": "F516",
+      "category": "Reports",
+      "title": "Adjacent integer thresholds split the largest finite callback",
+      "case": "Replay AAEAAAAC////////738= with no bounds. At width 32 the callback is M = 2¹²⁸ − 2¹⁰⁴.",
+      "body": "An exact window at M reproduces the failure. Moving both thresholds by one makes it disappear even though both integers round to the same binary64 number. The same rule applies to the maximum binary64 value. Compare [scalar and singleton controls](properties/test_float_shape.py)."
     }
   ]
 }

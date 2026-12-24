@@ -424,3 +424,7 @@ a callback returned normally. Seven paths reject every replay here.
 F513–514 trace projected tuple leaves into a lexicographic window.
 The worker must distinguish wire pairs from nested products. Java
 initially accepted any failure after recording a completed draw.
+
+F515–516 isolate the scalar and tuple predicate paths. The standalone
+C++ worker accepts a bare float and a bounded tuple but validates the
+entire scalar predicate as if it were part of the generator.

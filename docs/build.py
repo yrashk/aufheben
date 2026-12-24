@@ -2996,6 +2996,30 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_shape_law(data):
+    steps = [f'{shape}-{step}' for shape in ('scalar','wrapped')
+             for step in 'closed open invalid widen retarget equal neighbour'.split()]
+    matched, rows, code = history_results(data, 'float-shape', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-shape">
+    <summary>F515 / F516 · Does wrapping a float change replay?</summary>
+    <p>Compare a scalar and one to three singleton wrappers on the same tape.
+    A raw choice can <a href="findings.html#F515">round into an excluded interval</a>.
+    Widen the generator, retarget the predicate and check the consumed prefix.
+    At the largest finite value, move an <a href="findings.html#F516">integer threshold</a>
+    by one without rounding it.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each column counts exact
+    outcomes in 24 trials over 23 parameter sets. Open and invalid require a worker
+    error between successful controls. Only the oracle distinguishes exception types.
+    No ranking points are added.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-shape.json">Seed 1590101</a> ·
+    <a href="{BLOB}/properties/reports/float-shape-fresh.json">Seed 1590259</a> ·
+    <a href="{BLOB}/properties/test_float_shape.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_product_law(data):
     complete, searches, source = history_results(data, 'float-product-search', 64,
                                                   ['recorded','flipped'], has_before=False)
@@ -5918,6 +5942,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_shape_law(data)}
     {float_product_law(data)}
     {float_verdict_law(data)}
     {float_midpoint_law(data)}
@@ -6403,6 +6428,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F515', 'F516'):
+            extra += '<p><a href="properties.html#float-shape">See the shape law and subset scores</a></p>'
         if e['id'] in ('F513', 'F514'):
             extra += '<p><a href="properties.html#float-product">See the tuple replay law and subset scores</a></p>'
         if e['id'] in ('F511', 'F512'):

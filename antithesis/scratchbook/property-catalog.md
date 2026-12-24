@@ -340,3 +340,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   (high priority) distinguish raw sign, projected sign and unordered callbacks.
 * [F513–514 float tuple replay](properties/float-product.md)
   (high priority) checks which field decides and which failure occurred.
+* [F515–516 scalar and singleton replay](properties/float-shape.md)
+  (high priority) separates invalid arguments, incompatible raw choices
+  and a changed exact threshold.

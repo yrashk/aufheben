@@ -7173,3 +7173,7 @@ Check the failure origin before crediting a matching callback trace.
 Nine paths matched [float tuple replays](properties/README.md#float-tuple-replay-repairs).
 Six returned errors. The recorded search cases give no native generation
 or shrink credit. Exact tuple search and nonnumeric comparison remain open.
+
+[F515–516](antithesis/scratchbook/properties/float-shape.md) pair scalar
+and singleton replays. Validate raw choices against the effective bounds
+before projection, then compare projected callbacks to exact thresholds.

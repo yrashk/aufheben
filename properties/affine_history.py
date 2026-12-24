@@ -87,7 +87,8 @@ def check_step(worker, req, expected):
         if diff:
             return dict(category='control:'+diff['category'], difference=diff)
         if not isinstance(answer.get('error'),str) or not answer['error'] or 'event' in answer:
-            return dict(category='accepted-stale', response=answer)
+            return dict(category='accepted-invalid' if expected.get('invalid_argument') else 'accepted-stale',
+                        response=answer)
         if expected.get('retry'):
             diff = replay_difference(result, request(worker,valid), exact_blob=True)
             if diff:

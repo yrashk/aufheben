@@ -345,3 +345,7 @@ Neither rules out a comparison that treats unordered values as inside.
 F511–512 covered scalar NaNs. F503–504 checked slot types and forced
 flags without applying ordered tuple bounds. Neither checks whether a
 prefix legally prevents a comparison with an unordered field.
+
+F513–514 tested tuple order after projection. Open-bound probes tested
+stale scalar tapes. Neither compared both shapes across a width change,
+a nonrepresentable argument and an exact large integer threshold.
