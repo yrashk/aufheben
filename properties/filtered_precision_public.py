@@ -6,8 +6,10 @@ from filtered_precision_history import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, subset=None, *, diffuse=False, shifted=False):
-    if shifted:
+def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False):
+    if cutoff:
+        from cdf_window import histories as generate
+    elif shifted:
         from shifted_filter import campaign as generate
         from diffuse_copy_public import public_values
     elif diffuse:
@@ -24,15 +26,17 @@ def run(seed, subset=None, *, diffuse=False, shifted=False):
                 request, result = public_values(request), public_values(result)
             calls = [event['draws'] for event in result['trace']]
             expected = dict(calls=calls, status=calls[-1])
-            if name == 'absent' or name.endswith('_short'):
+            if name == 'absent' or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
                 expected = dict(calls=calls, status='returned')
-            elif name.endswith(('_repair', '_reject')):
+            elif name.endswith(('_repair', '_reject')) or name == 'repair':
                 expected = dict(calls=calls*4, status='miss')
             rows.append((name, request))
             predictions[json.dumps(request, sort_keys=True)] = expected
     if not rows:
         raise ValueError('unknown subset')
     law = 'diffuse-public' if diffuse else 'filtered-precision-public'
+    if cutoff:
+        law = 'cdf-window-public'
     return compare_rows('shifted-filter-public' if shifted else law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
@@ -42,7 +46,8 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1494001)
     parser.add_argument('--subset')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--cutoff', action='store_true')
     mode.add_argument('--shifted', action='store_true')
     mode.add_argument('--diffuse', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted), indent=2))
+    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff), indent=2))

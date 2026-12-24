@@ -162,6 +162,28 @@ procedure division.
     compute ah-max = ah-min + 98304
     perform ah-check
     if not ah-invalid stop run returning 1 end-if
+    move 0 to ah-seed ah-shrink
+    move 1 to ah-budget ah-arity
+    move 140737488355328 to ah-min
+    move 140737488420863 to ah-max
+    perform ah-check
+    if not ah-failed or ah-input(1) not = 140737488406935
+        or ah-blob not = 'AAEAAAAACgcAAACXyQAAAIAA'
+        display "Positive tail failed " ah-input(1) stop run returning 1
+    end-if
+    move ah-blob to saved
+    perform ah-replay
+    if not ah-failed or ah-blob not = saved stop run returning 1 end-if
+    move 'raised' to law
+    perform ah-replay
+    if not ah-fixed or ah-input(1) not = 140737488406935 stop run returning 1 end-if
+    move 'always' to law
+    move -140737488420863 to ah-min
+    move -140737488355328 to ah-max
+    perform ah-check
+    if not ah-failed or ah-input(1) not = -140737488369256
+        display "Negative tail failed " ah-input(1) stop run returning 1
+    end-if
     display "Paragraph checks passed"
     goback.
 invalid-tape.

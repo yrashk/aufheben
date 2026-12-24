@@ -295,6 +295,8 @@ ah-uniform-interval.
     end-if
     compute ah-value = ah-min + ah-increment.
 
+copy "tail.cpy".
+
 ah-cdf.
     if function abs(ah-bound) <= 256
         compute ah-position = ah-bound * ah-density
@@ -306,6 +308,10 @@ ah-cdf.
     end-if.
 
 ah-invert-interval.
+    if ah-min >= 1048576 or ah-max <= -1048576
+        perform tail-draw
+        exit paragraph
+    end-if
     compute ah-bound = ah-min - 0.5
     perform ah-cdf
     move ah-position to ah-left

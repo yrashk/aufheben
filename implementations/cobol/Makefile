@@ -9,11 +9,11 @@ build/worker: tuple-data.cpy tuple-copy.cpy tuple-replay.cpy projection.cpy
 build/worker build/tests: counted-reduce.cpy
 build/worker build/tests build/read-meter: counted.cpy counted-data.cpy
 build/example build/change build/property-tests: property-data.cpy property.cpy
-build/example build/change build/property-tests build/worker build/replay build/recording-tests: build/%: %.cob recordings-data.cpy recordings.cpy deflate-data.cpy deflate.cpy aufheben.cpy aufheben-data.cpy
+build/example build/change build/property-tests build/worker build/replay build/recording-tests: build/%: %.cob recordings-data.cpy recordings.cpy deflate-data.cpy deflate.cpy aufheben.cpy aufheben-data.cpy tail.cpy tail-data.cpy
 	mkdir -p build
 	$(COBC) -free -x -o $@ $< -lz
 
-build/%: %.cob aufheben.cpy aufheben-data.cpy
+build/%: %.cob aufheben.cpy aufheben-data.cpy tail.cpy tail-data.cpy
 	mkdir -p build
 	$(COBC) -free -x -o $@ $<
 
@@ -36,4 +36,3 @@ test: build/property-tests build/change build/read-meter build/replay build/reco
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"integer","lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"affine","scale":2,"offset":1,"lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
 	printf '%s\n' '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"counted","lo":0,"hi":0}}' | ./build/worker | grep -Fq '"error"'
-build/example build/change build/property-tests build/worker: scalar-data.cpy scalar.cpy inputs-data.cpy save-inputs.cpy

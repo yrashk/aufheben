@@ -15,7 +15,7 @@ sorted landmark pool. No diffuse landmarks fall within signed 16 bits.
 
 Following the [Pascal sampler](../pascal/hegel.pas), the continuous
 distribution is linear between −256 and 256 and logarithmic in the
-tails. COBOL centers the CDF at zero and divides out the common scale
+tails. For small magnitudes COBOL centers the CDF at zero and divides out the common scale
 before interpolating between the two half-integer boundaries. The
 [native checks](tests.cob) cover both tails and the full signed range.
 A separate [tuple test](tuple-check.sh) crosses the upper transition
@@ -298,7 +298,12 @@ and selected primorials with their neighbors. It merges duplicates only
 within the pool being sampled. For a
 [distribution window](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L366-L394)
 narrower than 1e−13 it consumes two 64-bit words, low first, and checks
-for an additional carry. The scaled CDF can still differ near the cutoff.
+for an additional carry. For windows entirely above 2²⁰ or below −2²⁰,
+[tail.cpy](tail.cpy) includes the endpoints of that region and keeps the
+original CDF scale. It rounds intermediate probabilities to 53 significant
+bits on a 2⁻⁶⁴ grid and caches the last pair of bounds. At magnitudes
+of at least 2⁵² every supported span uses the uniform sampler. Decimal
+logarithms and exponentials may still round differently near ties.
 
 ## Tuple replay
 

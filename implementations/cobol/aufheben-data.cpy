@@ -69,3 +69,4 @@
 01 ah-significand pic 9(16) packed-decimal.
 01 ah-cut pic 9(20) packed-decimal.
 01 ah-low usage binary-double unsigned.
+copy "tail-data.cpy".

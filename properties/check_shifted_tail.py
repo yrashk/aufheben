@@ -48,12 +48,12 @@ if __name__ == '__main__':
     args = parser.parse_args()
     results = {name: observe(command, args.sweep) for name, command in args.worker}
     if args.out:
-        cohort = {'cobol', 'kotlin-before', 'kotlin'} if args.sweep else {'cobol', 'kotlin'}
+        cohort = {'cobol', 'kotlin'}
         if set(results) != cohort:
             parser.error('export the entire comparison cohort')
         args.out.write_text(json.dumps(results, indent=2, sort_keys=True)+'\n')
     else:
-        name = 'tail-sweep-positions.json' if args.sweep else 'shifted-tail-positions.json'
+        name = 'tail-sweep-current.json' if args.sweep else 'shifted-tail-current.json'
         published = json.loads((ROOT/name).read_text())
         for key, failed in results.items():
             if failed != published[key]:

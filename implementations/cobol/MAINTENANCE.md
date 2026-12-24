@@ -324,3 +324,18 @@ also passed after repair. Repeating `make -B test` ran both edition 2
 examples and caught both described defects at (0, −1) and one cent.
 The one-cent replay missed after repair. The libxml version warning
 remains. Other compiler versions may handle direct conversion differently.
+
+## Outer CDF rounding
+
+GnuCOBOL 3.2.0 passed `make -B test` including both edition 2 examples.
+The subtraction mutation failed at (0, −1) and missing remainder at
+one cent. Replaying AAEAAAAACgEAAAAB failed again and missed after repair.
+The libxml 212 versus 209 warning persists. Paragraph tests pin both
+signs at 2⁴⁷ and replay the positive value against a changed predicate.
+From properties run `python check_shifted.py --worker ../implementations/cobol/build/worker`
+and `python check_shifted_tail.py --worker cobol ../implementations/cobol/build/worker`
+with and without `--sweep` on the latter. The cutoff law catches changing
+the multiplier in tail-draw from 10¹³ to either 10¹² or 10¹⁴ and removing
+nearest-even rounding in tail-round. Decimal EXP and LOG and the final
+interpolation remain possible sources of differences. This does not
+extend the scalar span or tuple bounds.
