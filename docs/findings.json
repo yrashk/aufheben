@@ -2723,6 +2723,20 @@
       "title": "A shorter draw can expose a missed tuple comparison",
       "case": "Seed 0. Replay AAEAAAABAQ== as a tuple containing one forced false. Fail only at [false, []]. The draw [false] sorts first and passes.",
       "body": "Both the COBOL worker and a deliberately altered version emitted AAEAAAABAA==. The mutation returned failure by treating an early end of the draw as equality. It survived the [first four subsets](properties/reports/flag-runs-escape.json), which checked a shorter upper bound but never a longer lower bound. The [fifth subset](properties/reports/flag-runs-control.json) detects it on all twelve programs. A separate mutation that leaves one forced flag missing breaks all 24 Append and Inside requests. All eight native paths matched the [expanded law](properties/reports/flag-runs.json) and [fresh run](properties/reports/flag-runs-fresh.json)."
+    },
+    {
+      "id": "F320",
+      "category": "Replay",
+      "title": "A one-slot map wraps in Go and stops in Kotlin",
+      "case": "Seed zero. Replay AAEAAAAACgEAAAAB as a singleton tuple. Draw the fixed integer 1, multiply by 9223372036854775807 and add 1. Fail from the empty tuple through [9223372036854775808].",
+      "body": "Go originally emitted −9223372036854775808 instead of the positive value. Kotlin reported long overflow. With scale 1 and offset −9007199254740993 the draw is −9007199254740992. An upper bound one lower must now pass. Go and TypeScript returned failure. The [one-slot comparisons](properties/reports/wide-flag-minimum.json) separate those defects from forced-slot handling. All four repaired workers match the three minima. [Rounding the comparison](properties/reports/wide-flag-runs-control.json) loses twelve verdicts. Narrowing the coefficient to 64 bits changes ten mapped draws even though the exact result fits in 21 bits."
+    },
+    {
+      "id": "F321",
+      "category": "Generation",
+      "title": "A repeated landmark biases the Lua sampler",
+      "case": "Seed 45, one case. Draw from 2147483646 through 2147483648. The reference draws 2147483646. Lua returned 2147483647.",
+      "body": "In [generation input 89](properties/reports/wide-flag-generation.json), seed 6110722306164973033 and budget 11, Lua returned 2147483647 instead of 2147483648 at callback 54. The [single draw](properties/reports/lua-pool-minimum.json) preserves the first differing field without a filter. The curated and diffuse pools both contain 2147483647. Their narrow-range union must count it once. [Comparing both workers](properties/reports/lua-wide-pools.json) recovered all 28 discrepancies, including 17 of the 84 signed landmark probes. All [96 fresh programs](properties/reports/lua-pool-fresh.json) matched."
     }
   ]
 }

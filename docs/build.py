@@ -1217,6 +1217,7 @@ def history_results(data, slug, count, steps):
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
               'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
               'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
+              'wide-flag-runs': ['lua'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1228,6 +1229,8 @@ def history_results(data, slug, count, steps):
                     f'Different inputs in {path}')
             batch['workers'].update(update['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
+    extend_products(current, slug, '')
+    extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
     require(original['sha256'] == current['sha256'] and original['workers'].keys() <= keys,
             f'Stale comparison for {slug}')
@@ -1693,6 +1696,59 @@ def anchored_history_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def product_reports(slug):
+    return ' · '.join(
+        f'<a href="{BLOB}/properties/reports/go-ts-{slug}{tag}.json">{label}</a>'
+        for tag, label in [('-before', 'Go and TypeScript before'), ('', 'rerun'), ('-fresh', 'fresh')])
+
+
+def extend_products(batch, slug, suffix):
+    if slug not in ('flag-runs', 'flag-errors', 'forced-product'):
+        return
+    update = json.loads((ROOT / f'properties/reports/go-ts-{slug}{suffix}.json').read_text())
+    require(all(batch[k] == update[k] for k in ('sha256', 'examples', 'seed', 'hegeltest', 'libhegel'))
+            and set(update['workers']) == {'go', 'typescript'}
+            and not batch['workers'].keys() & update['workers'].keys(),
+            f'Changed replay cohort for {slug}')
+    batch['workers'].update(update['workers'])
+
+
+def wide_flag_law(data):
+    steps = ['below', 'positive', 'negative', 'neighbor', 'cancel']
+    matched, rows, code = history_results(data, 'wide-flag-runs', 12, steps)
+    headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
+    calls = public_product_rows('wide-flag-runs', steps, 12)
+    return f'''<details class="prose" id="wide-flag-runs">
+    <summary>Does one unit still change the verdict at 2²⁰⁰? · {matched} of {len(rows)} paths matched</summary>
+    <p>Keep the raw choices from an <a href="#flag-runs">adjacent flag program</a>.
+    Map the integer to one below a power of two, the power itself, then its negative.
+    Neighbor lowers the upper limit by one. Cancel multiplies by a large coefficient
+    before adding an offset that brings the result back to the campaign seed.</p>
+    <p>Each cell counts exact events and bytes out of 24. C returned errors at 200 bits.
+    COBOL matched the 53-bit rows except Cancel. All other misses were worker errors.
+    Go and TypeScript originally returned errors on every request. Kotlin matched 14 of 60.
+    The table uses the Lua reruns on the
+    <a href="{BLOB}/properties/reports/lua-wide-flag-runs.json">first</a> and
+    <a href="{BLOB}/properties/reports/lua-wide-flag-runs-fresh.json">fresh</a> inputs.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('wide-flag-runs', 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/wide-flag-runs-control.json">Rounding and narrowing controls</a> ·
+    <a href="{BLOB}/properties/reports/wide-flag-minimum.json">One-slot reductions</a> ·
+    <a href="{BLOB}/properties/reports/wide-flag-positions.json">Failure positions</a></p>
+    <h3>Original and native Python public replay</h3>
+    <p>Each cell counts callback sequences and outcomes out of twelve. These are the same inputs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{calls}</tbody></table>
+    <h3>Generation checks</h3>
+    <p>Go, Kotlin and TypeScript matched <a href="{BLOB}/properties/reports/wide-flag-side.json">223 distinct programs</a>.
+    The overlapping <a href="{BLOB}/properties/reports/lua-wide-pools.json">Lua comparison</a>
+    went from 763 to 791 matches across 790 distinct programs. The
+    <a href="{BLOB}/properties/reports/lua-pool-minimum.json">one-draw case</a>
+    exposes a duplicated landmark. Lua also matched
+    <a href="{BLOB}/properties/reports/lua-pool-fresh.json">96 fresh programs</a>.
+    No ranking totals change.</p>
+    <details><summary>Read the wide projection law</summary>{code}</details></details>'''
+
+
 def public_product_rows(slug, steps, count):
     calls = []
     for suffix in ('', '-fresh'):
@@ -1714,6 +1770,8 @@ def flag_error_table(data):
         root = ROOT / 'properties/reports'
         parent = json.loads((root / f'flag-runs{suffix}.json').read_text())
         batch = json.loads((root / f'flag-errors{suffix}.json').read_text())
+        extend_products(parent, 'flag-runs', suffix)
+        extend_products(batch, 'flag-errors', suffix)
         require(batch['parent_sha256'] == parent['sha256'] and
                 batch['workers'].keys() == parent['workers'].keys(), 'Different edited flag cohort')
         runs.append(batch['workers'])
@@ -1732,7 +1790,9 @@ def flag_error_table(data):
     <p><a href="{BLOB}/properties/flag_errors.py">Edited recording law</a> ·
     <a href="{BLOB}/properties/reports/flag-errors.json">First seed</a> ·
     <a href="{BLOB}/properties/reports/flag-errors-fresh.json">Fresh seed</a> ·
-    <a href="{BLOB}/properties/reports/flag-errors-control.json">Unsupported worker and type mutation</a></p>'''
+    <a href="{BLOB}/properties/reports/flag-errors-control.json">Unsupported worker and type mutation</a> ·
+    <a href="{BLOB}/properties/reports/go-ts-flag-errors.json">Go and TypeScript</a> ·
+    <a href="{BLOB}/properties/reports/go-ts-flag-errors-fresh.json">fresh</a></p>'''
 
 
 def flag_runs_law(data):
@@ -1749,7 +1809,7 @@ def flag_runs_law(data):
     <p>Each cell counts exact events and bytes out of 24. COBOL originally returned
     errors throughout. These 120 distinct requests add no ranking points.</p>
     <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
-    <p>{history_links('flag-runs', 'Native reports')}</p>
+    <p>{history_links('flag-runs', 'Native reports')} · {product_reports('flag-runs')}</p>
     <p>The <a href="{BLOB}/properties/reports/flag-runs-initial.json">first four subsets</a>
     <a href="{BLOB}/properties/reports/flag-runs-escape.json">missed a defect</a>.
     Treating a shorter draw as equal to a longer bound changed none of the 48 verdicts.
@@ -1778,7 +1838,7 @@ def forced_product_law(data):
     Exact checks equal bounds. Repair lowers the upper endpoint by one.
     Longer extends the lower bound by an empty tuple.</p>
     <p>Each cell counts exact worker events and canonical bytes out of twenty.
-    Originally six workers matched Original alone. C and COBOL returned errors
+    Originally eight workers matched Original alone. C and COBOL returned errors
     throughout. The table uses the COBOL reruns on the
     <a href="{BLOB}/properties/reports/cobol-forced-product.json">same inputs</a> and
     <a href="{BLOB}/properties/reports/cobol-forced-product-fresh.json">fresh inputs</a>.
@@ -1786,7 +1846,9 @@ def forced_product_law(data):
     also matched all 232 steps.
     These 160 requests add no ranking points.</p>
     <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
-    <p>{history_links('forced-product', 'Native reports')} ·
+    <p>{history_links('forced-product', 'Native reports')} · {product_reports('forced-product')} ·
+    <a href="{BLOB}/properties/reports/go-ts-mapped-replay-before.json">Mapped histories before</a> ·
+    <a href="{BLOB}/properties/reports/go-ts-mapped-replay.json">after</a> ·
     <a href="{BLOB}/properties/reports/forced-product-control.json">Two C mutations</a> ·
     <a href="{BLOB}/properties/reports/forced-product-mapped.json">29 historical programs</a> ·
     <a href="{BLOB}/properties/reports/forced-side.json">128 generation requests matched on all eight paths</a></p>
@@ -3828,6 +3890,7 @@ def guide(items, branches, source, data):
     {diffuse_copy_law(data)}
     {forced_product_law(data)}
     {flag_runs_law(data)}
+    {wide_flag_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.

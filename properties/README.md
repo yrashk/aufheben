@@ -9088,3 +9088,87 @@ From properties after building COBOL run
 python flag_errors.py --seed 1498133 --subset missing-int --worker cobol ../implementations/cobol/build/worker --out /tmp/short.json
 python -m unittest check_cobol_products
 ```
+
+## Wide affine tuples with forced runs
+
+[wide-flag-runs](wide_flag_runs.py) reuses [flag-runs](#adjacent-forced-flags-across-ordinary-choices).
+The same [forced branch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3445)
+and [replay resolution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528-L3559)
+supply raw choices. Check the [mapped callback and predicate](reference.py#L103-L131)
+against independent integer arithmetic. Public Python calls receive
+decoded integers. Workers use decimal tags at magnitudes of at least 2^63.
+
+Use a repeating schedule of exponents 53, 63, 64, 127, 200 and 63.
+Let M be two to that power. Multiply the selected scale magnitude by
+two and add one to get K. Replace zero raw inputs with one plus the
+campaign seed modulo 255 to expose multiplication. Set the offset to
+the target minus the scaled raw choice. Only the coefficient, offset,
+bounds and presence of the forced tail vary within each history.
+All five projections must produce the same canonical recording.
+
+| Stable subset of wide-flag-runs | Target and constraint |
+| --- | --- |
+| below | M−1 at scale K, full tape, fail at equality |
+| positive | M at scale K, omit the final forced run, fail at equality |
+| negative | −M at scale −K, same omission, fail at equality |
+| neighbor | Keep the negative map and lower the upper bound by one, require pass |
+| cancel | Multiply by K(M+1), add the cancelling offset, require pass one above the upper bound |
+
+[Before](reports/wide-flag-runs-before.json) · [After](reports/wide-flag-runs.json) ·
+[Fresh](reports/wide-flag-runs-fresh.json) · [Lua repair](reports/lua-wide-flag-runs.json) ·
+[Fresh Lua](reports/lua-wide-flag-runs-fresh.json) ·
+[Public comparison](reports/wide-flag-runs-public.json) ·
+[Fresh public comparison](reports/wide-flag-runs-public-fresh.json).
+
+F320 separates three [one-slot regressions](wide_flag_minimum.py)
+using the same seed-zero recording. Overflow crosses the positive tag
+boundary. Neighbor separates consecutive negative integers beyond
+binary64 precision. Cancel maps 1 to zero with opposite coefficients
+of magnitude 2^63. See the [worker results](reports/wide-flag-minimum.json).
+For the [two controls](reports/wide-flag-runs-control.json), build separate
+copies of the TypeScript worker. In productOrder convert the compared
+integers to Number for rounded. For narrow apply BigInt.asIntN(64, scale)
+only to the multiplier before evaluating the map. [CI](test_wide_flag_runs.py)
+checks all histories and both defect categories.
+
+From properties with the workers built and GSON_JAR set run
+
+```sh
+python wide_flag_runs.py --worker go /tmp/go-worker --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/wide.json
+python wide_flag_runs.py --seed 1499133 --subset cancel --worker typescript 'node ../implementations/typescript/dist/worker.js' --out /tmp/cancel.json
+python wide_flag_minimum.py --subset overflow --worker go /tmp/go-worker --out /tmp/overflow.json
+python diffuse_copy_public.py --wide-flags --seed 1499133 --subset neighbor
+python -m unittest test_wide_flag_runs
+```
+
+### Lua landmark regression
+
+F321 extends the [signed pool probes](#signed-32-bit-landmarks).
+The pinned sampler [deduplicates its union](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L507-L528)
+before [sampling narrow intervals](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L911-L990).
+The [reduction](reports/lua-pool-minimum.json) needs one interior
+candidate. The [comparison](reports/lua-wide-pools.json) includes the
+old Lua worker at 3b0e18ca and the repaired worker at b6fafcca.
+Generation inputs 80 and 81 coincide. Count 790 distinct requests
+among the 791 rows. Keep the [96 fresh requests](reports/lua-pool-fresh.json)
+separate.
+
+### Live replay drift
+
+[check_wide_flags.py](check_wide_flags.py) checks both wide seeds against
+the exact per-subset scores and [zero-based failure positions](reports/wide-flag-positions.json).
+An empty worker entry means every replay matched. An unexpected repair
+also requires a report update. Run from properties after building a
+worker, for example
+`python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker`.
+Exports require all ten paths. Both Python paths and COBOL run live in CI.
+
+The additional Go and TypeScript reports cover
+[forced product](reports/go-ts-forced-product.json) and its
+[fresh seed](reports/go-ts-forced-product-fresh.json),
+[adjacent runs](reports/go-ts-flag-runs.json) and their
+[fresh seed](reports/go-ts-flag-runs-fresh.json), and
+[ordinary slot errors](reports/go-ts-flag-errors.json) and their
+[fresh seed](reports/go-ts-flag-errors-fresh.json). Use the parent
+commands with `--worker go /tmp/go-worker` and
+`--worker typescript 'node ../implementations/typescript/dist/worker.js'`.

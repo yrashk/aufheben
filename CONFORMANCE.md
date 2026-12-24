@@ -5977,3 +5977,42 @@ matched the complete controls and refused every edited recording.
 [COBOL CI](.github/workflows/cobol.yml) builds the worker, runs the native
 suite and compares both replay laws, the mapped histories, F319 and all
 four edit categories against the reports.
+
+### Wide mapped values inside flag runs
+
+[Wide flag runs](properties/README.md#wide-affine-tuples-with-forced-runs)
+cover 120 distinct requests at seeds 1499001 and 1499133. Eight native
+paths matched every callback, choice and reconstructed recording against
+hegeltest 0.6.1 and libhegel 0.53.8. C matched 100 and returned 20 errors.
+COBOL matched 16 and returned 104 errors. The [per-input record](properties/reports/wide-flag-positions.json)
+retains every error index by seed and subset. The live checks compare
+positions as well as totals. F320 distinguishes incorrect arithmetic
+from an ignored tuple window. The isolated Python original and native
+frontend matched on the same public calls, measured separately.
+
+Go 1.26.12 and TypeScript on Node 24.22.3 also joined the earlier replay
+comparisons. Their [forced product](properties/reports/go-ts-forced-product-before.json)
+and [adjacent flag](properties/reports/go-ts-flag-runs-before.json) reports
+retain pre-repair errors. The [mapped histories](properties/reports/go-ts-mapped-replay-before.json)
+lost 58 of 232 verdicts per path on raised and lowered windows.
+After 3b0e18ca both paths matched all 232 [historical steps](properties/reports/go-ts-mapped-replay.json),
+160 forced product and 120 adjacent flag requests. Each refused all
+96 invalid edits after the complete controls passed. The displayed tables
+include the additional paths without duplicating any earlier path.
+
+The [generation comparison](properties/reports/wide-flag-side.json)
+covers 223 distinct inputs in 224 rows on Go, TypeScript and Kotlin.
+The [Lua comparison](properties/reports/lua-wide-pools.json) includes
+those rows and the signed landmark histories. F321 records the one-draw
+reduction and repair. The matrix reruns preserved Go and TypeScript at
+1,020 matches and Kotlin and Lua at 474. Other original bindings,
+arbitrary raw choice widths and general tuple shrinking remain separate work.
+
+From properties with the workers built run
+
+```sh
+python check_wide_flags.py --worker go /tmp/go-worker --worker typescript 'node ../implementations/typescript/dist/worker.js'
+python differential.py --seed 1499351 --vary-budget --cases 32 --family affine-copies --family tuple-copies --family shifted-divisible --out /tmp/generation.json --worker /tmp/go-worker
+python differential.py --seed 1499521 --vary-budget --cases 48 --family int32-window --family integer-byte-window --out /tmp/pool.json --worker lua ../implementations/lua/worker.lua
+python report_matrix.py reports/{wide-flag-generation,forced-1497187,forced-1497397,lua-pool-minimum,landmark-pools,v-landmarks-before,v-landmarks-fresh}.json --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/lua-recheck.json
+```

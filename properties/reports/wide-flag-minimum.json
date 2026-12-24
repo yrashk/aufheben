@@ -1,0 +1,277 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "raw": 1
+    }
+  ],
+  "sha256": "0fc4eab1e209c519dcb8a3d2a3700b4d3e04a781f8a982c42a3c880ee8d033e6",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "go": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "typescript": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "go-before": {
+      "overflow": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "9223372036854775808",
+            "candidate": "-9223372036854775808"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "interface conversion: interface {} is uint64, not int64"
+          }
+        }
+      }
+    },
+    "typescript-before": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      }
+    },
+    "kotlin-before": {
+      "overflow": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "long overflow"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"9223372036854775808\""
+          }
+        }
+      }
+    },
+    "lua-before": {
+      "overflow": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../.venv/old-lua/implementations/lua/protocol.lua:54: attempt to compare number with table"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../.venv/old-lua/implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'scale')"
+          }
+        }
+      }
+    },
+    "narrow": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0]",
+            "rust": 0,
+            "candidate": [
+              "integer",
+              "-18446744073709551616"
+            ]
+          }
+        }
+      }
+    },
+    "rounded": {
+      "overflow": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "replay:event": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "b6fafccac250da4f2c7aa8efcdfec8bfd787dd5a"
+}

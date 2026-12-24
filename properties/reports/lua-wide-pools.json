@@ -1,0 +1,188 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b6fafccac250da4f2c7aa8efcdfec8bfd787dd5a",
+  "sources": {
+    "forced-1497187.json": {
+      "count": 64,
+      "sha256": "a584221970209f384283e73a652ff5343ff6e574e8a7a5626955e94b5d922884",
+      "start": 96
+    },
+    "forced-1497397.json": {
+      "count": 64,
+      "sha256": "1126f019d1976c21a1c0323857b1a1ca402aed127b91376b7990cb2cde45deec",
+      "start": 160
+    },
+    "landmark-pools.json": {
+      "count": 84,
+      "sha256": "39b450a30dee809f76857840b9a1635804e77f25e85f4e3f21b62a046299b268",
+      "start": 225
+    },
+    "lua-pool-minimum.json": {
+      "count": 1,
+      "sha256": "b5047ab9f999a016f4302ff2592e76124b0978baf8c653ae0bac3a719fa7f189",
+      "start": 224
+    },
+    "v-landmarks-before.json": {
+      "count": 98,
+      "sha256": "f6142b60239286b2053051dc21c9df1e2b6c15597e6545e3c4ce5dcb9df1c3b9",
+      "start": 309
+    },
+    "v-landmarks-fresh.json": {
+      "count": 384,
+      "sha256": "d55535fade902c1619fcc87618abfbff05325a74d79d6797f27f50c733a39e6a",
+      "start": 407
+    },
+    "wide-flag-generation.json": {
+      "count": 96,
+      "sha256": "e8ebd56b9651aca4524965c366fa8fc608c4615ddb2506abe29ee2a0f08ad8ae",
+      "start": 0
+    }
+  },
+  "workers": {
+    "lua": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "landmark-pools.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 84
+      },
+      "lua-pool-minimum.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "v-landmarks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 98
+      },
+      "v-landmarks-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "wide-flag-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "lua-3b0e18ca": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "landmark-pools.json": {
+        "difference": {
+          "call": 31,
+          "candidate": 2147483647,
+          "candidate_draws": [
+            2147483647
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 229,
+          "rust": 2147483648,
+          "rust_draws": [
+            2147483648
+          ]
+        },
+        "differences": 17,
+        "errors": 0,
+        "matched": 67
+      },
+      "lua-pool-minimum.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 2147483647,
+          "candidate_draws": [
+            2147483647
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 224,
+          "rust": 2147483646,
+          "rust_draws": [
+            2147483646
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 0
+      },
+      "v-landmarks-before.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 2147483647,
+          "candidate_draws": [
+            2147483647
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 309,
+          "rust": 2147483648,
+          "rust_draws": [
+            2147483648
+          ]
+        },
+        "differences": 4,
+        "errors": 0,
+        "matched": 94
+      },
+      "v-landmarks-fresh.json": {
+        "difference": {
+          "call": 3,
+          "candidate": 2147483649,
+          "candidate_draws": [
+            2147483649
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 687,
+          "rust": 2147483695,
+          "rust_draws": [
+            2147483695
+          ]
+        },
+        "differences": 5,
+        "errors": 0,
+        "matched": 379
+      },
+      "wide-flag-generation.json": {
+        "difference": {
+          "call": 53,
+          "candidate": 2147483647,
+          "candidate_draws": [
+            2147483647
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 89,
+          "rust": 2147483648,
+          "rust_draws": [
+            2147483648
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 95
+      }
+    }
+  }
+}

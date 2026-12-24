@@ -1,0 +1,531 @@
+{
+  "seed": 1499133,
+  "examples": [
+    {
+      "offset": 1499133,
+      "size": 2,
+      "x": 244,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false,
+      "bits": 53
+    },
+    {
+      "offset": 1499133,
+      "size": 4,
+      "x": -15192,
+      "width": 33,
+      "p": 0.25,
+      "scale": 3,
+      "flag": true,
+      "nested": false,
+      "bits": 63
+    },
+    {
+      "offset": 1499133,
+      "size": 4,
+      "x": -63,
+      "width": 2,
+      "p": 0.75,
+      "scale": 0,
+      "flag": false,
+      "nested": false,
+      "bits": 64
+    },
+    {
+      "offset": 1499133,
+      "size": 7,
+      "x": 27149,
+      "width": 61,
+      "p": 0.5,
+      "scale": -7,
+      "flag": false,
+      "nested": true,
+      "bits": 127
+    },
+    {
+      "offset": 1499133,
+      "size": 6,
+      "x": 3235,
+      "width": 232,
+      "p": 0.25,
+      "scale": -7,
+      "flag": true,
+      "nested": false,
+      "bits": 200
+    },
+    {
+      "offset": 1499133,
+      "size": 2,
+      "x": -1068,
+      "width": 73,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": true,
+      "bits": 63
+    },
+    {
+      "offset": 1499133,
+      "size": 6,
+      "x": 259,
+      "width": 64,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": true,
+      "bits": 53
+    },
+    {
+      "offset": 1499133,
+      "size": 7,
+      "x": 2,
+      "width": 121,
+      "p": 0.5,
+      "scale": 3,
+      "flag": false,
+      "nested": false,
+      "bits": 63
+    },
+    {
+      "offset": 1499133,
+      "size": 5,
+      "x": -3712,
+      "width": 245,
+      "p": 0.25,
+      "scale": 3,
+      "flag": false,
+      "nested": false,
+      "bits": 64
+    },
+    {
+      "offset": 1499133,
+      "size": 2,
+      "x": -17,
+      "width": 203,
+      "p": 0.25,
+      "scale": 0,
+      "flag": true,
+      "nested": true,
+      "bits": 127
+    },
+    {
+      "offset": 1499133,
+      "size": 2,
+      "x": -17,
+      "width": 203,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": true,
+      "bits": 200
+    },
+    {
+      "offset": 1499133,
+      "size": 2,
+      "x": -423,
+      "width": 164,
+      "p": 0.5,
+      "scale": -7,
+      "flag": true,
+      "nested": true,
+      "bits": 63
+    }
+  ],
+  "sha256": "6059d09503bf530e63718a51fbf67b22ac722ec2af33558edd6d2ce4c5ade445",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "below": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "below": {
+        "counts": {
+          "exact": 3,
+          "replay:error": 9
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'offset')"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'offset')"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'offset')"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 10
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'offset')"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/protocol.lua:26: attempt to perform arithmetic on a table value (field 'offset')"
+          }
+        }
+      }
+    },
+    "python": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "below": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "cancel": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "3b0e18cadfe9d55e1dbed0b5acb3f58539b7dbfb"
+}

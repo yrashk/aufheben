@@ -1,0 +1,75 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "3b0e18cadfe9d55e1dbed0b5acb3f58539b7dbfb",
+  "sources": {
+    "forced-1497187.json": {
+      "count": 64,
+      "sha256": "a584221970209f384283e73a652ff5343ff6e574e8a7a5626955e94b5d922884",
+      "start": 96
+    },
+    "forced-1497397.json": {
+      "count": 64,
+      "sha256": "1126f019d1976c21a1c0323857b1a1ca402aed127b91376b7990cb2cde45deec",
+      "start": 160
+    },
+    "wide-flag-generation.json": {
+      "count": 96,
+      "sha256": "e8ebd56b9651aca4524965c366fa8fc608c4615ddb2506abe29ee2a0f08ad8ae",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "wide-flag-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "kotlin": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "wide-flag-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "typescript": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "wide-flag-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}
