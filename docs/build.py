@@ -1748,6 +1748,16 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('visibility','Which failure survives an empty observation mask?',
+         'Compare all eight selections of explicit, generate and shrink. Even with no phases '
+         'visible, the final generated case survives. Its hint can reproduce a different '
+         'argument from the reported explicit exception.'),
+        ('persistence','Which hidden failures return on reuse?',
+         'Cross a byte carry and compare probe order with report order. Change the stopping '
+         'rule and let the first recording pass. Empty reuse needs a preceding deletion witness.'),
+        ('rounding','Where does a unit target step land at binary32 precision?',
+         'Test both directions of ties to even. Compare the recorded choice, delivered argument '
+         'and score. Native Python lacks target. Replay omits scoring and changes the predicate.'),
         ('edits','What changed when the same failure shrank?',
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '

@@ -144,3 +144,14 @@ Replacing the smaller tape with the original loses the unary replay.
 Safety. Verify the shortest counterexample by enumeration. Normalizing
 the callback input hides it. [Witness](properties/unicode-boundary.md).
 Category generation and explicit alphabet shrink remain open natively.
+
+### Public history interactions, F361–F363
+
+High priority safety and reachability. [Scores and open gaps](../../CONFORMANCE.md#phase-masks-database-order-and-float-targets).
+
+* [phase-visibility](properties/phase-visibility.md) tracks the generated
+  hint independently of explicit origin deduplication and phase visibility.
+* [origin-persistence](properties/origin-persistence.md) tracks a hidden
+  shrink discovery across a byte carry and a change in stopping rule.
+* [float-boundary](properties/float-boundary.md) separates a binary64
+  search proposal from the binary32 argument and score at a midpoint.

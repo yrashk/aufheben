@@ -127,3 +127,51 @@ class Histories(unittest.TestCase):
         control, = law.execute([[('normalize',dict(category,normalize=True),None)]],'-I')
         self.assertEqual(control[0]['calls'],[[''],['eé']])
         self.assertEqual(control[0]['failures'],[])
+
+    def test_interactions(self):
+        for campaign,count in [(law.visibility,11),(law.persistence,21),(law.rounding,18)]:
+            distinct = set()
+            for seed,suffix in [(1533101,''),(1533259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for row in batch['examples']:
+                    distinct.add(row['k'])
+                for name,r in batch['subsets'].items():
+                    replay = name.endswith(('-exact','-miss','-rounded'))
+                    self.assertEqual(r['total'],4)
+                    self.assertEqual(r['exact'],4 if campaign==law.visibility or replay else 0)
+                    if campaign==law.rounding and not replay:
+                        self.assertEqual(r['errors'],4)
+                    if name.endswith('-empty'):
+                        self.assertEqual(r['unreached'],4)
+            self.assertEqual(len(distinct),7)
+
+    def test_hidden_final(self):
+        history = list(law.visibility(7))
+        results, = law.execute([history],'-I')
+        self.assertEqual(results[0]['events'][0][0],None)
+        self.assertEqual(results[0]['failures'],[['ValueError',['7']]])
+        self.assertEqual(results[-1]['failures'],[['ValueError',['0']]])
+        self.assertEqual(law.difference(history[0][2],dict(results[0],events=[]))[0],'.events.length')
+
+    def test_numeric_reuse_mutation(self):
+        history = list(law.persistence(2))
+        results, = law.execute([history],'-I')
+        runs = {name:r for (name,_,_),r in zip(history,results,strict=True)}
+        carry = runs['carry-reveal']
+        self.assertEqual(carry['calls'][:2],[256,255])
+        self.assertEqual(runs['next-reveal']['calls'][:2],[256,257])
+        self.assertEqual(runs['continue-narrow']['calls'],carry['calls'])
+        self.assertNotEqual(runs['continue-narrow']['failures'],carry['failures'])
+        numeric = dict(carry,calls=[255,256]+carry['calls'][2:])
+        self.assertEqual(law.difference(history[1][2],numeric)[0],'.calls[0]')
+
+    def test_wrong_tie_direction(self):
+        history = list(law.rounding(2))
+        results, = law.execute([history],'-I')
+        run = next(r for (name,_,_),r in zip(history,results,strict=True) if name=='up-32-probe')
+        run['calls'][-1] = run['events'][-1][2]['x_1'] = 2**24+2
+        run['events'][-1][4]['target:gap'] = 0
+        with self.assertRaisesRegex(ValueError,'precision'):
+            law.verify_rounding(history,results)

@@ -278,6 +278,109 @@ def verify_edits(history,results):
                 raise ValueError('explicit and category alphabets differ')
 
 
+def visibility(k,**_):
+    phases = ['explicit','generate','shrink']
+    base = dict(lo=0,hi=1,explicit=k,phases=phases,seed=0,budget=1,stop=False,multiple=True)
+    for mask in range(8):
+        visible = [s for i,s in enumerate(phases) if mask & (1<<i)]
+        p = dict(base,visible=visible)
+        visits = [(s,x) for s,x in [('generate',1),('shrink',0)] if s in visible]
+        same = observed(p,[k]+[1]*6+[0,0],visits,[0],lambda x:'ValueError')
+        same['failures'] = [['ValueError',[str(k)]]]
+        yield 'visible-'+('-'.join(visible) or 'none'),p,same
+    split = dict(same,failures=[['IndexError',[str(k)]],['ValueError',['0']]])
+    yield 'split',dict(base,split=True),split
+    yield 'only',dict(base,multiple=False),dict(calls=[k],events=[],hints=[],failures=same['failures'])
+    yield 'hint',dict(base,recording=0),dict(calls=[0],events=[],hints=[],failures=[['ValueError',['0']]])
+
+
+def persistence(k,**_):
+    # Both positive integers occupy two bytes. Their little-endian order
+    # reverses across a carry, unlike numerical failure reporting order.
+    pivot = (1+(k-2)%100)*256
+    for label,lo,stop in [('carry',pivot-1,True),('next',pivot,True),('continue',pivot-1,False)]:
+        hi = lo+1
+        first,second = sorted([lo,hi],key=lambda x:x.to_bytes(2,'little'))
+        def failure(x):
+            return 'ValueError' if x==lo else 'IndexError'
+        store = dict(lo=lo,hi=hi,seed=3,budget=1,key=label,stop=False,phases=['generate','shrink'])
+        yield label+'-store',store,observed(store,[lo]*6+[hi,hi,lo],
+                                            [('generate',lo),('shrink',hi)],[lo],failure)
+        base = dict(store,phases=['reuse'],multiple=True,stop=True)
+        for name,p,probes,finals in [
+            ('reveal',base,[first,second],[hi,lo]),
+            ('narrow',dict(base,multiple=False,stop=stop),[first] if stop else [first,second],
+             [first] if stop else [lo]),
+            ('restore',base,[first] if stop else [first,second],[first] if stop else [hi,lo]),
+            ('revive',dict(base,allow=[first]),[first,second],[second]),
+            ('clear',dict(base,allow=[first,second]),[second],[]),
+            ('empty',base,[],[]),
+        ]:
+            confirm = [hi,lo] if name=='narrow' and not stop else finals
+            r = observed(p,probes+confirm,[('reuse',x) for x in probes],finals,failure)
+            for event in r['events']:
+                if event[2]['x_1'] in p.get('allow',[]):
+                    event[1]='passed'
+            yield label+'-'+name,p,r
+
+
+def rounding(k,**_):
+    import base64
+    import struct
+    for label,delta in [('down',0),('up',2)]:
+        lo = 2**24+4*(k-2)+delta
+        p = dict(lo=lo,hi=lo+16,precision=64,seed=0,budget=12,fail_at=lo+1,
+                 phases=['generate','target'])
+        blob = base64.b64encode(bytes([0,1,0,0,0,2])+struct.pack('<d',lo+1)).decode()
+        for width in [32,64]:
+            q = dict(p,precision=width)
+            for name,r in [('plain',dict(q,phases=['generate'])),('short',dict(q,budget=11)),('probe',q)]:
+                yield f'{label}-{width}-{name}',r,blob
+        for name,width,threshold in [('exact',64,lo+1),('miss',32,lo+1),('rounded',32,lo+delta)]:
+            yield label+'-'+name,dict(p,blob=blob,precision=width,fail_at=threshold),blob
+
+
+def verify_rounding(history,results):
+    import struct
+    for (step,p,blob),r in zip(history,results,strict=True):
+        a = p['lo']
+        w = p['precision']
+        target = float(a+1)
+        rounded = float(a+a%4) if w==32 else target
+        if 'blob' in p:
+            failed = rounded==p['fail_at']
+            exp = dict(calls=[rounded]*(1 if failed else 4),events=[],hints=[],
+                       failures=[['ValueError',[str(rounded)]]] if failed else [['DidNotReproduce',[]]])
+            if difference(exp,r):
+                raise ValueError((step,difference(exp,r)))
+            continue
+        fail = step.endswith('64-probe')
+        if (r['hints']!=([blob] if fail else []) or
+                r['failures']!=([['ValueError',[str(target)]]] if fail else [])):
+            raise ValueError((step,r['failures']))
+        phases = ['generate']*10
+        phases += ['generate' if step.endswith('plain') else 'target']*(p['budget']-10)
+        if fail:
+            phases.append(None)
+        if [e[0] for e in r['events']]!=phases:
+            raise ValueError('unexpected target phases')
+        for phase,status,args,nodes,scores in r['events']:
+            node, = nodes
+            raw = node['value']
+            delivered = struct.unpack('<f',struct.pack('<f',raw))[0] if w==32 else raw
+            if (args!={'x_1':delivered} or scores!={'target:gap':a-delivered} or
+                    status!=('failed' if delivered==target else 'passed')):
+                raise ValueError('score or predicate used the wrong precision')
+        calls = [e[2]['x_1'] for e in r['events'][:p['budget']]]
+        if fail:
+            calls += [target]*5
+        if r['calls']!=calls:
+            raise ValueError('wrong confirmation count')
+        if step.endswith('probe'):
+            if calls[10:12]!=[a,rounded] or r['events'][11][3][0]['value']!=target:
+                raise ValueError('unit increment not reached')
+
+
 def execute(histories,flag):
     data = ''.join(json.dumps([p for _,p,_ in history])+'\n' for history in histories)
     proc = subprocess.run([sys.executable,flag,DRIVER],input=data,capture_output=True,text=True,check=True)
@@ -292,10 +395,10 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
-        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits}.get(law)
+        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding}.get(law)
         if verifier:
             verifier(history,oracle)
-        for (name,p,expected),a,b in zip(history,oracle,actual,strict=True):
+        for j,((name,p,expected),a,b) in enumerate(zip(history,oracle,actual,strict=True)):
             diff = None if verifier else difference(expected,a)
             if diff:
                 raise ValueError((name,p,diff))
@@ -305,7 +408,10 @@ def run(law,seed,subset=None):
             group['total'] += 1
             diff = difference(a,b)
             # Empty callbacks alone cannot establish key isolation or deletion.
-            if 'unreached' in b or (law==database and name in ('isolate','empty') and not actual[1]['calls']):
+            missing = (law==database and name in ('isolate','empty') and not actual[1]['calls'])
+            if law==persistence and name.endswith('-empty'):
+                missing = not actual[j-1]['calls']
+            if 'unreached' in b or missing:
                 group['unreached'] = group.get('unreached',0)+1
             elif diff:
                 if b['failures'] and b['failures'][0][0] in ('AttributeError','InvalidArgument'):
@@ -316,7 +422,7 @@ def run(law,seed,subset=None):
     if not groups:
         raise ValueError('unknown subset')
     digest = hashlib.sha256(json.dumps([histories,original,native],sort_keys=True).encode()).hexdigest()
-    if law==origins:
+    if law in (origins,persistence,visibility,rounding):
         rows = [dict(k=row['k']) for row in rows]
     return dict(law=law.__name__,seed=seed,examples=rows,hegeltest=ref.h.__version__,
                 libhegel=ref.h._native.version(),sha256=digest,subsets=groups)
@@ -324,11 +430,11 @@ def run(law,seed,subset=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('law',choices=['database','origins','pool','search','edits'])
+    parser.add_argument('law',choices=['database','origins','pool','search','edits','visibility','persistence','rounding'])
     parser.add_argument('--seed',type=int)
     parser.add_argument('--subset')
     args = parser.parse_args()
     seed = args.seed
     if seed is None:
-        seed = dict(pool=1531101,search=1531101,edits=1532101).get(args.law,1530101)
+        seed = dict(pool=1531101,search=1531101,edits=1532101,visibility=1533101,persistence=1533101,rounding=1533101).get(args.law,1530101)
     print(json.dumps(run(globals()[args.law],seed,args.subset),indent=2))

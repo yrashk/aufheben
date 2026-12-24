@@ -10797,3 +10797,29 @@ python public_history.py edits --seed 1532259 --subset tree-raw-flip
 python public_history.py edits --subset text-repair
 python -m unittest test_public_history
 ```
+
+### Public visibility, persistence and precision
+
+Each named step runs with its history. Use seeds 1533101 and 1533259.
+The following links give pinned source spans and witnesses.
+
+* [F361 visibility](../antithesis/scratchbook/properties/phase-visibility.md)
+  crosses the eight visible phase masks with an explicit failure. Compare
+  split origins, single reporting and replay of the actual hint.
+* [F362 persistence](../antithesis/scratchbook/properties/origin-persistence.md)
+  crosses carry, next and continue with store, reveal, narrow, restore,
+  revive, clear and empty. Numeric sorting loses the carry witness.
+* [F363 rounding](../antithesis/scratchbook/properties/float-boundary.md)
+  crosses both tie directions with widths 32 and 64, generation alone,
+  budgets 11 and 12, exact replay, miss and changed failure. Replay uses
+  the independently encoded binary64 choice checked against the hint.
+  Rounding every tie down loses the upper neighbor.
+
+```sh
+python public_history.py visibility --subset visible-none
+python public_history.py persistence --subset continue-narrow --seed 1533259
+python public_history.py rounding --subset up-32-probe
+python -m unittest test_public_history
+```
+
+See [per-seed reports and limitations](../CONFORMANCE.md#phase-masks-database-order-and-float-targets).

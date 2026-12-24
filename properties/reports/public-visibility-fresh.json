@@ -1,0 +1,67 @@
+{
+  "law": "visibility",
+  "seed": 1533259,
+  "examples": [
+    {
+      "k": 2
+    },
+    {
+      "k": 513
+    },
+    {
+      "k": 236
+    },
+    {
+      "k": 354
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "8b311009cd84923383095fd7b04834826f4f8479b9da710d385db3748b1d0dde",
+  "subsets": {
+    "visible-none": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-explicit-generate": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-shrink": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-explicit-shrink": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-generate-shrink": {
+      "exact": 4,
+      "total": 4
+    },
+    "visible-explicit-generate-shrink": {
+      "exact": 4,
+      "total": 4
+    },
+    "split": {
+      "exact": 4,
+      "total": 4
+    },
+    "only": {
+      "exact": 4,
+      "total": 4
+    },
+    "hint": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

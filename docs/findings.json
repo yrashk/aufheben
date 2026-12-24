@@ -3010,6 +3010,27 @@
       "title": "A decomposed accent distinguishes a short failure from an interrupted draw",
       "case": "Admit e, é and the combining acute accent. Fail on text that changes under NFC normalization. The shortest witness is e followed by the combining mark.",
       "body": "The original shrinks ee plus the accent to e plus the accent. Native Python keeps the longer text with an explicit alphabet and reports an unsupported category with the equivalent filtered alphabet. Both paths [replay the smaller tape](properties/reports/public-edits-fresh.json). Reducing the length cap to one interrupts all four draws."
+    },
+    {
+      "id": "F361",
+      "category": "Reports",
+      "title": "An explicit exception can win while the generated hint survives",
+      "case": "Raise ValueError at the same site for explicit 7 and generated integers zero and one. Hide all phases.",
+      "body": "The final observation still records zero. The exception carries 7 and the hint reproduces zero. Splitting the raise sites reports both exceptions. Both Python paths agree across [all eight masks](properties/reports/public-visibility.json)."
+    },
+    {
+      "id": "F362",
+      "category": "Generation",
+      "title": "A hidden shrink discovery can resurface after a byte carry",
+      "case": "Generate 255 and discover 256 during shrinking. Report one failure, then reuse with multiple failures enabled.",
+      "body": "The original probes 256 first. For 256 and 257 it also probes 256 first. Continuing after the first failure preserves both primary recordings even when only one exception is reported. Native Python [misses the reuse callbacks](properties/reports/public-persistence.json)."
+    },
+    {
+      "id": "F363",
+      "category": "Replay",
+      "title": "A target step can change the score when rounded to binary32",
+      "case": "Start at 16777216 or 16777218. The twelfth callback records a unit increment at both widths.",
+      "body": "Binary32 delivers the lower or upper neighbor respectively. Binary64 delivers the recorded integer and fails. Native Python lacks target. Both paths [replay the binary64 recording](properties/reports/public-rounding.json) without scoring and agree after changing the predicate to the rounded value."
     }
   ]
 }

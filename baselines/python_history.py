@@ -16,6 +16,7 @@ elif not sys.flags.isolated:
 
 import hegel as h
 from hegel import generators as g
+from hegel.explicit import ExplicitCase
 
 if sys.flags.no_site:
     if Path(h.__file__).resolve().parent != local / "hegel":
@@ -89,8 +90,22 @@ def run(p, db):
         if 'items' in p:
             calls.append(machine(tc,p))
             return
+        if 'precision' in p:
+            x = tc.draw(g.floats(p['lo'],p['hi'],width=p['precision']),name='x')
+            calls.append(x)
+            if 'blob' not in p:
+                tc.target(p['lo']-x,'gap')
+            if x==p['fail_at']:
+                raise ValueError(x)
+            return
         x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
         calls.append(x)
+        if 'explicit' in p:
+            if p.get('split') and x==p['explicit']:
+                raise IndexError(x)
+            raise ValueError(x)
+        if x in p.get('allow',[]):
+            return
         if 'score' in p:
             score = p['score']*x
             tc.target(score,'reading')
@@ -109,7 +124,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
-                if 'score' in p:
+                if 'score' in p or 'precision' in p:
                     events[-1].append(o.features)
 
     def hint(blob):
@@ -120,7 +135,8 @@ def run(p, db):
         with h.observe(observe):
             h.run(prop,seed=p['seed'],test_cases=p['budget'],
                   database=db if 'key' in p else '',database_key=p.get('key'),
-                  phases=[h.Phase[x] for x in p['phases']],observability_phases=list(h.Phase),
+                  phases=[h.Phase[x] for x in p['phases']],observability_phases=[h.Phase[x] for x in p.get('visible',h.Phase.__members__)],
+                  explicit_cases=[ExplicitCase((p['explicit'],),{})] if 'explicit' in p else (),
                   report_multiple_failures=p.get('multiple',False),
                   stop_on_first_failure=p.get('stop',True),verbosity=h.Verbosity.quiet,
                   reproducer=hint,reproduce_blob=p.get('blob'))

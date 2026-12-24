@@ -6684,3 +6684,14 @@ frontend matched 40/40 sample checks, 28/32 recursive checks and 16/24
 Unicode checks. The eight trace mismatches and four unsupported category
 requests remain visible. Both paths replayed the independently encoded
 recordings. A successful replay cannot establish shrink equivalence.
+
+### Phase masks, database order and float targets
+
+Public Python histories, outside the ranking. Each column links a separate
+batch of four histories per law. They share the k=2 boundary.
+
+| Law | 1533101 | 1533259 | Limits per batch |
+| --- | --- | --- | --- |
+| F361 visibility | [44/44](properties/reports/public-visibility.json) | [44/44](properties/reports/public-visibility-fresh.json) | Includes replay of the emitted hint after an explicit failure. |
+| F362 persistence | [0/84](properties/reports/public-persistence.json) | [0/84](properties/reports/public-persistence-fresh.json) | 12 store traces differ, 60 reuse steps miss callbacks, 12 deletion controls unreached. |
+| F363 rounding | [24/72](properties/reports/public-rounding.json) | [24/72](properties/reports/public-rounding-fresh.json) | All 48 scoring calls error on missing target. The 24 matches exercise replay without scoring. |
