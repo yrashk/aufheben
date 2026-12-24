@@ -306,3 +306,10 @@ Pinned pretty.py:45–301 exposes layout, speculation, deferred output
 and resolution. Expand the function inventory to public class methods,
 static methods and property accessors. Check nested rollback, output
 width, replay and stale writes with no wall-clock assertions.
+
+### Profile resolution across replay
+
+Settings.from_profile, register_profile and set_default_profile are absent
+from the primary entry sets through layout. Check process defaults, derived
+settings, replacement by name, explicit snapshots and exceptions across
+generation and replay. Isolate changes from unrelated histories.

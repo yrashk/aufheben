@@ -1940,3 +1940,14 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertIn('hegel.TestCase.draw_and_print',calls)
                     self.assertIn('hegel.Speculation.abort',calls)
                     self.assertEqual('hegel.Document.finish' in calls,step!='exhaust')
+
+    def test_profile_resolution(self):
+        law = self.data['laws']['profiles']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    for op in ('from_profile','register_profile','set_default_profile'):
+                        self.assertIn('hegel.Settings.'+op,calls)
+                    self.assertEqual('hegel.main' in calls,step.startswith('cli-'))
+                    self.assertEqual('hegel.TestCase.draw_and_print' in calls,step!='disabled')

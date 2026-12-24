@@ -244,3 +244,9 @@ excluding many public classes and properties. test_printing.py:453–477
 checks deferred death and test_pretty.py:127–155 covers commit and abort.
 F437–439 and F460 test call wrappers. No history combines nested decisions,
 late writes and a width boundary on the same recording.
+
+### Profile resolution across replay
+
+Python test_settings.py checks custom inheritance, unknown names and reset.
+F458–460 exercises CLI overrides on a wrapper. Neither establishes the
+interaction of profile replacement and an existing wrapper or saved tape.

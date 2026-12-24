@@ -7024,3 +7024,10 @@ by main. Treat engine version strings as implementation identity.
 separate choice consumption from deferred output. Native Python can
 keep rejected descendants live and alter a finished document through
 a disabled printer. Preserve the direct and nested controls separately.
+
+### Settings profile replacement
+
+[F464–F466](properties/README.md#settings-profiles-f464f466) exercise
+late defaults, captured settings, derived profiles, failed changes and
+replay with all phases disabled. The Python paths agree on recovery
+in these cases. The native unknown-profile diagnostic differs.

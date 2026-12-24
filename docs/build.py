@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'profiles': ('F464','F465','F466'),
     'layout': ('F461','F462','F463'),
     'command': ('F458','F459','F460'),
     'workers': ('F455','F456','F457'),
@@ -1842,6 +1843,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('profiles','When does a wrapper resolve its settings profile?',
+         'Replace the active profile between calls, fail a second update, then replay '
+         'a saved draw with generation disabled. Compare the printer callbacks with '
+         'the notes that reach the user. Native Python gives a shorter unknown-profile error.'),
         ('layout','Can a rejected draw change a finished document?',
          'Hold deferred printers across filter attempts. Change which attempt succeeds, '
          'abort an enclosing group and vary the width by one column. Native Python '

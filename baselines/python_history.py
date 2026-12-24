@@ -626,6 +626,10 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'profiles' in p:
+        from contextlib import chdir
+        with chdir(db):
+            return profiles(p)
     if 'command' in p:
         return command(p,db)
     if 'layout' in p or 'workers' in p or 'sources' in p or 'civil' in p or 'internet' in p or 'addresses' in p or 'rendering' in p or 'alternatives' in p:
@@ -1625,6 +1629,71 @@ def layout(tc,p,row):
     row.append(tail)
     if p.get('goal') is None or [value,text,tail]==p['goal']:
         raise ValueError(tail)
+
+
+def profiles(p):
+    S = h.Settings
+    before = S()
+    S.register_profile('source',seed=p['seed'],test_cases=p['budget'],database=None,
+                       phases=[h.Phase.generate],print_blob=True,report_multiple_failures=False,
+                       stop_on_first_failure=True)
+    S.set_default_profile('source')
+    try:
+        saved = S()
+        S.register_profile('derived',test_cases=p['budget']+1)
+        def body(tc):
+            def show(x,printer):
+                prints.append(x)
+                printer.text(p['label']+str(x))
+            x = tc.draw(g.integers(0,9).print_with(show),name='item')
+            calls.append(x)
+            if x in p['fail']:
+                raise ValueError(x)
+        opts = dict(settings=saved) if p.get('fixed') else {}
+        if p.get('override'):
+            opts['seed'] = p['seed']
+        cli = 'cli' in p
+        fn = (h.main if cli else h.test)(**opts)(body)
+        if 'blob' in p:
+            fn = h.reproduce_failure(p['blob'])(fn)
+        def observe(o):
+            if isinstance(o,h.TestCaseObservation):
+                events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes,o.representation])
+        def invoke():
+            calls.clear()
+            prints.clear()
+            events.clear()
+            errors = []
+            h.add_observability_callback(observe)
+            try:
+                try:
+                    fn(['--profile',p['cli']]) if cli else fn()
+                except Exception as exc:
+                    errors.append([type(exc).__name__,list(map(str,exc.args)),getattr(exc,'__notes__',[])])
+            finally:
+                h.remove_observability_callback(observe)
+            return [calls.copy(),events.copy(),errors,prints.copy()]
+        calls,events,prints = [],[],[]
+        initial = invoke() if p.get('twice') else None
+        S.register_profile('source',saved,seed=p['other'],test_cases=1,**p.get('changes',{}))
+        problems = []
+        try:
+            if p.get('action')=='invalid':
+                S.register_profile('source',saved,test_cases=-1)
+            elif p.get('action')=='unknown':
+                S.set_default_profile('absent')
+            elif p.get('action')=='switch':
+                S.set_default_profile('derived')
+        except h.InvalidArgument as exc:
+            problems.append([type(exc).__name__,str(exc)])
+        def fields(v):
+            return [v.seed,v.test_cases]
+        state = [fields(v) for v in (saved,S.from_profile('source'),S.from_profile('derived'),S())]
+        final = invoke()
+    finally:
+        S.set_default_profile(None)
+    return dict(initial=initial,state=state,problems=problems,calls=final[0],events=final[1],
+                failures=final[2],prints=final[3],reset=fields(S())==fields(before))
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

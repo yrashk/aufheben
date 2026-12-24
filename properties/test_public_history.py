@@ -1556,3 +1556,38 @@ class Histories(unittest.TestCase):
             direct, = rows['direct']['calls']
             self.assertEqual(direct[4],[False]*3)
             self.assertEqual(direct[5],'(True, 1)' if flag=='-I' else '(True,\n 1late)')
+
+    def test_profile_histories(self):
+        for seed,suffix in [(1571101,''),(1571262,'-fresh')]:
+            actual = law.run(law.profiles,seed)
+            self.assertEqual(actual,report('public-profiles'+suffix))
+            self.assertEqual(len(actual['subsets']),16)
+            for name,result in actual['subsets'].items():
+                self.assertEqual((result['exact'],result['total']),(0 if name=='unknown' else 4,4),name)
+            mismatch = actual['subsets']['unknown']['first']
+            self.assertEqual(mismatch['field'],'.problems[0][1]')
+            self.assertEqual(mismatch['original'],dict(mismatch['native'],problems=mismatch['original']['problems']))
+
+    def test_profile_mutations(self):
+        steps = list(law.profiles(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {n:r for (n,_,_),r in zip(steps,results,strict=True)}
+            live = rows['live']
+            def blob(errors):
+                return errors[0][2][-1].split('"')[1]
+            a,b = blob(live['initial'][2]),blob(live['failures'])
+            self.assertEqual((a,b),('AAEAAAAACgEAAAAH','AAEAAAAACgEAAAAF'))
+            self.assertEqual(live['calls'],[5]*6)
+            self.assertEqual(rows['snapshot']['calls'],[7]*6)
+            self.assertEqual(rows['inherited']['calls'],[0]*6)
+            self.assertEqual(rows['cli-child']['calls'],[7]*6)
+            replay = [(n,dict(inputs[n],blob=t),None)
+                      for n,t in [('quiet-replay',a),('quiet-changed',a),('quiet-changed',b)]]
+            (hit,miss,changed), = law.execute([replay],flag)
+            self.assertEqual(hit,rows['quiet-replay'])
+            self.assertEqual(miss,rows['quiet-changed'])
+            self.assertEqual([r['prints'] for r in (hit,miss,changed)],[[7],[7]*4,[5]])
+            self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
+            self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])

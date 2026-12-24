@@ -11633,3 +11633,40 @@ metadata and complete trace digests. It does not award conformance credit.
 
     git show 0d2d67a6:properties/reports/python-history-surface.json > /tmp/aufheben-previous.json
     python check_history_extension.py /tmp/aufheben-previous.json
+
+### Settings profiles (F464–F466)
+
+Run with the pinned Python environment from this directory.
+
+    python public_history.py profiles
+    python public_history.py profiles --seed 1571262
+    python public_history.py profiles --subset quiet-replay
+    python -m unittest test_public_history.Histories.test_profile_mutations
+
+The [driver](../baselines/python_history.py#L1634-L1696) installs two
+profiles in an isolated interpreter and uses a temporary working directory
+for the default database. Each step reinstalls both names and resets the
+default in a finally block. Run without host profile overrides.
+The [model](public_history.py#L3568-L3612) predicts every callback,
+observation, exception and note for the generated programs.
+
+* F464 covers live, snapshot, seed-field, inherited, cli-child, cli-source
+  and cli-fixed. For k=2, budget one and seed zero the live wrapper
+  switches from seven to five. The derived two-case profile starts at
+  zero. Running that profile through main gives one case starting at seven.
+* F465 covers invalid and unknown. Failed changes leave the replacement
+  active. The original lists known profiles on unknown, while native
+  Python reports only the missing name. Score the whole step as divergent.
+* F466 pairs disabled with quiet-replay, fixed-replay, child-replay
+  and their three changed predicates. The direct generation control
+  has no calls. Replay prints on every attempt, even with quiet output.
+  The mutation test takes actual recordings from both calls to the live wrapper
+  and exchanges them to turn four misses into a hit.
+
+Both [primary](reports/public-profiles.json) and
+[fresh](reports/public-profiles-fresh.json) score 60/64. All four
+differences per batch are in unknown. Seeds 0 through 9 also matched 60/64
+each in exploratory runs, scored separately. The [entry index](reports/python-history-surface.json)
+now reaches 128/147 original and 120/147 native bodies, including all
+three profile methods. All 7,504 earlier per-path entry sets through
+b3c0966b were retained. Entry is independent of a successful comparison.

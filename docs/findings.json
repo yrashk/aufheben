@@ -3731,6 +3731,27 @@
       "title": "Late writes can reflow a finished native document",
       "case": "Finish (True, 1) at exactly nine columns. Check that the direct deferred printer is inactive, append late and finish again. Also run without the write and at eight columns.",
       "body": "The original preserves the first result. Native Python accepts the write despite reporting an inactive printer and moves 1late to a new line. The [direct control](properties/reports/public-layout.json) isolates this from nested printer lifetime."
+    },
+    {
+      "id": "F464",
+      "category": "Reports",
+      "title": "Replacing a named default changes an existing test",
+      "case": "Use a one-case default with seed zero. Capture a settings snapshot, register a child with two cases and wrap a failing draw. Replace the default by name with seed one.",
+      "body": "The live wrapper moves from seven to five. The snapshot and explicit seed retain seven. Selecting the child starts at zero with two cases, while main runs one case and draws seven from that child. See the [wrapper traces](properties/reports/public-profiles.json)."
+    },
+    {
+      "id": "F465",
+      "category": "Reports",
+      "title": "Rejected profile updates preserve the last valid settings",
+      "case": "Replace the active profile. Try to overwrite it with a negative budget or select an unknown name. Invoke the existing wrapper and restore the engine default.",
+      "body": "Both Python paths reject each request, keep the replacement and restore the original seed and budget after reset. The original lists the known profiles in the unknown-name error. Native Python omits that list. The [fresh comparison](properties/reports/public-profiles-fresh.json) counts the diagnostic difference."
+    },
+    {
+      "id": "F466",
+      "category": "Reports",
+      "title": "Quiet replay still calls the custom printer",
+      "case": "Disable generation and all other phases on the replacement profile and select quiet output. Replay a saved failure, then change the failing value.",
+      "body": "The control without a recording makes no draws. A supplied recording runs once on a hit or four times on a miss. Both Python paths call the printer every time. Only the snapshot and child retain the draw note on a hit. Compare the [callbacks and notes](properties/reports/public-profiles.json)."
     }
   ]
 }

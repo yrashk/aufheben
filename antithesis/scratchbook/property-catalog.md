@@ -291,3 +291,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   CLI ordering, settings lifetime and custom printer dispatch.
 * [F461–463 filtered documents](properties/layout.md) distinguish
   filter retries, nested cancellation and writes after completion.
+* [F464–466 profiles](properties/profiles.md) compare replacement,
+  failed settings updates and printer effects under quiet replay.

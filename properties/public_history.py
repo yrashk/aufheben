@@ -3565,7 +3565,55 @@ def layout(k,seed,budget):
                                               failures=[['DidNotReproduce',[]]])
 
 
+def profiles(k,seed,budget):
+    inner,x,other,y = [(0,7,1,5),(3,4,4,8),(5,3,6,1),(1,5,0,7)][seed%4]
+    base = dict(profiles=True,label=f'v{k}=',seed=inner,other=other,budget=budget,
+                fail=sorted({0,x,y}))
+    old = x if budget==1 else 0
+    saved,updated,child = [inner,budget],[other,1],[inner,budget+1]
+    def text(d):
+        return 'item_1 = '+base['label']+str(d)
+    def generate(d,cli=False):
+        recording = canonical((d,))
+        note = ('rerun with: --failure-blob '+recording if cli else
+                'To reproduce this failure, add this decorator below @hegel.test:\n'
+                f'    @hegel.reproduce_failure("{recording}")')
+        events = [[phase,'failed',dict(item_1=d),[alternative_node(d,9)],text(d)]
+                  for phase in ('generate',None)]
+        return [[d]*6,events,[['ValueError',[str(d)],[text(d),note]]],[d]*6]
+    def step(name,result,problem=None,**options):
+        q = dict(base,**options)
+        state = [saved,updated,child,child if q.get('action')=='switch' else updated]
+        return name,q,dict(initial=generate(old) if q.get('twice') else None,state=state,
+                           problems=[['InvalidArgument',problem]] if problem else [],calls=result[0],events=result[1],
+                           failures=result[2],prints=result[3],reset=True)
+    yield step('live',generate(y),twice=True)
+    yield step('snapshot',generate(old),twice=True,fixed=True)
+    yield step('seed-field',generate(x),twice=True,override=True)
+    yield step('inherited',generate(0),twice=True,action='switch')
+    yield step('invalid',generate(y),'test_cases=-1 must be non-negative',action='invalid')
+    yield step('unknown',generate(y),'hegel_settings_new_for_profile: unknown settings profile '
+               '"absent"; known profiles: base, ci, derived, development, source, workload',action='unknown')
+    yield step('cli-child',generate(x,True),cli='derived')
+    yield step('cli-source',generate(y,True),cli='source')
+    yield step('cli-fixed',generate(x,True),cli='source',fixed=True)
+    disabled = dict(phases=[],verbosity='quiet')
+    yield step('disabled',[[],[],[],[]],changes=disabled)
+    tape = canonical((old,))
+    message = ('reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have '
+               'been fixed, or, for a nondeterministic blob, it may not have recurred within '
+               'the replay budget (a bug failing 10% of the time escapes it about 5% of the time). '
+               'Re-run to retry, or remove the decorator once the failure is fixed.')
+    for name,opts,loud in [('quiet',{},False),('fixed',dict(fixed=True),True),
+                           ('child',dict(action='switch'),True)]:
+        hit = [[old],[],[['ValueError',[str(old)],[text(old)] if loud else []]],[old]]
+        miss = [[old]*4,[],[['DidNotReproduce',[message],[]]],[old]*4]
+        yield step(name+'-replay',hit,changes=disabled,blob=tape,**opts)
+        yield step(name+'-changed',miss,changes=disabled,blob=tape,fail=[y],**opts)
+
+
 seeds = {
+    1571101:(profiles,),
     1570101:(layout,),
     1569101:(command,),
     1568101:(workers,),
