@@ -1,0 +1,187 @@
+{
+  "seed": 1592377,
+  "examples": [
+    {
+      "exponent": 128,
+      "reverse": false,
+      "depth": 0,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 256,
+      "reverse": false,
+      "depth": 0,
+      "suffix": true,
+      "tail": true
+    },
+    {
+      "exponent": 945,
+      "reverse": true,
+      "depth": 2,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 255,
+      "reverse": true,
+      "depth": 0,
+      "suffix": true,
+      "tail": true
+    },
+    {
+      "exponent": 512,
+      "reverse": true,
+      "depth": 1,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 829,
+      "reverse": true,
+      "depth": 1,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 152,
+      "reverse": true,
+      "depth": 2,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 619,
+      "reverse": false,
+      "depth": 0,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 212,
+      "reverse": true,
+      "depth": 0,
+      "suffix": false,
+      "tail": true
+    },
+    {
+      "exponent": 146,
+      "reverse": true,
+      "depth": 1,
+      "suffix": false,
+      "tail": true
+    },
+    {
+      "exponent": 146,
+      "reverse": true,
+      "depth": 1,
+      "suffix": true,
+      "tail": true
+    },
+    {
+      "exponent": 754,
+      "reverse": true,
+      "depth": 1,
+      "suffix": true,
+      "tail": true
+    }
+  ],
+  "sha256": "b8b64e35fbf889842fc0fe4a756b4091af94a0cbc71d2e782a385b5dc9e3edcf",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "0abeefe3ab680590010e57d4deba408202c03c8f"
+}

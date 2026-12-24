@@ -89,3 +89,13 @@ and the [Python translation](../python/hegel/randomness.py). Bounds select
 the sampler. Past either signed endpoint even a narrow interval uses
 a magnitude width and individually sampled bytes. Both overloads use
 the same Kotlin distribution, signed V1 encoding and scalar reducer.
+
+## Floating-point replay
+
+`Trial.replayFloat` reads a binary64 recording and returns a Double
+at the requested width. Failure.draws retains the raw choice. The
+engine checks the effective interval before narrowing and uses the
+fraction bits for finite overflow. The worker compares the projected
+number with integer thresholds exactly. This path supports supplied
+tapes only. See the [subset results](../../properties/reports/kotlin-floats.json)
+and [maintenance notes](MAINTENANCE.md#floating-point-replay).

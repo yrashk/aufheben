@@ -1569,6 +1569,11 @@ class CatalogTest(unittest.TestCase):
             for suffix in ('','-fresh'):
                 self.assertIn(f'properties/reports/float-overflow{suffix}.json',guide)
                 self.assertIn(f'properties/reports/float-thirds{suffix}.json',guide)
+            for slug in ('float-thirds','float-overflow','float-shape','float-product','float-verdict',
+                         'float-slots','float-plateau','float-transfer','float-collision','zero-projection'):
+                section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
+                self.assertRegex(section,r'10 of 15 (?:native paths|paths|workers) matched')
+                self.assertIn('properties/reports/kotlin-floats.json',section)
             self.assertIn('findings.html#F518"',guide)
             self.assertIn('properties.html#float-thirds"',pages['findings.html'].split('id="F518"')[1].split('</details>')[0])
             self.assertIn('findings.html#F517"',guide)

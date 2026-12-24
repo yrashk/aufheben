@@ -1,0 +1,1242 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "laws": {
+    "float-transfer": {
+      "seed": 1578101,
+      "sha256": "2d4a721e0cb88f3a00fe40a41cb46d83f6612283d2ebf9a5fbde2f9c01bc2430",
+      "replay": [
+        "scalar",
+        "tie",
+        "wide",
+        "narrow",
+        "quiet",
+        "exclude_nan",
+        "raw_bound",
+        "large",
+        "overflow",
+        "floor",
+        "overflow_bound"
+      ],
+      "counts": {
+        "scalar": {
+          "exact": 12
+        },
+        "tie": {
+          "exact": 12
+        },
+        "wide": {
+          "exact": 12
+        },
+        "narrow": {
+          "exact": 12
+        },
+        "quiet": {
+          "exact": 12
+        },
+        "exclude_nan": {
+          "exact": 12
+        },
+        "raw_bound": {
+          "exact": 12
+        },
+        "large": {
+          "exact": 12
+        },
+        "overflow": {
+          "exact": 12
+        },
+        "floor": {
+          "exact": 12
+        },
+        "overflow_bound": {
+          "exact": 12
+        }
+      }
+    },
+    "float-transfer-fresh": {
+      "seed": 1578259,
+      "sha256": "d09a79db3a38ebfac261b12b17313774a839f3b0587ce47d6c34efd4e427abb4",
+      "replay": [
+        "scalar",
+        "tie",
+        "wide",
+        "narrow",
+        "quiet",
+        "exclude_nan",
+        "raw_bound",
+        "large",
+        "overflow",
+        "floor",
+        "overflow_bound"
+      ],
+      "counts": {
+        "scalar": {
+          "exact": 12
+        },
+        "tie": {
+          "exact": 12
+        },
+        "wide": {
+          "exact": 12
+        },
+        "narrow": {
+          "exact": 12
+        },
+        "quiet": {
+          "exact": 12
+        },
+        "exclude_nan": {
+          "exact": 12
+        },
+        "raw_bound": {
+          "exact": 12
+        },
+        "large": {
+          "exact": 12
+        },
+        "overflow": {
+          "exact": 12
+        },
+        "floor": {
+          "exact": 12
+        },
+        "overflow_bound": {
+          "exact": 12
+        }
+      }
+    },
+    "zero-projection": {
+      "seed": 1582101,
+      "sha256": "1076ffca83f31bd030e8755deab5c0425aed8aa5b22f167dee2af85176dc903d",
+      "replay": [
+        "both",
+        "neither",
+        "floor",
+        "ceiling",
+        "returned",
+        "crossed",
+        "tight_floor",
+        "tight_ceiling",
+        "widen"
+      ],
+      "counts": {
+        "both": {
+          "exact": 12
+        },
+        "neither": {
+          "exact": 12
+        },
+        "floor": {
+          "exact": 12
+        },
+        "ceiling": {
+          "exact": 12
+        },
+        "returned": {
+          "exact": 12
+        },
+        "crossed": {
+          "exact": 12
+        },
+        "tight_floor": {
+          "exact": 12
+        },
+        "tight_ceiling": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        }
+      }
+    },
+    "zero-projection-fresh": {
+      "seed": 1582259,
+      "sha256": "3a24a6f690c7a2159e95cf875d42055b9291c04c8d4efffdc80e4c41aadc9475",
+      "replay": [
+        "both",
+        "neither",
+        "floor",
+        "ceiling",
+        "returned",
+        "crossed",
+        "tight_floor",
+        "tight_ceiling",
+        "widen"
+      ],
+      "counts": {
+        "both": {
+          "exact": 12
+        },
+        "neither": {
+          "exact": 12
+        },
+        "floor": {
+          "exact": 12
+        },
+        "ceiling": {
+          "exact": 12
+        },
+        "returned": {
+          "exact": 12
+        },
+        "crossed": {
+          "exact": 12
+        },
+        "tight_floor": {
+          "exact": 12
+        },
+        "tight_ceiling": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        }
+      }
+    },
+    "float-collision": {
+      "seed": 1578293,
+      "sha256": "25442c4d5118b64e45dc582c8895e4e305289e69aa3254c22f0e821c32450a1b",
+      "replay": [
+        "raw",
+        "collision",
+        "sign",
+        "clipped",
+        "clamp",
+        "scalar",
+        "minus_zero",
+        "plus_zero",
+        "cancel",
+        "positive",
+        "negative"
+      ],
+      "counts": {
+        "raw": {
+          "exact": 12
+        },
+        "collision": {
+          "exact": 12
+        },
+        "sign": {
+          "exact": 12
+        },
+        "clipped": {
+          "exact": 12
+        },
+        "clamp": {
+          "exact": 12
+        },
+        "scalar": {
+          "exact": 12
+        },
+        "minus_zero": {
+          "exact": 12
+        },
+        "plus_zero": {
+          "exact": 12
+        },
+        "cancel": {
+          "exact": 12
+        },
+        "positive": {
+          "exact": 12
+        },
+        "negative": {
+          "exact": 12
+        }
+      }
+    },
+    "float-collision-fresh": {
+      "seed": 1578467,
+      "sha256": "f9d71678ccb5cc675d416f09b87cab9135408af570418eb7d72107e34db9a4d9",
+      "replay": [
+        "raw",
+        "collision",
+        "sign",
+        "clipped",
+        "clamp",
+        "scalar",
+        "minus_zero",
+        "plus_zero",
+        "cancel",
+        "positive",
+        "negative"
+      ],
+      "counts": {
+        "raw": {
+          "exact": 12
+        },
+        "collision": {
+          "exact": 12
+        },
+        "sign": {
+          "exact": 12
+        },
+        "clipped": {
+          "exact": 12
+        },
+        "clamp": {
+          "exact": 12
+        },
+        "scalar": {
+          "exact": 12
+        },
+        "minus_zero": {
+          "exact": 12
+        },
+        "plus_zero": {
+          "exact": 12
+        },
+        "cancel": {
+          "exact": 12
+        },
+        "positive": {
+          "exact": 12
+        },
+        "negative": {
+          "exact": 12
+        }
+      }
+    },
+    "float-plateau": {
+      "seed": 1583101,
+      "sha256": "01f5425887309f100761c800fec5941b13b9550575a86dcce979f7c070d64f35",
+      "replay": [
+        "half",
+        "product",
+        "below",
+        "shift_below",
+        "tie",
+        "shift_tie",
+        "above",
+        "shift_above",
+        "finite"
+      ],
+      "counts": {
+        "half": {
+          "exact": 12
+        },
+        "product": {
+          "exact": 12
+        },
+        "below": {
+          "exact": 12
+        },
+        "shift_below": {
+          "exact": 12
+        },
+        "tie": {
+          "exact": 12
+        },
+        "shift_tie": {
+          "exact": 12
+        },
+        "above": {
+          "exact": 12
+        },
+        "shift_above": {
+          "exact": 12
+        },
+        "finite": {
+          "exact": 12
+        }
+      }
+    },
+    "float-plateau-fresh": {
+      "seed": 1583259,
+      "sha256": "51091a9ba4ae56fa53b7a4c20d6b69a160776aeeba5d11dd3c9ff6a3ffdd6ac7",
+      "replay": [
+        "half",
+        "product",
+        "below",
+        "shift_below",
+        "tie",
+        "shift_tie",
+        "above",
+        "shift_above",
+        "finite"
+      ],
+      "counts": {
+        "half": {
+          "exact": 12
+        },
+        "product": {
+          "exact": 12
+        },
+        "below": {
+          "exact": 12
+        },
+        "shift_below": {
+          "exact": 12
+        },
+        "tie": {
+          "exact": 12
+        },
+        "shift_tie": {
+          "exact": 12
+        },
+        "above": {
+          "exact": 12
+        },
+        "shift_above": {
+          "exact": 12
+        },
+        "finite": {
+          "exact": 12
+        }
+      }
+    },
+    "float-slots": {
+      "seed": 1584101,
+      "sha256": "0956aad16d8087ef82c6b38de6bea2b7b8bf81d6c162750029af52f424dc2856",
+      "replay": [
+        "equal",
+        "adjacent",
+        "wide",
+        "as_integer",
+        "as_float",
+        "forced",
+        "reread"
+      ],
+      "counts": {
+        "equal": {
+          "exact": 12
+        },
+        "adjacent": {
+          "exact": 12
+        },
+        "wide": {
+          "exact": 12
+        },
+        "as_integer": {
+          "exact": 12
+        },
+        "as_float": {
+          "exact": 12
+        },
+        "forced": {
+          "exact": 12
+        },
+        "reread": {
+          "exact": 12
+        }
+      }
+    },
+    "float-slots-fresh": {
+      "seed": 1584259,
+      "sha256": "e6f3a2551fc071190120914ad267263fd0f99b3df4b89f0df23ef8179463a1fe",
+      "replay": [
+        "equal",
+        "adjacent",
+        "wide",
+        "as_integer",
+        "as_float",
+        "forced",
+        "reread"
+      ],
+      "counts": {
+        "equal": {
+          "exact": 12
+        },
+        "adjacent": {
+          "exact": 12
+        },
+        "wide": {
+          "exact": 12
+        },
+        "as_integer": {
+          "exact": 12
+        },
+        "as_float": {
+          "exact": 12
+        },
+        "forced": {
+          "exact": 12
+        },
+        "reread": {
+          "exact": 12
+        }
+      }
+    },
+    "float-shrink": {
+      "seed": 1586101,
+      "sha256": "7adb589fa070a0a0efe4e4f43ae868cab13fb2da7df30f5b1d732f60c6bfed1d",
+      "replay": [
+        "replay",
+        "repair"
+      ],
+      "counts": {
+        "inclusive": {
+          "worker": 12
+        },
+        "interior": {
+          "worker": 12
+        },
+        "negative": {
+          "worker": 12
+        },
+        "collision": {
+          "worker": 12
+        },
+        "relax": {
+          "worker": 12
+        },
+        "threshold": {
+          "worker": 12
+        },
+        "zeros": {
+          "worker": 12
+        },
+        "replay": {
+          "exact": 12
+        },
+        "repair": {
+          "exact": 12
+        }
+      }
+    },
+    "float-shrink-fresh": {
+      "seed": 1586259,
+      "sha256": "a993365d9b640278aace47ef34060c9c2c399ff36778d774e3f3eb86e450b160",
+      "replay": [
+        "replay",
+        "repair"
+      ],
+      "counts": {
+        "inclusive": {
+          "worker": 12
+        },
+        "interior": {
+          "worker": 12
+        },
+        "negative": {
+          "worker": 12
+        },
+        "collision": {
+          "worker": 12
+        },
+        "relax": {
+          "worker": 12
+        },
+        "threshold": {
+          "worker": 12
+        },
+        "zeros": {
+          "worker": 12
+        },
+        "replay": {
+          "exact": 12
+        },
+        "repair": {
+          "exact": 12
+        }
+      }
+    },
+    "float-midpoint": {
+      "seed": 1587101,
+      "sha256": "326cc004c467f46ae122e8d3cd0e2094e2458e71c46e4d226f740db47ea1e7ff",
+      "replay": [
+        "even-widen",
+        "even-restore",
+        "odd-widen",
+        "odd-restore"
+      ],
+      "counts": {
+        "even": {
+          "worker": 12
+        },
+        "even-widen": {
+          "exact": 12
+        },
+        "even-restore": {
+          "exact": 12
+        },
+        "odd": {
+          "worker": 12
+        },
+        "odd-widen": {
+          "exact": 12
+        },
+        "odd-restore": {
+          "exact": 12
+        },
+        "search": {
+          "worker": 12
+        }
+      }
+    },
+    "float-midpoint-fresh": {
+      "seed": 1587259,
+      "sha256": "59177b95c5f26b2c505fccd0b58193dcd1f6bc0010c0fe61c9e6ddbf82d9dc9e",
+      "replay": [
+        "even-widen",
+        "even-restore",
+        "odd-widen",
+        "odd-restore"
+      ],
+      "counts": {
+        "even": {
+          "worker": 12
+        },
+        "even-widen": {
+          "exact": 12
+        },
+        "even-restore": {
+          "exact": 12
+        },
+        "odd": {
+          "worker": 12
+        },
+        "odd-widen": {
+          "exact": 12
+        },
+        "odd-restore": {
+          "exact": 12
+        },
+        "search": {
+          "worker": 12
+        }
+      }
+    },
+    "float-verdict": {
+      "seed": 1588101,
+      "sha256": "f15d62767358427acb2423c2fa9513649638f005302c6dd3f72b15317877ae1b",
+      "replay": [
+        "floor",
+        "exclude",
+        "widen",
+        "cancel",
+        "endpoint",
+        "zero",
+        "strict",
+        "unordered"
+      ],
+      "counts": {
+        "floor": {
+          "exact": 12
+        },
+        "exclude": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        },
+        "cancel": {
+          "exact": 12
+        },
+        "endpoint": {
+          "exact": 12
+        },
+        "zero": {
+          "exact": 12
+        },
+        "strict": {
+          "exact": 12
+        },
+        "unordered": {
+          "exact": 12
+        }
+      }
+    },
+    "float-verdict-fresh": {
+      "seed": 1588259,
+      "sha256": "ac65f7ddfeac99264e6e6ce5bd8507a86a6a1995c3888ccd567a73c168d52bc1",
+      "replay": [
+        "floor",
+        "exclude",
+        "widen",
+        "cancel",
+        "endpoint",
+        "zero",
+        "strict",
+        "unordered"
+      ],
+      "counts": {
+        "floor": {
+          "exact": 12
+        },
+        "exclude": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        },
+        "cancel": {
+          "exact": 12
+        },
+        "endpoint": {
+          "exact": 12
+        },
+        "zero": {
+          "exact": 12
+        },
+        "strict": {
+          "exact": 12
+        },
+        "unordered": {
+          "exact": 12
+        }
+      }
+    },
+    "float-winner": {
+      "seed": 1588691,
+      "sha256": "bdb651cee038bbf3472812d56c29feeac742e5a816dc37f6050abd74be9923ad",
+      "replay": [
+        "winner",
+        "successor"
+      ],
+      "counts": {
+        "winner": {
+          "exact": 77
+        },
+        "successor": {
+          "exact": 77
+        }
+      }
+    },
+    "float-winner-fresh": {
+      "seed": 1588817,
+      "sha256": "c12feab4991046ecf2255b5e8507d25356ca13b1c6d844c57c331d02beca21aa",
+      "replay": [
+        "winner",
+        "successor"
+      ],
+      "counts": {
+        "winner": {
+          "exact": 66
+        },
+        "successor": {
+          "exact": 66
+        }
+      }
+    },
+    "float-product": {
+      "seed": 1589101,
+      "sha256": "921eb75c87bb11bce7b449d0a6fcc7484ac7677a48f6a32f079adea8f211e64a",
+      "replay": [
+        "tie",
+        "suffix",
+        "widen",
+        "nested",
+        "prefix",
+        "zero",
+        "integer",
+        "skip",
+        "lower",
+        "upper"
+      ],
+      "counts": {
+        "tie": {
+          "exact": 12
+        },
+        "suffix": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        },
+        "nested": {
+          "exact": 12
+        },
+        "prefix": {
+          "exact": 12
+        },
+        "zero": {
+          "exact": 12
+        },
+        "integer": {
+          "exact": 12
+        },
+        "skip": {
+          "exact": 12
+        },
+        "lower": {
+          "exact": 12
+        },
+        "upper": {
+          "exact": 12
+        }
+      }
+    },
+    "float-product-fresh": {
+      "seed": 1589259,
+      "sha256": "8585058cae959a2dcdca97e6442078170c69b6837c6b2f15fb21bf968e9b33ff",
+      "replay": [
+        "tie",
+        "suffix",
+        "widen",
+        "nested",
+        "prefix",
+        "zero",
+        "integer",
+        "skip",
+        "lower",
+        "upper"
+      ],
+      "counts": {
+        "tie": {
+          "exact": 12
+        },
+        "suffix": {
+          "exact": 12
+        },
+        "widen": {
+          "exact": 12
+        },
+        "nested": {
+          "exact": 12
+        },
+        "prefix": {
+          "exact": 12
+        },
+        "zero": {
+          "exact": 12
+        },
+        "integer": {
+          "exact": 12
+        },
+        "skip": {
+          "exact": 12
+        },
+        "lower": {
+          "exact": 12
+        },
+        "upper": {
+          "exact": 12
+        }
+      }
+    },
+    "float-product-search": {
+      "seed": 1589601,
+      "sha256": "504a968b4a09e0d2c4fe4b5c57c4c9e1b3e141f9010aa563fdeef2707de8ec77",
+      "replay": [
+        "recorded",
+        "flipped"
+      ],
+      "counts": {
+        "recorded": {
+          "exact": 64
+        },
+        "flipped": {
+          "exact": 64
+        }
+      }
+    },
+    "float-product-search-fresh": {
+      "seed": 1589797,
+      "sha256": "de8ac0278f88ee486e910143c057527a1571a9d303a239ecd18770d7a4874131",
+      "replay": [
+        "recorded",
+        "flipped"
+      ],
+      "counts": {
+        "recorded": {
+          "exact": 64
+        },
+        "flipped": {
+          "exact": 64
+        }
+      }
+    },
+    "float-shape": {
+      "seed": 1590101,
+      "sha256": "7d8723a000e6aeb52f2aac4031b6dc6af14df7a1ff2f0a98c7a3672d56554903",
+      "replay": [
+        "scalar-closed",
+        "scalar-open",
+        "scalar-invalid",
+        "scalar-widen",
+        "scalar-retarget",
+        "scalar-equal",
+        "scalar-neighbour",
+        "wrapped-closed",
+        "wrapped-open",
+        "wrapped-invalid",
+        "wrapped-widen",
+        "wrapped-retarget",
+        "wrapped-equal",
+        "wrapped-neighbour"
+      ],
+      "counts": {
+        "scalar-closed": {
+          "exact": 12
+        },
+        "scalar-open": {
+          "exact": 12
+        },
+        "scalar-invalid": {
+          "exact": 12
+        },
+        "scalar-widen": {
+          "exact": 12
+        },
+        "scalar-retarget": {
+          "exact": 12
+        },
+        "scalar-equal": {
+          "exact": 12
+        },
+        "scalar-neighbour": {
+          "exact": 12
+        },
+        "wrapped-closed": {
+          "exact": 12
+        },
+        "wrapped-open": {
+          "exact": 12
+        },
+        "wrapped-invalid": {
+          "exact": 12
+        },
+        "wrapped-widen": {
+          "exact": 12
+        },
+        "wrapped-retarget": {
+          "exact": 12
+        },
+        "wrapped-equal": {
+          "exact": 12
+        },
+        "wrapped-neighbour": {
+          "exact": 12
+        }
+      }
+    },
+    "float-shape-fresh": {
+      "seed": 1590259,
+      "sha256": "1a65dfcb139cdbab528dc5856b9f21e560304f05f41d60541c3e72b4deb99e6b",
+      "replay": [
+        "scalar-closed",
+        "scalar-open",
+        "scalar-invalid",
+        "scalar-widen",
+        "scalar-retarget",
+        "scalar-equal",
+        "scalar-neighbour",
+        "wrapped-closed",
+        "wrapped-open",
+        "wrapped-invalid",
+        "wrapped-widen",
+        "wrapped-retarget",
+        "wrapped-equal",
+        "wrapped-neighbour"
+      ],
+      "counts": {
+        "scalar-closed": {
+          "exact": 12
+        },
+        "scalar-open": {
+          "exact": 12
+        },
+        "scalar-invalid": {
+          "exact": 12
+        },
+        "scalar-widen": {
+          "exact": 12
+        },
+        "scalar-retarget": {
+          "exact": 12
+        },
+        "scalar-equal": {
+          "exact": 12
+        },
+        "scalar-neighbour": {
+          "exact": 12
+        },
+        "wrapped-closed": {
+          "exact": 12
+        },
+        "wrapped-open": {
+          "exact": 12
+        },
+        "wrapped-invalid": {
+          "exact": 12
+        },
+        "wrapped-widen": {
+          "exact": 12
+        },
+        "wrapped-retarget": {
+          "exact": 12
+        },
+        "wrapped-equal": {
+          "exact": 12
+        },
+        "wrapped-neighbour": {
+          "exact": 12
+        }
+      }
+    },
+    "float-overflow": {
+      "seed": 1591101,
+      "sha256": "f9e08bd90497a77968f63db08e106f4c3934bf3744a43097ce4a96234658f2c4",
+      "replay": [
+        "positive64-below",
+        "positive64-equal",
+        "positive64-above",
+        "positive32-below",
+        "positive32-equal",
+        "positive32-above",
+        "negative64-below",
+        "negative64-equal",
+        "negative64-above",
+        "negative32-below",
+        "negative32-equal",
+        "negative32-above"
+      ],
+      "counts": {
+        "positive64-below": {
+          "exact": 12
+        },
+        "positive64-equal": {
+          "exact": 12
+        },
+        "positive64-above": {
+          "exact": 12
+        },
+        "positive32-below": {
+          "exact": 12
+        },
+        "positive32-equal": {
+          "exact": 12
+        },
+        "positive32-above": {
+          "exact": 12
+        },
+        "negative64-below": {
+          "exact": 12
+        },
+        "negative64-equal": {
+          "exact": 12
+        },
+        "negative64-above": {
+          "exact": 12
+        },
+        "negative32-below": {
+          "exact": 12
+        },
+        "negative32-equal": {
+          "exact": 12
+        },
+        "negative32-above": {
+          "exact": 12
+        }
+      }
+    },
+    "float-overflow-fresh": {
+      "seed": 1591259,
+      "sha256": "517d0eee63d519404aeefb7cb005c689d9fc31389eb7739440a49e57a38de6fd",
+      "replay": [
+        "positive64-below",
+        "positive64-equal",
+        "positive64-above",
+        "positive32-below",
+        "positive32-equal",
+        "positive32-above",
+        "negative64-below",
+        "negative64-equal",
+        "negative64-above",
+        "negative32-below",
+        "negative32-equal",
+        "negative32-above"
+      ],
+      "counts": {
+        "positive64-below": {
+          "exact": 12
+        },
+        "positive64-equal": {
+          "exact": 12
+        },
+        "positive64-above": {
+          "exact": 12
+        },
+        "positive32-below": {
+          "exact": 12
+        },
+        "positive32-equal": {
+          "exact": 12
+        },
+        "positive32-above": {
+          "exact": 12
+        },
+        "negative64-below": {
+          "exact": 12
+        },
+        "negative64-equal": {
+          "exact": 12
+        },
+        "negative64-above": {
+          "exact": 12
+        },
+        "negative32-below": {
+          "exact": 12
+        },
+        "negative32-equal": {
+          "exact": 12
+        },
+        "negative32-above": {
+          "exact": 12
+        }
+      }
+    },
+    "float-thirds": {
+      "seed": 1592101,
+      "sha256": "2bfe227c759a110054879b64f64b94b34b6d02a463346efa6cd73fe8e17f3e81",
+      "replay": [
+        "one-left",
+        "one-zero",
+        "one-alias",
+        "one-miss",
+        "one-right",
+        "one-exact",
+        "one-next",
+        "one-inward",
+        "one-outward",
+        "two-left",
+        "two-zero",
+        "two-alias",
+        "two-miss",
+        "two-right",
+        "two-exact",
+        "two-next",
+        "two-inward",
+        "two-outward"
+      ],
+      "counts": {
+        "one-left": {
+          "exact": 12
+        },
+        "one-zero": {
+          "exact": 12
+        },
+        "one-alias": {
+          "exact": 12
+        },
+        "one-miss": {
+          "exact": 12
+        },
+        "one-right": {
+          "exact": 12
+        },
+        "one-exact": {
+          "exact": 12
+        },
+        "one-next": {
+          "exact": 12
+        },
+        "one-inward": {
+          "exact": 12
+        },
+        "one-outward": {
+          "exact": 12
+        },
+        "two-left": {
+          "exact": 12
+        },
+        "two-zero": {
+          "exact": 12
+        },
+        "two-alias": {
+          "exact": 12
+        },
+        "two-miss": {
+          "exact": 12
+        },
+        "two-right": {
+          "exact": 12
+        },
+        "two-exact": {
+          "exact": 12
+        },
+        "two-next": {
+          "exact": 12
+        },
+        "two-inward": {
+          "exact": 12
+        },
+        "two-outward": {
+          "exact": 12
+        }
+      }
+    },
+    "float-thirds-fresh": {
+      "seed": 1592259,
+      "sha256": "3a2b4ec521d26fd305d79ce19baa96d276d22caeb4fff91295fc271956714bc3",
+      "replay": [
+        "one-left",
+        "one-zero",
+        "one-alias",
+        "one-miss",
+        "one-right",
+        "one-exact",
+        "one-next",
+        "one-inward",
+        "one-outward",
+        "two-left",
+        "two-zero",
+        "two-alias",
+        "two-miss",
+        "two-right",
+        "two-exact",
+        "two-next",
+        "two-inward",
+        "two-outward"
+      ],
+      "counts": {
+        "one-left": {
+          "exact": 12
+        },
+        "one-zero": {
+          "exact": 12
+        },
+        "one-alias": {
+          "exact": 12
+        },
+        "one-miss": {
+          "exact": 12
+        },
+        "one-right": {
+          "exact": 12
+        },
+        "one-exact": {
+          "exact": 12
+        },
+        "one-next": {
+          "exact": 12
+        },
+        "one-inward": {
+          "exact": 12
+        },
+        "one-outward": {
+          "exact": 12
+        },
+        "two-left": {
+          "exact": 12
+        },
+        "two-zero": {
+          "exact": 12
+        },
+        "two-alias": {
+          "exact": 12
+        },
+        "two-miss": {
+          "exact": 12
+        },
+        "two-right": {
+          "exact": 12
+        },
+        "two-exact": {
+          "exact": 12
+        },
+        "two-next": {
+          "exact": 12
+        },
+        "two-inward": {
+          "exact": 12
+        },
+        "two-outward": {
+          "exact": 12
+        }
+      }
+    }
+  }
+}

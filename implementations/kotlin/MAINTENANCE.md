@@ -254,3 +254,20 @@ From properties run dependent_switch.py with the same worker options
 as width_switch.py and seeds 1513101, 1513257 and 0. All 121 requests
 matched. Both older dependent histories matched 140 rows. General
 dependent shrink schedules remain unverified.
+
+## Floating-point replay
+
+On Kotlin 2.1.21, JDK 21 and Gson 2.11.0, the commands above passed
+522 generation traces and 174 final replays with controls, zero skipped.
+Days and Delivery printed Passed. Keeping one digit produced 10 and
+changing the discount to a strict inequality produced 5. Replaying the
+discount blob reproduced 5 and passed after restoring the predicate.
+Tests.kt also checks a raw float tape, changed predicates and domains,
+wrong tags, cancellation, width changes and unequal neighboring steps.
+
+From properties, run `python check_kotlin_floats.py` with GSON_JAR still
+set. [Both cohorts](../../properties/reports/kotlin-floats.json) matched
+3,302 replay steps across 14 laws. All 240 generation and shrink requests
+in the two mixed campaigns still reported worker errors. The public
+replayFloat call requires a supplied tape. Native float sampling,
+shrinking and arbitrary nonnumeric tuple predicates remain open.

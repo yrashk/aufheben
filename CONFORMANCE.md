@@ -7186,3 +7186,9 @@ paths matched. Six returned errors on every supplied tape.
 [F518](antithesis/scratchbook/properties/float-thirds.md) requires
 separate rounding of the scaled range before adding the floor. Compare
 the asymmetric residuals and both equivalent endpoint spellings.
+
+The [Kotlin recheck](properties/reports/kotlin-floats.json) supersedes
+the Kotlin replay rows for 14 float laws through F518. All 3,302 replay
+steps matched. The 240 generation and shrink requests remain errors.
+Ten paths now match F515–518. Ada, C, COBOL, Fortran and Pascal still
+error on the valid inputs. These unranked probes overlap other campaigns.

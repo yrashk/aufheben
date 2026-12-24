@@ -12411,3 +12411,23 @@ python check_lua_floats.py
 use the 15 workers at a2d984bd, hegeltest 0.6.1 and libhegel 0.53.8.
 Nine matched all 432 steps per path. Six returned errors throughout.
 The live scalar check above includes these replays without ranking credit.
+
+### Kotlin float replay update
+
+After 0abeefe3, build the [Kotlin worker](../implementations/kotlin/MAINTENANCE.md)
+and run `python check_kotlin_floats.py` here with GSON_JAR set. The
+[report](reports/kotlin-floats.json) updates only Kotlin in 14 laws,
+including both seeds for each. The original reports above preserve
+the input digests, initial errors and witnesses. Use `--write` to
+regenerate after checking all original input digests and outcome categories.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, Kotlin matched 3,302 replay
+steps. This includes 1,128 endpoint and slot checks, 496 product checks
+and 1,678 scalar and singleton checks. These are step counts with repeated
+controls. All 240 generation and shrink requests in float-shrink and
+float-midpoint still returned worker errors. CI compares the recorded
+subsets, including these errors. No original binding or matrix scores change.
+
+A [third Kotlin run](reports/kotlin-thirds-extra.json) at seed 1592377
+matched 216 F518 replay steps outside the table. Reproduce with
+`python float_thirds.py --seed 1592377 --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/thirds.json`.

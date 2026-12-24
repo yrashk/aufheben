@@ -2,6 +2,7 @@ package aufheben
 
 import com.google.gson.*
 import java.math.BigInteger
+import java.math.BigDecimal
 
 private fun JsonElement.number(): String {
     if (isJsonPrimitive) return asString
@@ -31,6 +32,10 @@ private fun Trial.generate(p: JsonObject): Any {
         return if (mapped) integer(a.toLong(), b.toLong()) else primitive(a.toLong(), b.toLong())
     }
     return when (p.kind()) {
+        "float" -> replayFloat(p["width"].asInt,
+            p["lo"]?.asDouble ?: Double.NEGATIVE_INFINITY,
+            p["hi"]?.asDouble ?: Double.POSITIVE_INFINITY,
+            p.flag("lo_open"), p.flag("hi_open"))
         "integer" -> number(false)
         "boolean" -> primitiveBoolean(0.5)
         "weighted" -> primitiveBoolean(p["p"].asDouble)
@@ -53,7 +58,7 @@ private fun Trial.generate(p: JsonObject): Any {
 }
 
 // Compare the displayed product in field order, then compare lengths.
-private fun compareProduct(value: Any?, bound: JsonElement): Int {
+private fun compareProduct(value: Any?, bound: JsonElement): Int? {
     if (value is List<*>) {
         val parts = bound.asJsonArray
         for (i in 0 until minOf(value.size, parts.size())) {
@@ -61,6 +66,21 @@ private fun compareProduct(value: Any?, bound: JsonElement): Int {
             if (order != 0) return order
         }
         return value.size.compareTo(parts.size())
+    }
+    if (value is Double) {
+        if (value.isNaN()) return null
+        val text = bound.number()
+        val integer = text.toBigIntegerOrNull()
+        if (integer != null) {
+            if (value.isInfinite()) return value.compareTo(0.0)
+            return BigDecimal(value).compareTo(BigDecimal(integer))
+        }
+        val limit = text.toDouble()
+        return when {
+            limit.isNaN() -> null
+            value == limit -> 0
+            else -> value.compareTo(limit)
+        }
     }
     val actual = when (value) {
         is Boolean -> if (value) BigInteger.ONE else BigInteger.ZERO
@@ -91,10 +111,10 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
         }
         else -> listOf(draw(p))
     }
-    val verdict = if (final && p.kind() == "tuple") {
+    val verdict = if (final && p.kind() in setOf("tuple", "float")) {
         val value = draws.single()
-        if (!p.has("fail_at") || (compareProduct(value, p["fail_at"]) >= 0 &&
-                (!p.has("fail_through") || compareProduct(value, p["fail_through"]) <= 0)))
+        if (!p.has("fail_at") || (compareProduct(value, p["fail_at"]) in 0..1 &&
+                (!p.has("fail_through") || compareProduct(value, p["fail_through"]) in -1..0)))
             "fail" else "pass"
     }
     else if (p.has("fail_at") || p.has("multiple_of") || p.flag("even_only")) {
@@ -115,7 +135,7 @@ private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
         }
     } else "pass"
     return mapOf("phase" to if (final) "final" else "generate",
-        "draws" to draws, "verdict" to verdict,
+        "draws" to draws.map(::callback), "verdict" to verdict,
         "choice_nodes" to nodes())
 }
 
@@ -127,7 +147,7 @@ internal fun respond(request: JsonObject): Any {
     val p = request["program"].asJsonObject
     val op = request["op"]?.asString ?: "run"
     if (op == "replay") {
-        require(p.has("fail_at") || p.kind() == "tuple")
+        require(p.has("fail_at") || p.kind() in setOf("tuple", "float"))
         val trial = Trial(null, Recording.decode(request["blob"].asString))
         val event = trial.execute(p, true)
         require(event["verdict"] != "reject" || request["observe_rejection"] == JsonPrimitive(true))
@@ -216,7 +236,15 @@ internal fun respond(request: JsonObject): Any {
     return mapOf("trace" to trace, "result" to result)
 }
 
+private fun callback(value: Any?): Any? = when (value) {
+    is Double -> listOf("f64", value.toRawBits().toULong().toString(16).padStart(16, '0'))
+    is List<*> -> value.map(::callback)
+    else -> value
+}
+
 internal fun wire(x: Any?): Any? = when (x) {
+    is Double -> if (!x.isFinite() || x.toRawBits() == Long.MIN_VALUE)
+        listOf("float", wire(x.toRawBits().toULong().toString().toBigInteger())) else x
     is BigInteger -> if (x.abs().bitLength() > 63) listOf("integer", x.toString()) else x.toLong()
     Long.MIN_VALUE -> listOf("integer", x.toString())
     is List<*> -> x.map(::wire)

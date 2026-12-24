@@ -227,6 +227,53 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         it[choices.size]
     } ?: proposal?.getOrNull(choices.size)
 
+    /** Read a raw binary64 replay slot and expose the requested callback precision.
+     * Random generation and shrinking of floats are not supported yet. */
+    fun replayFloat(width: Int = 64, lo: Double = Double.NEGATIVE_INFINITY,
+                    hi: Double = Double.POSITIVE_INFINITY, loOpen: Boolean = false,
+                    hiOpen: Boolean = false): Double {
+        require(saved != null) { "float draws require replay" }
+        require(width == 32 || width == 64)
+        val small = width == 32
+        require(!lo.isNaN() && !hi.isNaN())
+        require(!small || (lo.toFloat().toDouble() == lo && hi.toFloat().toDouble() == hi))
+        fun up(x: Double) = if (small) x.toFloat().nextUp().toDouble() else x.nextUp()
+        val lower = if (loOpen) up(lo) else lo
+        val upper = if (hiOpen) -up(-hi) else hi
+        // compareTo orders negative zero before positive zero on the JVM.
+        require(lower.compareTo(upper) <= 0) { "empty float interval" }
+        val normal = if (small) java.lang.Float.MIN_NORMAL.toDouble() else java.lang.Double.MIN_NORMAL
+        val minimum = if (lower >= normal || upper <= -normal) normal
+                      else if (small) Float.MIN_VALUE.toDouble() else Double.MIN_VALUE
+        val allowNaN = lower == Double.NEGATIVE_INFINITY && upper == Double.POSITIVE_INFINITY
+        val raw = next() as? Double ?: throw InvalidChoice("expected float")
+        val valid = if (raw.isNaN()) allowNaN else
+            lower.compareTo(raw) <= 0 && raw.compareTo(upper) <= 0 &&
+                (raw == 0.0 || abs(raw) >= minimum)
+        if (!valid) throw InvalidChoice("incompatible float")
+        choices.add(Choice("float", raw, mapOf(
+            "min_value" to lower, "max_value" to upper, "allow_nan" to allowNaN,
+            "allow_infinity" to (lower.isInfinite() || upper.isInfinite()),
+            "smallest_nonzero_magnitude" to minimum)))
+        if (!small || !raw.isFinite()) return raw
+        val narrowed = raw.toFloat()
+        if (narrowed.isFinite()) return narrowed.toDouble()
+
+        // Finite overflow uses the unsigned fraction in the clipped interval.
+        // Round the product separately before adding the lower endpoint.
+        val limit = Float.MAX_VALUE.toDouble()
+        val a = max(lower, -limit)
+        val b = min(upper, limit)
+        val mask = (1L shl 52) - 1
+        val fraction = (raw.toRawBits() and mask).toDouble() / mask
+        var value = a + (b - a) * fraction
+        if (value != 0.0 && abs(value) < minimum)
+            value = if (minimum > b) -minimum else minimum
+        if (value <= a) value = a
+        if (value >= b) value = b
+        return value.toFloat().toDouble()
+    }
+
     fun integer(lo: BigInteger, hi: BigInteger): BigInteger = span("integer") { primitive(lo, hi) }
 
     internal fun primitive(lo: BigInteger, hi: BigInteger): BigInteger = span("primitive-integer") {
@@ -417,6 +464,11 @@ internal object Recording {
                 size(bytes.size)
                 raw.write(bytes)
             }
+            is Double -> {
+                raw.write(2)
+                val bits = v.toRawBits()
+                repeat(8) { raw.write((bits ushr (8 * it)).toInt()) }
+            }
             is Boolean -> { raw.write(1); raw.write(if (v) 1 else 0) }
             else -> error("unsupported choice")
         }
@@ -468,7 +520,7 @@ internal object Recording {
                         }
                     }
                     1 -> buf.get().toInt() != 0
-                    2 -> { buf.long; Unit }
+                    2 -> Double.fromBits(buf.long)
                     3, 4 -> {
                         val length = buf.int
                         val stride = if (tag == 4) 4 else 1

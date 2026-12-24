@@ -1,6 +1,24 @@
 import aufheben.*
 
 fun main() {
+    val half = Float.MAX_VALUE.toDouble() / 2
+    val tape = "AAEAAAACVVVVVVVV9Uc="
+    val cancellation = checkNotNull(replay(tape) { replayFloat(32, lo = -half) < 0 })
+    check(cancellation.blob == tape)
+    check(cancellation.draws == listOf(Double.fromBits(0x47f5555555555555L)))
+    check(replay(tape) { replayFloat(32, lo = -half).toRawBits() == 0L } == null)
+    check(replay(tape) { replayFloat(32, lo = -half, loOpen = true) > 0 } == null)
+    check(replay(tape) { replayFloat() > Float.MAX_VALUE } == null)
+    check(runCatching { replay(tape) { replayFloat(32, hi = 1.0) > 0 } }.isFailure)
+    check(runCatching { replay(tape) { replayFloat(32, lo = 0.1) > 0 } }.isFailure)
+    check(runCatching { replay(tape) { boolean() } }.isFailure)
+    check(runCatching { replay("AAEAAAAACgEAAAAF") { replayFloat() == 5.0 } }.isFailure)
+    for ((blob, units) in listOf("AAEAAAACVlVVVVVV9Uc=" to 5, "AAEAAAACq6qqqqqq+sc=" to 4)) {
+        val value = Math.scalb(units.toDouble(), 74)
+        check(replay(blob) {
+            (if (units == 5) replayFloat(32, lo = -half) else replayFloat(32, hi = half)) == value
+        } == null)
+    }
     val origin = java.math.BigInteger.ONE shl 191
     val end = origin + 65537.toBigInteger()
     val limit = origin + 100.toBigInteger()

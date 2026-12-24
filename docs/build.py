@@ -1537,12 +1537,35 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+KOTLIN_FLOAT_LAWS = set((
+    'float-transfer zero-projection float-collision float-plateau float-slots '
+    'float-shrink float-midpoint float-verdict float-winner float-product '
+    'float-product-search float-shape float-overflow float-thirds').split())
+
+
+def kotlin_float_scores(batch, slug, suffix):
+    evidence = json.loads((ROOT/'properties/reports/kotlin-floats.json').read_text())
+    update = evidence['laws'][slug+suffix]
+    previous = batch['workers']['kotlin']
+    require(all(evidence[k] == batch[k] for k in ('hegeltest','libhegel'))
+            and all(update[k] == batch[k] for k in ('seed','sha256'))
+            and update['counts'].keys() == previous.keys(),
+            f'Stale Kotlin comparison for {slug}')
+    for step, counts in update['counts'].items():
+        if step not in update['replay']:
+            require(counts == previous[step]['counts'], f'Changed Kotlin search outcome for {slug}')
+        previous[step] = {'counts': counts}
+
+
 def history_results(data, slug, count, steps, *, has_before=True):
     def report(suffix):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original = report('-before') if has_before else None
     current, fresh = map(report, ('', '-fresh'))
+    if slug in KOTLIN_FLOAT_LAWS:
+        kotlin_float_scores(current,slug,'')
+        kotlin_float_scores(fresh,slug,'-fresh')
     if slug == 'cancel-filter':
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
             update = json.loads(
@@ -1632,6 +1655,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, filename)
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    if slug in KOTLIN_FLOAT_LAWS:
+        code = (f'<p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay update</a>'
+                ' · Original reports retain the earlier errors.</p>' + code)
     return matched, rows, code
 
 
@@ -3010,7 +3036,11 @@ def float_thirds_law(data):
     <p>Compare the right steps at 4.5 units, at equality and one integer above.
     Open the next bound to reproduce zero, change the predicate to miss it,
     then move the bound in and out. {matched} of {len(rows)} paths matched all
-    24 trials per column. Six returned errors throughout. Replay only.</p>
+    24 trials per column. Five returned errors throughout. Replay only.</p>
+    <p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay results</a>
+    replace the original Kotlin row. A separate
+    <a href="{BLOB}/properties/reports/kotlin-thirds-extra.json">Kotlin seed</a>
+    matched 216 steps outside the table.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/float-thirds.json">Seed 1592101</a> ·
@@ -3034,7 +3064,7 @@ def float_overflow_law(data):
     threshold relative to the projected integer. One below and equal reproduce.
     One above passes. The raw choice stays in the consumed tape.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each column counts
-    exact replays in 24 trials including repeated controls. Six paths returned
+    exact replays in 24 trials including repeated controls. Five paths returned
     errors throughout. This extends <a href="#float-shape">scalar and singleton
     replay</a> without adding ranking points.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
@@ -3065,7 +3095,7 @@ def float_shape_law(data):
     <tbody>{''.join(rows)}</tbody></table>
     <p>Two paths initially matched all steps. Six accepted an inexact binary32
     bound on at least one shape. Standalone C++ also rejected valid scalar
-    predicates. Six paths still error on the controls.</p>
+    predicates. Five paths still error on the controls.</p>
     <p>Before scalar and singleton repairs ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-shape.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-shape-fresh.json">Fresh run</a></p>
@@ -3097,7 +3127,7 @@ def float_product_law(data):
     <p>Permute a float, an integer and a Boolean. Use the last sample as
     the exact failure window and record its first occurrence. Flip only
     the Boolean threshold. {complete} paths matched all 128 replay pairs
-    over 127 distinct tapes. Six paths returned errors. Only the pinned
+    over 127 distinct tapes. Five paths returned errors. Only the pinned
     oracle generated these failures. Shrinking was off.</p>
     <table><thead><tr><th>Native path</th><th>recorded</th><th>flipped</th></tr></thead>
     <tbody>{''.join(searches)}</tbody></table>
@@ -3296,7 +3326,7 @@ def float_plateau_law(data):
     isolate the <a href="findings.html#F502">two rounding operations</a>.
     Finite adds a lower bound and requires recovery after rejection.</p>
     <p>{matched} of {len(rows)} workers matched every step. Each cell counts matches in
-    24 trials across 23 distinct parameter sets. Six workers errored on valid controls.</p>
+    24 trials across 23 distinct parameter sets. Five workers errored on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     {earlier_float_results('float-plateau','Lua')}
@@ -3325,7 +3355,7 @@ def zero_projection_law(data):
     a time and require rejection between two successful controls.</p>
     <p>{matched} of {len(rows)} paths matched every step. Cells count matches in
     24 trials across 23 distinct parameter sets. Direct zero replays reuse inputs.
-    Six workers returned errors on valid controls.</p>
+    Five workers returned errors on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     {earlier_float_results('zero-projection','Lua')}
@@ -3346,6 +3376,8 @@ def float_collision_law(data):
     headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
     reports = [json.loads((ROOT/f'properties/reports/float-collision{suffix}.json').read_text())
                for suffix in ('', '-fresh')]
+    for batch, suffix in zip(reports, ('','-fresh'), strict=True):
+        kotlin_float_scores(batch,'float-collision',suffix)
     breakdown = []
     for step in ('clamp', 'scalar', 'minus_zero', 'plus_zero'):
         counts = Counter()
@@ -3372,7 +3404,7 @@ def float_collision_law(data):
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Both Python paths, Racket, both C++ paths, Java, Go, Lua and TypeScript now match. Six paths errored on valid replays.</p>
+    <p>Both Python paths, Racket, both C++ paths, Java, Go, Lua, Kotlin and TypeScript now match. Five paths errored on valid replays.</p>
     {earlier_float_results('float-collision','endpoint')}
     {earlier_float_results('float-collision','Racket')}
     {earlier_float_results('float-collision')}
