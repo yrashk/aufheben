@@ -390,3 +390,13 @@ The local libxml version warning persists. Run from properties with
 The 18-digit divisor limit now applies to generation and counted replay.
 Scalar, affine and dependent replay allow 4,096 digits within the input
 buffer. Earlier records above describe the previous worker.
+
+### Long division during generation
+
+The same divisor parser now serves scalar and affine generation,
+including the predicate used during reduction. Counted programs retain
+the 18-digit bound. GnuCOBOL 3.2.0 passed the full make test above,
+both manual mutations, the one-cent replay before and after repair,
+and all 48 requests from `python divisor_edge.py --seed 0 --worker
+cobol ../implementations/cobol/build/worker --out /tmp/edge.json`
+from properties. The libxml version warning persists.

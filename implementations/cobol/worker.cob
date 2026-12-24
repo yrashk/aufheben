@@ -298,14 +298,9 @@ request-case.
         perform run-tuple
         exit paragraph
     end-if
-    move '"multiple_of":' to field-name perform extract-field
-    move 1 to divisor
-    if field-token not = space
-        if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
-            perform unsupported exit paragraph
-        end-if
-        compute divisor = function numval(field-token)
-        if divisor < 1 perform unsupported exit paragraph end-if
+    perform read-divisor
+    if parse-error = 1 or (modulus-size > 0 and boolean-case not = 0 and not = 4)
+        perform unsupported exit paragraph
     end-if
     move '"even_only":' to field-name perform extract-field
     move 0 to require-even
@@ -750,6 +745,26 @@ project-scalar.
     perform project-digits
     move replay-number to replay-draw.
 
+read-divisor.
+    move 0 to parse-error modulus-size
+    move 1 to divisor
+    move '"multiple_of":' to field-name perform extract-field
+    if field-token not = spaces
+        if function trim(field-token) is not numeric or field-token(1:1) = '0'
+            move 1 to parse-error exit paragraph
+        end-if
+        compute modulus-size = function length(function trim(field-token))
+        evaluate true
+          when modulus-size <= 18
+            compute divisor = function numval(field-token)
+            move 0 to modulus-size
+          when modulus-size <= length of replay-draw
+            move '0' to modulus-digits(1:1)
+            move field-token(1:modulus-size) to modulus-digits(2:modulus-size)
+          when other move 1 to parse-error exit paragraph
+        end-evaluate
+    end-if.
+
 filter-scalar.
     move 'pass' to verdict-text
     if require-even = 0 and divisor = 1 and modulus-size = 0 exit paragraph end-if
@@ -954,23 +969,8 @@ replay-case.
         perform project-scalar
     end-if
     if replay-list = 0 and replay-counted = 0
-        move 1 to divisor
-        move '"multiple_of":' to field-name perform extract-field
-        if field-token not = spaces
-            if function trim(field-token) is not numeric or field-token(1:1) = '0'
-                perform unsupported exit paragraph
-            end-if
-            compute modulus-size = function length(function trim(field-token))
-            evaluate true
-              when modulus-size <= 18
-                compute divisor = function numval(field-token)
-                move 0 to modulus-size
-              when modulus-size <= length of replay-draw
-                move '0' to modulus-digits(1:1)
-                move field-token(1:modulus-size) to modulus-digits(2:modulus-size)
-              when other perform unsupported exit paragraph
-            end-evaluate
-        end-if
+        perform read-divisor
+        if parse-error = 1 perform unsupported exit paragraph end-if
         move '"even_only":' to field-name perform extract-field
         move 0 to require-even
         if field-token = 'true' move 1 to require-even end-if
