@@ -343,7 +343,9 @@ The reducer stores up to 98,304 distinct raw candidates with linear probing.
 Exhaustion stops the process with a diagnostic. Decimal projection uses the
 tuple arithmetic for signed coefficients with up to 512 digits each.
 Generation uses signed 64-bit endpoints and affine replay allows a raw
-decimal of at most 20 characters. Divisors still have at most 18 digits.
+decimal of at most 20 characters. Generation and counted replay allow divisors up to 18 digits.
+Scalar, affine and dependent replay compare decimal remainders for
+positive divisors of up to 4,096 digits within the request size limit.
 
 ## Dependent interval replay
 

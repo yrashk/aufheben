@@ -19,8 +19,10 @@ static bool dependent_replay(json *input, json *obj, const program *p, bool obse
     const char *left = reverse ? b : a, *right = reverse ? a : b;
     if (decimal_order(left,lo)<0 || decimal_order(right,hi)>0 ||
         decimal_order(x,left)<0 || decimal_order(x,right)>0) goto miss;
+    ah_decimal residue;
     bool reject = (p->even && !divisible(x,2)) ||
-                  (p->divisor && !divisible(x,p->divisor));
+                  (p->divisor && !divisible(x,p->divisor)) ||
+                  (p->map && !large_multiple(x,p->map->large_divisor,residue));
     if (reject && !observe) goto miss;
     bool fail = decimal_order(x,floor)>=0 && (!p->bounded || decimal_order(x,ceiling)<=0);
     printf("{\"blob\":\"%s\",\"event\":{\"phase\":\"final\",\"verdict\":\"%s\",\"draws\":[",

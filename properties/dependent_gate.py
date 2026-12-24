@@ -27,7 +27,7 @@ def examples(seed):
     return rows
 
 
-def history(odd, divisor, reverse, padding, tail):
+def history(odd, divisor, reverse, padding, tail, *, wide=False):
     both = odd+divisor
     even = odd+1
     if odd%2!=1 or odd%divisor or not even%divisor or both%(2*divisor):
@@ -36,7 +36,7 @@ def history(odd, divisor, reverse, padding, tail):
     if reverse:
         endpoints.reverse()
     lo,hi = odd-padding,both+padding
-    for step,x,parity,d,point,verdict in [
+    checks = [
         ('odd',odd,False,divisor,odd,'fail'),
         ('parity',odd,True,divisor,odd,'reject'),
         ('even',even,True,1,even,'fail'),
@@ -44,7 +44,12 @@ def history(odd, divisor, reverse, padding, tail):
         ('joint',both,True,divisor,both,'fail'),
         ('repair',both,True,divisor,both-1,'pass'),
         ('outside',odd,True,divisor,odd+1,'reject'),
-    ]:
+    ]
+    if wide:
+        if odd%(divisor+2)==0:
+            raise ValueError('changed divisor still divides')
+        checks.append(('retune',odd,False,divisor+2,odd,'reject'))
+    for step,x,parity,d,point,verdict in checks:
         p = dict(kind='dependent',lo=lo,hi=hi,even_only=parity,multiple_of=d,
                  fail_at=point,fail_through=point)
         xs = [*endpoints,x]
@@ -58,16 +63,16 @@ def history(odd, divisor, reverse, padding, tail):
         yield step,req,dict(trace=[event],result=dict(blob=canonical(tuple(xs))))
 
 
-def campaign(seed):
-    rows = examples(seed)
-    cases = [[(s,ref.encode(q),ref.encode(r)) for s,q,r in history(**row)] for row in rows]
+def campaign(seed, *, profile=None):
+    rows = (profile or examples)(seed)
+    cases = [[(s,ref.encode(q),ref.encode(r)) for s,q,r in history(**row,wide=profile is not None)] for row in rows]
     return rows,cases,hashlib.sha256(json.dumps(cases,sort_keys=True).encode()).hexdigest()
 
 
-def public(seed,subset=None):
+def public(seed,subset=None, *, profile=None):
     requests,expected = [],{}
-    for row in examples(seed):
-        for step,q,r in history(**row):
+    for row in (profile or examples)(seed):
+        for step,q,r in history(**row,wide=profile is not None):
             if subset and step!=subset:
                 continue
             requests.append((step,q))
@@ -78,7 +83,8 @@ def public(seed,subset=None):
                 reached_assertion=[verdict!='reject']*n,status='failure' if n==1 else 'miss')
     if not requests:
         raise ValueError('unknown gate subset')
-    return compare_rows('dependent-gate-public',seed,requests,lambda q:expected[json.dumps(q,sort_keys=True)])
+    law = 'dependent-modulus-public' if profile else 'dependent-gate-public'
+    return compare_rows(law,seed,requests,lambda q:expected[json.dumps(q,sort_keys=True)])
 
 
 if __name__ == '__main__':

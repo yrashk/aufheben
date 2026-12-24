@@ -123,7 +123,31 @@ function M.compare(a, b)
     return smaller ~= neg and -1 or 1
 end
 
+-- Long division only needs the residue. Shift the divisor one place
+-- at a time from the leading digit and subtract at most nine times.
+local function wide_multiple(x, d)
+    local modulus = decimal(d)
+    assert(modulus:sub(1,1) ~= "-", "invalid divisor")
+    local r = decimal(x):gsub("^-", "")
+    if r == "0" then return true end
+    for shift = #r - #modulus, 0, -1 do
+        local m = modulus .. string.rep("0", shift)
+        while #r > #m or (#r == #m and r >= m) do
+            local parts, borrow = {}, 0
+            for i = #r, 1, -1 do
+                local j = i - (#r - #m)
+                local v = r:byte(i) - borrow - (j > 0 and m:byte(j) or 48)
+                parts[i], borrow = string.char(48 + v%10), v < 0 and 1 or 0
+            end
+            r = table.concat(parts):gsub("^0+", "")
+            if r == "" then return true end
+        end
+    end
+    return false
+end
+
 function M.divisible(x, d)
+    if M.tagged(d) then return wide_multiple(x, d) end
     assert(math.type(d) == "integer" and d > 0, "unsupported divisor")
     if math.type(x) == "integer" then return x%d == 0 end
     -- Compute (10*r + digit) mod d without overflowing a signed word.

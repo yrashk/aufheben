@@ -66,3 +66,10 @@ The inverse CDF sampler rounds the fractional part returned by
 `math.modf` away from zero on ties. Adding 0.5 to an odd integer in
 [2^52, 2^53) can round the intermediate sum up to the next even integer.
 See the [signed rounding law](../../properties/dependent_round.py).
+
+### Large divisors
+
+The worker uses [decimal long division](projection.lua) for positive
+tagged divisors on scalar, affine and dependent values. Dividing zero
+leaves no remainder. The list filter and generation of raw integers
+still require signed machine words.

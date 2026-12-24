@@ -139,6 +139,8 @@ The worker's dependent replay uses [integer prefixes](hegel.c) and
 [decimal comparisons](dependent.inc). It validates the entire V1 tape,
 including unused choices, and emits a canonical recording of the three
 consumed signed values. This path can handle wider bounds and choices
-than the callback API. The tape byte limit, 129 top-level choices and
-the compiler-width limit on divisors still apply. This does not extend
+than the callback API. The limit of 129 top-level choices and
+the compiled tape size bound still apply. Dependent replay accepts positive
+decimal divisors beyond the sampler width through the same long division
+as scalar projection. This does not extend
 generation or dependent failure search.

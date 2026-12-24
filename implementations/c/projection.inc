@@ -109,11 +109,8 @@ static bool divisible(const char *s, uwide divisor) {
 }
 
 /* For divisors wider than the sampler, perform decimal long division.
-   Projection has finished, so the column storage is available as a
-   byte buffer. The residue never needs more digits than the image. */
-static bool large_multiple(scalar_projection *map) {
-    const char *d = map->large_divisor, *s = map->image;
-    char *r = (char *)map->cols;
+   The caller supplies one byte per digit of the dividend. */
+static bool large_multiple(const char *s, const char *d, char *r) {
     size_t n = strlen(d), used = 0;
     if (*s == '-') s++;
     for (; *s; s++) {

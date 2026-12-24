@@ -404,3 +404,12 @@ All 48 first-seed checks also passed a worker built with
 Wide dependent replay is internal to the worker. Public callbacks remain
 limited to the selected signed width and the worker still refuses
 dependent generation with a failure threshold.
+
+### Dependent divisibility
+
+GCC 14.2 passed the edition 2 commands above again, including the same
+two mutations and repaired page replay. Both corpora passed with
+348 runs and 174 replays. From properties run
+`python dependent_modulus.py --worker c ../implementations/c/build/worker --out /tmp/modulus.json`.
+A positive replay divisor may exceed the compiler width. The dependent
+generator still refuses such filters and failure search.

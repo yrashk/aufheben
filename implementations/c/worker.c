@@ -110,7 +110,7 @@ static bool evaluate(ah_case *tc, void *ctx) {
             project_into(map->scale, map->offset, p->raw, map->cols, map->width, map->image);
             const char *y = p->map->image;
             if ((p->even && (y[strlen(y)-1]-'0') % 2) ||
-                (map->large_divisor && !large_multiple(map)) ||
+                (map->large_divisor && !large_multiple(y,map->large_divisor,(char *)map->cols)) ||
                 (p->divisor && !divisible(y, p->divisor))) return ah_reject(tc);
             return !p->threshold || decimal_order(y, p->lower) < 0 ||
                    (p->bounded && decimal_order(y, p->upper) > 0);
@@ -269,8 +269,8 @@ static bool request(json *input, scalar_projection *map) {
                 if (p.divisor <= 0) return false;
             } else {
                 const char *d = decimal(v);
-                if (p.list || p.dependent || !valid_decimal(d, SIZE_MAX) || *d == '-') return false;
-                if (!affine && !prepare_projection(map, "1", "0")) return false;
+                if (p.list || (p.dependent && !op) || !valid_decimal(d, SIZE_MAX) || *d == '-') return false;
+                if (!affine && !p.dependent && !prepare_projection(map, "1", "0")) return false;
                 map->large_divisor = d;
                 p.map = map;
             }

@@ -218,3 +218,13 @@ after repair. From properties, run `python dependent_round.py --seed 0
 --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/round.json`.
 The signed tests preserve odd draws through parity rejection. They
 do not cover arbitrary-precision generation or dependent shrinking.
+
+### Tagged divisors
+
+Lua 5.4.7 passed test.lua and verify.lua (522 traces, 174 replays,
+zero skipped). Slot and pages passed. Removing +1 failed on position
+one. Truncation failed on one row and AAEAAAAACgEAAAAB replayed as
+fail then pass after repair. From properties run
+`python dependent_modulus.py --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/modulus.json`.
+Tagged divisors now work on scalar, affine and dependent values.
+List divisors and raw generation remain machine-width limited.

@@ -379,3 +379,14 @@ the same decoder as scalar replay. There is no list sum or conversion
 to an 11-character element. The worker requires a failure threshold
 and accepts positive divisors of up to 18 decimal digits. Dependent
 generation and shrinking remain unsupported.
+
+### Long division on replay
+
+GnuCOBOL 3.2.0 passed `make -B test` including both edition 2 examples,
+the subtraction defect at zero and −1 and the missing remainder at one
+cent. AAEAAAAACgEAAAAB reproduced the defect and passed after repair.
+The local libxml version warning persists. Run from properties with
+`python dependent_modulus.py --worker cobol ../implementations/cobol/build/worker --out /tmp/modulus.json`.
+The 18-digit divisor limit now applies to generation and counted replay.
+Scalar, affine and dependent replay allow 4,096 digits within the input
+buffer. Earlier records above describe the previous worker.

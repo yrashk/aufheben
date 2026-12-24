@@ -111,6 +111,7 @@ if __name__ == '__main__':
     group.add_argument('--failure', action='store_true')
     group.add_argument("--rounding", action="store_true")
     group.add_argument("--width", action="store_true")
+    group.add_argument("--modulus",action="store_true")
     group.add_argument("--gate", action="store_true")
     group.add_argument("--sign",action="store_true")
     group.add_argument("--decimal",action="store_true")
@@ -118,6 +119,9 @@ if __name__ == '__main__':
     if args.decimal or args.sign:
         from dependent_decimal import public
         data = public(args.seed,args.subset,binary=args.sign)
+    elif args.modulus:
+        from dependent_modulus import public
+        data = public(args.seed,args.subset)
     elif args.gate:
         from dependent_gate import public
         data = public(args.seed,args.subset)

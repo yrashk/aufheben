@@ -32,6 +32,13 @@ copy "recordings-data.cpy".
 01 scalar-factor pic x(513).
 01 scalar-bias pic x(513).
 01 scalar-rem pic 9(18) packed-decimal.
+01 modulus-size binary-long.
+01 modulus-digits pic x(4097).
+01 modulus-rem pic x(4097).
+01 modulus-next pic x(4097).
+01 modulus-at binary-long.
+01 modulus-digit binary-long.
+01 modulus-borrow binary-long.
 01 scalar-at binary-long.
 01 scalar-end binary-long.
 01 replay-text pic -(37)9.
@@ -132,7 +139,7 @@ procedure division.
 *> The protocol uses canonical scalar or nested tuple records. A tagged seed may
 *> exceed the signed 64-bit limit, so retain all its decimal digits.
 request-case.
-    move 0 to replay-product
+    move 0 to replay-product modulus-size
     move spaces to compact-line
     move 0 to end-at
     compute input-size = function length(function trim(input-line trailing))
@@ -745,10 +752,14 @@ project-scalar.
 
 filter-scalar.
     move 'pass' to verdict-text
-    if require-even = 0 and divisor = 1 exit paragraph end-if
+    if require-even = 0 and divisor = 1 and modulus-size = 0 exit paragraph end-if
     compute scalar-end = function length(function trim(replay-draw))
     if require-even = 1 and function mod(function ord(replay-draw(scalar-end:1)) - 49, 2) not = 0
         move 'reject' to verdict-text exit paragraph
+    end-if
+    if modulus-size > 0
+        perform filter-wide
+        exit paragraph
     end-if
     if divisor = 1 exit paragraph end-if
     move 0 to scalar-rem
@@ -759,6 +770,35 @@ filter-scalar.
         add 1 to scalar-at
     end-perform
     if scalar-rem not = 0 move 'reject' to verdict-text end-if.
+
+*> A remainder below the divisor needs at most one extra digit on
+*> appending the next input digit. Each step subtracts at most nine times.
+filter-wide.
+    move all '0' to modulus-rem
+    move 1 to scalar-at
+    if replay-draw(1:1) = '-' move 2 to scalar-at end-if
+    perform until scalar-at > scalar-end
+        move modulus-rem(2:modulus-size) to modulus-next(1:modulus-size)
+        move replay-draw(scalar-at:1) to modulus-next(modulus-size + 1:1)
+        move modulus-next(1:modulus-size + 1) to modulus-rem(1:modulus-size + 1)
+        perform until modulus-rem(1:modulus-size + 1) < modulus-digits(1:modulus-size + 1)
+            move 0 to modulus-borrow
+            compute modulus-at = modulus-size + 1
+            perform until modulus-at = 0
+                compute modulus-digit = function ord(modulus-rem(modulus-at:1))
+                    - function ord(modulus-digits(modulus-at:1)) - modulus-borrow
+                move 0 to modulus-borrow
+                if modulus-digit < 0
+                    add 10 to modulus-digit
+                    move 1 to modulus-borrow
+                end-if
+                move function char(49 + modulus-digit) to modulus-rem(modulus-at:1)
+                subtract 1 from modulus-at
+            end-perform
+        end-perform
+        add 1 to scalar-at
+    end-perform
+    if modulus-rem not = all '0' move 'reject' to verdict-text end-if.
 
 sh-evaluate.
     move ah-value to output-number
@@ -917,11 +957,19 @@ replay-case.
         move 1 to divisor
         move '"multiple_of":' to field-name perform extract-field
         if field-token not = spaces
-            if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
+            if function trim(field-token) is not numeric or field-token(1:1) = '0'
                 perform unsupported exit paragraph
             end-if
-            compute divisor = function numval(field-token)
-            if divisor < 1 perform unsupported exit paragraph end-if
+            compute modulus-size = function length(function trim(field-token))
+            evaluate true
+              when modulus-size <= 18
+                compute divisor = function numval(field-token)
+                move 0 to modulus-size
+              when modulus-size <= length of replay-draw
+                move '0' to modulus-digits(1:1)
+                move field-token(1:modulus-size) to modulus-digits(2:modulus-size)
+              when other perform unsupported exit paragraph
+            end-evaluate
         end-if
         move '"even_only":' to field-name perform extract-field
         move 0 to require-even
