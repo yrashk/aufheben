@@ -1,0 +1,33 @@
+{
+  "law": "list-late-health-public",
+  "seed": 1529259,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "3e4c7418fe3c35634d8f77ee6445cd434712c2160e08606e892a88474151ae94",
+  "subsets": {
+    "gate": {
+      "exact": 5,
+      "total": 5
+    },
+    "copies": {
+      "exact": 5,
+      "total": 5
+    },
+    "suppress": {
+      "exact": 5,
+      "total": 5
+    },
+    "early": {
+      "exact": 5,
+      "total": 5
+    },
+    "resume": {
+      "exact": 5,
+      "total": 5
+    },
+    "tighten": {
+      "exact": 5,
+      "total": 5
+    }
+  }
+}

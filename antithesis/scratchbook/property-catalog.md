@@ -85,3 +85,12 @@ upgrades and distributed coordination remain outside this serial protocol.
 [boundary](../../properties/reports/list-copy-budget-edge.json) include the
 Pascal repair. [Source tests](../../implementations/pascal/tests.pas) verify
 the internal copy path only for Pascal. Other results compare observable traces.
+
+### list-late-health — Rejected edits after the tenth valid case
+
+High priority, safety. Across the two [paired seeds](properties/list-late-health.md)
+require rejection fifty to stop generation only while fewer than ten
+valid examples have run. Require a second rejected edit of the donor.
+Changing the gate or abandoning the donor changes coverage and the
+case budget. The [six subsets](../../properties/README.md#list-health-boundary)
+isolate those faults. No open questions for this boundary.

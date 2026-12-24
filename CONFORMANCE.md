@@ -6639,3 +6639,12 @@ The [varied-budget run](properties/reports/pascal-list-random.json) matched
 matched 1,126 blobs, 1,126 changed predicates and 101 upper-bound checks
 after sharing event formatting. It skipped 632 nonfailures. Pascal list
 failure search and shrinking remain open.
+
+### Rejection fifty during copying (F353)
+
+Nine of twelve workers matched [30 checks](properties/reports/list-late-health.json)
+and [30 fresh checks](properties/reports/list-late-health-fresh.json). Ada,
+COBOL and Fortran refused every request. Both Python callback paths
+matched all six [subsets](properties/README.md#list-health-boundary).
+There are 50 distinct inputs, outside the ranked matrix. The traces test
+observable edits. They do not reveal each worker's internal provenance.

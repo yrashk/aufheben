@@ -10694,3 +10694,31 @@ python -m unittest test_list_total test_list_schedule test_list_exhaustion
 sh check_list_copy.sh
 python differential.py --seed 1528337 --vary-budget --cases 128 --family list --family list-precision --family list-saturation --family list-boundaries --family fixed-vector-copies --out /tmp/pascal-lists.json --worker "$TOTAL_PASCAL"
 ```
+
+## List health boundary
+
+F353, [list-late-health](list_late_health.py), tests the
+[pinned guard](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L653-L668)
+inside [span mutation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3706).
+Five pairs of inner seeds from a bounded scan use fixed sizes 3–5, radii
+4–129 and divisors 5–7. Hegel varies budgets and stronger predicates.
+[Gate and copies](../antithesis/scratchbook/properties/list-late-health.md)
+compare the first 59 callbacks then require two distinct rejected edits.
+Suppress repeats the longer run with the check off. Early and resume
+straddle rejection fifty after nine valid cases. Tighten rejects enough
+to stop before the copy gate. Exact nodes and cumulative verdicts are checked.
+
+From properties after building the workers, use --subset with any step.
+
+```sh
+python list_late_health.py --seed 1529101 --subset copies --worker c ../implementations/c/build/worker --out /tmp/late.json
+python list_shrink_public.py late-health --seed 1529259 --subset resume
+python -m unittest test_list_total.Total.test_late_health
+sh check_list_health.sh
+```
+
+[First](reports/list-late-health.json) and [fresh](reports/list-late-health-fresh.json)
+batches share ten requests. [Python callbacks](reports/list-late-health-public.json)
+and [fresh callbacks](reports/list-late-health-public-fresh.json) check reach independently.
+Closing at nine or eleven loses five steps each. Stopping on a rejected
+proposal loses fifteen. The controls change temporary C builds only.

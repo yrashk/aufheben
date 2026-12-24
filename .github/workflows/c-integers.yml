@@ -53,3 +53,4 @@ jobs:
           TOTAL_C=../implementations/c/build/worker python -m unittest test_list_total
           CC=gcc-14 sh check_list_total.sh c
           CC=gcc-14 sh check_list_total.sh order
+          CC=gcc-14 sh check_list_health.sh

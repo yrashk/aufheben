@@ -19,3 +19,17 @@ F351 isolates four generation refusals. Scope this pass to Pascal's
 JSON-lines worker. Signed lists share a case stream. After ten valid cases
 the pinned runner may propose a span copy. Check valid budgets, cumulative
 rejections and subsequent random choices even if proposals repeat old tapes.
+
+## Rejected copies at 20a85a84
+
+Study generation in a single request after a fresh tenth valid list.
+The pinned runner tries up to five copies and charges only accepted
+callbacks toward the budget. The Fortran worker currently refuses list
+generation. Check an invalid copy followed by another edit of the donor.
+
+## Discovery queue at 20a85a84
+
+Before any more port work, examine the pinned Python original and core
+for uncovered interactions across settings, database reuse, failure
+origins, observation and search. Focus on deterministic local experiments
+with a separate score for each supported capability. No port edits.

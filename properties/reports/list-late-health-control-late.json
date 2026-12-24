@@ -1,0 +1,96 @@
+{
+  "seed": 1529101,
+  "examples": [
+    {
+      "n": 3,
+      "x": 4,
+      "divisor": 5,
+      "late": 12,
+      "early": 26,
+      "budget": 11,
+      "factor": 2
+    },
+    {
+      "n": 3,
+      "x": 7,
+      "divisor": 6,
+      "late": 85,
+      "early": 1,
+      "budget": 18,
+      "factor": 3
+    },
+    {
+      "n": 4,
+      "x": 32,
+      "divisor": 7,
+      "late": 6,
+      "early": 2,
+      "budget": 11,
+      "factor": 4
+    },
+    {
+      "n": 5,
+      "x": 129,
+      "divisor": 6,
+      "late": 91,
+      "early": 4,
+      "budget": 11,
+      "factor": 6
+    },
+    {
+      "n": 3,
+      "x": 127,
+      "divisor": 6,
+      "late": 82,
+      "early": 7,
+      "budget": 16,
+      "factor": 4
+    }
+  ],
+  "sha256": "cd3d988add94eaf42a1e6efbf095f055e02a0943bf1d2f2e2b4a2d10e240ad01",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "length:candidate:filter_too_much": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "length:candidate:filter_too_much",
+            "rust": 67,
+            "candidate": 60
+          }
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    }
+  },
+  "revision": "20a85a8495242c8deb24b782e2fe6435b3b7552e"
+}

@@ -13,3 +13,12 @@
 At 6f639236 list-total-budget has constant elements. list-precision-filter
 checks length and precision with budget 11. Neither proves which copied
 choices are suppressed as duplicates across budgets in Pascal.
+
+F352 covers duplicate proposals with no callback and accepted edits with
+no rejection. Its pair filter cannot reject a copy because equal elements
+are already required. No named check in list_copy_budget.py exercises a
+rejected copy followed by another edit of that same fresh donor.
+
+The conformance matrix leaves discovery of multiple failures in generation,
+database replay and richer settings open. Verify proposed experiments
+against existing reports and pinned tests, independent of live port support.

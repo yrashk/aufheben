@@ -279,3 +279,31 @@ class Total(unittest.TestCase):
         self.assertEqual([(b['family'],len(b['inputs']),b['failures']) for b in batch['batches']],
                          [(name,128,0) for name in ('list','list-precision','list-saturation',
                                                    'list-boundaries','fixed-vector-copies')])
+
+    def test_late_health(self):
+        import list_late_health as law
+        steps = 'gate copies suppress early resume tighten'.split()
+        distinct = set()
+        for seed,suffix in [(1529101,''),(1529259,'-fresh')]:
+            rows,cases,digest = law.campaign(seed)
+            distinct.update(json.dumps(q,sort_keys=True) for h in cases for _,q,r in h)
+            batch = report('list-late-health'+suffix)
+            self.check_inputs(batch,seed,rows,digest,PATHS)
+            for path,groups in batch['workers'].items():
+                status = 'worker' if path in ('ada','fortran','cobol') else 'exact'
+                self.assertEqual(groups.keys(),set(steps))
+                for group in groups.values():
+                    self.assertEqual(group['counts'],{status:5})
+                if path in LIVE:
+                    self.assertEqual(measure(LIVE[path],cases),groups,path)
+            public = law.public(seed)
+            self.assertEqual(public,report('list-late-health-public'+suffix))
+            self.assertEqual(public['subsets'],{s:dict(exact=5,total=5) for s in steps})
+        self.assertEqual(len(distinct),50)
+        for mode,failed,category in [('early',['early'],'length:rust:filter_too_much'),
+                                      ('late',['copies'],'length:candidate:filter_too_much'),
+                                      ('abort',['copies','suppress','resume'],'generate:.choice_nodes')]:
+            mutant = report('list-late-health-control-'+mode)
+            self.assertEqual(mutant['sha256'],report('list-late-health')['sha256'])
+            for s in steps:
+                self.assertEqual(mutant['workers']['c'][s]['counts'],{category if s in failed else 'exact':5})

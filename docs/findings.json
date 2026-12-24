@@ -2954,6 +2954,13 @@
       "title": "A skipped copy can change the next random list",
       "case": "For seed 1 draw two values from 2⁶² and its successor. Accept even totals. Callback 23 produces the tenth valid pair. The elements agree, so every proposed copy duplicates the source.",
       "body": "A filter rejecting all sums sees the same choices through callback 23. On callback 24 the accepting run draws the upper then lower value. The rejecting run draws two upper values. A [disabled copy loop](properties/reports/list-copy-budget-control-disabled.json) and [missing cache](properties/reports/list-copy-budget-control-uncached.json) both diverge. With four elements, seed zero, a fresh draw repeats a copied case. The [Pascal regression](implementations/pascal/tests.pas) identifies which draws came from copies. Nine workers match the [boundary histories](properties/reports/list-copy-budget-edge.json)."
+    },
+    {
+      "id": "F353",
+      "category": "Generation",
+      "title": "Rejection fifty can arrive after the health check ends",
+      "case": "Draw three integers from −127 to 127 and require a sum divisible by six. With seed 7 callback 59 is rejection fifty after nine passes. With seed 82 it is pass ten after 49 rejections.",
+      "body": "Seed 82 continues after rejecting a copy on callback 60. The next edit uses the same donor. [Closing the check too early](properties/reports/list-late-health-control-early.json) misses the seed 7 stop. [Closing too late](properties/reports/list-late-health-control-late.json) stops seed 82. [Abandoning copies](properties/reports/list-late-health-control-abort.json) changes the choices even with suppression. Nine paths matched the [fresh comparison](properties/reports/list-late-health-fresh.json)."
     }
   ]
 }

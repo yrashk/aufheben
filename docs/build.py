@@ -1932,6 +1932,13 @@ def list_filter_laws(data):
          'Recover checks a valid replay on both sides of a short tape in one worker. '
          'This protocol check has no public callback score.',
          [('-edge','Seed zero'),('-public-edge','Python zero'),('-control-c','Reversed C values')]),
+        ('list-late-health', 5, 'gate copies suppress early resume tighten',
+         'Can rejection fifty occur after the health check ends?',
+         'At callback 59 one seed reaches valid case ten and another reaches rejection fifty. '
+         'Only the first keeps running without suppression. Two rejected edits must use the '
+         'same donor. The batches cover 50 distinct requests. Ada, COBOL and Fortran refused all.',
+         [('-control-early','Close at nine'),('-control-late','Close at eleven'),
+          ('-control-abort','Abort on rejection')]),
         ('list-copy-budget', 2, 'pair-single pair-ten pair-next pair-extend pair-shadow '
          'four-single four-ten four-next four-extend four-shadow',
          'When can a repeated list count toward the budget?',

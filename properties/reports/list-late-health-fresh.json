@@ -1,0 +1,566 @@
+{
+  "seed": 1529259,
+  "examples": [
+    {
+      "n": 3,
+      "x": 4,
+      "divisor": 5,
+      "late": 12,
+      "early": 26,
+      "budget": 11,
+      "factor": 2
+    },
+    {
+      "n": 3,
+      "x": 7,
+      "divisor": 6,
+      "late": 85,
+      "early": 1,
+      "budget": 11,
+      "factor": 2
+    },
+    {
+      "n": 4,
+      "x": 32,
+      "divisor": 7,
+      "late": 6,
+      "early": 2,
+      "budget": 16,
+      "factor": 6
+    },
+    {
+      "n": 5,
+      "x": 129,
+      "divisor": 6,
+      "late": 91,
+      "early": 4,
+      "budget": 15,
+      "factor": 2
+    },
+    {
+      "n": 3,
+      "x": 127,
+      "divisor": 6,
+      "late": 82,
+      "early": 7,
+      "budget": 20,
+      "factor": 5
+    }
+  ],
+  "sha256": "6397991bf653d8a0cbb7273a6455287771c0a7ce56c1df446cbcc1b8d20ba1bb",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "gate": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "copies": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "suppress": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "early": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "resume": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "fortran": {
+      "gate": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "copies": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "suppress": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "early": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "resume": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    },
+    "python": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "python-frontend": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "c": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "cpp": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "cpp-adapted": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "racket": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "kotlin": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "lua": {
+      "gate": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "copies": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "suppress": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "early": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "resume": {
+        "counts": {
+          "exact": 5
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 5
+        }
+      }
+    },
+    "cobol": {
+      "gate": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "copies": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "suppress": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "early": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "resume": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "worker": 5
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "20a85a8495242c8deb24b782e2fe6435b3b7552e"
+}
