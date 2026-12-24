@@ -1,7 +1,7 @@
 """Reduce a single raw choice before callback precision conversion."""
 import math
 
-from .engine import Case
+from .engine import Case, key
 from .floats import MASK, MAX64, bits, domain, real, simplest_positive, wire
 from .wire import blob, node_values
 
@@ -209,3 +209,134 @@ def shrink_float(program, trace, evaluate, report):
     final = event(best, "final")
     trace.append(final)
     return trace, dict(status="fail", draws=final["draws"], blob=blob([best]))
+
+
+def nan_prefix(nodes):
+    return (len(nodes) > 1 and nodes[0]["type"] == "float"
+            and math.isnan(node_values(nodes[:1])[0])
+            and all(n["type"] == "boolean" for n in nodes[1:])
+            and not any(n["was_forced"] for n in nodes))
+
+
+def shrink_prefix(program, trace, rng, evaluate=None, report=None):
+    """Reduce an unforced NaN followed by Boolean choices, including a conditional suffix."""
+    best = trace[-1]["choice_nodes"]
+    if not nan_prefix(best):
+        raise ValueError("unsupported float prefix shrink")
+
+    def run(proposal, phase, extend=False):
+        stream = rng.spawn() if extend else None
+        if evaluate is None:
+            case = Case(stream, node_values(proposal))
+            case.strict_prefix = not extend
+            return case.event(program, phase)
+        consumed = proposal.copy()
+        status = evaluate(consumed, phase, stream)
+        return dict(phase=phase, verdict=status, choice_nodes=consumed, draws=[])
+
+    def rank(nodes):
+        value, *tail = node_values(nodes)
+        return len(nodes), order(value), tail
+
+    seen = {key(node_values(best))}
+
+    constraints = best[0]["constraints"]
+    tiny = constraints["smallest_nonzero_magnitude"]
+
+    def probe(proposal, canonical=False, extend=False):
+        nonlocal best
+        value = node_values(proposal[:1])[0]
+        if 0 < abs(value) < tiny:
+            return False
+        identity = key(node_values(proposal))
+        # A known longer path proves a strict prefix will run out of
+        # choices. An extending probe can still explore another suffix.
+        if identity in seen or (not extend and any(
+                path[:len(identity)] == identity for path in seen)):
+            return False
+        trial = run(proposal, "shrink", extend)
+        actual = trial["choice_nodes"]
+        if trial["verdict"] != "interrupted":
+            seen.add(key(node_values(actual)))
+        failing = trial["verdict"] == "fail"
+        accepted = failing and rank(actual) < rank(best)
+        trace.append(dict(trial, accepted=accepted))
+        if report:
+            report(accepted)
+        if accepted or (canonical and failing and rank(actual) == rank(best)):
+            best = actual
+        return accepted
+
+    for _ in range(5):
+        trace.append(dict(run(best, "unreported"), choice_nodes=None))
+
+    def head(value):
+        return [dict(best[0], value=wire(value))] + best[1:]
+
+    # Try a group of duplicate true choices before individual nodes.
+    if sum(n["value"] for n in best[1:]) > 1:
+        probe(best[:1] + [dict(n, value=False) for n in best[1:]])
+    probe(head(0.))
+    for i in range(1, len(best)):
+        if i < len(best) and best[i]["value"]:
+            probe(best[:i] + [dict(best[i], value=False)] + best[i+1:])
+    for value in (0., 1., MAX64, math.inf, math.nan):
+        if not math.isnan(node_values(best[:1])[0]):
+            break
+        probe(head(value), canonical=math.isnan(value))
+
+    if len(best) > 1 and math.isnan(node_values(best[:1])[0]):
+        # Lower the head alone or raise one of the next three flags.
+        base = mutation_rank(node_values(best[:1])[0])
+        for i in range(1, min(len(best), 4)):
+            for value in (0., from_rank(base - 1)):
+                if value is None or i >= len(best):
+                    continue
+                if math.isnan(value):
+                    # A tied predecessor permits descending further without
+                    # calling the property until a lower rank is reached.
+                    if i == 1:
+                        from .shrink import search
+                        def descend(step):
+                            x = from_rank(base-step)
+                            return x is not None and (math.isnan(x) or probe(head(x)))
+                        search(descend, limit=(1 << 64) - 1)
+                    continue
+                if i == 1:
+                    probe(head(value))
+                if i < len(best):
+                    candidate = head(value)
+                    candidate[i] = dict(candidate[i], value=True)
+                    probe(candidate)
+
+        # Increment, then mutate neighboring ranks. Observed attempts
+        # are cached by raw bits, even for equivalent public values.
+        if from_rank(base + 1) is not None:
+            probe(head(from_rank(base + 1)))
+            probe(head(from_rank(MAX_RANK)))
+        for i in range(1, len(best)):
+            if i < len(best):
+                probe(best[:i] + [dict(best[i], value=True)] + best[i+1:])
+        for distance in range(1, 6):
+            for offset in (distance, -distance):
+                value = from_rank(base + offset)
+                if value is not None:
+                    probe(head(value))
+    elif len(best) == 1 and math.isnan(node_values(best)[0]):
+        # With no suffix left, increment probes can extend the recording.
+        # Full replays cannot. Interrupted attempts are never cache hits.
+        base = mutation_rank(node_values(best)[0])
+        for _ in range(2):  # fast sweep, then confirmation
+            for target in (base + 1, MAX_RANK):
+                value = from_rank(target)
+                if value is not None:
+                    probe(head(value), extend=True)
+            for _ in range(6):  # stochastic pass retry budget
+                for distance in range(1, 6):
+                    for offset in (distance, -distance):
+                        value = from_rank(base + offset)
+                        if value is not None:
+                            probe(head(value))
+    final = run(best, "final")
+    trace.append(final)
+    return trace,dict(status="fail",draws=final["draws"],blob=blob(node_values(best)))

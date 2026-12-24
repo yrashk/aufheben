@@ -6,6 +6,37 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_nan_suffix_recording(self):
+        import math
+        import struct
+        skip, probability = True, 0.5
+        calls = []
+
+        def prop(tc):
+            x = tc.draw(g.floats(width=32))
+            pattern = struct.pack(">d", x).hex()
+            calls.append(pattern)
+            flag = None
+            if not skip or pattern != "7ff8000000000000":
+                flag = tc.draw(g.weighted_booleans(probability))
+            if math.isnan(x):
+                raise ValueError(pattern, flag)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, database=None, seed=84, test_cases=1)
+        short = "AAEAAAACAAAAAAAA+H8="
+        self.assertIn(short, failure.exception.__notes__[-1])
+        self.assertEqual(failure.exception.args, ("7ff8000000000000", None))
+        skip, probability = False, math.nextafter(1., 0.)
+        calls.clear()
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=short)
+        self.assertEqual(calls, ["7ff8000000000000"] * 4)
+        probability = 1.
+        with self.assertRaises(ValueError) as forced:
+            hegel.run(prop, database=None, reproduce_blob=short)
+        self.assertEqual(forced.exception.args, ("7ff8000000000000", True))
+
     def test_nan_payload_recording(self):
         import math
         import struct

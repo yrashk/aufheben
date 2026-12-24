@@ -1590,7 +1590,9 @@ class CatalogTest(unittest.TestCase):
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
             section = guide.split('id="float-suffix"')[1].split('</details>')[0]
-            self.assertIn('0 of 15 paths matched',section)
+            self.assertIn('2 of 15 paths matched',section)
+            for suffix in ('','-fresh','-extra'):
+                self.assertIn(f'/reports/python-float-suffix{suffix}.json',section)
             self.assertIn('findings.html#F524"',section)
             self.assertIn('properties.html#float-suffix"',pages['findings.html'].split('id="F524"')[1].split('</details>')[0])
             section = guide.split('id="float-nan-tie"')[1].split('</details>')[0]

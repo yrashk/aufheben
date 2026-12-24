@@ -1577,7 +1577,7 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
-    if slug in ('float-infinity','float-sign','float-nan-tie'):
+    if slug in ('float-infinity','float-sign','float-nan-tie','float-suffix'):
         for batch, suffix in [(current,''),(fresh,'-fresh')]:
             update = json.loads((ROOT / f'properties/reports/python-{slug}{suffix}.json').read_text())
             require(all(batch[k] == update[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
@@ -3051,12 +3051,16 @@ def float_suffix_law(data):
     with <a href="findings.html#F524">skipping the suffix on canonical NaN</a>.
     Change the predicate, disable shrinking, and replay with an optional or forced suffix.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
-    No path matched the forced replay control, so an error on a short tape earns no credit.
+    Both Python paths now match the forced replay and the exhausted tape.
+    The third Python cohort is separate from the table.
     These trials do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/float-suffix.json">Seed 1596101</a> ·
     <a href="{BLOB}/properties/reports/float-suffix-fresh.json">Seed 1596259</a> ·
+    <a href="{BLOB}/properties/reports/python-float-suffix.json">Python rerun</a> ·
+    <a href="{BLOB}/properties/reports/python-float-suffix-fresh.json">Python fresh</a> ·
+    <a href="{BLOB}/properties/reports/python-float-suffix-extra.json">Python seed 1596407</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
     <details><summary>Read the property</summary>{code}</details></details>"""
 

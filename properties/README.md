@@ -12691,3 +12691,23 @@ after the error. [1596101](reports/float-suffix.json) and
 [1596259](reports/float-suffix-fresh.json) each measure 12 histories.
 No path matched a full subset initially. The Python frontend returned a
 short trace. Other paths returned errors. These trials stay outside rank.
+
+### Python conditional suffix reruns
+
+Both Python paths matched all eight steps in each of 12 histories per
+seed on [1596101](reports/python-float-suffix.json),
+[1596259](reports/python-float-suffix-fresh.json) and
+[1596407](reports/python-float-suffix-extra.json). Across 288 step
+observations per path there are 169 distinct serialized requests.
+Only the first two cohorts enter the comparison table. The third
+checks drift independently. Run from this directory with the pinned oracle.
+
+```sh
+python float_suffix.py --seed 1596407 --worker python 'python -S ../implementations/python/worker.py' --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' --out /tmp/python-suffix.json
+```
+
+At seed 84, width 32, budget one and a single Boolean, both searches
+first simplify True to False. A fixed schedule keeps False on a tied
+replacement. Skipping the suffix accepts the shorter recording at
+callback index 12. Sixty of the 78 callbacks interrupt while probing
+other float values. Checking only the final blob misses those attempts.

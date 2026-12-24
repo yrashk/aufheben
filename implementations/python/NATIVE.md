@@ -163,3 +163,13 @@ and numeric windows at finite maxima. The direct engine checks endpoint precisio
 
 The worker caches raw float tapes. The adapted runner now proposes copies after successful float cases and the frontend worker compiles nested products recursively.
 [Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+
+## Conditional Boolean suffixes
+
+The direct and adapted runners share the NaN prefix reducer in
+`hegel/float_shrink.py`. It compares consumed lengths before float order
+and Boolean values. A strict probe can interrupt where an extending
+probe draws a fresh tail. [F524](../../properties/README.md#python-conditional-suffix-reruns)
+covers 169 distinct requests per path, including changed predicates,
+tuple grouping, forced replay and stale recordings. Other suffix types,
+forced search and rejection during reduction remain open.

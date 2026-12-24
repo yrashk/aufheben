@@ -119,6 +119,9 @@ def integer_pair(leaf):
 
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
+    if p["kind"] == "float-prefix":
+        from .float_shrink import shrink_prefix
+        return shrink_prefix(p, trace, rng, evaluate, report)
     if p["kind"] == "float":
         from .float_shrink import shrink_float
         return shrink_float(p, trace, evaluate, report)

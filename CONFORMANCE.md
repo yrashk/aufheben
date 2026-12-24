@@ -7247,3 +7247,8 @@ infinity. Thirteen paths still miss the complete law.
 [F524](properties/README.md#conditional-suffix-reduction-f524) varies
 the consumed Boolean suffix during canonical NaN replacement. It also
 checks changed predicates and recovery after a shortened tape runs out.
+
+[Python F524 reruns](properties/README.md#python-conditional-suffix-reruns)
+match on the direct and adapted paths. Both share the same reducer.
+Thirteen paths still miss the law. Forced suffixes are replay controls.
+Search coverage here is limited to unforced NaN and Boolean programs.

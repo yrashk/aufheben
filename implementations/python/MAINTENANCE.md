@@ -413,3 +413,30 @@ test_nan_tie. Skipping tied replacement kept AAEAAAACFpFhVODo9/8= at
 seed 324 instead of AAEAAAACAAAAAAAA+H8=. Counting the tie as accepted
 failed the decision assertion. A changed predicate that shortens the
 consumed suffix, forced choices and mixed-choice reduction remain open.
+
+### F524 conditional suffixes
+
+Edition 2 tasks rerun on Python 3.12.14. Strict picker bounds failed on
+(0,0,0). Adding a dollar failed at zero cents. AAEAAAAACgEAAAAA replayed
+the failure and raised DidNotReproduce after repair. Run
+`python -S -m unittest -q test_engine test_frontend` (85 tests).
+The six upstream files passed 108 tests. Each worker matched 739 frozen
+runs, 496 float product checks and [three F524 cohorts](../../properties/README.md#python-conditional-suffix-reruns).
+
+The shared implementation follows pinned native/shrinker/floats.rs
+134–154, index_passes.rs 45–178 and 218–300, mutation.rs 64–104,
+scheduling.rs 92–175 and the prefix cache in test_runner.rs 3338–3375.
+At seed 84 two in-memory mutations failed test_float_prefix_shrink.
+Dropping the tied replacement kept AAIAAAACT5rBi0my/X8BAA== on the
+fixed schedule. Reducing the retry count to five produced 68 callbacks
+instead of 78 on the shortened schedule. test_nan_suffix_recording
+checks public replay at probability one and its immediate predecessor.
+Only unforced NaN heads with Boolean tails are covered during search.
+Other tail types, forced search and rejection remain open.
+
+A separate budget-two sweep used `list(float_suffix.probes(width, seed,
+2, count, nested, True))` with affine_history.measure from properties/.
+Cross widths 32 and 64 with seeds 84, 108, 287, 324, 368, 451, 636, 913,
+counts 1 through 3 and both grouping modes. All 96 histories matched
+every step on each path. These overlap the generated cases and do not
+enter published scores.

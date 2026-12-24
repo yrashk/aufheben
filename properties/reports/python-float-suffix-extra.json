@@ -1,0 +1,191 @@
+{
+  "seed": 1596407,
+  "examples": [
+    {
+      "width": 32,
+      "seed": 84,
+      "budget": 1,
+      "count": 1,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 913,
+      "budget": 1,
+      "count": 3,
+      "nested": true,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 636,
+      "budget": 32,
+      "count": 1,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 108,
+      "budget": 2,
+      "count": 3,
+      "nested": false,
+      "flip": true
+    },
+    {
+      "width": 64,
+      "seed": 324,
+      "budget": 7,
+      "count": 1,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 913,
+      "budget": 7,
+      "count": 2,
+      "nested": false,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 108,
+      "budget": 2,
+      "count": 1,
+      "nested": true,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 913,
+      "budget": 2,
+      "count": 3,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 287,
+      "budget": 32,
+      "count": 1,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 108,
+      "budget": 32,
+      "count": 3,
+      "nested": true,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 108,
+      "budget": 32,
+      "count": 3,
+      "nested": false,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 108,
+      "budget": 32,
+      "count": 1,
+      "nested": false,
+      "flip": false
+    }
+  ],
+  "sha256": "c1424334389ecf8c49ce52e6e3fdddf638ebc59f7fcd149fe46537e9b74f1bda",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "fixed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "shorten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "discover": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "trim": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "forced": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exhaust": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "fixed": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "shorten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "discover": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "trim": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "forced": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "exhaust": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "c131ee46e36bbe633aa4ca6eebefa401bab87d9f"
+}

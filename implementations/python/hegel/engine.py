@@ -56,7 +56,7 @@ def verdict(p, draws):
     if "multiple_of" in p and value % p["multiple_of"]:
         return "reject"
     if "fail_transform" in p:
-        if p["kind"] != "float" or "fail_at" not in p:
+        if p["kind"] not in ("float", "float-prefix") or "fail_at" not in p:
             raise ValueError("expected a scalar float failure window")
         if p["fail_transform"] == "magnitude_bits":
             value = bits(value) & ((1 << 63) - 1)
@@ -86,6 +86,7 @@ class Case:
         self.prefix = prefix
         self.forced_slots = set()
         self.replaying = False
+        self.strict_prefix = False
         self.nodes = []
         self.spans = {}
         self.depth = 0
@@ -162,6 +163,8 @@ class Case:
         return v
 
     def boolean(self, q, forced=None, collection=False):
+        if self.strict_prefix and not self.replaying and len(self.nodes) >= len(self.prefix):
+            raise Interrupted
         if forced is not None:
             if self.replaying:
                 self.forced_slots.add(len(self.nodes))
@@ -362,6 +365,11 @@ class Case:
                         draws.append(stream.draw(dict(kind="boolean")))
                     else:
                         raise ValueError(op)
+            elif p["kind"] == "float-prefix":
+                x = self.draw(dict(kind="float", width=p["width"]))
+                draws = [x]
+                if struct.pack(">d", x).hex() != p.get("skip_bits"):
+                    draws.extend(self.draw(part) for part in p["suffix"])
             elif p["kind"] in ("counted", "counted-sum"):
                 ints = dict(p, kind="integer")
                 n = self.draw(ints)
@@ -378,7 +386,8 @@ class Case:
             status = "fail" if fail_always else verdict(p, draws)
             draws = portable_draws(draws)
         except Interrupted:
-            draws, status = [], "interrupted"
+            draws = portable_draws(draws) if p["kind"] == "float-prefix" else []
+            status = "interrupted"
         return dict(phase=phase, draws=draws, verdict=status, choice_nodes=self.nodes)
 
 
@@ -465,7 +474,10 @@ def run_program(program, seed, budget=32):
         elif all(type(x) in (int, bool) for x in vs):
             seen.add(key(vs))
         if e["verdict"] == "fail":
-            if program["kind"] in ("streams", "counted-sum"):
+            if program["kind"] == "float-prefix" and program.get("shrink", True):
+                from .float_shrink import shrink_prefix
+                return shrink_prefix(program, trace, rng)
+            if program["kind"] in ("streams", "counted-sum", "float-prefix"):
                 if program.get("shrink"):
                     from .shrink import shrink
                     return shrink(program, trace, rng)

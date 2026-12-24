@@ -20,6 +20,21 @@ class Conformance(unittest.TestCase):
         self.assertEqual([e["accepted"] for e in trace[-3:-1]], [False, False])
         self.assertEqual(replay(p, blob([1.]))["verdict"], "pass")
 
+    def test_float_prefix_shrink(self):
+        p = dict(kind="float-prefix", width=32, fail_transform="magnitude_bits",
+                 fail_at=0x7ff0000000000001, suffix=[dict(kind="boolean")])
+        fixed, long = run_program(p, 84, 1)
+        self.assertEqual(long["blob"], "AAIAAAACAAAAAAAA+H8BAA==")
+        self.assertEqual([i for i,e in enumerate(fixed) if e.get("accepted")], [7])
+        trace, short = run_program(dict(p, skip_bits="7ff8000000000000"), 84, 1)
+        self.assertEqual(short["blob"], "AAEAAAACAAAAAAAA+H8=")
+        self.assertEqual([i for i,e in enumerate(trace) if e.get("accepted")], [7, 12])
+        self.assertEqual(len(trace), 78)
+        interrupted = [e for e in trace if e["verdict"] == "interrupted"]
+        self.assertEqual(len(interrupted), 60)
+        self.assertTrue(all(len(e["choice_nodes"]) == 1 and not e["accepted"]
+                            for e in interrupted))
+
     def test_nan_tie(self):
         start = 0xfff7e8e054619116
         canonical = 0x7ff8000000000000

@@ -354,6 +354,18 @@ class NaNTie(unittest.TestCase):
 
 
 class FloatSuffix(unittest.TestCase):
+    def test_python_suffix(self):
+        import float_suffix as law
+        for suffix,seed in [('',1596101),('-fresh',1596259),('-extra',1596407)]:
+            report = json.loads(Path(f'reports/python-float-suffix{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            expected = {k:{'counts':{'exact':12}} for k in law.STEPS}
+            self.assertEqual(report['workers'],{'python':expected,'python-frontend':expected})
+            if suffix == '-extra':
+                for script in ('worker','frontend_worker'):
+                    self.assertEqual(measure(f'python -S ../implementations/python/{script}.py',cases),expected)
+
     def test_before(self):
         import float_suffix as law
         shapes = set()

@@ -28,7 +28,7 @@ def product(spec):
 
 
 def replay_failure(p, encoded, observe_rejection=False):
-    multi = p["kind"] in ("streams", "counted", "counted-sum", "dependent")
+    multi = p["kind"] in ("float-prefix", "streams", "counted", "counted-sum", "dependent")
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
                              min_size=p["minimum"], max_size=p["maximum"])
@@ -48,6 +48,14 @@ def replay_failure(p, encoded, observe_rejection=False):
         if multi:
             draws = []
             total = oracle.ref.draw(tc, p, draws)
+            if p["kind"] == "float-prefix":
+                status = verdict(p, draws)
+                draws = oracle.portable(draws)
+                if status == "fail":
+                    raise oracle.ref.Counterexample(draws, tc._handle.nodes)
+                completed = dict(phase="final", verdict=status, draws=draws,
+                                 choice_nodes=tc._handle.nodes.copy())
+                return
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
                 if observe_rejection:
                     completed = dict(phase="final", verdict="reject", draws=draws,

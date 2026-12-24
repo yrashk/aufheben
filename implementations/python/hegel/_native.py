@@ -477,7 +477,7 @@ class Run:
                 seen.add(key(tape))
             if outcome.exception is not None:
                 from .shrink import integer_pair
-                if cloned or (supported and not options["phases"] & PHASE_SHRINK):
+                if cloned or ((supported or floating) and not options["phases"] & PHASE_SHRINK):
                     from .shrink import chain, sibling_integers
                     depth, leaf = chain(case.nodes)
                     if options["phases"] & PHASE_SHRINK and (
@@ -527,6 +527,10 @@ class Run:
                             return self.shrink_choices(callback, case, outcome, rng)
                         if not math.isnan(value):
                             return self.reduce_magnitude(callback, case, outcome, value)
+                if floating and len(tape) > 1 and options["phases"] & PHASE_SHRINK:
+                    from .float_shrink import nan_prefix
+                    if nan_prefix(case.nodes):
+                        return self.shrink_choices(callback, case, outcome, rng)
                 if supported and options["phases"] & PHASE_SHRINK and len(tape) > 1:
                     return self.reduce_tape(callback, case, outcome)
                 return outcome.exception, blob(node_values(case.nodes))
@@ -575,17 +579,17 @@ class Run:
         program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
                        hi=bounds["max_value"])
         if leaf[0]["type"] == "float":
-            program.update(kind="float")
+            program.update(kind="float-prefix" if len(leaf)>1 else "float")
         if product:
             program.update(kind="tuple", reorder=case.field_labels[0] == case.field_labels[1])
         if lists:
             program.update(case.collections[0].spec)
         probe = final = None
 
-        def evaluate(nodes, phase):
+        def evaluate(nodes, phase, extension=None):
             nonlocal probe, final
-            probe = TestCase(None, node_values(nodes))
-            probe.strict_prefix = True
+            probe = TestCase(extension, node_values(nodes))
+            probe.strict_prefix = extension is None
             probe.phase = None if phase == "final" else "shrink"
             if phase != "unreported" and (not probe.phase or
                     self.settings.options["observability_phases"] & PHASE_SHRINK):
@@ -593,7 +597,15 @@ class Run:
                 probe.start = getattr(case, "start", time.time())
                 probe.property = getattr(case, "property", "<unknown>")
             outcome = callback(probe)
-            if program["kind"] == "float" and probe.nodes != nodes:
+            if program["kind"] == "float-prefix" and phase == "shrink":
+                # The property can stop consuming choices when its head changes.
+                common = min(len(probe.nodes), len(nodes))
+                if not common or probe.nodes[:common] != nodes[:common]:
+                    return "reject"
+                nodes[:] = probe.nodes
+                if outcome.status == STATUS_OVERRUN:
+                    return "interrupted"
+            elif program["kind"] in ("float", "float-prefix") and probe.nodes != nodes:
                 if phase == "shrink":
                     return "reject"
                 raise Flaky("The original float draw changed during confirmation")
