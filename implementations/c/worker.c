@@ -220,6 +220,8 @@ static bool filtered_window(const program *p) {
 
 #include "tuple.inc"
 
+#include "dependent.inc"
+
 static bool request(json *input, scalar_projection *map) {
     json *obj = json_object_object_get(input, "program");
     json *kind = json_object_object_get(obj, "kind");
@@ -289,6 +291,8 @@ static bool request(json *input, scalar_projection *map) {
             json *upper;
             p.bounded = json_object_object_get_ex(obj, "fail_through", &upper);
             fields -= 1 + p.bounded;
+            if (op && p.dependent)
+                return fields == 3 && dependent_replay(input,obj,&p,observe_rejection);
             p.threshold = true;
             p.ceiling = UINT64_MAX;
             /* A changed predicate may lie one past the largest raw

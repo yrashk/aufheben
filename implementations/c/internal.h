@@ -20,6 +20,11 @@ static inline bool ah_rankable(wide lo, wide hi) {
     return (lo >= INT64_MIN && hi <= UINT64_MAX) || (uwide)hi - (uwide)lo <= UINT64_MAX;
 }
 
+/* Replay integers can be wider than the generation type. Each byte adds
+   at most three decimal digits, plus a sign and the string terminator. */
+typedef char ah_decimal[3*AH_TAPE_BYTES+2];
+bool ah_integer_prefix(const char *blob, ah_decimal *values, unsigned count, ah_result *out);
+
 double ah_continue_probability(unsigned minimum, unsigned maximum);
 
 /* Optional instrumentation for the trace worker. Called after the property. */

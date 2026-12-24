@@ -8,8 +8,10 @@ from oracle import validate_dependent
 from stacked_replay import compare_rows
 
 
-def examples(seed):
+def examples(seed, *, binary=False):
     if not seed:
+        if binary:
+            return [dict(center=2**1087-1,left=1,right=1,reverse=True,tail=[])]
         return [dict(center=0,left=1,right=1,reverse=True,tail=[])]
     rows = []
 
@@ -19,7 +21,11 @@ def examples(seed):
         distance = tc.draw(ref.g.integers(1,255))
         padding = tc.draw(ref.g.integers(1,255))
         tail = tc.draw(ref.g.lists(ref.g.integers(-255,255),min_size=1,max_size=4))
-        rows.append(dict(center=sign*10**digits,left=distance,right=padding,
+        center = sign*10**digits
+        if binary:
+            width = (128,192,1088,2048)[len(rows)//2]
+            center = sign * (1 << (width-1)) - int(sign>0)
+        rows.append(dict(center=center,left=distance,right=padding,
                          reverse=tc.draw(ref.g.booleans()),tail=tail))
 
     ref.h.run(draw,seed=seed,test_cases=8,database=None,phases=[ref.h.Phase.generate])
@@ -59,15 +65,15 @@ def history(center,left,right,reverse,tail):
         yield step,q,dict(control=valid(a,b,x),prefix=xs[:2])
 
 
-def campaign(seed):
-    rows = examples(seed)
+def campaign(seed, *, binary=False):
+    rows = examples(seed,binary=binary)
     cases = [[(s,ref.encode(q),ref.encode(r)) for s,q,r in history(**row)] for row in rows]
     return rows,cases,hashlib.sha256(json.dumps(cases,sort_keys=True).encode()).hexdigest()
 
 
-def public(seed, subset=None):
+def public(seed, subset=None, *, binary=False):
     requests,expected = [],{}
-    for row in examples(seed):
+    for row in examples(seed,binary=binary):
         for step,q,r in history(**row):
             if subset and step!=subset:
                 continue
@@ -80,7 +86,8 @@ def public(seed, subset=None):
             expected[json.dumps(q,sort_keys=True)] = prediction
     if not requests:
         raise ValueError('unknown decimal subset')
-    return compare_rows('dependent-decimal-public',seed,requests,lambda q:expected[json.dumps(q,sort_keys=True)])
+    label = 'dependent-sign-public' if binary else 'dependent-decimal-public'
+    return compare_rows(label,seed,requests,lambda q:expected[json.dumps(q,sort_keys=True)])
 
 
 if __name__ == '__main__':

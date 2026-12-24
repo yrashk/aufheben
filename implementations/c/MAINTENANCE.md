@@ -388,3 +388,19 @@ floating constant produced wrong wide comparisons on this toolchain.
 From properties run `python giant_translation.py --worker c ../implementations/c/build/worker --out /tmp/giant.json`
 and repeat with giant_boundary.py. Signed 1088-bit generation is finite.
 The default build has smaller limits as documented in NATIVE.md.
+
+## Dependent replay across the signed limit
+
+GCC 14.2 passed the build, both corpora (348 runs, 174 replays) and
+both edition 2 tasks again. In copies under build, changing the mirror
+to `8 - i` printed `AAEAAAAACgEAAAAA`. Truncating the page count printed
+`rows=1 pages=0 AAEAAAAACgEAAAAB` on generation and replay. The original
+passed the same blob. Compile copies with `gcc -I. -O2 -std=c11 -ffp-contract=off build/pages-mut.c hegel.c -lm -lz -o build/pages-mut`
+and substitute mirror-mut for the other task.
+
+From properties run `python dependent_sign.py --worker c ../implementations/c/build/worker --out /tmp/sign.json`.
+All 48 first-seed checks also passed a worker built with
+`-U__BITINT_MAXWIDTH__ -O1 -fsanitize=address,undefined -fno-sanitize-recover=all`.
+Wide dependent replay is internal to the worker. Public callbacks remain
+limited to the selected signed width and the worker still refuses
+dependent generation with a failure threshold.

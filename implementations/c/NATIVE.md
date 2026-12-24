@@ -134,3 +134,11 @@ intervals of span through 2⁶⁴−1 qualify at any supported origin.
 An integer predicate outside the raw range uses the worker's decimal
 identity projection, so replay can test a threshold beyond the maximum.
 Integers beyond the signed raw width still require another representation.
+
+The worker's dependent replay uses [integer prefixes](hegel.c) and
+[decimal comparisons](dependent.inc). It validates the entire V1 tape,
+including unused choices, and emits a canonical recording of the three
+consumed signed values. This path can handle wider bounds and choices
+than the callback API. The tape byte limit, 129 top-level choices and
+the compiler-width limit on divisors still apply. This does not extend
+generation or dependent failure search.

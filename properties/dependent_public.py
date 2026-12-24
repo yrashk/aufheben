@@ -112,11 +112,12 @@ if __name__ == '__main__':
     group.add_argument("--rounding", action="store_true")
     group.add_argument("--width", action="store_true")
     group.add_argument("--gate", action="store_true")
+    group.add_argument("--sign",action="store_true")
     group.add_argument("--decimal",action="store_true")
     args = parser.parse_args()
-    if args.decimal:
+    if args.decimal or args.sign:
         from dependent_decimal import public
-        data = public(args.seed,args.subset)
+        data = public(args.seed,args.subset,binary=args.sign)
     elif args.gate:
         from dependent_gate import public
         data = public(args.seed,args.subset)

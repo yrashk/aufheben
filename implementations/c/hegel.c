@@ -323,6 +323,23 @@ static const char digits[] =
 
 #include "short_deflate.inc"
 
+static void envelope(unsigned char *data, unsigned n, char *out) {
+    if (n > 12) {
+        unsigned size = pack(data+1, n-1);
+        if (size < n-1) { data[0] = 1; n = size+1; }
+    }
+    for (unsigned i = 0; i < n; i += 3) {
+        unsigned v = data[i] << 16;
+        if (i+1 < n) v |= data[i+1] << 8;
+        if (i+2 < n) v |= data[i+2];
+        *out++ = digits[v >> 18];
+        *out++ = digits[v >> 12 & 63];
+        *out++ = i+1 < n ? digits[v >> 6 & 63] : '=';
+        *out++ = i+2 < n ? digits[v & 63] : '=';
+    }
+    *out = 0;
+}
+
 static void encode(const ah_case *tc, char *out) {
     unsigned char data[AH_TAPE_BYTES] = {0, tc->used};
     unsigned n = 5;
@@ -343,20 +360,57 @@ static void encode(const ah_case *tc, char *out) {
             data[pos] = n - pos - 4;
         }
     }
-    if (n > 12) {
-        unsigned size = pack(data+1, n-1);
-        if (size < n-1) { data[0] = 1; n = size+1; }
+    envelope(data,n,out);
+}
+
+typedef struct {
+    ah_decimal *values;
+    unsigned count, used;
+    unsigned char data[AH_TAPE_BYTES];
+} prefix;
+
+/* Re-encode legacy and sign-extended inputs as minimal signed bytes.
+   Accumulate the magnitude in base ten, complementing negative input
+   and adding one after the last byte. */
+static bool append_integer(prefix *p, unsigned index, const unsigned char *src,
+                           unsigned size, bool neg) {
+    unsigned fill = neg ? 255 : 0;
+    while (size && src[size-1] == fill) size--;
+    bool extend = !size || (src[size-1] >= 128) != neg;
+    unsigned length = size + extend;
+    if (p->used + 6 + length > sizeof p->data) return false;
+    unsigned char *dst = p->data + p->used;
+    dst[0] = 0;
+    dst[1] = 10;
+    for (unsigned i=0; i<4; i++) dst[2+i] = length >> (8*i);
+    memcpy(dst+6,src,size);
+    if (extend) dst[6+size] = fill;
+    p->used += 6 + length;
+
+    char *s = p->values[index];
+    if (neg) *s++ = '-';
+    unsigned n = 1;
+    s[0] = '0';
+    for (unsigned i=size; i || neg; i--) {
+        unsigned carry = i ? src[i-1] ^ fill : 1;
+        for (unsigned j=0; j<n; j++) {
+            carry += (s[j]-'0') * (i ? 256 : 1);
+            s[j] = '0' + carry%10;
+            carry /= 10;
+        }
+        while (carry) {
+            s[n++] = '0' + carry%10;
+            carry /= 10;
+        }
+        if (!i) break;
     }
-    for (unsigned i = 0; i < n; i += 3) {
-        unsigned v = data[i] << 16;
-        if (i+1 < n) v |= data[i+1] << 8;
-        if (i+2 < n) v |= data[i+2];
-        *out++ = digits[v >> 18];
-        *out++ = digits[v >> 12 & 63];
-        *out++ = i+1 < n ? digits[v >> 6 & 63] : '=';
-        *out++ = i+2 < n ? digits[v & 63] : '=';
+    for (unsigned j=0; j<n/2; j++) {
+        char d = s[j];
+        s[j] = s[n-j-1];
+        s[n-j-1] = d;
     }
-    *out = 0;
+    s[n] = 0;
+    return true;
 }
 
 typedef struct { const unsigned char *data; unsigned left; } reader;
@@ -372,17 +426,20 @@ static bool length(reader *r, unsigned *out) {
 
 // Validate every declared choice. Unsupported values can remain unread,
 // but cannot satisfy either kind of draw.
-static bool read_list(reader *r, ah_case *tc, unsigned depth) {
+static bool read_list(reader *r, ah_case *tc, unsigned depth, prefix *save) {
     unsigned count;
     if (depth > 100 || !length(r, &count)) return false;
     if (!depth) {
         if (count > 129) return false;
-        tc->limit = count;
+        if (save && count < save->count) return false;
+        if (tc) tc->limit = count;
     }
     for (unsigned i = 0; i < count; i++) {
         if (!r->left) return false;
         unsigned tag = *r->data++, size = 0;
         r->left--;
+        bool capture = !depth && save && i < save->count;
+        if (capture && tag != 0) return false;
         choice item = {.unsupported=true};
         if (tag == 0) {
             if (!r->left) return false;
@@ -394,6 +451,7 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
             } else size = 1u << (code % 5);
             if (size > r->left) return false;
             bool negative = (code < 5 || code == 10) && size && r->data[size-1] >= 128;
+            if (capture && !append_integer(save,i,r->data,size,negative)) return false;
             uwide value = negative ? ~(uwide)0 : 0;
             bool fits = true;
             for (unsigned j = size; j; j--) {
@@ -413,17 +471,17 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
                 size *= 4;
             }
         } else if (tag == 5) {
-            if (!read_list(r, tc, depth + 1)) return false;
+            if (!read_list(r, tc, depth + 1, save)) return false;
         } else return false;
         if (size > r->left) return false;
         r->data += size;
         r->left -= size;
-        if (!depth) tc->tape[i] = item;
+        if (!depth && tc) tc->tape[i] = item;
     }
     return true;
 }
 
-static bool decode(ah_case *tc, const char *blob) {
+static bool decode(ah_case *tc, const char *blob, prefix *save) {
     if (!blob) return false;
     unsigned char raw[AH_TAPE_BYTES], plain[AH_TAPE_BYTES-1];
     size_t len = strlen(blob);
@@ -452,13 +510,21 @@ static bool decode(ah_case *tc, const char *blob) {
         data = plain;
     }
     reader records = {data, n};
-    return read_list(&records, tc, 0);
+    return read_list(&records, tc, 0, save);
+}
+
+bool ah_integer_prefix(const char *blob, ah_decimal *values, unsigned count, ah_result *out) {
+    if (!count || count > 129) return false;
+    prefix p = {.values=values, .count=count, .used=5, .data={0,count}};
+    if (!decode(NULL,blob,&p)) return false;
+    envelope(p.data,p.used,out->blob);
+    return true;
 }
 
 ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
     ah_case tc = {.replay=true};
     ah_result result = {.status=AH_INVALID};
-    if (!property || !decode(&tc, blob)) return result;
+    if (!property || !decode(&tc, blob, NULL)) return result;
     bool pass = property(&tc, ctx);
     result.cases = 1;
     if (!tc.invalid) {
