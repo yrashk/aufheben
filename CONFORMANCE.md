@@ -6800,3 +6800,13 @@ producers exercise scope cleanup without requiring scheduler interleavings.
 
 The two runs can save identical bytes. Compare owner, draw order, observed
 phases, unraisable exception and both repaired replays separately.
+
+### Competing Python objectives
+
+| Law | 1545101 | 1545259 | Native limitation |
+| --- | --- | --- | --- |
+| F389–391 competition | [16/88](properties/reports/public-competition.json) | [16/88](properties/reports/public-competition-fresh.json) | 72 errors per batch at the missing target method. Only unscored replay and repair match. |
+
+The [label checks](antithesis/scratchbook/properties/competition.md) add
+cross-label best updates, lexical ordering and shared budget boundaries to
+the single-label search checks. Both remain outside the worker ranking.

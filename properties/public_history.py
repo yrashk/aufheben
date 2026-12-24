@@ -22,6 +22,8 @@ def interior(k,seed,budget,law):
     hi = 1000000+k-2
     xs = prefix(0,hi,13)
     best = max(xs[:10])
+    if law==competition:
+        return xs[0]==0 and 2<best<=hi-15 and not {1,best-1,best-2}.intersection(xs[:10])
     if not 0<best<=hi-3 or xs[:11].count(best)!=1:
         return False
     if law==search:
@@ -41,7 +43,7 @@ def examples(seed,law=None):
         k = tc.draw(ref.g.integers(2,4095))
         inner = tc.draw(ref.g.integers(0,2**31-1))
         budget = tc.draw(ref.g.integers(1,20))
-        if law in (search,scores):
+        if law in (search,scores,competition):
             tc.assume(interior(k,inner,budget,law))
         rows.append(dict(k=k,seed=inner,budget=budget))
     ref.h.run(draw,seed=seed,test_cases=4,database='',phases=[ref.h.Phase.generate])
@@ -159,6 +161,66 @@ def search(k,seed,budget):
                    ('displace',dict(p,ban=best)),('reverse',dict(p,ban=best+1)),
                    ('delay',dict(p,budget=21+budget)),('ceiling',dict(p,hi=1,budget=14))]:
         yield step,q,xs
+
+
+def competition(k,seed,budget):
+    hi = 1000000+k-2
+    warm = [e['draws'][0] for e in ref.record(
+        dict(kind='integer',lo=0,hi=hi),seed,budget=10)['trace']]
+    m = max(warm)
+    if warm[0]!=0 or {1,m-1,m-2}.intersection(warm) or not 2<m<=hi-15:
+        raise ValueError('need a clear lower neighbour and room above the leader')
+    # Canonically equivalent strings remain distinct. Register the later
+    # label first so declaration order and lexical order disagree.
+    a,b = 'e\u0301','é'
+    goals = [[b,m+1],[a,m]]
+    p = dict(lo=0,hi=hi,seed=seed,goals=goals,phases=['generate','target'])
+    transfer = [m,m+1,m-1,m+1,m+2,m]
+    repeat = [m,m+1,m-1]*2
+    exchange = [m,m+1,m+3,m,m,m+1]
+    rising = [m+i*(i+1)//2 for i in range(6)]
+    high = [[a,hi],[b,0]]
+    low = [[a,0],[b,hi]]
+    n = 13+budget%4
+    for name,path,edits in [
+        ('transfer',transfer,{}),
+        ('down',[m,m+1,m-1,m-1,m,m-2],dict(goals=[[b,m-1],[a,m]])),
+        ('declaration',transfer,dict(goals=goals[::-1])),
+        ('exchange',exchange,dict(goals=[[b,m],[a,m+1]])),
+        ('omit',repeat,dict(omit=[b,m+1])),
+        ('reject',repeat,dict(ban=m+1)),
+        ('hit',transfer[:5],dict(fail_at=m+2)),
+        ('miss',exchange,dict(goals=[[b,m],[a,m+1]],fail_at=m+2)),
+        ('floor',[0,1]+rising[:n-12],dict(goals=low)),
+        ('refund',[0,1]+rising[:n-11],dict(goals=low,ban=1)),
+        ('starve',rising[:n-10],dict(goals=high)),
+        ('short',[m,m+1,m-1,0],dict(goals=high,ban=m+1,fail_at=1)),
+        ('handoff',[m,m+1,m-1,0,1],dict(goals=high,ban=m+1,fail_at=1)),
+    ]:
+        xs = warm+path
+        ban = edits.get('ban')
+        hit = xs[-1]==edits.get('fail_at')
+        q = dict(p,budget=16 if name=='hit' else sum(x!=ban for x in xs),**edits)
+        visits = [('generate',x) for x in warm]+[('target',x) for x in path]
+        r = observed(q,xs+xs[-1:]*5*hit,visits,xs[-1:]*hit,lambda x:'ValueError')
+        for event in r['events']:
+            x = event[2]['x_1']
+            event[1] = 'gave_up' if x==ban else 'failed' if x==q.get('fail_at') else 'passed'
+            event.append({'target:'+label:float(min(x-center,center-x))
+                          for label,center in q['goals'] if [label,x]!=q.get('omit')})
+        yield name,q,r
+        if hit:
+            for variant,targets,fail in [('single',high[:1],True),('plain',[],True),
+                                         ('repair',goals,False),('plain-repair',[],False)]:
+                value = xs[-1]
+                replay = dict(q,blob=r['hints'][0],goals=targets,fail_at=value+int(not fail))
+                error = ['ValueError',[str(value)]] if fail else ['DidNotReproduce',[]]
+                yield name+'-'+variant,replay,dict(calls=[value]*(1 if fail else 4),
+                                                   events=[],hints=[],failures=[error])
+    collision = dict(p,budget=n,goals=[[b,m],[b,m+1]])
+    message = (f'tc.target({-m-1}, label="é") would overwrite previous tc.target(_, label="é"); '
+               'each label can be observed at most once per test case')
+    yield 'collision',collision,dict(calls=[0],events=[],hints=[],failures=[['InvalidArgument',[message]]])
 
 
 def verify_search(history,results):
@@ -1318,7 +1380,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

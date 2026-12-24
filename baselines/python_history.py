@@ -546,6 +546,14 @@ def run(p, db):
             return
         x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
         calls.append(x)
+        if 'goals' in p:
+            for label,center in p['goals']:
+                if [label,x]!=p.get('omit'):
+                    tc.target(-abs(x-center),label)
+            tc.assume(x!=p.get('ban'))
+            if x==p.get('fail_at'):
+                raise ValueError(x)
+            return
         if 'bias' in p:
             offset = x-p['lo']
             score = p['increment']*int(offset==p['peak']) if 'peak' in p else offset
@@ -593,7 +601,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
                 if 'steps' in p:
                     events[-1].append(o.metadata.choice_spans)
-                if 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
+                if 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 
     def hint(blob):

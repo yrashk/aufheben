@@ -561,3 +561,42 @@ class Histories(unittest.TestCase):
         self.assertNotEqual(final['events'],summary['events'])
         edited = dict(same,hints=list(reversed(same['hints'])))
         self.assertIsNotNone(law.difference(same,edited))
+
+    def test_competing_targets(self):
+        for seed,suffix in [(1545101,''),(1545259,'-fresh')]:
+            batch = law.run(law.competition,seed)
+            self.assertEqual(batch,report('public-competition'+suffix))
+            self.assertEqual(len(batch['subsets']),22)
+            for name,r in batch['subsets'].items():
+                plain = '-plain' in name
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if plain else (4,0,4))
+                if not plain:
+                    self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+
+    def test_competition_edits(self):
+        steps = list(law.competition(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        cases = {name:r for (name,_,_),r in zip(steps,outputs,strict=True)}
+        self.assertEqual(cases['transfer'],cases['declaration'])
+        self.assertEqual(cases['reject']['calls'],cases['omit']['calls'])
+        self.assertNotEqual(cases['reject']['events'],cases['omit']['events'])
+        self.assertEqual(cases['hit']['hints'],[law.canonical((220067,))])
+        self.assertFalse(cases['miss']['hints'])
+        self.assertEqual(cases['handoff']['hints'],[law.canonical((1,))])
+        self.assertFalse(cases['short']['hints'])
+        for name in ['hit','handoff']:
+            self.assertEqual(cases[name+'-single'],cases[name+'-plain'])
+            self.assertEqual(cases[name+'-repair'],cases[name+'-plain-repair'])
+            self.assertEqual(len(cases[name+'-repair']['calls']),4)
+        # Mutate the actual program. Merging Unicode equivalents must
+        # collide. Moving the second peak or dropping its score loses the hit.
+        p = next(p for name,p,_ in steps if name=='hit')
+        (b,x),(a,y) = p['goals']
+        edits = [dict(goals=[[a,x],[a,y]]),dict(goals=[[b,y],[a,x]]),
+                 dict(omit=[b,x]),dict(budget=14)]
+        changed, = law.execute([[('edit',dict(p,**edit),None) for edit in edits]],'-I')
+        self.assertEqual(changed[0]['failures'][0][0],'InvalidArgument')
+        for actual in changed:
+            self.assertFalse(actual['hints'])
+            self.assertIsNotNone(law.difference(cases['hit'],actual))

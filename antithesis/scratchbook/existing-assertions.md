@@ -79,3 +79,7 @@ baselines/python_history.py:399–434 compares emissions to one observer per ste
 
 F387 throws a listener exception directly. It cannot distinguish one saved
 failure from two byte-identical failures saved by nested runners.
+
+### Competing target labels
+F357, F371–373 track one label. Retained test_test_case.py:225–226 calls
+two labels but does not compare the resulting phase schedule.

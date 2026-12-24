@@ -110,3 +110,8 @@ Pinned hegeltest 0.6.1 observability.py:124–196 wraps native listeners with lo
 The same thread can reenter runner.py:572–667 during observability.py:134–139.
 Observe exception ownership when that callback generates and replays its own
 failure before returning to the suspended runner.
+
+### Competing target labels
+Python test_case.py:354–383 accepts multiple distinct labels. Screen label
+identity, order, ties, independent best examples, work sharing, rejected
+probes and replay after changing scores. Single-thread generation only.

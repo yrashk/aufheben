@@ -238,3 +238,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   law covering cross-thread cleanup, replacement and exception isolation.
 * [F388 nested replay](properties/listeners.md#nested-replay) extends the
   recovery review to recording ownership across reentrant calls.
+* [F389–391 competing objectives](properties/competition.md) test cross-label
+  updates, Unicode label identity and shared search budgets. High priority.

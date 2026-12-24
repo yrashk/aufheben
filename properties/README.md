@@ -11037,3 +11037,20 @@ results. Full histories include observer order and recording ownership.
 python public_history.py reentrant --subset same-generate-fail
 python public_history.py reentrant --seed 1544259 --subset longer-summary-pass
 ```
+
+### Competing target labels
+
+[F389–391](../antithesis/scratchbook/properties/competition.md) predict two
+climbs from ten plain draws. The upper bound is 1000000+k−2. Select a
+warm-up with room for five improving steps and no interfering neighbours.
+Floor, refund and starve use 13 plus the generated budget modulo four.
+Other budgets isolate the stated handoff or failure boundary. Replay
+uses the verified original bytes on both sides. The [first](reports/public-competition.json)
+and [fresh](reports/public-competition-fresh.json) reports share seed zero
+at k=2. The drift tests also execute edited programs.
+
+```sh
+python public_history.py competition --subset transfer
+python public_history.py competition --seed 1545259 --subset handoff-plain-repair
+python -m unittest test_public_history
+```

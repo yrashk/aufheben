@@ -1746,7 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
-    'reentrant': ('F388',),
+    'reentrant': ('F388',), 'competition': ('F389','F390','F391'),
     'listeners': ('F385','F386','F387'),
     'rules': ('F382','F383'), 'attempts': ('F384',),
     'walks': ('F378','F379','F380','F381'),
@@ -1762,6 +1762,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('competition','Can a losing probe win for another target?',
+         'Give two labels adjacent peaks. Reverse registration, exchange the peaks, '
+         'omit a score or reject the whole case. Then put the peaks at opposite bounds '
+         'and vary the shared budget. Native Python only matches the unscored replays.'),
         ('reentrant','Can an observer save and replay its own failure?',
          'Start another test during generation, final reporting or statistics delivery. '
          'Repair each saved failure before leaving its scope. The second count omits '

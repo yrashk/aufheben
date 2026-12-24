@@ -3206,6 +3206,27 @@
       "title": "Two identical recordings can belong to different failures",
       "case": "Fail on two. While observing the generated failure, run another test that fails on two. Repair and replay its recording before returning.",
       "body": "The original saves the inner failure first, reports its exception through the unraisable hook and then saves the outer failure. Each repair makes four calls. Native Python [saves only the inner failure](properties/reports/public-reentrant.json). Moving the nested test to the statistics callback [prevents it from starting](properties/reports/public-reentrant-fresh.json) in native Python."
+    },
+    {
+      "id": "F389",
+      "category": "Generation",
+      "title": "A losing probe can become the next target’s best case",
+      "case": "At seed zero draw from zero through one million. Score distance from 220065 for one label and from 220066 for another, with closer values scoring higher.",
+      "body": "The first label probes 220065, 220066 and 220064. The second starts at 220066 and reaches the failure at 220067. Omitting the second score at 220066 or rejecting that case [restarts the search at 220065](properties/reports/public-competition.json). The two edits produce the same draws but different statuses and recorded scores."
+    },
+    {
+      "id": "F390",
+      "category": "Text",
+      "title": "Two ways to spell é can change which failure search finds",
+      "case": "Register composed é and then e followed by a combining acute accent. Give them adjacent peaks. Reverse registration, then exchange the peaks instead.",
+      "body": "The decomposed label runs first in either registration order. Exchanging peaks skips 220067 within the same sixteen-case budget. Using the same spelling twice raises InvalidArgument on the first draw. The [two-label histories](properties/reports/public-competition-fresh.json) check both score keys independently."
+    },
+    {
+      "id": "F391",
+      "category": "Generation",
+      "title": "A rejected upward step leaves room for the opposite target",
+      "case": "At seed zero maximize the integer first and minimize it second. Reject 220066 after scoring and fail at one.",
+      "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches these unscored replays but lacks target scoring."
     }
   ]
 }
