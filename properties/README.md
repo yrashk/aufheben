@@ -9909,3 +9909,46 @@ sh check_giant_mutations.sh
 python differential.py --seed 1507321 --vary-budget --cases 48 --family bigint --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --out /tmp/giant.json --worker "$worker"
 python recheck.py reports/giant-fresh.json --worker "$worker" --replay-only --exact-blob --check-fixed --record /tmp/replayed.json --ids c
 ```
+
+## Wide tuple transfers
+
+[giant-copy](giant_copy.py) checks the pinned [span copy operation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3709)
+with [integer sampling](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1104-L1256).
+Hegel varies the sign-stratified interval origin near powers from 62 to
+1024, width, slope, nesting, inner seed and budget. Require two unequal
+pairs at callback ten and a complete pair transfer at eleven with opposite
+forced flags preserved. This selects observable transfers, without
+estimating how often the engine attempts them.
+
+| Subset IDs under giant-copy | Required observation |
+|---|---|
+| identity, mapped | Check each projection independently, then require identical raw choices, constraints and forced slots across maps. |
+| short | Budget ten gives the exact mapped prefix. |
+| replay, repair, longer | Rebuild the typed recording from callback eleven. Equality fails, raising the last field or extending the bound passes. Require the consumed tape in all three. |
+| cancel, inclusive, excluded (seed 0, F335) | One affine field cancels to zero. Cover zero and both sides of the signed lower, signed upper and unsigned upper limits. Replay with upper bounds zero and minus one. |
+
+| Seed | Before | Current | Original and native Python callbacks |
+|---|---|---|---|
+| 1508101 | [before](reports/giant-copy-before.json) | [current](reports/giant-copy.json) | [public](reports/giant-copy-public.json) |
+| 1508257 | [before](reports/giant-copy-before-fresh.json) | [current](reports/giant-copy-fresh.json) | [public](reports/giant-copy-public-fresh.json) |
+| 0 | [before](reports/giant-copy-edge-before.json) | [current](reports/giant-copy-edge.json) | [public](reports/giant-copy-edge-public.json) |
+
+The [mutation report](reports/giant-copy-control.json) detects narrowing
+in 13 of 16 histories for each generated subset. Ignoring tuple length
+breaks only longer, in all 16 histories. The translation tests retain
+the previous C++ results for [1507101](reports/giant-translation-intermediate.json)
+and [1507257](reports/giant-translation-intermediate-fresh.json).
+Build both C++ workers with their test scripts first. Run from properties
+with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```sh
+export GIANT_CPP=../implementations/cpp/build/check
+export GIANT_CPP_ADAPTED=../implementations/cpp/build/adapted-worker
+python giant_copy.py --seed 1508101 --subset longer --worker cpp "$GIANT_CPP" --out /tmp/longer.json
+python giant_copy.py --seed 0 --subset excluded --worker cpp-adapted "$GIANT_CPP_ADAPTED" --out /tmp/excluded.json
+python diffuse_copy_public.py --giant-copy --seed 1508257
+python -m unittest test_giant_translation test_giant_copy
+sh check_giant_copy_mutations.sh
+python differential.py --seed 1508423 --vary-budget --cases 32 --family bigint --family wide-offset-failure --family wide-residue --family mapped-window --family tuple-copies --out /tmp/streams.json --worker "$GIANT_CPP"
+python recheck.py reports/giant-copy-streams.json --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED" --replay-only --exact-blob --check-fixed --record /tmp/replay.json --ids cpp cpp-adapted
+```

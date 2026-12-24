@@ -1,0 +1,58 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "19de5e0ad503dcfd72dd220917d3c7224c69a24b",
+  "sources": {
+    "giant-fresh.json": {
+      "count": 240,
+      "sha256": "6b44ba12ae91fe30c1f66bf684e03f67c5dc961bff639f89486942f085d5ede2",
+      "start": 0
+    },
+    "masked-fresh.json": {
+      "count": 128,
+      "sha256": "2664478b80b0f63b05867637f89ae6f84e342802a697415d06ee4dff172a85f9",
+      "start": 240
+    },
+    "release-fresh.json": {
+      "count": 128,
+      "sha256": "8fc3f37223749d978af1088e91e35323d8daf5237d3732630db99f6bf632fabb",
+      "start": 368
+    }
+  },
+  "workers": {
+    "cpp": {
+      "giant-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "masked-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp-adapted": {
+      "giant-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "masked-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "release-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

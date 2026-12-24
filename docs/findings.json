@@ -2828,6 +2828,13 @@
       "title": "The largest raw integer replayed until the threshold moved one unit higher",
       "case": "Seed zero and budget one. Generate the singleton 2¹⁹¹−1. Fail at that value, save the recording, then replay with threshold 2¹⁹¹.",
       "body": "The [earlier C worker](properties/reports/giant-boundary-before.json) refused the changed predicate. The raw choice still fits its type. The scalar worker now compares oversized thresholds as decimals. The [signed boundary regression](properties/reports/giant-boundary.json) repeats the operation at 2¹⁰⁸⁷−1, with controls just outside both widths. The extended C build still refuses raw values beyond the signed 1088-bit range. The [original and native Python callbacks](properties/reports/giant-boundary-public.json) agree on all 24 requests."
+    },
+    {
+      "id": "F335",
+      "category": "Integers",
+      "title": "C++ refused a wide input even when the map returned zero",
+      "case": "Seed zero, budget one. Draw 2⁶⁴ in a one-field tuple and subtract it from 2⁶⁴. Replay the raw choice with the projected value inside [−1, 0], then lower the upper limit to −1.",
+      "body": "Both [earlier C++ workers](properties/reports/giant-copy-edge-before.json) refused the raw bound. Even zero as input exposed a separate refusal of tuple replay predicates. Both paths now draw through their own generator APIs and share GMP projection and tuple comparison. The [singleton checks](properties/reports/giant-copy-edge.json) separate these failures. The [generated transfers](properties/reports/giant-copy.json) also exercise nested tuples and opposite forced flags. [Two mutations](properties/reports/giant-copy-control.json) distinguish narrowing from ignoring tuple length. Tuple failure search remains open."
     }
   ]
 }

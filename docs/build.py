@@ -2394,6 +2394,45 @@ def joint_filter_law(data):
     <p>{links}</p>{code}</details>'''
 
 
+def giant_copy_law(data):
+    steps = 'identity mapped short replay repair longer'.split()
+    matched, rows, code = history_results(data, 'giant-copy', 16, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    edge = json.loads((ROOT/'properties/reports/giant-copy-edge.json').read_text())
+    boundary = []
+    for key, groups in sorted(edge['workers'].items(), key=lambda it: labels[it[0]]):
+        names = ['cancel','inclusive','excluded']
+        require(set(groups) == set(names) and all(sum(groups[n]['counts'].values()) == 7
+                for n in names), f'Incomplete cancellation boundary for {key}')
+        cells = ''.join(f'<td>{groups[n]["counts"].get("exact",0)}</td>' for n in names)
+        boundary.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    return f"""<details class="prose" id="giant-copy">
+    <summary>Can two wide integers move together while opposite flags stay fixed?</summary>
+    <p>Callback eleven copies both raw choices between sibling tuples. Change
+    both maps and check the same tape. Short stops at ten. Replay uses the
+    projected value as its lower bound. Repair raises the last leaf by one.
+    Longer extends the bound by one field. Only replay should fail.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each column scores
+    32 inputs over two seeds, including worker refusals in the denominator.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('giant-copy','Native results')} ·
+    <a href="{BLOB}/properties/reports/giant-copy-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/giant-copy-control.json">Width and prefix mutations</a></p>
+    <p>Original and native Python callbacks on the same inputs, out of sixteen per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('giant-copy',steps,16)}</tbody></table>
+    <h3 id="giant-copy-edge">Does a one-field tuple respect the upper limit?</h3>
+    <p>Map each of seven singletons to zero, replay inside [−1, 0],
+    then exclude zero. Each cell scores seven requests.</p>
+    <table><thead><tr><th>Native path</th><th>Cancel</th><th>Inclusive</th><th>Excluded</th></tr></thead>
+    <tbody>{''.join(boundary)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/giant-copy-edge-before.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/giant-copy-edge.json">Current workers</a> ·
+    <a href="{BLOB}/properties/reports/giant-copy-edge-public.json">Python comparison</a></p>
+    {code}</details>"""
+
+
 def giant_translation_law(data):
     slug = 'giant-translation'
     steps = [f'{side}_{step}' for side in ('near','far')
@@ -2426,6 +2465,8 @@ def giant_translation_law(data):
     <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
     <p>{history_links(slug,'Native results')} ·
     <a href="{BLOB}/properties/reports/giant-translation-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/giant-translation-intermediate.json">Before C++ changes</a> ·
+    <a href="{BLOB}/properties/reports/giant-translation-intermediate-fresh.json">Before C++ changes, second seed</a> ·
     <a href="{BLOB}/properties/reports/giant-translation-control.json">Byte and sign mutations</a></p>
     <p>Original and native Python callback matches out of twelve per seed</p>
     <table><thead><tr><th>Seed</th>{headers}</tr></thead>
@@ -4435,6 +4476,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {giant_copy_law(data)}
     {giant_translation_law(data)}
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}

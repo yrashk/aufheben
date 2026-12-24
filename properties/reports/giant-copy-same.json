@@ -1,0 +1,28 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "19de5e0ad503dcfd72dd220917d3c7224c69a24b",
+  "sources": {
+    "giant-copy-streams.json": {
+      "count": 160,
+      "sha256": "200ece35a0b4856652aeb34f8fb96f5f6ba133e333602267f5cd7ad89500de0f",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "giant-copy-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    },
+    "cpp-adapted": {
+      "giant-copy-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      }
+    }
+  }
+}

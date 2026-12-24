@@ -43,15 +43,16 @@ class Giant(unittest.TestCase):
             public = run(seed,giant=not edge,giant_edge=edge)
             self.assertEqual(public,report('giant-'+slug+'-public'+tag))
             self.assertEqual(public['subsets'],{n:dict(exact=len(rows),total=len(rows)) for n in names})
-            for old in (True,False):
-                data = report('giant-'+slug+('-before' if old else '')+tag)
+            for suffix in (('-before','') if edge else ('-before','-intermediate','')):
+                old = suffix == '-before'
+                data = report('giant-'+slug+suffix+tag)
                 self.assertEqual((data['seed'],data['examples'],data['sha256']),(seed,rows,digest))
                 self.assertEqual(set(data['workers']),PATHS)
                 for path, groups in data['workers'].items():
                     self.assertEqual(set(groups),names)
                     for name, group in groups.items():
                         error = 'replay:error' if name.endswith(('_replay','_repair')) else 'worker'
-                        if matches(path,name,old,edge):
+                        if matches(path,name,old,edge) or (not suffix and path in ('cpp','cpp-adapted')):
                             expected = {'exact':len(rows)}
                         elif path == 'c' and not edge:
                             expected = {'exact':2,error:10}
@@ -60,6 +61,9 @@ class Giant(unittest.TestCase):
                         self.assertEqual(group['counts'],expected,(path,name,seed,old))
             if cmd := os.getenv('GIANT_C'):
                 self.assertEqual(measure(cmd,histories),data['workers']['c'])
+            for path in ('cpp','cpp-adapted'):
+                if cmd := os.getenv('GIANT_'+path.upper().replace('-','_')):
+                    self.assertEqual(measure(cmd,histories),data['workers'][path])
             if seed == 1507101:
                 self.check_mutations(digest,names)
                 self.assertEqual(len(unique),132)

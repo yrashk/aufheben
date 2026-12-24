@@ -6270,8 +6270,8 @@ six each. The total is 385 of 1,020 across 64 complete families, with
 build requires consistent compile flags for its larger result buffer.
 
 Of twelve paths in [giant-translation](properties/README.md#giant-integer-translation),
-C, Racket and both native Python paths matched every step. Ada, Pascal
-and Fortran matched the four replay steps only. Both C++ paths matched
+C, Racket, both native Python paths and both C++ paths matched every step. Ada, Pascal
+and Fortran matched the four replay steps only. [Earlier C++ workers](properties/reports/giant-translation-intermediate.json) matched
 the two raw steps and span. Kotlin, Lua and COBOL returned errors on every
 translation input. The [signed boundary](properties/reports/giant-boundary.json)
 scores these capabilities separately. C matched 18 of 24, refusing raw
@@ -6285,3 +6285,25 @@ rows with 239 distinct requests. [Replay](properties/reports/giant-replay.json)
 matched 181 failure blobs and their changed predicates. The other 59
 rows had no failure recording. These supplemental runs leave general
 wide-span shrinking and arbitrary precision open.
+
+### Wide tuple transfers and failure windows
+
+The [giant-copy law](properties/README.md#wide-tuple-transfers) adds 192
+distinct generated requests and 21 singleton checks. F335 separates a
+raw bound refusal from refusal of replay predicates. Both C++ workers
+went from 6 and 9 matches per 96 respectively to 96 each on both seeds.
+The shared C++ engine now serves both paths through signed, unsigned
+and GMP generators. C, Racket and both Python workers also matched all
+213 requests. The Python public comparisons cover the same inputs.
+
+Ada matched 18 then 10 of 96, Pascal 2 per seed, Kotlin and Lua 12
+each, Fortran and COBOL zero. On the [singleton checks](properties/reports/giant-copy-edge.json),
+Ada matched 7, Pascal 2, Kotlin 9, Lua 6, Fortran 1 and COBOL 3 of 21.
+Generation and replay errors remain in each denominator.
+
+Both C++ paths matched [496 archived rows](properties/reports/giant-copy-history.json)
+with 492 distinct inputs and [160 new requests](properties/reports/giant-copy-same.json).
+[Replay](properties/reports/giant-copy-replay.json) matched 77 exact
+blobs and their changed predicates per path. The other 83 rows had no
+failure recording. The 1,020-program matrix is scored separately.
+Tuple failure search and heterogeneous ordering remain open.
