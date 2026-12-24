@@ -6224,9 +6224,9 @@ failure bounds remain. Tuple and list projections use separate paths.
 
 [Masked distance](properties/README.md#masked-distance) adds separate
 search, replay and changed-window comparisons. The twelve native paths
-share 198 distinct requests. Eleven matched every trace. COBOL matched
-182, with 16 explicit generation errors at distant endpoints. Across
-the first seeds and fixed regression it improved from 32 to 94 matches
+share 198 distinct requests. All twelve now match every trace. COBOL initially matched 182 after
+the cache repair, with 16 explicit generation errors at distant endpoints. Across
+the first seeds and fixed regression it improved from 32 to 94 and then 102 matches
 out of 102. This includes the same programs before and after the change.
 [Mutation traces](properties/reports/masked-byte-control.json) isolate
 the accepted flag and a raw candidate value. [Boundary controls](properties/reports/masked-boundary.json)
@@ -6247,3 +6247,15 @@ nonfailures had no failure recording.
 All four also matched [1,507 archived rows](properties/reports/masked-history.json)
 from eleven earlier campaigns, covering 1,488 distinct requests. The
 source hashes and per-file scores are checked alongside the new seeds.
+
+### Distant cutoff
+
+[Extending the cutoff generator](properties/README.md#distant-cutoff-and-integer-shrink)
+adds 224 distinct requests beyond the original 224. All twelve sampled
+native paths matched the two new batches. COBOL had refused 168 generation
+requests and matched the other 56 replay requests before 63232812.
+Original and native Python callbacks and outcomes matched on the same
+inputs. No custom shrink target or distribution accuracy between all
+tested endpoints is implied. The COBOL worker still rejects wide spans
+whose nearest endpoint has magnitude in [2²⁰, 2⁵³), and wide spans
+crossing zero. Its public paragraph API retains the smaller bound.

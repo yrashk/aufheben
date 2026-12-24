@@ -2127,8 +2127,10 @@ def masked_distance_law(data):
     removal and the smallest possible distance with those bits. Reverse and
     rescale the projection. The raw search and saved bytes must stay identical.
     Repair moves the failure window off the saved result.</p>
-    <p>COBOL still refuses wide generation near 2⁵³ and 2⁶⁰. The narrower
-    intervals exercise those origins through generation and replay.</p>
+    <p>COBOL refused wide generation near 2⁵³ and 2⁶⁰ in the
+    <a href="{BLOB}/properties/reports/masked-distance-intermediate.json">intermediate run</a>
+    and its <a href="{BLOB}/properties/reports/masked-distance-intermediate-fresh.json">second seed</a>.
+    The <a href="#cdf-distant">distribution repair</a> recovered those sixteen requests.</p>
     {''.join(sections)}
     <h3 id="masked-byte">From 204663 to 119</h3>
     <p>All twelve paths matched six requests each on the fixed regression.
@@ -2390,6 +2392,30 @@ def joint_filter_law(data):
     <a href="{BLOB}/properties/reports/fortran-scalar-replay.json">replay pass</a>
     checked 94 failures and their repairs and skipped 34 nonfailures.</p>
     <p>{links}</p>{code}</details>'''
+
+
+def distant_cutoff_law(data):
+    steps = 'uniform translated control raw short mapped replay repair'.split()
+    matched, rows, code = history_results(data, 'cdf-distant', 14, steps)
+    headers = ''.join(f'<th>{name.title()}</th>' for name in steps)
+    return f"""<details class="prose" id="cdf-distant">
+    <summary>Can an integer shrink land between binary64 values?</summary>
+    <p>Repeat the <a href="#cdf-window">cutoff experiment</a> on both sides
+    of zero near 2⁵³ through 2⁵⁹. The last inverse draw must be an interior
+    integer representable in binary64. Shift the failure window by one
+    to four units so its closest endpoint falls between representable
+    values. Require the reducer to reach that exact integer.</p>
+    <p>{matched} of {len(rows)} native paths matched every step. Each cell
+    counts matches out of 28. The two seeds add 224 distinct inputs.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('cdf-distant', 'Native comparisons')} ·
+    <a href="{BLOB}/properties/reports/cdf-distant-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/cdf-distant-control.json">Uniform shortcut and prefix mutations</a></p>
+    <p>Original and native Python callback matches out of fourteen per seed</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('cdf-distant', steps, 14)}</tbody></table>
+    <p><a href="{BLOB}/properties/cdf_window.py">Shared generator and cutoff constraints</a></p>
+    {code}</details>"""
 
 
 def cdf_window_law(data):
@@ -4361,6 +4387,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
     {masked_distance_law(data)}

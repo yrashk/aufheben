@@ -2813,7 +2813,14 @@
       "category": "Integers",
       "title": "A saved low byte replayed when the source interval was too wide to generate",
       "case": "Seed 1036, budget one. Draw x in [0, 2³⁰], subtract 119 and keep multiples of 256. Fail on all retained results. The raw value 204663 shrinks to 119. Replay with a failure window of [1, 256].",
-      "body": "The [earlier COBOL worker](properties/reports/masked-byte-before.json) replayed both ordinary requests and refused generation. Its cache indexed every possible raw value directly. The [new search](properties/reports/masked-byte.json) distinguishes raw choices sharing a slot. [Two mutations](properties/reports/masked-byte-control.json) change different shrink observations while passing replay. Wide generation far from zero still returns [explicit errors](properties/reports/masked-distance.json)."
+      "body": "The [earlier COBOL worker](properties/reports/masked-byte-before.json) replayed both ordinary requests and refused generation. Its cache indexed every possible raw value directly. The [new search](properties/reports/masked-byte.json) distinguishes raw choices sharing a slot. [Two mutations](properties/reports/masked-byte-control.json) change different shrink observations while passing replay. The [intermediate repair](properties/reports/masked-distance-intermediate.json) still refused wide generation far from zero. The [later worker](properties/reports/masked-distance.json) matches both projections."
+    },
+    {
+      "id": "F333",
+      "category": "Integers",
+      "title": "A constant prefix step inserted an extra integer shrink attempt",
+      "case": "Outer seed 1506101, row 7. With seed 63 and budget 3 draw in [72057594038892215, 72057594043052286] and fail on [72057594041031519, 72057594041031520].",
+      "body": "At zero-based trace index 33 the [constant-step control](properties/reports/cdf-distant-control.json) probes distance 534826 instead of 42152. Keeping 20 bits after 16 inserts a candidate where the [pinned schedule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L284-L307) would jump to 24 and stop because the distance has only 22 bits. The [updated worker](properties/reports/cdf-distant.json) also rounds the distribution bounds independently and uses the actual probability mass to select the sampler. Both controls still replay the recorded minimum."
     }
   ]
 }

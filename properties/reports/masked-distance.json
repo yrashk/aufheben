@@ -425,15 +425,7 @@
     "cobol": {
       "mask": {
         "counts": {
-          "exact": 4,
-          "worker": 4
-        },
-        "first": {
-          "index": 2,
-          "difference": {
-            "category": "worker",
-            "error": "unsupported scalar request"
-          }
+          "exact": 8
         }
       },
       "mask_replay": {
@@ -448,15 +440,7 @@
       },
       "reverse": {
         "counts": {
-          "exact": 4,
-          "worker": 4
-        },
-        "first": {
-          "index": 2,
-          "difference": {
-            "category": "worker",
-            "error": "unsupported scalar request"
-          }
+          "exact": 8
         }
       },
       "reverse_replay": {
@@ -471,5 +455,5 @@
       }
     }
   },
-  "revision": "cb3425069c0c3b2826c93ce16945f4325b25e25e"
+  "revision": "6323281277d61e03cba65bb26b2bf05028624d6f"
 }

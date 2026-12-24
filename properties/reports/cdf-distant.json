@@ -1,0 +1,711 @@
+{
+  "seed": 1506101,
+  "examples": [
+    {
+      "seed": 0,
+      "sizes": [
+        422477,
+        439721
+      ],
+      "budget": 3,
+      "lo": -9007199255286813,
+      "hi": -9007199254847093,
+      "a": -9007199255122744,
+      "b": -9007199255122743,
+      "scale": -5,
+      "offset": 0
+    },
+    {
+      "seed": 511,
+      "sizes": [
+        396611,
+        465587
+      ],
+      "budget": 3,
+      "lo": 9007199255109973,
+      "hi": 9007199255575559,
+      "a": 9007199255517365,
+      "b": 9007199255517368,
+      "scale": 7,
+      "offset": 12
+    },
+    {
+      "seed": 2121,
+      "sizes": [
+        879348,
+        933740
+      ],
+      "budget": 3,
+      "lo": -18014398510943750,
+      "hi": -18014398510010011,
+      "a": -18014398510688532,
+      "b": -18014398510688530,
+      "scale": -1,
+      "offset": 4
+    },
+    {
+      "seed": 820,
+      "sizes": [
+        824955,
+        988133
+      ],
+      "budget": 3,
+      "lo": 18014398509969483,
+      "hi": 18014398510957615,
+      "a": 18014398510363283,
+      "b": 18014398510363284,
+      "scale": -1,
+      "offset": 20
+    },
+    {
+      "seed": 3694,
+      "sizes": [
+        1866849,
+        1943047
+      ],
+      "budget": 6,
+      "lo": -36028797021149390,
+      "hi": -36028797019206344,
+      "a": -36028797020609136,
+      "b": -36028797020609133,
+      "scale": 7,
+      "offset": -16
+    },
+    {
+      "seed": 7379144,
+      "sizes": [
+        1676354,
+        2133541
+      ],
+      "budget": 4,
+      "lo": 36028797019580951,
+      "hi": 36028797021714491,
+      "a": 36028797021421932,
+      "b": 36028797021421936,
+      "scale": 3,
+      "offset": -14
+    },
+    {
+      "seed": 140662390,
+      "sizes": [
+        3760065,
+        4240073
+      ],
+      "budget": 5,
+      "lo": -72057594042375895,
+      "hi": -72057594038135823,
+      "a": -72057594039517024,
+      "b": -72057594039517021,
+      "scale": -1,
+      "offset": 3
+    },
+    {
+      "seed": 63,
+      "sizes": [
+        3840066,
+        4160072
+      ],
+      "budget": 3,
+      "lo": 72057594038892215,
+      "hi": 72057594043052286,
+      "a": 72057594041031519,
+      "b": 72057594041031520,
+      "scale": -5,
+      "offset": -1
+    },
+    {
+      "seed": 150,
+      "sizes": [
+        7806077,
+        8981185
+      ],
+      "budget": 8,
+      "lo": -144115188085247361,
+      "hi": -144115188076266177,
+      "a": -144115188084112352,
+      "b": -144115188084112351,
+      "scale": -5,
+      "offset": 11
+    },
+    {
+      "seed": 0,
+      "sizes": [
+        7722140,
+        9065121
+      ],
+      "budget": 9,
+      "lo": 144115188077861973,
+      "hi": 144115188086927093,
+      "a": 144115188083448798,
+      "b": 144115188083448800,
+      "scale": -5,
+      "offset": -13
+    },
+    {
+      "seed": 263620,
+      "sizes": [
+        15840903,
+        19361104
+      ],
+      "budget": 5,
+      "lo": -288230376171498969,
+      "hi": -288230376152137866,
+      "a": -288230376169118144,
+      "b": -288230376169118142,
+      "scale": -1,
+      "offset": -5
+    },
+    {
+      "seed": 1742,
+      "sizes": [
+        15664893,
+        19537114
+      ],
+      "budget": 9,
+      "lo": 288230376151821777,
+      "hi": 288230376171358890,
+      "a": 288230376166390207,
+      "b": 288230376166390208,
+      "scale": -5,
+      "offset": 13
+    },
+    {
+      "seed": 64,
+      "sizes": [
+        33195545,
+        40572333
+      ],
+      "budget": 7,
+      "lo": -576460752344364802,
+      "hi": -576460752303792470,
+      "a": -576460752322037632,
+      "b": -576460752322037629,
+      "scale": -1,
+      "offset": -11
+    },
+    {
+      "seed": 76743,
+      "sizes": [
+        36146260,
+        37621618
+      ],
+      "budget": 4,
+      "lo": 576460752303701684,
+      "hi": 576460752341323301,
+      "a": 576460752309831551,
+      "b": 576460752309831552,
+      "scale": -1,
+      "offset": -2
+    }
+  ],
+  "sha256": "a35a9a69e84255a8240369c4b0a6f15d07b2937849dd4d597e1f0cc9ee73ae4c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "pascal": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "fortran": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "python": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "python-frontend": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "c": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cpp": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cpp-adapted": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "racket": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "kotlin": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "lua": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cobol": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    }
+  },
+  "revision": "6323281277d61e03cba65bb26b2bf05028624d6f"
+}

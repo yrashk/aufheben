@@ -32,8 +32,12 @@ class Masked(unittest.TestCase):
                 public = run(seed, compact)
                 self.assertEqual(public, report(slug+'-public'+tag))
                 self.assertEqual(public['subsets'], {n:dict(exact=size,total=size) for n in names})
-                for before in ([False] if i else [True, False]):
-                    data = report(slug+'-before') if before else current
+                stages = [] if i else ['before']
+                if slug == 'masked-distance':
+                    stages.append('intermediate')
+                for stage in stages+['current']:
+                    before = stage == 'before'
+                    data = current if stage == 'current' else report(slug+'-'+stage+('' if before else tag))
                     self.assertEqual((data['examples'],data['seed'],data['sha256']), (rows,seed,digest))
                     self.assertEqual(set(data['workers']), PATHS)
                     for path, groups in data['workers'].items():
@@ -47,7 +51,7 @@ class Masked(unittest.TestCase):
                                         refused = size
                                     elif seed:
                                         refused = 2
-                                elif generation and slug == 'masked-distance':
+                                elif generation and stage == 'intermediate':
                                     refused = 4
                             expected = {'exact':size-refused} if refused < size else {}
                             if refused:

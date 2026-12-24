@@ -9816,3 +9816,43 @@ MASKED_COBOL="$worker" MASKED_RACKET="racket ../implementations/racket/worker.rk
 python differential.py --seed 1505423 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/masked.json --worker "$worker"
 python recheck.py reports/masked-fresh.json --worker "$worker" --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids cobol
 ```
+
+## Distant cutoff and integer shrink
+
+The [cdf-window generator](cdf_window.py#L26-L79) now accepts a starting
+exponent. Its original 44–50 band retains both input and result digests.
+[cdf-distant](cdf_distant.py) covers 53–59 on both signs. The pinned
+[window sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L366-L394)
+switches to uniform integers below mass 10⁻¹³. Require both translated
+windows to be below the cutoff. In the upper-mass window the final
+interior draw must differ from the translated one and be representable
+in binary64. The accepted minimum must be unrepresentable in binary64.
+This checks that integer shrinking leaves the sampling grid.
+
+The eight stable subsets share the parent cdf-window schedule. Compare
+uniform and translated offsets, use control to check the larger translated
+span, and compare raw, short and mapped under a signed affine change
+and a budget reduced by one. Replay and repair require the same blob
+under the original and changed predicates. F333 preserves the first
+prefix difference at row 7. The [stride mutation](reports/cdf-distant-control.json)
+makes 14 shrink traces diverge. Restoring unconditional uniform sampling
+for the far tail changes 41 generation traces on the same seed.
+Neither defect changes the replay outcomes.
+
+| Seed | Earlier native | Current native | Original and native Python |
+|---|---|---|---|
+| 1506101 | [before](reports/cdf-distant-before.json) | [current](reports/cdf-distant.json) | [callbacks](reports/cdf-distant-public.json) |
+| 1506257 | [before](reports/cdf-distant-before-fresh.json) | [current](reports/cdf-distant-fresh.json) | [callbacks](reports/cdf-distant-public-fresh.json) |
+
+The [first masked repair](reports/masked-distance-intermediate.json)
+and [its second seed](reports/masked-distance-intermediate-fresh.json)
+retain separate refusal scores. The fixed worker matched both sets of
+previously refused inputs. They remain part of masked-distance.
+
+```sh
+worker=../implementations/cobol/build/worker
+python cdf_distant.py --seed 1506101 --subset raw --worker cobol "$worker" --out /tmp/raw.json
+python filtered_precision_public.py --distant --seed 1506257
+MASKED_COBOL="$worker" python -m unittest test_cdf_distant test_cdf_window test_masked_distance
+sh check_distant_mutations.sh
+```
