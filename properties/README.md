@@ -9161,7 +9161,7 @@ An empty worker entry means every replay matched. An unexpected repair
 also requires a report update. Run from properties after building a
 worker, for example
 `python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker`.
-Exports require all ten paths. Both Python paths and COBOL run live in CI.
+Exports require all ten paths. Both Python paths, C and COBOL run live in CI.
 
 The additional Go and TypeScript reports cover
 [forced product](reports/go-ts-forced-product.json) and its
@@ -9172,3 +9172,83 @@ The additional Go and TypeScript reports cover
 [fresh seed](reports/go-ts-flag-errors-fresh.json). Use the parent
 commands with `--worker go /tmp/go-worker` and
 `--worker typescript 'node ../implementations/typescript/dist/worker.js'`.
+
+## Signed cancellation in forced runs
+
+[projection-edges](projection_edges.py#L9-L30) specializes
+[wide-flag-runs](#wide-affine-tuples-with-forced-runs) using the same
+[pinned forced choice](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3445)
+and [ordinary replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528-L3559)
+branches. [Programs](flag_runs.py#L27-L62) retain an ordinary Boolean
+and integer between two forced runs. At raw value x choose a signed
+scale K with leading bit B in {255, 256, 511, 1024} and offset T−Kx.
+Use −32768, the largest center retaining the generated upper radius
+below 65536, or a generated nonzero integer. Replay stale slots on a
+full tape or extend a short one. [Check the actual callback](forced_product.py#L29-L43),
+the [inclusive predicate](reference.py#L103-L131), raw choices and
+the identical canonical bytes across all six replays.
+
+| Stable subset under projection-edges | Target T | Tape and expected result |
+| --- | --- | --- |
+| zero | 0 | Full, fail at equality |
+| borrow | −1 | Short, pass above −2 |
+| plain | 2^63−1 | Short, fail with a plain integer |
+| tag | −2^63 | Short, fail with a decimal tag |
+| cross | 2^63 | Short, pass above the largest plain integer |
+| carry | −2^B | Full, fail with a negative tag |
+| release | K(raw−x) | Generate without a predicate, require a draw away from x |
+
+[Before](reports/projection-edges-before.json) ·
+[Seed 1500011](reports/projection-edges.json) ·
+[Seed 1500187](reports/projection-edges-fresh.json) ·
+[Python public callbacks](reports/projection-edges-public.json) ·
+[Fresh callbacks](reports/projection-edges-public-fresh.json).
+The public checks run the same inputs on the unmodified original and
+native Python frontend. They add no worker inputs. The
+[generation companion](projection_generation.py#L10-L35) varies budgets
+and checks [148](reports/projection-release-1500011.json) and
+[140](reports/projection-release-1500187.json) callbacks per worker.
+
+F322 uses [one raw slot](projection_minimum.py#L9-L21) with seed zero.
+The [decimal and binary](reports/projection-minimum.json) subsets isolate
+old parser limits at 10^17 and 2^191. Negative and positive cancel
+512-digit coefficients to −1 and 1. Rebuild separate copies for the
+[mutations](reports/projection-edges-control.json). In C projection.inc
+set carry to sum/10. In COBOL display-integer use rec-order > 0.
+The [tests](test_projection_edges.py) check each distinct fault and
+preserve [earlier positions](reports/wide-flag-positions-before.json).
+The wide-flag-runs updates use [C](reports/c-wide-flag-runs.json),
+[fresh C](reports/c-wide-flag-runs-fresh.json),
+[COBOL](reports/cobol-wide-flag-runs.json) and
+[fresh COBOL](reports/cobol-wide-flag-runs-fresh.json).
+
+From properties after building the workers run
+
+```sh
+python projection_edges.py --subset borrow --seed 1500187 --worker c ../implementations/c/build/worker --out /tmp/borrow.json
+python projection_minimum.py --subset decimal --worker cobol ../implementations/cobol/build/worker --out /tmp/decimal.json
+python projection_generation.py --subset release --worker c ../implementations/c/build/worker --out /tmp/release.json
+python diffuse_copy_public.py --projection-edges --seed 1500011 --subset cross
+python check_projection.py --worker ../implementations/cobol/build/worker
+python -m unittest test_projection_edges test_wide_flag_runs
+python differential.py --seed 1500271 --vary-budget --cases 32 --family affine-copies --family tuple-copies --family shifted-divisible --out /tmp/generation.json --worker ../implementations/c/build/worker
+python report_matrix.py reports/{projection-generation,wide-flag-generation,forced-1497187,forced-1497397}.json --worker c ../implementations/c/build/worker --worker cobol ../implementations/cobol/build/worker --out /tmp/side.json
+```
+
+The [generation sample](reports/projection-generation.json) adds 96
+inputs to the [side comparison](reports/projection-side.json).
+Rows 176 and 177 repeat the same unsupported COBOL scalar request.
+Count that request once in cumulative totals.
+
+[Live C and COBOL checks](check_projection.py) repeat both edge seeds,
+both generation schedules and the four reductions. The scale and
+offset limit controls append one digit to each 512-digit operand in
+turn for both signs. Each worker must match the neighboring valid
+control before its explicit refusal is credited. These four refusals
+are capability checks outside the advertised range. They contribute
+no successful portable replays.
+
+The [original Python release comparison](reports/projection-release-public.json)
+and [fresh run](reports/projection-release-public-fresh.json) use those
+same generation inputs. Run
+`python diffuse_copy_public.py --projection-release --seed 1500187`.

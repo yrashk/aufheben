@@ -34,12 +34,14 @@ def observe(command, histories):
     return failed
 
 
-def published(suffix):
+def published(suffix, *, historical=False):
     batch = read('wide-flag-runs'+suffix)
-    lua = read('lua-wide-flag-runs'+suffix)
-    if batch['sha256'] != lua['sha256']:
-        raise ValueError('different Lua inputs')
-    batch['workers'].update(lua['workers'])
+    for key in (['lua'] if historical else ['lua', 'c', 'cobol']):
+        update = read(key+'-wide-flag-runs'+suffix)
+        if (any(batch[k] != update[k] for k in ('sha256', 'examples', 'seed', 'hegeltest', 'libhegel'))
+                or set(update['workers']) != {key}):
+            raise ValueError(f'different {key} inputs')
+        batch['workers'].update(update['workers'])
     return batch
 
 

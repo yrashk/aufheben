@@ -2737,6 +2737,13 @@
       "title": "A repeated landmark biases the Lua sampler",
       "case": "Seed 45, one case. Draw from 2147483646 through 2147483648. The reference draws 2147483646. Lua returned 2147483647.",
       "body": "In [generation input 89](properties/reports/wide-flag-generation.json), seed 6110722306164973033 and budget 11, Lua returned 2147483647 instead of 2147483648 at callback 54. The [single draw](properties/reports/lua-pool-minimum.json) preserves the first differing field without a filter. The curated and diffuse pools both contain 2147483647. Their narrow-range union must count it once. [Comparing both workers](properties/reports/lua-wide-pools.json) recovered all 28 discrepancies, including 17 of the 84 signed landmark probes. All [96 fresh programs](properties/reports/lua-pool-fresh.json) matched."
+    },
+    {
+      "id": "F322",
+      "category": "Replay",
+      "title": "A zero result can still overflow the map parser",
+      "case": "Seed zero. Replay AAEAAAAACgEAAAAB as a singleton tuple. Draw 1 and multiply by K. Subtract K and fail on exactly [0].",
+      "body": "At K = 10¹⁷, COBOL rejected the 19-character offset including its minus sign. At K = 2¹⁹¹, C rejected the positive multiplier. Both [one-slot replays](properties/reports/projection-minimum.json) now fail the predicate with the unchanged recording. Both workers previously rejected [all 72 nested and flat probes](properties/reports/projection-edges-before.json). After repair all ten paths matched the [same inputs](properties/reports/projection-edges.json) and [fresh seed](properties/reports/projection-edges-fresh.json). [Truncating carry](properties/reports/projection-edges-control.json) leaves every zero intact but changes 54 other events. Omitting the tag exactly at magnitude 2⁶³ changes 24."
     }
   ]
 }

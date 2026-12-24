@@ -5984,7 +5984,7 @@ four edit categories against the reports.
 cover 120 distinct requests at seeds 1499001 and 1499133. Eight native
 paths matched every callback, choice and reconstructed recording against
 hegeltest 0.6.1 and libhegel 0.53.8. C matched 100 and returned 20 errors.
-COBOL matched 16 and returned 104 errors. The [per-input record](properties/reports/wide-flag-positions.json)
+COBOL matched 16 and returned 104 errors. The [earlier per-input record](properties/reports/wide-flag-positions-before.json)
 retains every error index by seed and subset. The live checks compare
 positions as well as totals. F320 distinguishes incorrect arithmetic
 from an ignored tuple window. The isolated Python original and native
@@ -6016,3 +6016,27 @@ python differential.py --seed 1499351 --vary-budget --cases 32 --family affine-c
 python differential.py --seed 1499521 --vary-budget --cases 48 --family int32-window --family integer-byte-window --out /tmp/pool.json --worker lua ../implementations/lua/worker.lua
 python report_matrix.py reports/{wide-flag-generation,forced-1497187,forced-1497397,lua-pool-minimum,landmark-pools,v-landmarks-before,v-landmarks-fresh}.json --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/lua-recheck.json
 ```
+
+### Signed cancellation and tag boundaries
+
+[Projection edges](properties/README.md#signed-cancellation-in-forced-runs)
+adds six replay subsets and a generation check. Both C and COBOL now
+accept signed decimal coefficients through 512 digits in tuple maps.
+F322 preserves the earlier errors. The [wide replay rerun](properties/reports/wide-flag-positions.json)
+has no misses across ten paths and 120 requests per path. The same
+workers matched another 144 distinct edge requests and 24 generation
+programs. Public replay is scored separately for the Python original
+and native frontend. No other original was measured by this law.
+
+The [separate generation comparison](properties/reports/projection-side.json)
+includes 320 rows and 319 distinct inputs. C matched all 319. COBOL
+matched 261 and rejected 58 distinct scalar windows extending outside
+−32768 through 65535. Repeating the main matrix at ff3a1e96 left C at
+364 and COBOL at 277 matches out of 1,020. These results leave wide
+raw sampling, general tuple shrinking and the remaining paths open.
+
+Both repaired workers also matched each earlier flag-runs and
+forced-product input on both seeds, refused the 96 edited ordinary
+slots after passing their controls and matched 232 mapped replay
+steps each. These reruns overlap previously published histories.
+They add no new matrix points.

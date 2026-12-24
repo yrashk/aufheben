@@ -57,9 +57,17 @@ if __name__ == '__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--forced', action='store_true')
     group.add_argument('--flag-runs', action='store_true')
+    group.add_argument('--projection-edges', action='store_true')
+    group.add_argument('--projection-release', action='store_true')
     group.add_argument('--wide-flags', action='store_true')
     args = parser.parse_args()
-    if args.wide_flags:
+    if args.projection_release:
+        from projection_generation import campaign as release
+        data = compare_products(release, "projection-release-public", args.seed, args.subset)
+    elif args.projection_edges:
+        from projection_edges import campaign as edges
+        data = compare_products(edges, 'projection-edges-public', args.seed, args.subset)
+    elif args.wide_flags:
         from wide_flag_runs import campaign as wide
         data = compare_products(wide, 'wide-flag-runs-public', args.seed, args.subset)
     elif args.flag_runs:

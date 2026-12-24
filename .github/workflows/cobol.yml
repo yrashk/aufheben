@@ -39,3 +39,4 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest check_cobol_products
           python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker
+          python check_projection.py --worker ../implementations/cobol/build/worker

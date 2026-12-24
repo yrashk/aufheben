@@ -1217,7 +1217,7 @@ def history_results(data, slug, count, steps):
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
               'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
               'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'], 'forced-product': ['cobol'],
-              'wide-flag-runs': ['lua'],
+              'wide-flag-runs': ['lua', 'c', 'cobol'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1713,23 +1713,65 @@ def extend_products(batch, slug, suffix):
     batch['workers'].update(update['workers'])
 
 
+def projection_law(data):
+    steps = ['zero', 'borrow', 'plain', 'tag', 'cross', 'carry']
+    matched, rows, code = history_results(data, 'projection-edges', 12, steps)
+    headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
+    calls = public_product_rows('projection-edges', steps, 12)
+    generation = public_product_rows('projection-release', ['release'], 12)
+    releases = []
+    for seed in (1500011, 1500187):
+        name = f'projection-release-{seed}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        size = len(batch['examples'])
+        total = sum(row['budget'] for row in batch['examples'])
+        require(batch['seed'] == seed and size == 12 and len(batch['workers']) == len(rows)
+                and all(g == {'release': {'counts': {'exact': size}}}
+                        for g in batch['workers'].values()), f'Changed release results for {seed}')
+        releases.append(f'<a href="{BLOB}/properties/reports/{name}">{total} callbacks</a>')
+    return f'''<details class="prose" id="projection-edges">
+    <summary>Can a 1,024-bit scale cancel to −1? · {matched} of {len(rows)} paths matched</summary>
+    <p>Each cell counts exact events and recording bytes out of 24. Change the offset
+    to reach zero, −1, the largest plain positive integer, the first negative tag,
+    the first positive tag or a large negative power of two. Borrow and Cross
+    lower the upper bound by one, so both must pass.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('projection-edges', 'Native reports')} ·
+    <a href="findings.html#F322">One-slot reductions</a> ·
+    <a href="{BLOB}/properties/reports/projection-edges-control.json">Carry and tag mutations</a></p>
+    <h3>Original and native Python public replay</h3>
+    <p>Each cell counts matching callback sequences and outcomes on twelve of the same inputs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{calls}</tbody></table>
+    <h3>Generation with the same maps</h3>
+    <p>Each of the {len(rows)} paths matched the two twelve-program runs with
+    {' and '.join(releases)}.
+    The original and native Python comparison below counts matching callback sequences out of twelve per seed.</p>
+    <table><thead><tr><th>Seed</th><th>Release</th></tr></thead><tbody>{generation}</tbody></table>
+    <p>In a <a href="{BLOB}/properties/reports/projection-side.json">separate sample</a>
+    C matched 319 distinct inputs. COBOL matched 261 and rejected 58 outside its scalar range.</p>
+    {code}</details>'''
+
+
 def wide_flag_law(data):
     steps = ['below', 'positive', 'negative', 'neighbor', 'cancel']
     matched, rows, code = history_results(data, 'wide-flag-runs', 12, steps)
     headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
     calls = public_product_rows('wide-flag-runs', steps, 12)
+    updates = ' · '.join(
+        f'<a href="{BLOB}/properties/reports/{key}-wide-flag-runs{suffix}.json">{label} {name}</a>'
+        for key, label in [('lua', 'Lua'), ('c', 'C'), ('cobol', 'COBOL')]
+        for suffix, name in [('', 'first'), ('-fresh', 'fresh')])
     return f'''<details class="prose" id="wide-flag-runs">
     <summary>Does one unit still change the verdict at 2²⁰⁰? · {matched} of {len(rows)} paths matched</summary>
     <p>Keep the raw choices from an <a href="#flag-runs">adjacent flag program</a>.
     Map the integer to one below a power of two, the power itself, then its negative.
     Neighbor lowers the upper limit by one. Cancel multiplies by a large coefficient
     before adding an offset that brings the result back to the campaign seed.</p>
-    <p>Each cell counts exact events and bytes out of 24. C returned errors at 200 bits.
-    COBOL matched the 53-bit rows except Cancel. All other misses were worker errors.
-    Go and TypeScript originally returned errors on every request. Kotlin matched 14 of 60.
-    The table uses the Lua reruns on the
-    <a href="{BLOB}/properties/reports/lua-wide-flag-runs.json">first</a> and
-    <a href="{BLOB}/properties/reports/lua-wide-flag-runs-fresh.json">fresh</a> inputs.</p>
+    <p>Each cell counts exact events and bytes out of 24. The
+    <a href="{BLOB}/properties/reports/wide-flag-positions-before.json">earlier errors</a>
+    included all 200-bit inputs in C. COBOL handled only the 53-bit rows except Cancel.
+    The table uses the Lua, C and COBOL reruns after their arithmetic repairs.</p>
+    <p>{updates}</p>
     <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
     <p>{history_links('wide-flag-runs', 'Native reports')} ·
     <a href="{BLOB}/properties/reports/wide-flag-runs-control.json">Rounding and narrowing controls</a> ·
@@ -3891,6 +3933,7 @@ def guide(items, branches, source, data):
     {forced_product_law(data)}
     {flag_runs_law(data)}
     {wide_flag_law(data)}
+    {projection_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.
