@@ -291,3 +291,19 @@ reading exceeds one, the reducer tries it twice as a count without
 drawing a suffix, unless it equals the initial count. It then accepts
 `[1,1]` and sweeps twice, skipping cached singletons. A leading one
 needs only one sweep. Other positive minima remain unsupported.
+
+## Scalar windows
+
+The [Fortran reducer](scalar.f90) follows the pass order in Aufheben's
+[C model](../c/scalar.inc). It runs entirely in Fortran. It ranks signed
+distances from the nearest in-range value to zero and caches attempts.
+A proposal can be inspected before adoption. The worker tests both
+divisibility and parity on the projection before the failure window.
+The blob stores the underlying integer. This search is local and can
+stop above a smaller failing multiple.
+
+For failures the worker accepts signed 64-bit bounds, scale and offset,
+positive divisors and signed 128-bit thresholds. It uses 128-bit
+intermediates. Nonzero shrink targets, weighted integer choices and
+general multi-choice reduction remain outside this scalar path. The
+public callback search still uses its own bisection schedule.

@@ -187,6 +187,8 @@ def affine(request):
     def prop(tc):
         y = tc.draw(gen)
         calls.append([y])
+        if p.get("even_only"):
+            tc.assume(y % 2 == 0)
         if "multiple_of" in p:
             tc.assume(y % p["multiple_of"] == 0)
         if "fail_at" in p and p["fail_at"] <= y <= p.get("fail_through", y):
@@ -194,6 +196,7 @@ def affine(request):
 
     try:
         h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
+              suppress_health_check=[h.HealthCheck.filter_too_much] if p.get("suppress_filter") else [],
               reproduce_blob=request.get("blob"), phases=[h.Phase.generate, h.Phase.shrink])
     except h.DidNotReproduce:
         status = "miss"

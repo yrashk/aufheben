@@ -6,8 +6,10 @@ from filtered_precision_history import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False):
-    if cutoff:
+def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=False):
+    if joint:
+        from joint_filter import campaign as generate
+    elif cutoff:
         from cdf_window import histories as generate
     elif shifted:
         from shifted_filter import campaign as generate
@@ -26,7 +28,7 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False):
                 request, result = public_values(request), public_values(result)
             calls = [event['draws'] for event in result['trace']]
             expected = dict(calls=calls, status=calls[-1])
-            if name == 'absent' or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
+            if name in ('absent', 'generate') or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
                 expected = dict(calls=calls, status='returned')
             elif name.endswith(('_repair', '_reject')) or name == 'repair':
                 expected = dict(calls=calls*4, status='miss')
@@ -35,7 +37,9 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False):
     if not rows:
         raise ValueError('unknown subset')
     law = 'diffuse-public' if diffuse else 'filtered-precision-public'
-    if cutoff:
+    if joint:
+        law = 'joint-filter-public'
+    elif cutoff:
         law = 'cdf-window-public'
     return compare_rows('shifted-filter-public' if shifted else law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
@@ -46,8 +50,9 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1494001)
     parser.add_argument('--subset')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--joint', action='store_true')
     mode.add_argument('--cutoff', action='store_true')
     mode.add_argument('--shifted', action='store_true')
     mode.add_argument('--diffuse', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff), indent=2))
+    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff, joint=args.joint), indent=2))

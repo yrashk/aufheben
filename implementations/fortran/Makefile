@@ -21,7 +21,10 @@ build/recordings.o: recordings.f90 build/short_deflate.o
 	mkdir -p build
 	$(FC) $(flags) -c $< -o $@
 
-build/worker: worker.f90 build/products.o build/aufheben.o build/recordings.o build/short_deflate.o
+build/scalar.o: scalar.f90 build/aufheben.o
+	$(FC) $(flags) -c $< -o $@
+
+build/worker: worker.f90 build/scalar.o build/products.o build/aufheben.o build/recordings.o build/short_deflate.o
 	$(FC) $(flags) $^ -lz -o $@
 
 build/replay build/recording_tests: build/%: %.f90 build/recordings.o build/short_deflate.o
@@ -30,7 +33,10 @@ build/replay build/recording_tests: build/%: %.f90 build/recordings.o build/shor
 build/%: %.f90 build/products.o build/aufheben.o build/recordings.o build/short_deflate.o
 	$(FC) $(flags) $^ -lz -o $@
 
-test: build/batch build/duration build/postage build/replay build/recording_tests build/tests build/example build/dependent build/samples build/worker
+build/scalar_tests: build/scalar.o
+
+test: build/scalar_tests build/batch build/duration build/postage build/replay build/recording_tests build/tests build/example build/dependent build/samples build/worker
+	./build/scalar_tests
 	./build/batch
 	./build/duration
 	./build/postage

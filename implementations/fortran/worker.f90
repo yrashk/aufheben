@@ -3,6 +3,7 @@ program worker
   use iso_fortran_env, only: input_unit,output_unit,real64,int64
   use aufheben
   use products
+  use scalar_windows
   use recordings
   implicit none
   character(131072) :: line
@@ -300,11 +301,43 @@ contains
     status='{"status":"fail","draws":['//value//'],"blob":"'//blob//'"}'
   end subroutine
 
+  subroutine scalar_failure(p,initial,trace,status)
+    type(scalar_window),intent(in)::p
+    integer(wide),intent(in)::initial
+    character(:),allocatable,intent(inout)::trace
+    character(:),allocatable,intent(out)::status
+    type(attempt),allocatable::steps(:)
+    integer(wide)::final,raw
+    character(:),allocatable::value,node,blob,flag
+    integer::i
+    value=decimal(initial*p%scale+p%offset)
+    do i=1,5
+       trace=trace//',{"phase":"unreported","draws":['//value//'],"choice_nodes":null,"verdict":"fail"}'
+    end do
+    call reduce_window(p,initial,steps,final)
+    do i=1,size(steps)
+       raw=steps(i)%raw
+       node=integer_node(raw,p%lo,p%hi)
+       value=decimal(raw*p%scale+p%offset)
+       flag=trim(merge('true ','false',steps(i)%accepted))
+       trace=trace//',{"phase":"shrink","draws":['//value//'],"choice_nodes":['//node// &
+            '],"verdict":"'//trim(steps(i)%outcome)//'","accepted":'//flag//'}'
+    end do
+    value=decimal(final*p%scale+p%offset)
+    trace=trace//',{"phase":"final","draws":['//value//'],"choice_nodes":['//integer_node(final,p%lo,p%hi)// &
+         '],"verdict":"fail"}'
+    blob=encode_callback([callback_choice(final,p%lo,p%hi,.false.)])
+    status='{"status":"fail","draws":['//value//'],"blob":"'//blob//'"}'
+  end subroutine
+
   function run(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,kind,program,node,value,status,trace,verdict
     integer(wide)::seed,lo,hi,x,budget,multiple,row(3)
     type(scalar_product)::product
+    type(scalar_window)::window
+    logical::scalar
+    integer(wide)::raw
     type(dependent_series)::series
     type(counted_series)::counts
     integer,allocatable::readings(:)
@@ -327,7 +360,28 @@ contains
     counted=kind=='"counted"'.or.total
     minimum=0
     through=-1
-    if(total)then
+    scalar=(kind=='"integer"'.or.kind=='"affine"').and.field(program,'fail_at','')/=''
+    if(scalar)then
+       ! Signed 64-bit inputs leave room for distances and products in wide.
+       if(field(program,'weights','')/=''.or.field(program,'shrink_towards','')/='')return
+       window%lo=number(field(program,'lo',''),ok)
+       if(.not.ok.or.window%lo< -2_wide**63)return
+       window%hi=number(field(program,'hi',''),ok)
+       if(.not.ok.or.window%hi>=2_wide**63.or.window%lo>window%hi)return
+       if(kind=='"affine"')then
+          window%scale=number(field(program,'scale',''),ok)
+          if(.not.ok.or.window%scale< -2_wide**63.or.window%scale>=2_wide**63)return
+          window%offset=number(field(program,'offset',''),ok)
+          if(.not.ok.or.window%offset< -2_wide**63.or.window%offset>=2_wide**63)return
+       end if
+       window%first=number(field(program,'fail_at',''),ok)
+       if(.not.ok)return
+       if(field(program,'fail_through','')/='')then
+          window%last=number(field(program,'fail_through',''),ok)
+          if(.not.ok)return
+       end if
+       window%even=field(program,'even_only','false')=='true'
+    else if(total)then
        if(.not.reduce_total.and.field(program,'shrink','')/='false')return
        if(field(program,'even_only','false')/='false'.or.field(program,'suppress_filter','false')/='false')return
        x=number(field(program,'fail_at',''),ok)
@@ -349,7 +403,10 @@ contains
     budget=number(field(s,'budget','32'))
     if(seed<0.or.seed>=2_wide**64.or.budget<1.or.budget>1000)return
     flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'.or.kind=='"affine"'
-    if(flag)then
+    if(scalar)then
+       lo=window%lo
+       hi=window%hi
+    else if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
     else if(kind=='"integer"'.or.kind=='"dependent"'.or.counted)then
@@ -363,12 +420,12 @@ contains
     multiple=number(field(program,'multiple_of','1'),ok)
     if(.not.ok)return
     if(multiple<=0)return
+    window%divisor=multiple
     if(field(program,'even_only','false')=='true')then
+       if(kind=='"tuple"'.or.kind=='"dependent"')return
        if(kind=='"counted"')then
           multiple=min(multiple,int(max_generated_count+1,wide))
           if(mod(multiple,2_wide)/=0)multiple=multiple*2
-       else if(kind/='"affine"')then
-          multiple=2
        end if
     end if
     if((kind=='"tuple"'.or.kind=='"dependent"').and.multiple/=1)return
@@ -395,7 +452,13 @@ contains
     trace=''
     status='{"status":"pass"}'
     do while(valid<budget)
-       if(counted)then
+       if(scalar)then
+          call r%next_case(tc)
+          raw=tc%integer(lo,hi)
+          x=raw*window%scale+window%offset
+          value=decimal(x)
+          node=integer_node(raw,lo,hi)
+       else if(counted)then
           call counts%next(readings,accepted)
           x=size(readings)
           if(total)x=sum(readings)
@@ -425,9 +488,17 @@ contains
           value=decimal(x)
           node=integer_node(x,lo,hi)
        end if
-       if(.not.counted)accepted=mod(x,multiple)==0
-       if(kind=='"affine"'.and.field(program,'even_only','false')=='true')accepted=accepted.and.mod(x,2_wide)==0
-       failing=accepted.and.x>=minimum.and.x<=through
+       if(scalar)then
+          verdict=trim(window%verdict(raw))
+          accepted=verdict/='reject'
+          failing=verdict=='fail'
+       else
+          if(.not.counted)then
+             accepted=mod(x,multiple)==0
+             if(field(program,'even_only','false')=='true')accepted=accepted.and.mod(x,2_wide)==0
+          end if
+          failing=accepted.and.x>=minimum.and.x<=through
+       end if
        if(failing)then
           verdict='fail'
        else if(accepted)then
@@ -440,6 +511,10 @@ contains
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
+          if(scalar)then
+             call scalar_failure(window,raw,trace,status)
+             exit
+          end if
           if(reduce_total.and.minimum==1)then
              if(readings(1)==0)return
           end if

@@ -88,7 +88,7 @@ The [worker](worker.f90) accepts scalar and dependent integer programs
 with endpoints from −2¹²⁷ through 2¹²⁷ − 1. It supports Boolean probabilities,
 integer divisibility filters, health checks and rejection exhaustion.
 The protocol adapter handles generated scalar requests up to 131,071
-characters and budgets through 1,000. Failure shrinking, general multi-draw replay,
+characters and budgets through 1,000. General failure shrinking, general multi-draw replay,
 other compound generators and standalone corpus verification remain open.
 
 ## Nested draws
@@ -255,3 +255,17 @@ entry with RW permissions. All ten targets built by the test rule
 passed that check. Both manual mutations failed, the repaired postage
 case replayed successfully and the broken tray example shrank to
 one letter in slot one.
+
+## Integer and affine failure windows
+
+GNU Fortran 14.2 passed `make -B test`. In copies of the two edition 2
+examples, removing `+ rest` stopped with `duration failed`. Removing
+`+ 99` in postage reduced to one gram. Replaying AAEAAAAACgEAAAAB
+stopped with `still fails`, then printed `Saved case passed` after repair.
+
+The worker uses [scalar.f90](scalar.f90) for single integer and affine
+failures. Run `python joint_filter.py --worker fortran ../implementations/fortran/build/worker --out /tmp/joint.json`
+and repeat with `joint_boundary.py` from properties. Seed 7713 reduces
+the raw choice −366 to −96. [Native regression](scalar_tests.f90)
+checks the accepted sequence and changed predicate on the recorded choice.
+These protocol traces do not extend the public callback reducer.
