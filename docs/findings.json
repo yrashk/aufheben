@@ -4046,6 +4046,20 @@
       "title": "Two identical failing callbacks can have opposite shrink decisions",
       "case": "Seed 0, budget 1, width 32. Draw from [16777216,16777218] and fail only at the lower bound.",
       "body": "The shrinker accepts 16777216 and rejects 16777217 as an improvement. Both callbacks fail at 16777216. The last trial at 16777218 passes. Relaxing the predicate flips only that verdict. See the [raw-choice regressions](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F509",
+      "category": "Reports",
+      "title": "A rounding tie changes which raw integer survives shrinking",
+      "case": "Seed 0, budget 3, width 32. Fail only at the upper endpoint of [16777216,16777218] or [16777218,16777220].",
+      "body": "The first interval rejects its midpoint and keeps the upper bound. The second accepts 16777219 because it rounds to 16777220. See the [paired searches](properties/float_midpoint.py)."
+    },
+    {
+      "id": "F510",
+      "category": "Reports",
+      "title": "The saved midpoint passes after a width change",
+      "case": "Replay AAEAAAACAAAAMAAAcEE= at width 64 with the same bounds and failure threshold of 16777220.",
+      "body": "The callback sees 16777219 and passes. Lowering the threshold by one restores the failure with unchanged bytes. The adjacent odd endpoint remains a failure at either width. See the [replay checks](properties/test_float_midpoint.py)."
     }
   ]
 }

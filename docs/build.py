@@ -2996,6 +2996,27 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_midpoint_law(data):
+    steps = 'even even-widen even-restore odd odd-widen odd-restore search'.split()
+    matched, rows, code = history_results(data, 'float-midpoint', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-midpoint">
+    <summary>F509 / F510 · Can widening a float make a failure disappear?</summary>
+    <p>Fail at the upper endpoint between consecutive binary32 values.
+    Its last significand bit decides <a href="findings.html#F509">which integer wins</a>.
+    Replay at full precision and <a href="findings.html#F510">lower the failure threshold</a>
+    to the saved choice. Search varies the inner seed independently.</p>
+    <p>{matched} of {len(rows)} paths matched all steps. Each column shows exact matches
+    over 24 trials. At exponent 24 the odd winner already equals the endpoint,
+    so restore repeats the control. No ranking points are added.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-midpoint.json">Seed 1587101</a> ·
+    <a href="{BLOB}/properties/reports/float-midpoint-fresh.json">Seed 1587259</a> ·
+    <a href="{BLOB}/properties/test_float_midpoint.py">Replay regressions</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_shrink_law(data):
     steps = 'inclusive interior negative collision relax threshold zeros replay repair'.split()
     matched, rows, code = history_results(data, 'float-shrink', 12, steps, has_before=False)
@@ -5806,6 +5827,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_midpoint_law(data)}
     {float_shrink_law(data)}
     {float_stream_law(data)}
     {float_slots_law(data)}
@@ -6288,6 +6310,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F509', 'F510'):
+            extra += '<p><a href="properties.html#float-midpoint">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F507', 'F508'):
             extra += '<p><a href="properties.html#float-shrink">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F505', 'F506'):

@@ -412,3 +412,7 @@ Dirichlet weights, then refuses generation at the public float draw.
 F507–508 inspect the single-float shrink lifecycle. Raw indices are
 ordered separately from callback values. The final candidate probes
 can fail without improving. Lua currently refuses this shape.
+
+F509–510 follow the raw winning tape across a precision change.
+Both Python workers force failure for scalar float replay, even when
+the widened callback is outside the original failure window.

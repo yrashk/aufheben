@@ -7150,3 +7150,8 @@ kept reporting failure under the changed predicate.
 [Lua scalar float reduction](properties/README.md#lua-float-windows)
 matches all nine subsets. Fourteen paths remain incomplete. Mixed
 programs and large or nonfinite failing choices remain open on Lua.
+
+F509–510 require the raw integer surviving binary32 rounding to replay at
+binary64 precision under both the original threshold and the saved integer.
+Keep the [midpoint law](properties/float_midpoint.py) separate from F508,
+which checks decisions on equal callbacks within a single search.

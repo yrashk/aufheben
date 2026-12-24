@@ -12192,3 +12192,19 @@ histories under varying bounds and windows, both widths and budgets
 searches, 426 improved. There were 2,868 acceptances in 8,709 attempts.
 The remaining 574 passing searches supply generation coverage only.
 The runner reduces differences by category. No ranking points.
+
+### F509–510 · Midpoint shrink and replay
+
+Run from this directory with the pinned oracle. Repeat with seed 1587259.
+Omit `--subset even-widen` for all seven columns.
+
+```sh
+python float_midpoint.py --out midpoint.json --seed 1587101 --subset even-widen --worker python 'python -S ../implementations/python/worker.py'
+python -m unittest test_float_midpoint test_float_shrink
+```
+
+[First report](reports/float-midpoint.json) and [fresh report](reports/float-midpoint-fresh.json)
+cover 15 paths. Even and odd refer to the low significand bit of the upper
+endpoint. Widen replays the winner at width 64. Restore lowers the threshold
+to the raw value. Search varies the inner seed and can pass without shrinking.
+These columns overlap and do not contribute to the family ranking.

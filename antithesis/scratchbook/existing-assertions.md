@@ -334,3 +334,6 @@ and observes subsequent draws when an entire category becomes unavailable.
 Float streams checked sampling and narrowing without shrink attempts.
 The scalar integer search does not cover reversed fractional bits,
 signed zero ranks or binary32 collisions in accepted raw tapes.
+
+F508 tests a collision after accepting the low endpoint. F509–510
+instead require the high endpoint and replay its raw preimage.
