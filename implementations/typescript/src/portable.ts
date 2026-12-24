@@ -16,7 +16,7 @@ type Program =
       include_characters: string;
       exclude_characters: string;
     }
-  | { kind: "float"; lo_open?: boolean; hi_open?: boolean; lo?: number; hi?: number; width: 32 | 64 }
+  | { kind: "float"; fail_at?: number; fail_through?: number; lo_open?: boolean; hi_open?: boolean; lo?: number; hi?: number; width: 32 | 64 }
   | {
       kind: "binary" | "text";
       minimum: number;
@@ -360,6 +360,11 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   const out = replayOutcome((tc) => {
     const value = tc.draw(gen);
     draws.push(value);
+    if (program.kind === "float" && program.fail_at !== undefined) {
+      const x = real(BigInt("0x" + (value as string[])[1]));
+      if (!(program.fail_at <= x && (program.fail_through === undefined || x <= program.fail_through)))
+        return;
+    }
     if (program.kind === "tuple" && program.fail_at !== undefined &&
         (productOrder(value, program.fail_at) < 0 ||
          (program.fail_through !== undefined && productOrder(value, program.fail_through) > 0)))

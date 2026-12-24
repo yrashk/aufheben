@@ -22,3 +22,16 @@ uses a different comparison path and remains open.
 [1588259](../../../properties/reports/float-verdict-fresh.json) preserve
 wire errors separately from wrong outcomes. These are supplied tapes,
 not generation or shrink evidence.
+
+F512 winner and successor extend the predicate check to
+[real shrink outputs](../../../properties/float_winner.py) from the pinned
+search. Vary both widths, bounds, inner seeds and budgets. Require the
+existing predicate to reproduce and the next binary64 threshold to miss
+four times, even for width 32. [First](../../../properties/reports/float-winner.json)
+and [fresh](../../../properties/reports/float-winner-fresh.json) runs
+record misses without adding them to replay denominators.
+
+A targeted threshold mutation rounds the changed predicate back to
+binary32. In all 78 narrow histories (43 plus 35), this collapses the
+successor onto the old callback and would repeat the original failure.
+The test compares the mutated event against the required passing event.

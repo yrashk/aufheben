@@ -48,3 +48,6 @@ jobs:
           python check_endpoints.py --worker go ../implementations/go/worker \
             --worker java 'sh ../implementations/java/worker.sh' \
             --worker typescript 'node ../implementations/typescript/dist/worker.js'
+          python check_float_verdict.py --worker go ../implementations/go/worker \
+            --worker java 'sh ../implementations/java/worker.sh' \
+            --worker typescript 'node ../implementations/typescript/dist/worker.js'

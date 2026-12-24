@@ -1,0 +1,2081 @@
+{
+  "seed": 1588817,
+  "examples": [
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.0,
+        "hi": 1.0,
+        "fail_at": 0.0,
+        "fail_through": 0.0
+      },
+      "seed": 0,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.75,
+        "hi": 2.875,
+        "fail_at": 1.75,
+        "fail_through": 2.25
+      },
+      "seed": 323081,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 2.5,
+        "hi": 11.5,
+        "fail_at": 3.5,
+        "fail_through": 8.5
+      },
+      "seed": 8191,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.25,
+        "hi": 3.9375,
+        "fail_at": 0.0,
+        "fail_through": 3.6875
+      },
+      "seed": 2048,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.34375,
+        "hi": 1.09375,
+        "fail_at": 0.6875,
+        "fail_through": 0.78125
+      },
+      "seed": 4945,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 27.0,
+        "hi": 51.0,
+        "fail_at": 28.0,
+        "fail_through": 44.0
+      },
+      "seed": 61408840825,
+      "budget": 2,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -768.0,
+        "hi": 992.0,
+        "fail_at": -96.0,
+        "fail_through": 512.0
+      },
+      "seed": 5232861019509,
+      "budget": 64,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.09375,
+        "hi": 0.421875,
+        "fail_at": 0.234375,
+        "fail_through": 0.375
+      },
+      "seed": 8192,
+      "budget": 8,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -16.0,
+        "hi": 14.0,
+        "fail_at": 14.0,
+        "fail_through": 14.0
+      },
+      "seed": 415,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 128.0,
+        "hi": 4992.0,
+        "fail_at": 1664.0,
+        "fail_through": 4992.0
+      },
+      "seed": 6,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 6.0,
+        "hi": 32.0,
+        "fail_at": 26.0,
+        "fail_through": 32.0
+      },
+      "seed": 377,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.34375,
+        "hi": 0.71875,
+        "fail_at": 0.28125,
+        "fail_through": 0.28125
+      },
+      "seed": 1382593,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.08984375,
+        "hi": -0.01953125,
+        "fail_at": -0.0625,
+        "fail_through": -0.0625
+      },
+      "seed": 14710007156883,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.1328125,
+        "hi": 0.1640625,
+        "fail_at": 0.0,
+        "fail_through": 0.0625
+      },
+      "seed": 8235,
+      "budget": 64,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1.9375,
+        "hi": -0.5625,
+        "fail_at": -1.8125,
+        "fail_through": -1.125
+      },
+      "seed": 136,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.9375,
+        "hi": 1.8125,
+        "fail_at": 1.4375,
+        "fail_through": 1.5
+      },
+      "seed": 24403524,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 416.0,
+        "hi": 736.0,
+        "fail_at": 672.0,
+        "fail_through": 720.0
+      },
+      "seed": 255,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 18.0,
+        "hi": 110.0,
+        "fail_at": 20.0,
+        "fail_through": 44.0
+      },
+      "seed": 866162,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -20.0,
+        "hi": 188.0,
+        "fail_at": 0.0,
+        "fail_through": 28.0
+      },
+      "seed": 222756583394,
+      "budget": 64,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -4.0,
+        "hi": 30.0,
+        "fail_at": -2.0,
+        "fail_through": 22.0
+      },
+      "seed": 831,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1472.0,
+        "hi": 3584.0,
+        "fail_at": 3584.0,
+        "fail_through": 3584.0
+      },
+      "seed": 11,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -176.0,
+        "hi": 160.0,
+        "fail_at": -16.0,
+        "fail_through": -16.0
+      },
+      "seed": 465,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.21875,
+        "hi": 0.0,
+        "fail_at": 0.0,
+        "fail_through": 0.0
+      },
+      "seed": 3187,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -104.0,
+        "hi": 252.0,
+        "fail_at": 128.0,
+        "fail_through": 208.0
+      },
+      "seed": 37030,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.25,
+        "hi": 4.25,
+        "fail_at": 2.5,
+        "fail_through": 3.375
+      },
+      "seed": 5453,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -32.0,
+        "hi": 58.0,
+        "fail_at": -24.0,
+        "fail_through": -24.0
+      },
+      "seed": 67072,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -128.0,
+        "hi": 1920.0,
+        "fail_at": 1664.0,
+        "fail_through": 1664.0
+      },
+      "seed": 55,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -16.0,
+        "hi": 16.0,
+        "fail_at": -16.0,
+        "fail_through": -16.0
+      },
+      "seed": 1024,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 88.0,
+        "hi": 168.0,
+        "fail_at": 164.0,
+        "fail_through": 168.0
+      },
+      "seed": 776,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -16.0,
+        "hi": 60.0,
+        "fail_at": 17.0,
+        "fail_through": 35.0
+      },
+      "seed": 265496,
+      "budget": 3,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 2.0,
+        "hi": 27.5,
+        "fail_at": 23.0,
+        "fail_through": 23.0
+      },
+      "seed": 9223372036854775807,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 768.0,
+        "hi": 15872.0,
+        "fail_at": 2304.0,
+        "fail_through": 7680.0
+      },
+      "seed": 3628800,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -1088.0,
+        "hi": 2176.0,
+        "fail_at": 64.0,
+        "fail_through": 192.0
+      },
+      "seed": 3871,
+      "budget": 10,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1.0625,
+        "hi": 0.1875,
+        "fail_at": -0.75,
+        "fail_through": -0.25
+      },
+      "seed": 450,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.5625,
+        "hi": 1.1875,
+        "fail_at": 0.8125,
+        "fail_through": 1.0625
+      },
+      "seed": 108522631,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 7936.0,
+        "hi": 13056.0,
+        "fail_at": 8960.0,
+        "fail_through": 11520.0
+      },
+      "seed": 7111256,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -2048.0,
+        "hi": -1024.0,
+        "fail_at": -1024.0,
+        "fail_through": -1024.0
+      },
+      "seed": 256,
+      "budget": 3,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -4.0,
+        "hi": 2.0,
+        "fail_at": 2.0,
+        "fail_through": 2.0
+      },
+      "seed": 2048,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 24.0,
+        "hi": 384.0,
+        "fail_at": 216.0,
+        "fail_through": 360.0
+      },
+      "seed": 2,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 48.0,
+        "hi": 376.0,
+        "fail_at": 256.0,
+        "fail_through": 320.0
+      },
+      "seed": 253,
+      "budget": 9,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -32.0,
+        "hi": 4.0,
+        "fail_at": -12.0,
+        "fail_through": 4.0
+      },
+      "seed": 134217729,
+      "budget": 10,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1.75,
+        "hi": 3.25,
+        "fail_at": 2.5,
+        "fail_through": 3.125
+      },
+      "seed": 8192,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.390625,
+        "hi": 0.5,
+        "fail_at": 0.40625,
+        "fail_through": 0.4375
+      },
+      "seed": 50906326,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1792.0,
+        "hi": -512.0,
+        "fail_at": -1536.0,
+        "fail_through": -1280.0
+      },
+      "seed": 355687428096001,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -4.0,
+        "hi": 9.25,
+        "fail_at": 7.5,
+        "fail_through": 9.25
+      },
+      "seed": 1860,
+      "budget": 10,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.125,
+        "hi": 0.140625,
+        "fail_at": 0.1328125,
+        "fail_through": 0.1328125
+      },
+      "seed": 2,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 1664.0,
+        "hi": 8192.0,
+        "fail_at": 7936.0,
+        "fail_through": 7936.0
+      },
+      "seed": 11459813,
+      "budget": 64,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.03125,
+        "hi": 1.5625,
+        "fail_at": 0.5,
+        "fail_through": 1.375
+      },
+      "seed": 4836,
+      "budget": 2,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.125,
+        "hi": -0.03125,
+        "fail_at": -0.0859375,
+        "fail_through": -0.05859375
+      },
+      "seed": 7589,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 8.0,
+        "hi": 104.0,
+        "fail_at": 96.0,
+        "fail_through": 104.0
+      },
+      "seed": 76281071,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -13.0,
+        "hi": 4.0,
+        "fail_at": -7.0,
+        "fail_through": -6.0
+      },
+      "seed": 4844094,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -224.0,
+        "hi": 576.0,
+        "fail_at": 352.0,
+        "fail_through": 480.0
+      },
+      "seed": 22068847,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.25,
+        "hi": 3.5,
+        "fail_at": 0.625,
+        "fail_through": 1.0
+      },
+      "seed": 1024,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 72.0,
+        "hi": 236.0,
+        "fail_at": 124.0,
+        "fail_through": 124.0
+      },
+      "seed": 64,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.0546875,
+        "hi": 0.10546875,
+        "fail_at": 0.1015625,
+        "fail_through": 0.10546875
+      },
+      "seed": 653,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.125,
+        "hi": 0.2578125,
+        "fail_at": 0.046875,
+        "fail_through": 0.21875
+      },
+      "seed": 902003944,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.75,
+        "hi": 2.0,
+        "fail_at": -0.21875,
+        "fail_through": 1.4375
+      },
+      "seed": 802315,
+      "budget": 64,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 7168.0,
+        "hi": 7424.0,
+        "fail_at": 7424.0,
+        "fail_through": 7424.0
+      },
+      "seed": 730236,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -128.0,
+        "hi": 144.0,
+        "fail_at": 16.0,
+        "fail_through": 24.0
+      },
+      "seed": 1288,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -1.75,
+        "hi": -1.5,
+        "fail_at": -1.75,
+        "fail_through": -1.75
+      },
+      "seed": 2973,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1.875,
+        "hi": 1.0,
+        "fail_at": 0.1875,
+        "fail_through": 0.875
+      },
+      "seed": 17996,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -40.0,
+        "hi": 352.0,
+        "fail_at": 256.0,
+        "fail_through": 280.0
+      },
+      "seed": 699063506727905,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -4.25,
+        "hi": 12.0,
+        "fail_at": 1.25,
+        "fail_through": 3.0
+      },
+      "seed": 4,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 1.0,
+        "hi": 25.0,
+        "fail_at": 7.5,
+        "fail_through": 20.0
+      },
+      "seed": 87766203798493,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.75,
+        "hi": 1.1875,
+        "fail_at": 1.0625,
+        "fail_through": 1.0625
+      },
+      "seed": 4949666359834,
+      "budget": 3,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -27.0,
+        "hi": 61.0,
+        "fail_at": 49.0,
+        "fail_through": 51.0
+      },
+      "seed": 86716,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 44.0,
+        "hi": 124.0,
+        "fail_at": 68.0,
+        "fail_through": 92.0
+      },
+      "seed": 256,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 15.5,
+        "hi": 25.5,
+        "fail_at": 18.0,
+        "fail_through": 19.0
+      },
+      "seed": 511,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 128.0,
+        "hi": 768.0,
+        "fail_at": 384.0,
+        "fail_through": 384.0
+      },
+      "seed": 794,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -480.0,
+        "hi": 128.0,
+        "fail_at": -448.0,
+        "fail_through": -448.0
+      },
+      "seed": 3575288,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 768.0,
+        "hi": 7296.0,
+        "fail_at": 6528.0,
+        "fail_through": 7040.0
+      },
+      "seed": 2720,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1536.0,
+        "hi": 1344.0,
+        "fail_at": 0.0,
+        "fail_through": 1216.0
+      },
+      "seed": 3756333120,
+      "budget": 2,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 2.0,
+        "hi": 10.25,
+        "fail_at": 4.0,
+        "fail_through": 7.75
+      },
+      "seed": 255,
+      "budget": 1,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -2.0,
+        "hi": 0.75,
+        "fail_at": -1.5,
+        "fail_through": 0.75
+      },
+      "seed": 63,
+      "budget": 10,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.02734375,
+        "hi": 0.20703125,
+        "fail_at": 0.0234375,
+        "fail_through": 0.10546875
+      },
+      "seed": 3051898,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.0234375,
+        "hi": -0.00390625,
+        "fail_at": -0.00390625,
+        "fail_through": -0.00390625
+      },
+      "seed": 19506,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -7.25,
+        "hi": -6.25,
+        "fail_at": -7.0,
+        "fail_through": -6.25
+      },
+      "seed": 31,
+      "budget": 8,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -8.5,
+        "hi": -1.5,
+        "fail_at": -2.5,
+        "fail_through": -1.5
+      },
+      "seed": 511,
+      "budget": 9,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1280.0,
+        "hi": 8960.0,
+        "fail_at": -1024.0,
+        "fail_through": -512.0
+      },
+      "seed": 655,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 1024.0,
+        "hi": 15616.0,
+        "fail_at": 8192.0,
+        "fail_through": 10496.0
+      },
+      "seed": 8192,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -1.0,
+        "hi": 2.0,
+        "fail_at": 0.75,
+        "fail_through": 1.0
+      },
+      "seed": 99,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -576.0,
+        "hi": 640.0,
+        "fail_at": 576.0,
+        "fail_through": 640.0
+      },
+      "seed": 2047,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 16.0,
+        "hi": 57.0,
+        "fail_at": 40.0,
+        "fail_through": 46.0
+      },
+      "seed": 32767,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -2.0,
+        "hi": 16.0,
+        "fail_at": 5.0,
+        "fail_through": 8.0
+      },
+      "seed": 1084750489,
+      "budget": 3,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 30.0,
+        "hi": 126.0,
+        "fail_at": 90.0,
+        "fail_through": 94.0
+      },
+      "seed": 2600912011,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -704.0,
+        "hi": 416.0,
+        "fail_at": -32.0,
+        "fail_through": 384.0
+      },
+      "seed": 78162,
+      "budget": 8,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -13.0,
+        "hi": 55.0,
+        "fail_at": 24.0,
+        "fail_through": 45.0
+      },
+      "seed": 511,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.25,
+        "hi": 0.53125,
+        "fail_at": 0.375,
+        "fail_through": 0.5
+      },
+      "seed": 50,
+      "budget": 3,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -42.0,
+        "hi": -16.0,
+        "fail_at": -36.0,
+        "fail_through": -22.0
+      },
+      "seed": 73076480,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -800.0,
+        "hi": -736.0,
+        "fail_at": -768.0,
+        "fail_through": -768.0
+      },
+      "seed": 417774,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.078125,
+        "hi": 0.390625,
+        "fail_at": 0.28125,
+        "fail_through": 0.296875
+      },
+      "seed": 6,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -38.0,
+        "hi": 82.0,
+        "fail_at": 62.0,
+        "fail_through": 82.0
+      },
+      "seed": 7897185,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -1.25,
+        "hi": 0.75,
+        "fail_at": -0.5,
+        "fail_through": -0.5
+      },
+      "seed": 29353,
+      "budget": 10,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.75,
+        "hi": 3.9375,
+        "fail_at": 2.0625,
+        "fail_through": 2.3125
+      },
+      "seed": 139168,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 896.0,
+        "hi": 1664.0,
+        "fail_at": 1376.0,
+        "fail_through": 1600.0
+      },
+      "seed": 314,
+      "budget": 9,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.1171875,
+        "hi": 0.13671875,
+        "fail_at": 0.125,
+        "fail_through": 0.13671875
+      },
+      "seed": 3056,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.25,
+        "hi": 0.0,
+        "fail_at": -0.25,
+        "fail_through": -0.25
+      },
+      "seed": 22482,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -56.0,
+        "hi": 304.0,
+        "fail_at": 232.0,
+        "fail_through": 280.0
+      },
+      "seed": 12273944,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 16.0,
+        "hi": 104.0,
+        "fail_at": 28.0,
+        "fail_through": 104.0
+      },
+      "seed": 1971336895675487,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 6.0,
+        "hi": 26.0,
+        "fail_at": 13.5,
+        "fail_through": 24.0
+      },
+      "seed": 2048,
+      "budget": 2,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 1.5,
+        "hi": 3.75,
+        "fail_at": 1.75,
+        "fail_through": 3.25
+      },
+      "seed": 394207,
+      "budget": 8,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -40.0,
+        "hi": -4.0,
+        "fail_at": -8.0,
+        "fail_through": -8.0
+      },
+      "seed": 1,
+      "budget": 10,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 768.0,
+        "hi": 3584.0,
+        "fail_at": 1344.0,
+        "fail_through": 3136.0
+      },
+      "seed": 31490484324796,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -512.0,
+        "hi": 96.0,
+        "fail_at": 64.0,
+        "fail_through": 96.0
+      },
+      "seed": 89085825432285856,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -8.0,
+        "hi": 8.0,
+        "fail_at": -8.0,
+        "fail_through": -8.0
+      },
+      "seed": 128,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.125,
+        "hi": 0.03125,
+        "fail_at": -0.125,
+        "fail_through": -0.125
+      },
+      "seed": 14291970,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 1.875,
+        "hi": 2.125,
+        "fail_at": 2.0,
+        "fail_through": 2.0
+      },
+      "seed": 2037,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 8.0,
+        "hi": 62.0,
+        "fail_at": 46.0,
+        "fail_through": 62.0
+      },
+      "seed": 18092,
+      "budget": 11,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.53125,
+        "hi": 0.96875,
+        "fail_at": 0.875,
+        "fail_through": 0.875
+      },
+      "seed": 2147483647,
+      "budget": 10,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -1024.0,
+        "hi": 5888.0,
+        "fail_at": 2560.0,
+        "fail_through": 3840.0
+      },
+      "seed": 64553,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 64.0,
+        "hi": 592.0,
+        "fail_at": 496.0,
+        "fail_through": 576.0
+      },
+      "seed": 1445,
+      "budget": 64,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 3.875,
+        "hi": 4.75,
+        "fail_at": 4.75,
+        "fail_through": 4.75
+      },
+      "seed": 89044217,
+      "budget": 3,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -2.25,
+        "hi": 3.75,
+        "fail_at": 3.75,
+        "fail_through": 3.75
+      },
+      "seed": 72057594037927935,
+      "budget": 8,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -3.125,
+        "hi": -2.25,
+        "fail_at": -3.0,
+        "fail_through": -2.375
+      },
+      "seed": 127,
+      "budget": 3,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 0.4375,
+        "hi": 3.6875,
+        "fail_at": 3.5625,
+        "fail_through": 3.5625
+      },
+      "seed": 297995790990090,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.375,
+        "hi": 5.375,
+        "fail_at": -0.375,
+        "fail_through": 3.0
+      },
+      "seed": 12611,
+      "budget": 32,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.375,
+        "hi": 5.375,
+        "fail_at": 3.0,
+        "fail_through": 3.0
+      },
+      "seed": 12611,
+      "budget": 32,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 0.0,
+        "hi": 0.328125,
+        "fail_at": 0.25,
+        "fail_through": 0.296875
+      },
+      "seed": 4398046511103,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.875,
+        "hi": 0.375,
+        "fail_at": -0.71875,
+        "fail_through": -0.53125
+      },
+      "seed": 20922789888001,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -0.484375,
+        "hi": 0.9375,
+        "fail_at": 0.046875,
+        "fail_through": 0.21875
+      },
+      "seed": 1090120,
+      "budget": 1,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": -3456.0,
+        "hi": 4992.0,
+        "fail_at": 4608.0,
+        "fail_through": 4608.0
+      },
+      "seed": 10228163,
+      "budget": 11,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.78125,
+        "hi": 1.78125,
+        "fail_at": 1.53125,
+        "fail_through": 1.71875
+      },
+      "seed": 42530,
+      "budget": 9,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 1.0,
+        "hi": 2.25,
+        "fail_at": 1.75,
+        "fail_through": 2.125
+      },
+      "seed": 1,
+      "budget": 8,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 64,
+        "lo": 384.0,
+        "hi": 1920.0,
+        "fail_at": 1088.0,
+        "fail_through": 1696.0
+      },
+      "seed": 0,
+      "budget": 32,
+      "improved": true,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 232.0,
+        "hi": 352.0,
+        "fail_at": 304.0,
+        "fail_through": 328.0
+      },
+      "seed": 4096,
+      "budget": 2,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": 108.0,
+        "hi": 128.0,
+        "fail_at": 128.0,
+        "fail_through": 128.0
+      },
+      "seed": 53488,
+      "budget": 8,
+      "improved": false,
+      "status": "fail"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -4.0,
+        "hi": 53.0,
+        "fail_at": 45.0,
+        "fail_through": 52.0
+      },
+      "seed": 5300675832,
+      "budget": 3,
+      "improved": false,
+      "status": "pass"
+    },
+    {
+      "program": {
+        "kind": "float",
+        "width": 32,
+        "lo": -0.5625,
+        "hi": -0.03125,
+        "fail_at": -0.1875,
+        "fail_through": -0.0625
+      },
+      "seed": 139388,
+      "budget": 10,
+      "improved": true,
+      "status": "fail"
+    }
+  ],
+  "sha256": "c12feab4991046ecf2255b5e8507d25356ca13b1c6d844c57c331d02beca21aa",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "python": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "python-frontend": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "kotlin": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      }
+    },
+    "racket": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "java": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "c": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "typescript": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "cpp": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      }
+    },
+    "cpp-adapted": {
+      "winner": {
+        "counts": {
+          "exact": 66
+        }
+      },
+      "successor": {
+        "counts": {
+          "exact": 66
+        }
+      }
+    },
+    "ada": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "winner": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "successor": {
+        "counts": {
+          "replay:error": 66
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    }
+  },
+  "revision": "8b245a142f4c4845874ab9c2542466270fcda803"
+}

@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from conformance import compare
+from check_float_verdict import prior
 from affine_history import measure
 import float_midpoint as law
 
@@ -18,6 +19,7 @@ class Midpoint(unittest.TestCase):
             rows, cases, digest = law.campaign(seed)
             report = json.loads(Path(f'reports/float-midpoint{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            report = prior(self, 'float-midpoint', suffix, report, cases)
             previous = json.loads(Path(f'reports/python-shrink-before/float-midpoint{suffix}.json').read_text())
             for field in ('seed','examples','sha256','hegeltest','libhegel'):
                 self.assertEqual(previous[field], report[field])

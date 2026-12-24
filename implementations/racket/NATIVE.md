@@ -79,3 +79,7 @@ and width conversion in [floats.rkt](floats.rkt). The public constructor
 returns flonums to callbacks. The worker retains its tagged binary64
 representation. Replay preserves the original choice even when the
 callback receives a zero after narrowing.
+
+The [scalar float replay comparison](../../properties/README.md#replaying-generated-winners) uses this path's native
+draw and tape reader. It covers ordered windows, cancellation, signed
+zeros and unordered NaNs. Only the oracle produced the search winners.

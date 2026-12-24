@@ -34,6 +34,11 @@ paths are mapped and how to interpret the output.
 <a id="cpp-adapted"></a>
 ## C++ adapted
 
+The [scalar float replay comparison](../../properties/README.md#replaying-generated-winners) uses the adapted frontend’s native
+draw and tape reader. It covers ordered windows, cancellation, signed
+zeros and unordered NaNs. Only the oracle produced the search winners.
+
+
 **Native adaptation.** [Upstream frontend at d3a78cb7](https://github.com/hegeldev/hegel/tree/d3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf/frontends/cpp)
 · [native header](adapted/include/hegel/hegel.h) · [build and tests](adapted/README.md)
 · [MIT license](LICENSE.hegel). The [separate upstream test results](../../baselines/reports/cpp.json) cover an older revision of the unmodified binding.

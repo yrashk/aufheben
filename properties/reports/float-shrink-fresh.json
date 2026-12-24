@@ -661,16 +661,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -766,16 +757,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -981,16 +963,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -1192,16 +1165,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -1513,16 +1477,7 @@
       },
       "repair": {
         "counts": {
-          "replay:event": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:event",
-            "field": ".verdict",
-            "rust": "pass",
-            "candidate": "fail"
-          }
+          "exact": 12
         }
       }
     },
@@ -1857,5 +1812,5 @@
       }
     }
   },
-  "revision": "25c78b5a1ae5566432d6978235b2e040d956bd92"
+  "revision": "8b245a142f4c4845874ab9c2542466270fcda803"
 }

@@ -308,3 +308,14 @@ The [recheck](../../properties/README.md#racket-signed-endpoint-recheck)
 preserves the earlier discrepancies. The public constructor exposes
 closed bounds. Float shrinking, independent NaN and infinity options
 and cross-platform payload behavior remain outside this result.
+
+## Projected scalar float replay
+
+Racket 8.16 CS, manual edition 2. Trip and clock passed. Signed subtraction failed at (12, −2, 0) and remainder failed at −1. Replaying AAEAAAAACgEAAAD/ changed from fail to pass after repair.
+Run `sh test.sh` here. The corpus, callback, self-hosted and worker checks passed.
+
+[Worker checks](../../properties/README.md#replaying-generated-winners) exercise 622 scalar float replays on this
+path. The worker compares the projected callback with the numeric
+failure window and preserves raw choice bits. A missing threshold
+keeps unconditional replay. The worker still lacks exact generation
+and shrinking across F507–510. Mixed tuple comparisons remain open.

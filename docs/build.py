@@ -2997,6 +2997,8 @@ def shifted_tail_law(data):
 
 
 def float_verdict_law(data):
+    complete, winners, source = history_results(data, 'float-winner', (77,66),
+                                                 ['winner','successor'], has_before=False)
     steps = 'floor exclude widen cancel endpoint zero strict unordered'.split()
     matched, rows, code = history_results(data, 'float-verdict', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
@@ -3010,6 +3012,19 @@ def float_verdict_law(data):
     replay. Workers report one completed event. These columns are unranked.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <h4>Replaying failures from fresh searches</h4>
+    <p>Of 256 pinned searches over 255 distinct inputs, 143 failed and 99 improved.
+    Replay each final tape, then set the threshold one binary64 step above the
+    callback. These 143 histories used 85 distinct tapes. {complete} paths matched
+    both columns throughout. Errors score zero. Only the oracle searched.</p>
+    <table><thead><tr><th>Native path</th><th>winner</th><th>successor</th></tr></thead>
+    <tbody>{''.join(winners)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-winner.json">Seed 1588691</a> ·
+    <a href="{BLOB}/properties/reports/float-winner-fresh.json">Seed 1588817</a></p>
+    <details><summary>Read the search and replay checks</summary>{source}</details>
+    <p>Before the five replay repairs ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-verdict.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-verdict-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-verdict.json">Seed 1588101</a> ·
     <a href="{BLOB}/properties/reports/float-verdict-fresh.json">Seed 1588259</a> ·
     <a href="{BLOB}/properties/test_float_verdict.py">Replay regressions</a></p>
@@ -3034,6 +3049,9 @@ def float_midpoint_law(data):
     <p>Before the shared Python repair ·
     <a href="{BLOB}/properties/reports/python-shrink-before/float-midpoint.json">First run</a> ·
     <a href="{BLOB}/properties/reports/python-shrink-before/float-midpoint-fresh.json">Fresh run</a></p>
+    <p>Before the five replay repairs ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-midpoint.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-midpoint-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-midpoint.json">Seed 1587101</a> ·
     <a href="{BLOB}/properties/reports/float-midpoint-fresh.json">Seed 1587259</a> ·
     <a href="{BLOB}/properties/test_float_midpoint.py">Replay regressions</a></p>
@@ -3071,6 +3089,9 @@ def float_shrink_law(data):
     <p>Before the shared Python repair ·
     <a href="{BLOB}/properties/reports/python-shrink-before/float-shrink.json">First run</a> ·
     <a href="{BLOB}/properties/reports/python-shrink-before/float-shrink-fresh.json">Fresh run</a></p>
+    <p>Before the five replay repairs ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-shrink.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/float-verdict-before/float-shrink-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>

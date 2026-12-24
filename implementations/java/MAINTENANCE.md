@@ -452,3 +452,14 @@ Both README programs passed with `java -cp build/main` and the source filename. 
 The [paired campaigns](../../properties/README.md#rechecking-the-endpoint-repair)
 matched both seeds on all 29 subsets for this path. These finite tests
 cover the selected replay boundaries. They leave general shrinking open.
+
+## Projected scalar float replay
+
+OpenJDK 21.0.13, manual edition 2. Booking and handover passed. Dropping partial hours lost a minute and allowing equality produced a collision at 30.
+Run `sh test.sh` here. All 92 tests and 739 corpus runs passed, including 198 replays.
+
+[Worker checks](../../properties/README.md#replaying-generated-winners) exercise 622 scalar float replays on this
+path. The worker compares the projected callback with the numeric
+failure window and preserves raw choice bits. A missing threshold
+keeps unconditional replay. The worker still lacks exact generation
+and shrinking across F507–510. Mixed tuple comparisons remain open.

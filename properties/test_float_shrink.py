@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 from conformance import compare
+from check_float_verdict import prior
 from affine_history import measure
 import float_shrink as law
 from reference import h, g
@@ -23,6 +24,7 @@ class ScalarFloat(unittest.TestCase):
             seen.update(json.dumps(row,sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-shrink{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            report = prior(self, 'float-shrink', suffix, report, cases)
             previous = json.loads(Path(f'reports/python-shrink-before/float-shrink{suffix}.json').read_text())
             for field in ('seed','examples','sha256','hegeltest','libhegel'):
                 self.assertEqual(previous[field], report[field])

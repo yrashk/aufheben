@@ -149,10 +149,11 @@ func ExecuteProgram(line []byte) (out []byte) {
 		}
 		// Unconditional probes fail immediately after a complete draw.
 		product := p["kind"] == "tuple"
+		floating := p["kind"] == "float"
 		alwaysFail := (product && p["fail_at"] == nil) || p["kind"] == "tree" ||
 			p["kind"] == "ipv4" || p["kind"] == "ipv6" || p["kind"] == "uuid" ||
-			p["kind"] == "binary" || p["kind"] == "text" || p["kind"] == "characters" || p["kind"] == "float"
-		if !alwaysFail && !product && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
+			p["kind"] == "binary" || p["kind"] == "text" || p["kind"] == "characters" || (floating && p["fail_at"] == nil)
+		if !alwaysFail && !floating && !product && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}
 		tape, e := choices(req["blob"].(string))
@@ -164,7 +165,16 @@ func ExecuteProgram(line []byte) (out []byte) {
 		status := "fail"
 		err := tc.invoke(func(TestCase) {
 			draw = tc.draw(p)
-			if product && !alwaysFail {
+			if floating && !alwaysFail {
+				word, err := strconv.ParseUint(draw.([]string)[1], 16, 64)
+				if err != nil {
+					panic(err)
+				}
+				x := math.Float64frombits(word)
+				if !(floatValue(p["fail_at"], 0) <= x && x <= floatValue(p["fail_through"], x)) {
+					status = "pass"
+				}
+			} else if product && !alwaysFail {
 				if productOrder(draw, p["fail_at"]) < 0 ||
 					(p["fail_through"] != nil && productOrder(draw, p["fail_through"]) > 0) {
 					status = "pass"
@@ -176,7 +186,7 @@ func ExecuteProgram(line []byte) (out []byte) {
 				tc.Fail()
 			}
 		})
-		passingReplay := err == nil && (product || p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine") && p["fail_at"] != nil && status == "pass"
+		passingReplay := err == nil && (floating || product || p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine") && p["fail_at"] != nil && status == "pass"
 		if (!failed(err) && !passingReplay) || !tc.matchesReplay(tape) {
 			panic(errDidNotReproduce)
 		}

@@ -12249,3 +12249,31 @@ expose the lost upper bound. Zero and strict compare signed values with
 the smallest positive subnormal. Unordered requires a passing NaN replay.
 Workers report one completed callback, while the pinned oracle must
 actually miss four times. These subsets add no ranking points.
+
+#### Replaying generated winners
+
+Base 8b245a14 plus worker edits. [Archived reports](reports/float-verdict-before/)
+hold both earlier runs for F507–512. Go, Java, TypeScript, Racket and
+adapted C++ changed only replay results. CI compares the remaining columns
+with their previous values and executes 622 replays per repaired worker.
+The [first winner run](reports/float-winner.json) and [fresh winner run](reports/float-winner-fresh.json)
+supply 286 of those checks. Use these commands from properties after building
+the workers. Repeat the first with seed 1588817 and use `--subset winner`
+or `--subset successor` to isolate each half.
+
+```sh
+python float_winner.py --seed 1588691 --worker racket 'racket ../implementations/racket/worker.rkt' --out winners.json
+python check_float_verdict.py --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker java 'sh ../implementations/java/worker.sh' --worker go ../implementations/go/worker \
+  --worker typescript 'node ../implementations/typescript/dist/worker.js' \
+  --worker cpp-adapted ../implementations/cpp/build/adapted-worker
+```
+
+The pinned oracle searched 256 times over 255 distinct inputs at budgets
+1–64. There were 143 failures including 99 improvements and 113 passes.
+Each of the 143 distinct replay histories takes a final tape and raises
+the failure threshold to the next binary64 value above the callback.
+There were 85 distinct tapes. The five repaired paths, both Python paths
+and Lua matched every replay. C, standalone C++, Kotlin, COBOL, Pascal,
+Fortran and Ada returned errors. This comparison gives no credit for
+searches in the worker.

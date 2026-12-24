@@ -450,6 +450,14 @@ public final class Check {
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
+                if (p.get("kind").getAsString().equals("float") && p.has("fail_at")) {
+                    double x = ((Number)draw).doubleValue();
+                    if (p.get("fail_at").getAsDouble() <= x &&
+                        (!p.has("fail_through") || x <= p.get("fail_through").getAsDouble()))
+                        throw failure;
+                    output.getAsJsonObject("event").addProperty("verdict","pass");
+                    return;
+                }
                 if (p.get("kind").getAsString().equals("tuple") && p.has("fail_at") &&
                     (compareProduct(draw,p.get("fail_at"))<0 ||
                      p.has("fail_through") && compareProduct(draw,p.get("fail_through"))>0)) {

@@ -31,12 +31,20 @@
          (define spec
            (case (hash-ref p 'kind)
              [("tuple") (hash-set p 'predicate (lambda (x) (outside? p x)))]
-             [("tree" "ipv4" "ipv6" "uuid" "binary" "text" "characters" "float") (hash-set p 'predicate (lambda (_) #f))]
+             [("float")
+              (hash-set p 'predicate
+                        (lambda (draw)
+                          ;; Compare the projected value. NaNs satisfy no ordered window.
+                          (define x (floating-point-bytes->real
+                                     (integer->integer-bytes (string->number (cadr draw) 16) 8 #f #t) #t))
+                          (and (hash-has-key? p 'fail_at)
+                               (not (<= (hash-ref p 'fail_at) x (hash-ref p 'fail_through x))))))]
+             [("tree" "ipv4" "ipv6" "uuid" "binary" "text" "characters") (hash-set p 'predicate (lambda (_) #f))]
              [("list" "integer" "affine" "dependent" "streams" "counted" "counted-sum") p]
              [else (error 'replay "unsupported replay program")]))
          (define event (replay spec (hash-ref input 'blob)))
          (define passing-replay?
-           (and (member (hash-ref p 'kind) '("tuple" "list" "integer" "affine" "dependent" "streams" "counted" "counted-sum")) (hash-has-key? p 'fail_at)
+           (and (member (hash-ref p 'kind) '("float" "tuple" "list" "integer" "affine" "dependent" "streams" "counted" "counted-sum")) (hash-has-key? p 'fail_at)
                 (equal? (hash-ref event 'verdict) "pass")))
          (define observed-rejection?
            (and (eq? #t (hash-ref input 'observe_rejection #f))

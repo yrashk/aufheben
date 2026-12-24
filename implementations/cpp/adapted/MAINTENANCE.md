@@ -205,3 +205,14 @@ Both README programs passed. Requiring a spare seat broke exact fits and removin
 The [paired campaigns](../../../properties/README.md#rechecking-the-endpoint-repair)
 matched both seeds on all 29 subsets for this path. These finite tests
 cover the selected replay boundaries. They leave general shrinking open.
+
+## Projected scalar float replay
+
+G++ 14.2.0, manual edition 2. Seating and shipping passed. Strict seating capacity and removing the rounding adjustment each aborted at the assertion. These aborts cannot provide a failure blob.
+Run `sh test.sh` here. The 18 upstream cases and 739 corpus runs passed, including 198 replays.
+
+[Worker checks](../../../properties/README.md#replaying-generated-winners) exercise 622 scalar float replays on this
+path. The worker compares the projected callback with the numeric
+failure window and preserves raw choice bits. A missing threshold
+keeps unconditional replay. The worker still lacks exact generation
+and shrinking across F507–510. Mixed tuple comparisons remain open.

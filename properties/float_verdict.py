@@ -17,13 +17,21 @@ def word(x):
 
 def check(name, field, floor, ceiling, fails):
     _, req, expected = valid(name,[field])
-    p = dict(req['program'],fail_at=floor,fail_through=ceiling)
+    return replay(name, req, expected, field[2], floor, ceiling, fails)
+
+
+def replay(name, req, expected, projected, floor, ceiling, fails):
+    p = dict(req['program'],fail_at=floor)
+    if ceiling is None:
+        p.pop('fail_through', None)
+    else:
+        p['fail_through'] = ceiling
     calls = []
 
     def prop(tc):
         x = tc.draw(oracle.generator(p))
         calls.append(word(x))
-        if floor <= x <= ceiling:
+        if floor <= x and (ceiling is None or x <= ceiling):
             raise AssertionError(x)
 
     with contextlib.redirect_stderr(io.StringIO()):
@@ -37,8 +45,8 @@ def check(name, field, floor, ceiling, fails):
                 raise
         else:
             raise ValueError('missing replay outcome')
-    if calls != [field[2]]*(1 if fails else 4):
-        raise ValueError((name, field, calls))
+    if calls != [projected]*(1 if fails else 4):
+        raise ValueError((name, projected, calls))
     expected['trace'][0]['verdict'] = 'fail' if fails else 'pass'
     return name, dict(req,program=p), expected
 
