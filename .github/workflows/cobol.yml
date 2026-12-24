@@ -21,20 +21,20 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # GnuCOBOL 3.1 silently truncates oversized line-sequential input.
+    # Debian 13 ships the 3.2 runtime required by the copybook guide.
+    container: python:3.12-trixie@sha256:6a5147c10864953ec4f0bfb231392018cf6eef451f6226a1355f8009864d4a31
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Compile the native worker and check the public copybooks
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gnucobol zlib1g-dev
+          apt-get update
+          apt-get install -y --no-install-recommends gnucobol3 zlib1g-dev
           cobc -V
           make -B -C implementations/cobol test
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
       - name: Compare native replay with pinned histories
         working-directory: properties
         run: |
@@ -46,7 +46,7 @@ jobs:
           sh check_dependent_modulus.sh cobol
           python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker
           python check_projection.py --worker ../implementations/cobol/build/worker
-          sudo apt-get install -y racket
+          apt-get install -y --no-install-recommends racket
           MASKED_COBOL=../implementations/cobol/build/worker MASKED_RACKET="racket ../implementations/racket/worker.rkt" python -m unittest test_masked_distance test_cdf_distant
           sh check_masked_mutations.sh
           python check_shifted.py --worker ../implementations/cobol/build/worker

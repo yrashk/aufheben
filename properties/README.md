@@ -9529,6 +9529,10 @@ The [Pascal controls](reports/residue-wide-control.json) lose 24 generation
 verdicts when filtering the raw value, 12 blobs when recording the
 projection and 12 acceptance flags when hiding successful reductions.
 These intersections do not count as additional coverage.
+The [mutation script](check_residue_mutations.sh) now changes the decimal
+filter inside Evaluate and converts the projected decimal to a TWide
+for the tape mutation. Free Pascal 3.2.2 reproduced the same control
+report. The script rejects substitutions that leave the worker unchanged.
 
 Run from properties with hegeltest 0.6.1 and libhegel 0.53.8.
 Omit the subset flag for the entire law. The [CI job](../.github/workflows/residue.yml)
@@ -10452,6 +10456,12 @@ sh check_dependent_width.sh
 python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 12 --vary-budget --seed 1517423 --out /tmp/streams.json --worker lua5.4 ../implementations/lua/worker.lua
 python report_matrix.py reports/dependent-width-streams.json reports/dependent-failure-streams.json reports/dependent-health-streams.json reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker lua "$LUA_WORKER" --out /tmp/recheck.json
 ```
+
+The retained Lua search errors in [primary](reports/lua-dependent-failure.json),
+[fresh](reports/lua-dependent-failure-fresh.json) and
+[edge](reports/lua-dependent-failure-edge.json) still report unsupported
+shrink traces. The source location moved from protocol.lua line 181 to
+178. The Lua 5.4.7 rerun preserved all nine errors and witness indices.
 
 ## Decimal dependent intervals
 
@@ -11896,3 +11906,16 @@ sets through e7e4b3fa were retained. Remaining native gaps in this
 index include pool operations and zone links, name information and
 wall-time resolution. This is a selected API inventory, not a measure
 of full conformance.
+
+### COBOL worker line boundaries
+
+The [COBOL workflow](../.github/workflows/cobol.yml) uses the documented
+GnuCOBOL 3.2 compiler in Debian 13. The [tuple regression](../implementations/cobol/tuple-check.sh)
+sends a 9,500-character request, a 71,000-character request and the original
+short request in one process. Ubuntu 24.04's GnuCOBOL 3.1.2 accepted the
+oversized line as a valid request in a local reproduction. GnuCOBOL 3.2.0
+returned the expected error and preserved the third response. The pinned
+Python 3.12.16 image passed the following check with a warning about the
+libxml build and runtime versions.
+
+    make -B -C implementations/cobol test

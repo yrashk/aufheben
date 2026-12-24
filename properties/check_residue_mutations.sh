@@ -5,11 +5,20 @@ dir=$(mktemp -d build/residue.XXXXXXXX)
 trap 'rm -r "$dir"' EXIT
 for name in raw recorded accepted; do
     case "$name" in
-        raw) change='s/Odd(Value.Lo)/Odd(X xor Mask)/;s/Divisible(Value, Modulus)/Divisible(Wide(Int64(X xor Mask)), Modulus)/' ;;
-        recorded) change='s/Value := Wide(Int64(Final xor Mask))/Value := Projected(Final)/' ;;
+        # Only change filtering in the scalar reducer. The verdict still
+        # sees the projected value. Other routines have no X or Mask.
+        raw) change='/function Evaluate(X: QWord)/,/^  end;/{
+                s/Odd(Ord(Value\[Length(Value)\]))/Odd(X xor Mask)/
+                s/IsMultiple(Value, Divisor)/IsMultiple(IntToStr(Int64(X xor Mask)), Divisor)/
+            }' ;;
+        recorded) change='s/Value := Wide(Int64(Final xor Mask))/Value := TWide.Parse(Projected(Final))/' ;;
         accepted) change='s/Bool\[Trials\[J\].Accepted\]/Bool[False]/' ;;
     esac
     sed "$change" worker.pas >"$dir/$name.pas"
+    if cmp -s worker.pas "$dir/$name.pas"; then
+        echo "mutation did not apply ($name)" >&2
+        exit 1
+    fi
     "${FPC:-fpc}" -Fu. -O2 -Sa -FE"$dir" -FU"$dir" "$dir/$name.pas"
 done
 (
