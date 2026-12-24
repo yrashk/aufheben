@@ -1,0 +1,384 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "sign": 1,
+      "left": 0,
+      "right": 0,
+      "seed": 0,
+      "budget": 11
+    },
+    {
+      "sign": -1,
+      "left": 0,
+      "right": 0,
+      "seed": 0,
+      "budget": 11
+    }
+  ],
+  "sha256": "637e4e82e869d558982f6e6fce76ccebbe288d5edb0f929779873e5dfb59549c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "pascal": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "fortran": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "python": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "python-frontend": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "c": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cpp-adapted": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "racket": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "kotlin": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "lua": {
+      "single": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2
+        }
+      }
+    },
+    "cobol": {
+      "single": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "scheduled": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "worker": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 2
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "18d3222d2621309975eb8046305998de77e1aa3b"
+}

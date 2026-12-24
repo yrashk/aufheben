@@ -1,0 +1,90 @@
+{
+  "seed": 1515101,
+  "examples": [
+    {
+      "lo": -2,
+      "hi": 2,
+      "target": 2,
+      "divisor": 2,
+      "seed": 1515074,
+      "budget": 7
+    },
+    {
+      "lo": -9223372036854775811,
+      "hi": -9223372036854775807,
+      "target": -9223372036854775808,
+      "divisor": 2,
+      "seed": 1512909,
+      "budget": 6
+    },
+    {
+      "lo": 9223372036854775807,
+      "hi": 9223372036854775809,
+      "target": 9223372036854775809,
+      "divisor": 3,
+      "seed": 1515103,
+      "budget": 8
+    },
+    {
+      "lo": 170141183460469231731687303715884105727,
+      "hi": 170141183460469231731687303715884105730,
+      "target": 170141183460469231731687303715884105729,
+      "divisor": 3,
+      "seed": 1515426,
+      "budget": 6
+    }
+  ],
+  "sha256": "0ebc0df73ef60a44a6286e8ca3d1b077f2adecf485ea84ebfd0646741b2fc98c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "filtered": {
+        "counts": {
+          "exact": 1,
+          "worker": 3
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+          }
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:181: shrink trace unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0"
+}

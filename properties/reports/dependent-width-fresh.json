@@ -1,0 +1,579 @@
+{
+  "seed": 1517257,
+  "examples": [
+    {
+      "a": -9223372036854775808,
+      "b": 9223372036854775808,
+      "inner": 0,
+      "width": 8,
+      "small": 1,
+      "extra": 1,
+      "tail": [
+        0
+      ],
+      "compressed": false
+    },
+    {
+      "a": -170141183460469231731687303715884105648,
+      "b": 170141183460469231731687303715884105734,
+      "inner": -4096,
+      "width": 16,
+      "small": 2,
+      "extra": 5,
+      "tail": [
+        7,
+        64
+      ],
+      "compressed": false
+    },
+    {
+      "a": -9223372036854775700,
+      "b": 9223372036854775995,
+      "inner": 10094999,
+      "width": 8,
+      "small": 4,
+      "extra": 3,
+      "tail": [
+        19
+      ],
+      "compressed": true
+    },
+    {
+      "a": -170141183460469231731687303715884105500,
+      "b": 170141183460469231731687303715884105817,
+      "inner": -5,
+      "width": 16,
+      "small": 1,
+      "extra": 1,
+      "tail": [
+        -92
+      ],
+      "compressed": false
+    },
+    {
+      "a": -170141183460469231731687303715884105667,
+      "b": 170141183460469231731687303715884105873,
+      "inner": -3374,
+      "width": 16,
+      "small": 4,
+      "extra": 6,
+      "tail": [
+        -8
+      ],
+      "compressed": false
+    },
+    {
+      "a": -9223372036854775714,
+      "b": 9223372036854775814,
+      "inner": 6,
+      "width": 8,
+      "small": 2,
+      "extra": 3,
+      "tail": [
+        -128,
+        256,
+        -127
+      ],
+      "compressed": false
+    }
+  ],
+  "sha256": "a9af4aec06d41e1d3a054e796967b746849ea669b73d77363ed6e1164fd60d31",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "pascal": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "fortran": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp-adapted": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "lua": {
+      "canonical": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "legacy": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "high": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "low": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cobol": {
+      "canonical": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "legacy": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "extended": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "high": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "low": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0"
+}

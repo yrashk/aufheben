@@ -2890,7 +2890,21 @@
       "category": "Replay",
       "title": "A rejected third choice never reaches the assertion",
       "case": "Replay AXicY2YAAi5GBjj1F0oBAArzAh8= with endpoints 0 and −3. The final −3 is divisible by three. An assertion excluding −3 fails. Add a requirement that the value be even. All four public retries now reject before the assertion.",
-      "body": "The Python comparison driver omitted the parity check. [Both Python APIs](properties/reports/dependent-gate-public-edge.json) now record whether each retry reached the assertion. [Five workers](properties/reports/dependent-gate-before-edge.json) returned errors even when asked to observe rejection. [The rerun](properties/reports/dependent-gate-edge.json) preserves the verdict and consumed prefix. The [mutations](properties/reports/dependent-gate-control.json) distinguish parity from divisibility. COBOL still misses every subset and Lua misses wide recordings."
+      "body": "The Python comparison driver omitted the parity check. [Both Python APIs](properties/reports/dependent-gate-public-edge.json) now record whether each retry reached the assertion. [Five workers](properties/reports/dependent-gate-before-edge.json) returned errors even when asked to observe rejection. [The rerun](properties/reports/dependent-gate-edge.json) preserves the verdict and consumed prefix. The [mutations](properties/reports/dependent-gate-control.json) distinguish parity from divisibility. COBOL still misses every subset. F344 follows up on the earlier Lua errors."
+    },
+    {
+      "id": "F344",
+      "category": "Replay",
+      "title": "Lua lost the unsigned high endpoint",
+      "case": "Replay AAMAAAAAAwAAAAAAAACAAAgAAAAAAAAAgAAAAA==. Two identical eight-byte payloads encode −2^63 and +2^63. The third draw is zero. Only the second endpoint needs a ninth signed byte when saved.",
+      "body": "The [old reader](properties/reports/dependent-width-before-edge.json) could only represent signed Lua words. [Lua now preserves all seven variants](properties/reports/dependent-width-edge.json). [Reading both endpoints as signed](properties/reports/dependent-width-control.json) collapses the dynamic interval. Redundant sign extension preserves the value but changes the returned recording. [Earlier filter recordings](properties/reports/lua-dependent-gate.json) now match too."
+    },
+    {
+      "id": "F345",
+      "category": "Generation",
+      "title": "Rounding an odd integer changed its parity",
+      "case": "Seed zero, budget one. Draw between 2^52 and 2^53 − 1. Lua returned 7750217655511016 instead of 7750217655511015. Adding half caused an intermediate round to even before floor ran.",
+      "body": "A [full signed interval](properties/reports/dependent-width-streams.json) first exposed this at callback index 12. The [one-case probes](properties/reports/dependent-round-before-edge.json) reproduce it on both sides of zero. [Lua now checks the fractional part](implementations/lua/stream.lua). The [same-input rerun](properties/reports/dependent-round-same.json) matches the witness and reduction. Unsigned generation remains open."
     }
   ]
 }

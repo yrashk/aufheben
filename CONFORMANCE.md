@@ -6491,7 +6491,41 @@ boundary they cover 84 distinct requests in 91 rows per path.
 | Lua | 7/42 | 7/42 | 7/7 |
 | COBOL | 0/42 | 0/42 | 0/7 |
 
-Lua misses the five wide histories per generated seed. COBOL returns
+The earlier Lua worker missed five wide histories per generated seed. COBOL returns
 errors throughout. The [five updated workers](properties/reports/dependent-gate-replay.json)
 also matched nine earlier recordings and nine predicate edits each.
 Those rechecks reuse F342 inputs. Dependent shrinking remains open.
+
+### Mixed signed and unsigned replay and inverse CDF rounding
+
+The [mixed-width replay law](properties/README.md#mixed-width-dependent-replay)
+and [rounding law](properties/README.md#rounding-dependent-integers)
+cover F344 and F345. Eleven paths matched all steps in each law.
+COBOL returned errors throughout. Lua now preserves signed and unsigned
+choice bytes on replay and rounds the fractional part of inverse CDF
+samples. Its generation limits still apply.
+
+| Lua evidence | First seed | Fresh seed | Boundary |
+|---|---|---|---|
+| Mixed-width recordings | [0 → 42/42](properties/reports/dependent-width.json) | [0 → 42/42](properties/reports/dependent-width-fresh.json) | [0 → 7/7](properties/reports/dependent-width-edge.json) |
+| Odd integer rounding | [8 → 20/20](properties/reports/dependent-round.json) | [9 → 20/20](properties/reports/dependent-round-fresh.json) | [4 → 10/10](properties/reports/dependent-round-edge.json) |
+| Earlier filter recordings | [42/42](properties/reports/lua-dependent-gate.json) | [42/42](properties/reports/lua-dependent-gate-fresh.json) | [7/7](properties/reports/lua-dependent-gate-edge.json) |
+| Filtered failure histories | [17/24](properties/reports/lua-dependent-failure.json) | [17/24](properties/reports/lua-dependent-failure-fresh.json) | [5/6](properties/reports/lua-dependent-failure-edge.json) |
+| Width switching | [32/56](properties/reports/lua-dependent-switch.json) | [32/56](properties/reports/lua-dependent-switch-fresh.json) | [7/9](properties/reports/lua-dependent-switch-edge.json) |
+| Earlier intervals | [70/70](properties/reports/lua-dependent-history.json) | [70/70](properties/reports/lua-dependent-history-fresh.json) | No boundary batch |
+
+The [strict recheck](properties/reports/dependent-width-replay.json)
+matched all nine F342 recordings and edits. The same 80 scalar witnesses
+also passed [wide replay](properties/reports/lua-wide-replay-basic.json),
+[nested suffixes](properties/reports/lua-wide-replay-suffix.json)
+and [zlib framing](properties/reports/lua-wide-replay-streams.json).
+These results overlap and stay separate from the general matrix, which
+remains at 474/1,020.
+
+Generation at seed 1517423 produced 72 requests and four reductions.
+The [earlier worker](properties/reports/dependent-width-same.json)
+matched 50 of those 76 rows. The [rerun](properties/reports/dependent-round-same.json)
+matched 52, including the original rounding discrepancy and its reduction.
+Across eight campaigns the rerun matched 741 of 1,129 rows covering
+1,121 distinct inputs. All 388 misses were errors. Wide generation
+and exact dependent shrink traces remain open.

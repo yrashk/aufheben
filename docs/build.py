@@ -974,12 +974,73 @@ def translated_law(data):
 
 
 def update_dependent(batch, slug, suffix, prefix='health'):
-    paths = {'ada','pascal'} if prefix=='health' else {'fortran'}
+    paths = {'ada','pascal'} if prefix=='health' else {prefix}
     path = ROOT / f'properties/reports/{prefix}-{slug}{suffix}.json'
     updated = json.loads(path.read_text())
     require(all(batch[k] == updated[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
             and set(updated['workers']) == paths, f'Changed dependent inputs in {path}')
     batch['workers'].update(updated['workers'])
+
+
+def dependent_numeric_laws(data):
+    directory = ROOT / 'properties/reports'
+    labels, profiles = worker_labels(data), profile_links(data)
+    links = []
+    for law in ('history','switch','failure','gate'):
+        for suffix in (['','-fresh'] if law=='history' else ['','-fresh','-edge']):
+            name = 'dependent-'+law+suffix
+            links.append(f'<a href="{BLOB}/properties/reports/lua-{name}.json">{name}</a>')
+    sections = []
+    for slug,steps,n,m,title,description in [
+        ('dependent-width','canonical legacy extended reverse high repair low',6,1,
+         'Can an unsigned endpoint survive a signed replay?',
+         'Read a negative signed integer and a positive unsigned integer with its high bit set. '
+         'Compare current, fixed-width and sign-extended tapes. Reverse the endpoints, then '
+         'replay both extremes and move the failure above the high endpoint. '
+         'Each result must preserve the consumed prefix in canonical bytes. '
+         'The 91 requests include 83 distinct inputs.'),
+        ('dependent-round','single scheduled filtered replay repair',4,2,
+         'Does rounding change an already integral draw?',
+         'Draw odd values between 2⁵² and 2⁵³ in magnitude on both sides of zero. '
+         'Increase the budget to insert a simplest example before the first random draw. '
+         'The parity filter must reject that random draw. Replay it and raise the failure point. '
+         'All 50 requests are distinct.')]:
+        steps = steps.split()
+        matched,rows,code = history_results(data,slug,n,steps)
+        headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+        edge = json.loads((directory/f'{slug}-edge.json').read_text())
+        small = []
+        for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
+            require(set(groups)==set(steps) and all(sum(g['counts'].values())==m for g in groups.values()),
+                    f'Incomplete {slug} edge for {key}')
+            cells = ''.join(f'<td>{groups[s]["counts"].get("exact",0)}</td>' for s in steps)
+            small.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+        sections.append(f"""<details class="prose" id="{slug}"><summary>{title}</summary>
+        <p>{description}</p>
+        <p>{matched} of {len(rows)} paths matched every generated step. Each cell scores
+        {2*n} histories across two seeds. Errors count as misses.</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>{history_links(slug,'Workers')} ·
+        <a href="{BLOB}/properties/reports/{slug}-before-fresh.json">Earlier second seed</a></p>
+        <h3>Seed zero</h3><p>Each column is scored out of {m} per path.</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(small)}</tbody></table>
+        <p><a href="{BLOB}/properties/reports/{slug}-before-edge.json">Earlier workers</a> ·
+        <a href="{BLOB}/properties/reports/{slug}-edge.json">Same inputs</a> ·
+        <a href="{BLOB}/properties/reports/{slug}-public-edge.json">Python callbacks</a></p>
+        <h3>Original and native Python</h3><p>Each cell compares {n} callback histories.</p>
+        <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+        <tbody>{public_product_rows(slug,steps,n)}</tbody></table>
+        <details><summary>Read the executable law</summary>{code}</details></details>""")
+    return ''.join(sections)+f"""<details class="prose" id="lua-dependent">
+    <summary>Which Lua results changed?</summary>
+    <p>The previous tables include these rechecks. {' · '.join(links)}</p>
+    <p><a href="{BLOB}/properties/reports/dependent-width-control.json">Reader and writer mutations</a> ·
+    <a href="{BLOB}/properties/reports/dependent-width-replay.json">Nine saved failures and edits</a></p>
+    <p>Generation still requires signed Lua words. Fixing rounding recovered the
+    original program and its reduction from the
+    <a href="{BLOB}/properties/reports/dependent-width-same.json">earlier run</a>.
+    The 1,129 rows cover 1,121 distinct inputs. 388 requests still returned errors.</p>
+    {supplemental_table('dependent-round-same','dependent-round-same.json',data)}</details>"""
 
 
 def dependent_gate_law(data):
@@ -989,6 +1050,7 @@ def dependent_gate_law(data):
     labels,profiles = worker_labels(data),profile_links(data)
     directory = ROOT / 'properties/reports'
     edge = json.loads((directory/'dependent-gate-edge.json').read_text())
+    update_dependent(edge,'dependent-gate','-edge','lua')
     small = []
     for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
         require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
@@ -1031,6 +1093,7 @@ def dependent_failure_law(data):
     labels, profiles = worker_labels(data), profile_links(data)
     directory = ROOT / 'properties/reports'
     edge = json.loads((directory/'dependent-failure-edge.json').read_text())
+    update_dependent(edge,'dependent-failure','-edge','lua')
     small = []
     for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
         require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
@@ -1139,6 +1202,7 @@ def dependent_switch_law(data):
     directory = ROOT / 'properties/reports'
     reduced = ['filtered','original','repair']
     edge = json.loads((directory/'dependent-switch-edge.json').read_text())
+    update_dependent(edge,'dependent-switch','-edge','lua')
     update_dependent(edge,'dependent-switch','-edge')
     update_dependent(edge,'dependent-switch','-edge','fortran')
     small = []
@@ -1467,6 +1531,9 @@ def history_results(data, slug, count, steps):
     if slug in ('dependent-history','dependent-switch','dependent-health'):
         update_dependent(current,slug,'','fortran')
         update_dependent(fresh,slug,'-fresh','fortran')
+    if slug in ('dependent-history','dependent-switch','dependent-failure','dependent-gate'):
+        update_dependent(current,slug,'','lua')
+        update_dependent(fresh,slug,'-fresh','lua')
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
@@ -4972,6 +5039,7 @@ def guide(items, branches, source, data):
     {dependent_health_law(data)}
     {dependent_failure_law(data)}
     {dependent_gate_law(data)}
+    {dependent_numeric_laws(data)}
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}

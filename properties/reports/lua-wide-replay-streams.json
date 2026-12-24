@@ -1,0 +1,49 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0",
+  "sources": {
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "lua": {
+      "groups": {
+        "extra_byte": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "wrong_checksum": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    }
+  }
+}

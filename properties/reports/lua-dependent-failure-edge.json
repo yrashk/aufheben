@@ -1,0 +1,58 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "lo": -1,
+      "hi": 0,
+      "target": 0,
+      "divisor": 2,
+      "seed": 7,
+      "budget": 1
+    }
+  ],
+  "sha256": "b688eb1d86fa850b76f786df9e406ea3138b4d0a4da6a77844de423994b9dcf9",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "filtered": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "search": {
+        "counts": {
+          "worker": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:181: shrink trace unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0"
+}

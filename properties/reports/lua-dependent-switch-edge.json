@@ -1,0 +1,48 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "end": 0,
+      "seed": 7
+    },
+    {
+      "end": 9223372036854775808,
+      "seed": 7
+    },
+    {
+      "end": 170141183460469231731687303715884105728,
+      "seed": 64
+    }
+  ],
+  "sha256": "ba147d6cbd84b06b37e5abcf38565c99d6bea7437ad53a71dcbc138c9579d226",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "filtered": {
+        "counts": {
+          "exact": 1,
+          "worker": 2
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 3
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 3
+        }
+      }
+    }
+  },
+  "revision": "4a5034c41a730a3b66c236343d1d9efff274d7c0"
+}

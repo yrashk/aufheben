@@ -1,0 +1,123 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "18d3222d2621309975eb8046305998de77e1aa3b",
+  "sources": {
+    "c-dependent-1479251.json": {
+      "count": 147,
+      "sha256": "4fe0e8e54fe12a2af35a9c41ea51a2c0eb7dd60d0d36cb3627a78a21e0cfadd4",
+      "start": 982
+    },
+    "dependent-failure-streams.json": {
+      "count": 192,
+      "sha256": "372b869ee052ecd1a7ed5794027eac1cf2d5cf5266063c16accde620524dceab",
+      "start": 76
+    },
+    "dependent-health-streams.json": {
+      "count": 192,
+      "sha256": "1bd57e8f60f0be4a58d518c1e3afc27e61c665f063575f15d4434ad95bce682a",
+      "start": 268
+    },
+    "dependent-meetings.json": {
+      "count": 192,
+      "sha256": "fea3304b6b41173f1b0c57b662c94f04733463de1c484bd04bd0ba447eb50e11",
+      "start": 652
+    },
+    "dependent-schedule.json": {
+      "count": 42,
+      "sha256": "0e67c4db03e91948e1dcfe9d0788b02e2fec1bb2d5c207249c4fe1577ee67b52",
+      "start": 940
+    },
+    "dependent-switch-streams.json": {
+      "count": 192,
+      "sha256": "b6987087dde73c542fa24d1fe6dc9e0b306503937de74334a4d2b15d7126ef25",
+      "start": 460
+    },
+    "dependent-width-streams.json": {
+      "count": 76,
+      "sha256": "4eb93d41be1decc098555b9dccda8e65aae87fb43a0a5c48905898ed72271ceb",
+      "start": 0
+    },
+    "whole-word-intervals.json": {
+      "count": 96,
+      "sha256": "ee96a164fda90dacde960bef8cd7d0276acd771562b685c7c8456e960eb06ab8",
+      "start": 844
+    }
+  },
+  "workers": {
+    "lua": {
+      "c-dependent-1479251.json": {
+        "differences": 0,
+        "error": {
+          "index": 1030,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 44,
+        "matched": 103
+      },
+      "dependent-failure-streams.json": {
+        "differences": 0,
+        "error": {
+          "index": 108,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 58,
+        "matched": 134
+      },
+      "dependent-health-streams.json": {
+        "differences": 0,
+        "error": {
+          "index": 300,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 52,
+        "matched": 140
+      },
+      "dependent-meetings.json": {
+        "differences": 0,
+        "error": {
+          "index": 735,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 58,
+        "matched": 134
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "error": {
+          "index": 968,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 7,
+        "matched": 35
+      },
+      "dependent-switch-streams.json": {
+        "differences": 0,
+        "error": {
+          "index": 492,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 55,
+        "matched": 137
+      },
+      "dependent-width-streams.json": {
+        "differences": 0,
+        "error": {
+          "index": 12,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 24,
+        "matched": 52
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "error": {
+          "index": 844,
+          "message": "../implementations/lua/hegel.lua:74: expected ordered integer bounds"
+        },
+        "errors": 90,
+        "matched": 6
+      }
+    }
+  }
+}

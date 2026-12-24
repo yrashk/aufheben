@@ -1,4 +1,6 @@
 """The budget changes the schedule, not the first sampled odd value."""
+import hashlib
+import json
 import os
 import unittest
 
@@ -7,7 +9,8 @@ from affine_history import measure
 from dependent_round import campaign
 from test_dependent_switch import key
 from test_masked_distance import PATHS
-from test_wide_replay import report
+from test_wide_replay import DIRECTORY, report
+from recheck import cases, restore_seed, ref
 
 STEPS = ['single','scheduled','filtered','replay','repair']
 BATCHES = [(0,'-edge'),(1518101,''),(1518257,'-fresh')]
@@ -49,6 +52,47 @@ class Round(unittest.TestCase):
                     if path=='cobol':
                         expected = {'worker' if s in STEPS[:3] else 'replay:error':n}
                     self.assertEqual(g['counts'],expected)
+            after = report('dependent-round'+suffix)
+            for k in ('seed','sha256','examples','hegeltest','libhegel'):
+                self.assertEqual(before[k],after[k])
+            self.assertEqual(set(after['workers']),PATHS)
+            for path,groups in after['workers'].items():
+                if path=='lua':
+                    self.assertEqual(groups,{s:dict(counts={'exact':n}) for s in STEPS})
+                else:
+                    self.assertEqual(groups,before['workers'][path])
             if cmd := os.getenv('LUA_WORKER'):
                 self.assertEqual(measure(cmd,histories),{s:dict(counts={'exact':n}) for s in STEPS})
         self.assertEqual(len(distinct),50)
+
+    def test_differential(self):
+        source = 'dependent-width-streams.json'
+        before,after = report('dependent-width-same'),report('dependent-round-same')
+        self.assertEqual(before['sources'],after['sources'])
+        self.assertEqual(set(after['sources']),set(report('dependent-failure-same')['sources'])|{source})
+        inputs = set()
+        for name,meta in after['sources'].items():
+            raw = (DIRECTORY/name).read_bytes()
+            self.assertEqual(meta['sha256'],hashlib.sha256(raw).hexdigest())
+            data = json.loads(raw)
+            rows = [dict(restore_seed(q),budget=q.get('budget',ref.OPTIONS['test_cases']))
+                    for _,q in cases(data,None)]
+            self.assertEqual(len(rows),meta['count'])
+            inputs.update(map(key,rows))
+            if name!=source:
+                self.assertEqual(before['workers']['lua'][name],after['workers']['lua'][name])
+                continue
+            self.assertEqual(data['seed'],1517423)
+            for batch in data['batches']:
+                self.assertEqual(len(batch['inputs']),12)
+                self.assertGreater(len({q['budget'] for q in batch['inputs']}),1)
+            span = next(b for b in data['batches'] if b['family']=='dependent-span')
+            witness, = [f for f in span['findings'] if f['difference']['category']=='generate:.choice_nodes']
+            self.assertEqual(witness['reduced']['seed'],7531385872564201196)
+            self.assertEqual(witness['difference']['rust'],8736909462214783)
+            self.assertEqual(witness['difference']['candidate'],8736909462214784)
+            for report_data,diffs in [(before,2),(after,0)]:
+                result = report_data['workers']['lua'][name]
+                self.assertEqual((result['matched'],result['errors'],result['differences']),(52-diffs,24,diffs))
+        self.assertEqual(len(inputs),1121)
+        self.assertEqual(sum(r['matched'] for r in after['workers']['lua'].values()),741)

@@ -10368,3 +10368,87 @@ python -m unittest test_dependent_gate
 sh check_dependent_gate.sh
 python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --record /tmp/gate-replay.json --ids ada pascal fortran cpp cpp-adapted --worker "$ADA_WORKER" --worker "$PASCAL_WORKER" --worker "$FORTRAN_WORKER" --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED"
 ```
+
+## Mixed-width dependent replay
+
+[dependent-width](dependent_width.py) crosses the
+[legacy reader and current writer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L327-L374)
+with [exact V1 replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L274).
+Hegel chooses endpoints near opposite signed limits, the interior
+integer, padding, suffix and compression. A signed 64- or 128-bit
+endpoint meets an unsigned endpoint with its high bit set. The third
+choice must fit the interval after ordering both endpoints. The oracle
+checks tagged values and bounds and uses the pinned writer to obtain
+the exact canonical prefix. Public comparisons run both Python APIs
+on the same input and check every callback.
+
+| Stable subset | Required observation |
+|---|---|
+| canonical | The current writer’s three choices fail at the interior value. |
+| legacy | Fixed signed, unsigned and short signed records reproduce the same event. |
+| extended | Extra sign bytes leave the event and canonical prefix unchanged. |
+| reverse | Exchanging the first two draws preserves the sorted dynamic bounds. |
+| high | Fail at the unsigned endpoint. Preserve its positive sign. |
+| repair | Raise the point failure by one on the same high tape. |
+| low | Fail at the negative endpoint. Preserve its sign. |
+
+| Seed | Earlier workers | Rerun | Original and native Python |
+|---|---|---|---|
+| 1517101 | [before](reports/dependent-width-before.json) | [after](reports/dependent-width.json) | [callbacks](reports/dependent-width-public.json) |
+| 1517257 | [before](reports/dependent-width-before-fresh.json) | [after](reports/dependent-width-fresh.json) | [callbacks](reports/dependent-width-public-fresh.json) |
+| 0, F344 | [before](reports/dependent-width-before-edge.json) | [after](reports/dependent-width-edge.json) | [callbacks](reports/dependent-width-public-edge.json) |
+
+One shared history and one shared canonical request leave 83 distinct
+inputs in 91 rows. The [controls](reports/dependent-width-control.json)
+misread unsigned choices as signed and independently add redundant
+sign bytes to output. The first loses 30 of 42 steps. The second loses
+all 42 despite preserving decoded integers. Live Lua checks also cover
+unsigned 8-, 16- and 32-bit inner choices, truncation, unknown width
+and a stale third value that fits the outer interval.
+
+## Rounding dependent integers
+
+[dependent-round](dependent_round.py) tests the
+[distribution window](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L373-L392).
+An odd integer with magnitude from 2^52 through 2^53 − 1 is exactly
+representable. Adding 0.5 before floor can round up to the next even
+integer. Hegel varies the sign, bounds, inner seed and valid budget.
+Require an interior odd third draw and an odd endpoint, away from the
+outer boundaries. The 50 requests are distinct within this law.
+
+| Stable subset | Required observation |
+|---|---|
+| single | One valid case records the exact random triple. |
+| scheduled | With 11–16 cases, the simplest triple precedes the same random triple. |
+| filtered | Requiring parity changes that triple to rejection and preserves the valid budget. |
+| replay | Fail exactly at the odd third choice. |
+| repair | Raise both thresholds by one and pass on the same tape. |
+
+| Seed | Earlier workers | Rerun | Original and native Python |
+|---|---|---|---|
+| 1518101 | [before](reports/dependent-round-before.json) | [after](reports/dependent-round.json) | [callbacks](reports/dependent-round-public.json) |
+| 1518257 | [before](reports/dependent-round-before-fresh.json) | [after](reports/dependent-round-fresh.json) | [callbacks](reports/dependent-round-public-fresh.json) |
+| 0, F345 | [before](reports/dependent-round-before-edge.json) | [after](reports/dependent-round-edge.json) | [callbacks](reports/dependent-round-public-edge.json) |
+
+The [first discrepancy and reduction](reports/dependent-width-streams.json)
+use seed 7531385872564201196. The reduction keeps the choice-node
+difference with budget 31. The separate seed-zero case reproduces the
+same rounding defect in one draw of a triple on each side of zero.
+[The mutation script](check_dependent_width.sh) restores the old
+rounding expression and checks the exact earlier signatures on all
+three batches.
+
+Run from properties after installing Lua 5.4 and dkjson. Omit
+`--subset` to score every step of a law.
+
+```sh
+export LUA=lua5.4 LUA_WORKER='lua5.4 ../implementations/lua/worker.lua'
+python dependent_width.py --seed 0 --subset legacy --worker lua "$LUA_WORKER" --out /tmp/width.json
+python dependent_round.py --seed 1518101 --subset filtered --worker lua "$LUA_WORKER" --out /tmp/round.json
+python dependent_public.py --width --seed 1517257
+python dependent_public.py --rounding --seed 1518257
+python -m unittest test_dependent_width test_dependent_round
+sh check_dependent_width.sh
+python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 12 --vary-budget --seed 1517423 --out /tmp/streams.json --worker lua5.4 ../implementations/lua/worker.lua
+python report_matrix.py reports/dependent-width-streams.json reports/dependent-failure-streams.json reports/dependent-health-streams.json reports/dependent-switch-streams.json reports/dependent-meetings.json reports/whole-word-intervals.json reports/dependent-schedule.json reports/c-dependent-1479251.json --worker lua "$LUA_WORKER" --out /tmp/recheck.json
+```
