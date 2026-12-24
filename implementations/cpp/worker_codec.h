@@ -53,14 +53,55 @@ json encode_big(const Big& x) {
 template<class G> auto affine(G gen, const json& p) {
     auto scale = big_bound(p.at("scale")), offset = big_bound(p.at("offset"));
     return gen.map([=](auto raw) -> Big {
-        return engine::detail::big(Wide(raw))*scale + offset;
+        if constexpr (std::is_same_v<decltype(raw),Big>) return raw*scale + offset;
+        else return engine::detail::big(Wide(raw))*scale + offset;
     });
 }
 
 bool needs_big(const json& p) {
-    if (p.at("kind")!="integer" && p.at("kind")!="dependent") return false;
+    if (p.at("kind")!="integer" && p.at("kind")!="dependent" && p.at("kind")!="affine") return false;
     Big lo=big_bound(p.at("lo")), hi=big_bound(p.at("hi"));
     return lo<INT64_MIN || hi>UINT64_MAX || (lo<0 && hi>INT64_MAX);
+}
+
+template<class Case>
+Big draw_big_scalar(Case& tc, const json& p) {
+    auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
+    if (p.at("kind")=="affine") return tc.draw(affine(gen,p));
+    return tc.draw(gen);
+}
+
+// Tuple replay has a generator and an optional lexicographic predicate.
+// Validate the generator separately, retaining unknown fields for rejection.
+json tuple_generator(json p) {
+    if (p.contains("fail_at")) {
+        p.erase("fail_at");
+        p.erase("fail_through");
+    }
+    return p;
+}
+
+// Compare integer and Boolean tuple leaves numerically, including
+// tagged decimal integers. A proper prefix precedes its extension.
+int tuple_order(const json& a, const json& b) {
+    auto tuple = [](const json& x) {
+        return x.is_array() && (x.empty() || x.at(0)!="integer");
+    };
+    if (tuple(a) && tuple(b)) {
+        for (size_t i=0; i<std::min(a.size(),b.size()); ++i)
+            if (int order=tuple_order(a.at(i),b.at(i))) return order;
+        return (a.size()>b.size()) - (a.size()<b.size());
+    }
+    auto numeric = [](const json& x) -> Big {
+        if (x.is_boolean()) return x.get<bool>() ? 1 : 0;
+        return big_bound(x);
+    };
+    return cmp(numeric(a),numeric(b));
+}
+
+bool tuple_failure(const json& p, const json& draw) {
+    return !p.contains("fail_at") || (tuple_order(draw,p.at("fail_at"))>=0 &&
+        (!p.contains("fail_through") || tuple_order(draw,p.at("fail_through"))<=0));
 }
 
 // Keep all three draws in the same representation, even if the interval

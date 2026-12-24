@@ -1,0 +1,881 @@
+{
+  "seed": 1508257,
+  "examples": [
+    {
+      "lo": -4611686018427388959,
+      "width": 31,
+      "scale": 3,
+      "depth": false,
+      "seed": 999148126,
+      "budget": 13
+    },
+    {
+      "lo": 4611686018427395876,
+      "width": 65537,
+      "scale": 3,
+      "depth": false,
+      "seed": 1183925,
+      "budget": 12
+    },
+    {
+      "lo": -9223372036854841753,
+      "width": 65537,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1508446,
+      "budget": 15
+    },
+    {
+      "lo": 9223372036854775840,
+      "width": 255,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1619908,
+      "budget": 16
+    },
+    {
+      "lo": -18446744073709552151,
+      "width": 255,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1507745,
+      "budget": 18
+    },
+    {
+      "lo": 18446744073709554953,
+      "width": 256,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1507531,
+      "budget": 16
+    },
+    {
+      "lo": -170141183460469231731687303715884114041,
+      "width": 257,
+      "scale": 7,
+      "depth": true,
+      "seed": 1205826561,
+      "budget": 13
+    },
+    {
+      "lo": 170141183460469231731687303715884109779,
+      "width": 256,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": true,
+      "seed": 1507550,
+      "budget": 16
+    },
+    {
+      "lo": -3138550867693340381917894711603833208051177722232017260948,
+      "width": 257,
+      "scale": 7,
+      "depth": false,
+      "seed": 1535306,
+      "budget": 15
+    },
+    {
+      "lo": 3138550867693340381917894711603833208051177722232017256450,
+      "width": 31,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1520741,
+      "budget": 15
+    },
+    {
+      "lo": -57896044618658097711785492504343953926634992332820282019728792003956564823799,
+      "width": 255,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1175551480,
+      "budget": 13
+    },
+    {
+      "lo": 57896044618658097711785492504343953926634992332820282019728792003956564820000,
+      "width": 31,
+      "scale": 3,
+      "depth": true,
+      "seed": 1533768,
+      "budget": 15
+    },
+    {
+      "lo": -6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503044586,
+      "width": 31,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1507338,
+      "budget": 12
+    },
+    {
+      "lo": 6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042134,
+      "width": 255,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1508068,
+      "budget": 16
+    },
+    {
+      "lo": -179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224138195,
+      "width": 257,
+      "scale": 680564733841876926926749214863536422913,
+      "depth": false,
+      "seed": 1508446,
+      "budget": 13
+    },
+    {
+      "lo": 179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137614,
+      "width": 65537,
+      "scale": 3,
+      "depth": false,
+      "seed": 1516054,
+      "budget": 16
+    }
+  ],
+  "sha256": "25c55f2d26cd19881ad52c670bcf028d2f3258dfb9464fcb44758d2bf4237437",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "identity": {
+        "counts": {
+          "exact": 6,
+          "worker": 10
+        },
+        "first": {
+          "index": 6,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "identity": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "identity": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    },
+    "python": {
+      "identity": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "python-frontend": {
+      "identity": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "c": {
+      "identity": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "cpp": {
+      "identity": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "invalid unsigned integer"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "invalid unsigned integer"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "invalid unsigned integer"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      }
+    },
+    "cpp-adapted": {
+      "identity": {
+        "counts": {
+          "exact": 3,
+          "worker": 13
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 3,
+          "worker": 13
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 3,
+          "worker": 13
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported integer bounds"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported program"
+          }
+        }
+      }
+    },
+    "racket": {
+      "identity": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "kotlin": {
+      "identity": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"-9223372036854841753\""
+          }
+        }
+      }
+    },
+    "lua": {
+      "identity": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 2,
+          "worker": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 2,
+          "replay:error": 14
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "identity": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "longer": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "ab81db43891a79eb636a32a2b359c92c152e8412"
+}

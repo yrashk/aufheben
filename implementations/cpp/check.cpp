@@ -87,10 +87,10 @@ bool supported(const json& p) {
 }
 
 Big draw_integer(hegel::TestCase& tc, const json& p) {
-    if (needs_big(p)) return tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+    if (needs_big(p)) return draw_big_scalar(tc,p);
     Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
     if (p.at("kind") == "affine") {
-        if (hi > INT64_MAX) throw std::invalid_argument("expected signed affine bounds");
+        if (hi > INT64_MAX) return tc.draw(affine(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}), p));
         return tc.draw(affine(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}), p));
     }
     if (hi > INT64_MAX) return tc.draw(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}));
@@ -216,7 +216,7 @@ hegel::Labeled<json> compile(const json& p) {
     }
     if (k=="boolean") return {k,[](auto& tc){ return json(tc.draw(gs::booleans())); }};
     if (k=="weighted") return {"boolean",[g=gs::weighted_booleans(p.at("p").get<double>())](auto& tc){ return json(tc.draw(g)); }};
-    if (needs_big(p)) {
+    if (k=="integer" && needs_big(p)) {
         auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
         return {k,[gen](auto& tc){return encode_big(tc.draw(gen));}};
     }
@@ -462,7 +462,8 @@ json replay_program(const json& p, const std::string& blob) {
                  p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (list && !p.contains("fail_at"))
         throw std::invalid_argument("list replay requires a failure predicate");
-    if (!list && ((!scalar && !counted && !probe) || !(counted ? counted_supported(p,true) : supported(p))))
+    bool tuple = p.at("kind")=="tuple";
+    if (!list && ((!scalar && !counted && !probe) || !(counted ? counted_supported(p,true) : tuple ? supported(tuple_generator(p)) : supported(p))))
         throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };
@@ -494,7 +495,10 @@ json replay_program(const json& p, const std::string& blob) {
                 }
             } else if (address) {
                 draw = draw_address(tc,p);
-            } else draw = tc.draw(compile(p));
+            } else {
+                draw = tc.draw(compile(p));
+                if (tuple && !tuple_failure(p,draw)) verdict = "pass";
+            }
             throw Replay{{{"draws",counted ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
         }, {}, {blob});

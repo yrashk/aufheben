@@ -576,3 +576,19 @@ From properties, run `python cancel_boundary.py --worker cpp
 The scalar validator now accepts positive GMP divisors through the
 same parser as the callback. The counted and collection paths have
 separate validators. These results cover scalar windows only.
+
+## Wide raw choices and tuple replay
+
+With GCC 14.2.0, reran the edition 2 timer and shipping programs.
+Both passed. The two mistakes, dropping the remaining seconds and
+rounding shipping weight down, each aborted at the assertion without a
+recording. The worker captures callback choices separately for replay.
+`sh implementations/cpp/test.sh` passed from the repository root
+including the negative control, 739 runs, 25,261 calls and 198 replays.
+
+From properties run
+`python giant_copy.py --worker cpp ../implementations/cpp/build/check --out /tmp/cpp-copy.json`.
+Repeat with `--seed 0` for singleton cancellation and a changed upper limit.
+Both APIs share the C++ engine and worker codec. This extends raw affine
+bounds to GMP and tests lexicographic tuple replay for Boolean and integer
+leaves. Tuple failure search and general heterogeneous ordering remain open.

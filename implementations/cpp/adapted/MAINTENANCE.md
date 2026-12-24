@@ -131,3 +131,19 @@ uses a thrown failure and verifies a changed predicate. It shares the
 C++ [GMP projection](../worker_codec.h) and retains native affine input
 bounds. From properties run
 `python residue_wide.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/wide.json`.
+
+## Wide raw choices and tuple replay
+
+With GCC 14.2.0, reran the edition 2 seating and shipping programs.
+Both passed. The two mistakes, requiring strictly more seats than guests and
+rounding shipping weight down, each aborted at the assertion without a
+recording. The worker captures callback choices separately for replay.
+`sh implementations/cpp/adapted/test.sh` passed from the repository root
+including the negative control, 739 runs, 25,261 calls and 198 replays.
+
+From properties run
+`python giant_copy.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/cpp-adapted-copy.json`.
+Repeat with `--seed 0` for singleton cancellation and a changed upper limit.
+Both APIs share the C++ engine and worker codec. This extends raw affine
+bounds to GMP and tests lexicographic tuple replay for Boolean and integer
+leaves. Tuple failure search and general heterogeneous ordering remain open.

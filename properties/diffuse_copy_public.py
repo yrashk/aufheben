@@ -61,8 +61,12 @@ if __name__ == '__main__':
     group.add_argument('--projection-release', action='store_true')
     group.add_argument('--shifted-tail', action='store_true')
     group.add_argument('--wide-flags', action='store_true')
+    group.add_argument('--giant-copy', action='store_true')
     args = parser.parse_args()
-    if args.shifted_tail:
+    if args.giant_copy:
+        from giant_copy import campaign as transferred
+        data = compare_products(transferred, 'giant-copy-public', args.seed, args.subset)
+    elif args.shifted_tail:
         from shifted_tail import campaign as tail
         data = compare_products(tail, "shifted-tail-public", args.seed, args.subset)
     elif args.projection_release:

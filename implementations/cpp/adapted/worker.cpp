@@ -241,7 +241,11 @@ Handle compile(const json& p) {
     if (kind=="weighted") return project(gs::weighted_booleans(p.at("p").get<double>()));
     if (kind=="float") return p.at("width")==32 ? project(float_generator<float>(p))
                                                 : project(float_generator<double>(p));
-    if (needs_big(p)) return project(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+    if (needs_big(p)) {
+        auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
+        if (kind=="affine") return project(affine(gen,p));
+        return project(gen);
+    }
     return unsigned_bounds(p) ? compiled_integer<uint64_t>(p) : compiled_integer<int64_t>(p);
 }
 
@@ -265,7 +269,7 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     } else if (kind == "dependent" && needs_big(p)) {
         draws = big_dependent(tc,p);
     } else if (needs_big(p)) {
-        Big x = tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+        Big x = draw_big_scalar(tc,p);
         draws.push_back(encode_big(x));
         if (p.value("even_only",false)) tc.assume(x%2 == 0);
         if (p.contains("multiple_of")) {
@@ -290,7 +294,10 @@ json execute(const json& request) {
             return stream_program(p,0,0,request.at("blob").get<std::string>());
         return stream_program(p,number(request.at("seed")),number(request.at("budget")));
     }
-    validate(p,false,request.value("op","run")=="replay");
+    bool replay = request.value("op","run")=="replay";
+    bool tuple = p.at("kind")=="tuple";
+    if (tuple && replay) validate(tuple_generator(p),false,true);
+    else validate(p,false,replay);
     std::optional<Handle> composite;
     if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree" ||
         p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters")
@@ -311,7 +318,8 @@ json execute(const json& request) {
                     p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters" || p.at("kind")=="float";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
-                bool inspect = p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
+                if (tuple) failed = tuple_failure(p,draws.at(0));
+                bool inspect = tuple || p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},

@@ -231,8 +231,11 @@ integer generators to GMP integers. The generator performs the draw through
 the selected API and materializes the mapped value before returning.
 The callback compares that value with the failure limits. The recording
 retains the underlying integer. The two frontends share the C++ engine.
-The scalar affine tests use signed 64-bit raw bounds. They do not establish
-support for arbitrary-width generator bounds or chained maps.
+Both workers now select unsigned or GMP generators when a signed 64-bit
+generator cannot represent the raw interval. The [copy law](../../properties/giant_copy.py)
+checks nested projections, forced flags and lexicographic replay windows.
+The raw tape survives changes to the predicate. Chained maps and tuple
+failure search remain outside that check.
 
 The standalone scalar worker now validates positive filter divisors
 with the GMP parser used during evaluation. The adapted worker already
