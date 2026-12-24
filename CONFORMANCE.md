@@ -6719,3 +6719,15 @@ the same two composition controls. Count the law only once.
 | --- | --- | --- | --- |
 | F367–368 projections | [68/68](properties/reports/public-projections.json) | [68/68](properties/reports/public-projections-fresh.json) | Fixed cardinality, separate bit keys or one joint key, dictionary key collisions and suffix consumption. |
 | F369 iterator | [20/24](properties/reports/public-iterator.json) | [20/24](properties/reports/public-iterator-fresh.json) | The four shrink traces differ in each batch. All five replay subsets match. |
+
+### Missing endpoints and score conversion
+
+Public Python histories outside the ranking. The same boundary example
+appears in both batches. F371 and F372 share a score law. Totals count
+each step once per batch. Across batches there are 259 distinct omitted
+requests and 112 score requests including settings.
+
+| Law | 1536101 | 1536259 | Limits per batch |
+| --- | --- | --- | --- |
+| F370 omitted | [148/148](properties/reports/public-omitted.json) | [148/148](properties/reports/public-omitted-fresh.json) | Dependent filter replay with signed and converted bounds. |
+| F371–372 scores | [8/64](properties/reports/public-scores.json) | [8/64](properties/reports/public-scores-fresh.json) | Native Python errors on the target call in 56 steps. Only replay with scoring removed matches. |

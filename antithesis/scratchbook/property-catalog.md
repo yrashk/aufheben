@@ -178,3 +178,13 @@ High priority safety and reachability. [Reports](../../CONFORMANCE.md#collection
 * [iterator-observation](properties/iterator-observation.md) checks
   draw-time snapshots against the mutated live iterator. Matching replay
   leaves differences in the shrink schedule open.
+
+### Missing endpoints and score conversion, F370–F372
+
+High priority safety and reachability. [Reports](../../CONFORMANCE.md#missing-endpoints-and-score-conversion).
+
+* [omitted-bounds](properties/omitted-bounds.md) distinguishes a failed
+  range check during retry from successful delivery to the suffix.
+* [number-conversion](properties/number-conversion.md) and
+  [giant-search](properties/giant-search.md) share the score conversion
+  model. Keep exact leads, ties, disqualification and overflow distinct.

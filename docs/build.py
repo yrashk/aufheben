@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'omitted': ('F370',), 'scores': ('F371','F372'),
     'projections': ('F367','F368'), 'iterator': ('F369',),
     'rounding': ('F363',), 'accounting': ('F364',), 'health': ('F365',), 'repeat': ('F366',),
 }
@@ -1756,6 +1757,14 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('omitted','Which draw consumes an integer at the signed boundary?',
+         'Reject the first child of a dependent draw or accept it early. The next choice '
+         'becomes a retry or the suffix. Compare derived endpoints with explicit bounds, '
+         'including integral floats that round in opposite directions.'),
+        ('scores','Can a one-point lead disappear before target search?',
+         'Keep the draws fixed. Change an integer score across a binary64 midpoint, then '
+         'reject the earliest tie. Check raw integers separately from displayed arguments. '
+         'Only the unscored replays avoid the missing native target method.'),
         ('projections','When does a duplicate consume the next choice?',
          'Reject a collision on either component of a key. Check whether the next candidate '
          'can use both components. Compare the value calls and suffix after editing a dictionary '

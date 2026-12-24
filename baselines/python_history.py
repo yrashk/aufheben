@@ -187,10 +187,37 @@ def consume(tc,p,calls):
         raise ValueError(suffix)
 
 
+def boundary(tc,p,calls):
+    sign = p['sign']
+    anchor = p['anchor']
+    entry = []
+    calls.append(entry)
+    def child(x):
+        entry.append(['parent',x])
+        bound = anchor+x+p['delta']
+        if p.get('converted'):
+            bound = float(bound)
+        far = p.get('far')
+        gen = g.integers(bound,far) if sign>0 else g.integers(far,-bound)
+        def admit(value):
+            entry.append(['test',value])
+            return value>=p['cutoff']
+        return gen.map(lambda n:sign*n-anchor).filter(admit)
+    y = tc.draw(g.integers(-1,1).flat_map(child))
+    entry.append(['child',y])
+    edge = anchor+2**127
+    z = tc.draw(g.integers(-edge,edge))
+    entry.append(['suffix',z])
+    if z==p['fail_at']:
+        raise ValueError(z)
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'cutoff' in p:
+            return boundary(tc,p,calls)
         if 'stream' in p:
             return consume(tc,p,calls)
         if 'chain' in p:
@@ -214,6 +241,15 @@ def run(p, db):
             return
         x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
         calls.append(x)
+        if 'bias' in p:
+            offset = x-p['lo']
+            score = p['increment']*int(offset==p['peak']) if 'peak' in p else offset
+            if not p.get('unscored'):
+                tc.target(p['bias']+score,'peak')
+            tc.assume(offset!=p.get('ban'))
+            if offset==p['fail_at']:
+                raise ValueError(offset)
+            return
         if 'scale' in p:
             return account(tc,p,x)
         if 'explicit' in p:
@@ -250,7 +286,7 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
-                if 'score' in p or 'precision' in p or 'scale' in p:
+                if 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:
                     events[-1].append(o.features)
 
     def hint(blob):

@@ -10878,3 +10878,32 @@ python public_history.py projections --subset dict-first --seed 1535259
 python public_history.py iterator --subset restart
 python -m unittest test_public_history
 ```
+
+### Missing endpoints and score conversion
+
+See [both batches](../CONFORMANCE.md#missing-endpoints-and-score-conversion)
+for exact comparisons at 1536101 and 1536259. The witnesses link the
+pinned generators and target optimizer.
+
+* [F370 omitted](../antithesis/scratchbook/properties/omitted-bounds.md)
+  moves a choice from the retry to the suffix. Zero, shift and early
+  use the signed endpoint. Integer, down, exact and up test conversion
+  of the parent-dependent bound. Each side has an explicit endpoint
+  control. Hit and repair reach the assertion, interrupt stops earlier.
+* [F371 scores](../antithesis/scratchbook/properties/number-conversion.md)
+  compares below, tie, double and up with tied-replay and changed.
+  Compute the winning score by rounding integer multiples with ties
+  to even before selecting the earliest eligible maximum.
+* [F372 scores](../antithesis/scratchbook/properties/giant-search.md)
+  derives the rounding interval from the largest offset in a ten-draw
+  prefix. Compare separate, flat, midpoint, unit, disqualify and overflow.
+  Use remote-replay and reject with scoring, without-score and
+  plain-reject without scoring. Inspect the exact raw node separately
+  from the rounded argument in each observation.
+
+```sh
+python public_history.py omitted --subset zero-negative-hit
+python public_history.py scores --subset tie --seed 1536259
+python public_history.py scores --subset midpoint
+python -m unittest test_public_history
+```

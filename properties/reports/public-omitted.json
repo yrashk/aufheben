@@ -1,0 +1,179 @@
+{
+  "law": "omitted",
+  "seed": 1536101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 378,
+      "seed": 127,
+      "budget": 13
+    },
+    {
+      "k": 461,
+      "seed": 10511,
+      "budget": 1
+    },
+    {
+      "k": 148,
+      "seed": 134217728,
+      "budget": 8
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "b9b817c443ec57dbbf3d19ce7d136a2d74e6a9f301e34b64dfcaea2cf3f1949b",
+  "subsets": {
+    "zero-positive-interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "zero-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "zero-negative-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "zero-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "zero-negative-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-positive-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-positive-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-negative-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "shift-negative-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-positive-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-positive-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-negative-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "early-negative-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-positive-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-positive-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-negative-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "integer-negative-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-positive-interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-negative-interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "down-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-positive-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-positive-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-negative-hit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "exact-negative-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-positive-interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-positive-explicit": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-negative-interrupt": {
+      "exact": 4,
+      "total": 4
+    },
+    "up-negative-explicit": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

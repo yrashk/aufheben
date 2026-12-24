@@ -273,3 +273,41 @@ class Histories(unittest.TestCase):
             self.assertEqual(draw['hints'],[duplicate['blob']])
             self.assertEqual(saved['calls'],draw['calls'][:1])
             self.assertEqual(saved['failures'],[['ValueError',['2']]])
+
+    def test_numeric_conversion(self):
+        for campaign,count in [(law.omitted,37),(law.scores,16)]:
+            for seed,suffix in [(1536101,''),(1536259,'-fresh')]:
+                batch = law.run(campaign,seed)
+                self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                self.assertEqual(len(batch['subsets']),count)
+                for name,r in batch['subsets'].items():
+                    scored = campaign==law.scores and name not in ('without-score','plain-reject')
+                    self.assertEqual(r['total'],4)
+                    self.assertEqual(r['exact'],0 if scored else 4)
+                    if scored:
+                        self.assertEqual(r['errors'],4)
+                        self.assertIn('target',r['first']['native']['failures'][0][1][0])
+
+    def test_symmetric_bound_mutation(self):
+        history = list(law.omitted(2,0,1))
+        name,p,expected = next(item for item in history if item[0]=='zero-negative-hit')
+        altered = (name,dict(p,far=1-2**127),expected)
+        baseline,mutant = law.execute([[(name,p,expected),altered]],'-I')[0]
+        self.assertEqual(baseline,expected)
+        self.assertEqual(mutant['calls'],[[['parent',0],['test',1]]]*4)
+        self.assertEqual(mutant['failures'],[['DidNotReproduce',[]]])
+
+    def test_score_rounding_boundary(self):
+        history = list(law.scores(2,0,1))
+        outputs, = law.execute([history],'-I')
+        runs = {name:r for (name,_,_),r in zip(history,outputs,strict=True)}
+        self.assertEqual(runs['tie']['calls'][10:],[0,1])
+        self.assertEqual(runs['up']['calls'][10:12],[220065,220066])
+        self.assertEqual(runs['unit']['calls'][10]-2**200,18598378766165)
+        self.assertEqual(runs['midpoint']['calls'][10]-2**200,0)
+        self.assertEqual(runs['disqualify']['calls'][11]-2**200,759977847)
+        self.assertEqual(runs['overflow']['failures'][0][0],'OverflowError')
+        # Preserve the predicate and all inputs. Treat a rounded tie as an exact improvement.
+        outputs[[name for name,_,_ in history].index('midpoint')] = runs['unit']
+        with self.assertRaisesRegex(ValueError,'midpoint'):
+            law.verify_scores(history,outputs)

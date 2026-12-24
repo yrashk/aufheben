@@ -3073,6 +3073,27 @@
       "title": "A live iterator and its recorded argument can disagree",
       "case": "Draw an iterator over two singleton lists. Append 99 to the first list and consume the rest. Fail on a positive suffix when one list remains.",
       "body": "The final observation keeps the two original zeros. The live iterator shows the append. Both paths save the same recording in the [boundary example](properties/reports/public-iterator.json), with 31 callbacks in original Python and 13 in native Python. Replaying as a list restarts iteration and misses four times."
+    },
+    {
+      "id": "F370",
+      "category": "Replay",
+      "title": "An omitted endpoint changes which retry can reach the suffix",
+      "case": "Replay 0, 1, 2\u00b9\u00b2\u2077, 2 or its negation. Reject the first child and retry with one endpoint omitted at zero.",
+      "body": "The positive retry stops before the filter. The negative retry accepts \u22122\u00b9\u00b2\u2077. Lowering the threshold makes the same raw choice a valid suffix in both directions. Both Python paths [match the explicit endpoint controls](properties/reports/public-omitted.json)."
+    },
+    {
+      "id": "F371",
+      "category": "Generation",
+      "title": "An integer score can lose a one-point lead",
+      "case": "Give 220065 a one-point lead over the other nine warm-up values. Add 2\u2075\u00b3 to every score and fail on 220066.",
+      "body": "Binary64 conversion leaves a tie. The original probes 0 and 1. Doubling the lead restores 220065 and 220066. The [recording](properties/reports/public-scores.json) still fails under tied scores. Native Python lacks the target method."
+    },
+    {
+      "id": "F372",
+      "category": "Generation",
+      "title": "A constant score shift can change the target of a half-bounded draw",
+      "case": "At seed zero start at 2\u00b2\u2070\u2070 with no upper bound. Add a constant to each offset so the largest warm-up score falls exactly halfway between two binary64 numbers.",
+      "body": "All ten scores round to the same value. The original probes offsets 0 and 1. Increasing the constant by one makes offset 18598378766165 win. Filtering the first tie in the flat-score control promotes the earliest survivor. Both paths [replay without scoring](properties/reports/public-scores-fresh.json)."
     }
   ]
 }

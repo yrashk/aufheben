@@ -569,6 +569,125 @@ def verify_iterator(history,results):
             raise ValueError((name,'iterator versus restartable list'))
 
 
+def omitted(k,seed,budget):
+    from wide_replay import envelope
+    from pair_replay import body
+    m = 2**127
+    for name,anchor,delta,cut,converted,reach in [
+        ('zero',0,0,2,False,'asymmetric'),('shift',0,1,2,False,'full'),
+        ('early',0,0,1,False,'early'),
+        ('integer',2**53+4*(k-2),1,2,False,'full'),
+        ('down',2**53+4*(k-2),1,2,True,'short'),
+        ('exact',2**53+4*(k-2)+1,1,2,True,'full'),
+        ('up',2**53+4*(k-2)+2,1,2,True,'empty'),
+    ]:
+        for side,sign in [('positive',1),('negative',-1)]:
+            stage = ('short' if sign>0 else 'full') if reach=='asymmetric' else reach
+            parent = [0,1,-1][seed%3]
+            tape = [parent,sign*(anchor+1),sign*(anchor+m),2*sign]
+            p = dict(seed=seed,budget=budget,phases=['generate'],anchor=anchor,sign=sign,
+                     delta=delta-parent,converted=converted,cutoff=cut,blob=envelope(body(tape)))
+            trace = [['parent',parent]]
+            if stage!='empty':
+                trace.append(['test',1])
+            if stage=='full':
+                trace.extend([['test',m],['child',m],['suffix',2*sign]])
+            elif stage=='early':
+                trace.extend([['child',1],['suffix',sign*m]])
+            complete = stage in ('full','early')
+            for variant in (['hit','repair'] if complete else ['interrupt']):
+                hit = variant=='hit'
+                target = trace[-1][1] if hit else 0
+                error = ['ValueError',[str(target)]] if hit else ['DidNotReproduce',[]]
+                expected = dict(calls=[trace]*(1 if hit else 4),events=[],hints=[],failures=[error])
+                yield f'{name}-{side}-{variant}',dict(p,fail_at=target),expected
+                if variant!='repair':
+                    bound = anchor+delta
+                    if converted:
+                        bound += {1:-1,2:0,3:1}[bound%4]
+                    far = max(m-1,bound+m-1) if sign>0 else min(-m,1-bound-m)
+                    yield f'{name}-{side}-explicit',dict(p,fail_at=target,far=far),expected
+
+
+def scores(k,seed,budget):
+    # Binary64 conversion happens before the optimizer compares scores.
+    base = list(search(k,seed,budget))[0]
+    xs = base[2][:10]
+    winner = max(xs)
+    p = dict(seed=seed,lo=0,hi=base[1]['hi'],budget=12,phases=['generate','target'],
+             peak=winner,fail_at=winner+1)
+    for name,bias,step in [('below',-1,1),('tie',0,1),('double',0,2),('up',2,1)]:
+        yield name,dict(p,bias=2**53+bias,increment=step),xs
+    for name,delta in [('tied-replay',1),('changed',2)]:
+        yield name,dict(p,bias=2**53,increment=1,blob=canonical((winner+1,)),fail_at=winner+delta),xs
+    origin = 2**(200+(k-2)%257)
+    q = dict(seed=seed,lo=origin,hi=None,budget=12,phases=p['phases'],fail_at=1)
+    explicit = dict(kind='integer',lo=origin,hi=origin+2**127-1)
+    warm = ref.record(explicit,seed,budget=11)
+    offsets = [e['draws'][0]-origin for e in warm['trace']]
+    largest = max(offsets[:10])
+    width = largest.bit_length()
+    flat = 2**(width+53)
+    midpoint = flat+2**width-largest
+    for name,bias,ban in [('separate',flat//2,None),('flat',flat,None),
+                          ('midpoint',midpoint,None),('unit',midpoint+1,None),
+                          ('disqualify',flat,0),('overflow',2**1024,None)]:
+        yield name,dict(q,bias=bias,ban=ban),offsets
+    for name,ban in [('remote-replay',None),('reject',1),('without-score',None),('plain-reject',1)]:
+        yield name,dict(q,bias=flat//2,ban=ban,unscored=name in ('without-score','plain-reject'),
+                        blob=canonical((origin+1,))),offsets
+
+
+def verify_scores(history,results):
+    for (name,p,base),r in zip(history,results,strict=True):
+        peak = p.get('peak')
+        ban = p.get('ban')
+        def score(x):
+            delta = x if peak is None else p['increment']*int(x==peak)
+            exact = p['bias']+delta
+            quantum = 1 << max(0,exact.bit_length()-53)
+            units,remainder = divmod(exact,quantum)
+            if 2*remainder>quantum or (2*remainder==quantum and units%2):
+                units += 1
+            return float(units*quantum)
+        if 'blob' in p:
+            value = peak+1 if peak is not None else 1
+            fail = value==p['fail_at'] and value!=ban
+            error = ['ValueError',[str(value)]] if fail else ['DidNotReproduce',[]]
+            if difference(dict(calls=[p['lo']+value]*(1 if fail else 4),events=[],hints=[],failures=[error]),r):
+                raise ValueError((name,'wrong score replay'))
+            continue
+        overflow = name=='overflow'
+        if overflow:
+            xs,phases = [0],['generate']
+            error = [['OverflowError',['int too large to convert to float']]]
+        else:
+            warm = base[:10+int(ban is not None)]
+            eligible = [x for x in warm if x!=ban]
+            winner = max(eligible,key=score)
+            if (winner==0)!=(name in ('tie','flat','midpoint')):
+                raise ValueError((name,'wrong tie direction',winner))
+            xs = warm+[winner,winner+1]
+            phases = ['generate']*len(warm)+['target']*2
+            error = [['ValueError',[str(xs[-1])]]] if xs[-1]==p['fail_at'] else []
+        calls = [x+p['lo'] for x in xs]
+        if error:
+            xs.append(xs[-1])
+            phases.append(None)
+            calls += calls[-1:]*5
+        if r['calls']!=calls or r['failures']!=error or r['hints']!=([canonical((calls[-1],))] if error else []):
+            raise ValueError((name,'target outcome',r['calls'][-2:],r['failures']))
+        for phase,x,event in zip(phases,xs,r['events'],strict=True):
+            status = 'gave_up' if x==ban else 'failed' if overflow or x==p['fail_at'] else 'passed'
+            raw = p['lo']+x
+            hi = p['hi'] if p['hi'] is not None else p['lo']+2**127-1
+            node = observed(dict(lo=p['lo'],hi=hi),[],[(phase,raw)],[],None)['events'][0][3]
+            features = {} if overflow else {'target:peak':score(x)}
+            expected = [phase,status,{'x_1':float(raw) if peak is None else raw},ref.encode(node),features]
+            if difference(expected,event):
+                raise ValueError((name,difference(expected,event)))
+
+
 def witness(r):
     # Score full traces and hash every callback. Bound large JSON examples.
     if len(r.get('events',[]))<=24:
@@ -590,8 +709,11 @@ def run(law,seed,subset=None):
     histories = [list(law(**row)) for row in rows]
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
+    verifier = {
+        pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
+        health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
+    }.get(law)
     for i,(history,oracle,actual) in enumerate(zip(histories,original,native,strict=True)):
-        verifier = {pool:verify_pool,search:verify_search,edits:verify_edits,rounding:verify_rounding,health:verify_health,repeat:verify_repeat,iterator:verify_iterator}.get(law)
         if verifier:
             verifier(history,oracle)
         for j,((name,p,expected),a,b) in enumerate(zip(history,oracle,actual,strict=True)):
@@ -632,7 +754,7 @@ if __name__=='__main__':
     seeds = {
         1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
-        1535101:(projections,iterator),
+        1535101:(projections,iterator), 1536101:(omitted,scores),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

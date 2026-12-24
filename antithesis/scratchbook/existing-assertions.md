@@ -50,3 +50,9 @@ precision and minimum unique count. Python test_generators_collections.py
 checks accepted values and without-replacement behavior. Look beyond
 those guarantees for noninjective edits affecting a later draw, distinct
 key acceptance and one-shot reporting. No implementation changes.
+
+test_generators_numeric.py 42–73 checks spread, minima and internal bounds.
+The giant translation law moves an explicit narrow interval across
+several widths. Mixed replay and the matrix include large signed ranges.
+Find distinct implications of endpoint omission, conversion, domain
+edits and search. Do not repeat simple bound validation.

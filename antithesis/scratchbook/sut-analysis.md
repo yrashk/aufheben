@@ -70,3 +70,11 @@ all keys pass. Lines 397–427 draw a value only after accepting its key.
 Lines 357–378 promise a one-shot iterator with preserved presentation.
 Probe interrupted draws, edited recordings and consumer state, including
 a suffix draw. Keep pairing deterministic and check actual paths.
+
+## Missing bounds and numeric conversion at 1613ebcd
+
+Python numeric.py 38–93 computes a finite range when an endpoint is
+missing. The negative side includes -2**127 even when the upper bound
+is zero. Look at omitted versus explicit limits, converted endpoints,
+nested/dependent calls and interactions with shrinking and replay.
+Distinguish public errors from core range behavior and independent models.
