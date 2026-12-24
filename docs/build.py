@@ -1216,7 +1216,7 @@ def history_results(data, slug, count, steps):
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
               'filtered-history': ['lua', 'kotlin', 'cobol'], 'anchored-history': ['kotlin', 'cobol'],
-              'signed-tie-history': ['cobol'],
+              'signed-tie-history': ['cobol'], 'diffuse-tuple': ['c'],
               'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
               'wide-interval-history': ['racket']}
     for extra in extras.get(slug, []):
@@ -1693,6 +1693,42 @@ def anchored_history_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def diffuse_copy_law(data):
+    steps = ['cut', 'copy', 'constant', 'flat']
+    matched, rows, code = history_results(data, 'diffuse-copy', 10, steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    calls = []
+    for suffix in ('', '-fresh'):
+        name = f'diffuse-copy-public{suffix}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == 10 for g in groups.values()),
+                'Incomplete product callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return f'''<details class="prose" id="diffuse-copy">
+    <summary>What survives a whole-block copy? · {matched} of {len(rows)} paths matched</summary>
+    <p>At seed 1496002 the tenth case has two raw blocks,
+    [65535, true, 23] and [65369, false, 254]. On the next call the second
+    block starts with 65535. Its flag must still be false. The copied 23
+    falls outside 174 through 261, so the sampler uses 175.</p>
+    <p>Cut stops after ten cases. Copy runs through the transfer.
+    Constant hides the copied integer behind a constant map. Flat removes
+    the enclosing blocks while preserving the first ten tapes.
+    Each cell counts exact matches out of twenty. The 80 distinct requests
+    carry no ranking points. C previously returned errors on all four subsets.
+    Kotlin missed seven transfers in both Copy and Constant on the first seed.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('diffuse-copy', 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/diffuse-copy-control.json">Forced flag and interval controls</a> ·
+    <a href="{BLOB}/properties/reports/product-copy-minimum-recheck.json">Reduced Kotlin regression</a> ·
+    <a href="{BLOB}/properties/reports/product-copy-recheck.json">514 historical cases</a></p>
+    <h3>Original and native Python public calls</h3>
+    <p>Each cell counts matching callback sequences out of ten on the same programs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(calls)}</tbody></table>
+    <details><summary>Read the transfer law</summary>{code}</details></details>'''
+
+
 def diffuse_law(data):
     steps = ['absent'] + [side + suffix for side in ('positive', 'negative')
                           for suffix in ('_short', '', '_replay', '_reject', '_repair')]
@@ -1734,7 +1770,9 @@ def diffuse_law(data):
     Skipping the index draw for the single constant changes 71 to 47.
     Nesting the first choice and changing its units must preserve both raw choices.
     Each cell counts matches out of 20. The two batches share the regression,
-    leaving 38 distinct requests. C returned errors on both subsets.</p>
+    leaving 38 distinct requests. C originally returned errors on both subsets.
+    The <a href="{BLOB}/properties/reports/c-diffuse-tuple.json">C recheck</a> and
+    <a href="{BLOB}/properties/reports/c-diffuse-tuple-fresh.json">fresh batch</a> matched.</p>
     <table><thead><tr><th>Path</th><th>Following</th><th>Nested</th></tr></thead>
     <tbody>{''.join(paths)}</tbody></table>
     <p>{history_links('diffuse-tuple', 'Tuple reports')} ·
@@ -3683,6 +3721,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}
+    {diffuse_copy_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.

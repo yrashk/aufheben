@@ -1,0 +1,47 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "seed": 1,
+        "budget": 11,
+        "program": {
+          "kind": "tuple",
+          "parts": [
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "integer",
+                  "lo": 0,
+                  "hi": 1
+                },
+                {
+                  "kind": "integer",
+                  "lo": 0,
+                  "hi": 0
+                }
+              ]
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "integer",
+                  "lo": 0,
+                  "hi": 1
+                },
+                {
+                  "kind": "integer",
+                  "lo": 1,
+                  "hi": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

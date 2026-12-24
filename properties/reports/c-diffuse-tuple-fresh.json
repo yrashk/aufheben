@@ -1,0 +1,93 @@
+{
+  "seed": 1495537,
+  "examples": [
+    {
+      "lo": 65000,
+      "end": 123,
+      "seed": 4,
+      "scale": 1,
+      "offset": 0
+    },
+    {
+      "lo": 61313,
+      "end": 215,
+      "seed": 3647,
+      "scale": -7,
+      "offset": 5
+    },
+    {
+      "lo": 57888,
+      "end": 14,
+      "seed": 3384,
+      "scale": 5,
+      "offset": 0
+    },
+    {
+      "lo": 48763,
+      "end": 129,
+      "seed": 2388,
+      "scale": -1,
+      "offset": -64
+    },
+    {
+      "lo": 50166,
+      "end": 245,
+      "seed": 18848,
+      "scale": 5,
+      "offset": -26
+    },
+    {
+      "lo": 63902,
+      "end": 139,
+      "seed": 3826316,
+      "scale": -1,
+      "offset": -47
+    },
+    {
+      "lo": 41122,
+      "end": 90,
+      "seed": 149591058,
+      "scale": 5,
+      "offset": -81
+    },
+    {
+      "lo": 39512,
+      "end": 82,
+      "seed": 12248505,
+      "scale": 5,
+      "offset": 28
+    },
+    {
+      "lo": 51795,
+      "end": 250,
+      "seed": 8144,
+      "scale": -7,
+      "offset": -7
+    },
+    {
+      "lo": 54431,
+      "end": 233,
+      "seed": 9035,
+      "scale": -7,
+      "offset": 48
+    }
+  ],
+  "sha256": "14fad080522bdb70f3038cc88be0fefd9305210374b515799fc6670d9da8fe1c",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "following": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "486c49c5c4577228fe3aeac2bee4f4e920f0572a"
+}

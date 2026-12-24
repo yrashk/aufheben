@@ -5858,3 +5858,46 @@ for seed in 1495187 1495397; do
     --out "/tmp/cobol-diffuse-$seed.json" --worker ../implementations/cobol/build/worker
 done
 ```
+
+## C and Kotlin fixed product transfers
+
+At 486c49c5, the [ranked sample](properties/reports/matrix.json)
+adds 13 exact matches for C, bringing it to 364/1020 with 59 complete
+families. Kotlin retains 474/1020 with 74 complete families. C returned
+656 errors and Kotlin 546. Neither returned a different trace in
+this ranked sample. The C worker now supports fixed product generation
+with integer, affine and Boolean leaves. Variable shapes, failure
+windows on tuples and tuple replay are still unsupported in C.
+
+The [transfer law](properties/README.md#whole-block-transfers-with-forced-flags)
+matched 80 distinct requests on each of eight native paths.
+The original and native Python public comparisons reuse those inputs.
+See F317 for the Kotlin repair. The [C tuple rerun](properties/reports/c-diffuse-tuple.json)
+and [fresh batch](properties/reports/c-diffuse-tuple-fresh.json) also
+matched all 38 distinct requests from the earlier law.
+The [historical comparison](properties/reports/product-copy-recheck.json)
+retains 514 distinct programs including reductions across 16 reports.
+Both C and Kotlin matched all 514. These checks carry no ranking credit.
+
+Fresh varied-budget campaigns against hegeltest 0.6.1 and libhegel 0.53.8
+matched 64/64 each on seed 1496187 ([C](properties/reports/c-copy-1496187.json),
+[Kotlin](properties/reports/kotlin-copy-1496187.json)) and seed 1496397
+([C](properties/reports/c-copy-1496397.json), [Kotlin](properties/reports/kotlin-copy-1496397.json)).
+From properties in Bash, with GSON_JAR set, run
+
+```sh
+python report_matrix.py reports/tuple-copies-before.json \
+  reports/mixed-block-{nested,negative,positive,reversed}.json \
+  reports/boolean-block-{flat,grouped,nested}.json \
+  reports/mapped-{first,fresh}-{bare,identity,mapped,constant}.json \
+  --worker c ../implementations/c/build/worker --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --out /tmp/products.json
+for seed in 1496187 1496397; do
+  for name in c kotlin; do
+    set -- ../implementations/c/build/worker
+    if [ "$name" = kotlin ]; then set -- sh ../implementations/kotlin/worker.sh; fi
+    python differential.py --seed "$seed" --vary-budget --cases 32 --family tuple-copies \
+      --family affine-copies --out "/tmp/$name-copy-$seed.json" --worker "$@"
+  done
+done
+```

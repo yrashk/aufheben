@@ -1,0 +1,253 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "486c49c5c4577228fe3aeac2bee4f4e920f0572a",
+  "sources": {
+    "boolean-block-flat.json": {
+      "count": 32,
+      "sha256": "7b8c7397aa87ced7374c58983f01789e7a2c641c77052d049adaf9732234187f",
+      "start": 258
+    },
+    "boolean-block-grouped.json": {
+      "count": 32,
+      "sha256": "2e9a0d503c4b592d3309bb79f6ecf0ed460dd2cd89b243c5ab4b71193e046dd6",
+      "start": 290
+    },
+    "boolean-block-nested.json": {
+      "count": 32,
+      "sha256": "f8907b02e978a1ec1714326ddef39a2b3f444e38668ba99b6061bc0385fda112",
+      "start": 322
+    },
+    "mapped-first-bare.json": {
+      "count": 24,
+      "sha256": "a4d063af0d4b1a90216f1d18837b1d10d47778c5c46e3fe2547c89924f955999",
+      "start": 354
+    },
+    "mapped-first-constant.json": {
+      "count": 24,
+      "sha256": "3e3cfd1b74c977d8a5a99af0fb200f5172b88b26193dc6f3a16fe54e1b6f050e",
+      "start": 426
+    },
+    "mapped-first-identity.json": {
+      "count": 24,
+      "sha256": "1e92ec448c7d3cd4f6af3cc6014e661679943a723ccb8dd571034d1de0f995f9",
+      "start": 378
+    },
+    "mapped-first-mapped.json": {
+      "count": 24,
+      "sha256": "49dc47b2438f8db7c34b03d3d944a8ac5ffd7930184f6ba477505626055f0d92",
+      "start": 402
+    },
+    "mapped-fresh-bare.json": {
+      "count": 16,
+      "sha256": "2670e1e43f7a8fb80daeb39f09a0e00c8bccdf63f80cf0d57bb1b2a566601649",
+      "start": 450
+    },
+    "mapped-fresh-constant.json": {
+      "count": 16,
+      "sha256": "6580595785c0f7e27104afe0548b07650f75c5019e28a6d5cc400966f10d7ed0",
+      "start": 498
+    },
+    "mapped-fresh-identity.json": {
+      "count": 16,
+      "sha256": "273d4176c3bfc3821b2250511b1165147d1434c0bab24b0867e6e4c6f3dacc3e",
+      "start": 466
+    },
+    "mapped-fresh-mapped.json": {
+      "count": 16,
+      "sha256": "7982ed0337665b43558695b815fc1cc725858c9e823a65166d9b8a216c8b6bdb",
+      "start": 482
+    },
+    "mixed-block-negative.json": {
+      "count": 32,
+      "sha256": "58ba7e4d7cf9d72e16acf8fb8c5a037941ac5995e6faf6cbad02e2a67b13b386",
+      "start": 162
+    },
+    "mixed-block-nested.json": {
+      "count": 32,
+      "sha256": "29078aae846e5ef85ff969af5ec997e4dc3d40a191ffc032fecbf1ff3944196e",
+      "start": 130
+    },
+    "mixed-block-positive.json": {
+      "count": 32,
+      "sha256": "ec2b318108df9513dbf0927670a0b349193a2156fa72acc4dae236a29cd524e0",
+      "start": 194
+    },
+    "mixed-block-reversed.json": {
+      "count": 32,
+      "sha256": "8ac5c9d47c31a6df22f58010edd1326b4716a84e7e8a4696ea254c51837ca839",
+      "start": 226
+    },
+    "tuple-copies-before.json": {
+      "count": 130,
+      "sha256": "ee84c6a27cd5c132677023c7cac33c1886bec42b05582be8fef45fcedab67205",
+      "start": 0
+    }
+  },
+  "workers": {
+    "c": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mapped-first-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "tuple-copies-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      }
+    },
+    "kotlin": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mapped-first-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-first-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "tuple-copies-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      }
+    }
+  }
+}

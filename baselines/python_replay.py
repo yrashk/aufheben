@@ -137,6 +137,31 @@ def list_sum(request):
     return dict(calls=calls, status=status)
 
 
+def tuple_calls(request):
+    def build(p):
+        kind = p["kind"]
+        if kind == "tuple":
+            return g.tuples(*(build(child) for child in p["parts"]))
+        if kind == "weighted":
+            return g.weighted_booleans(p["p"])
+        gen = g.integers(p["lo"], p["hi"])
+        if kind == "affine":
+            return gen.map(lambda x: x * p["scale"] + p["offset"])
+        if kind != "integer":
+            raise ValueError(kind)
+        return gen
+
+    calls = []
+    gen = build(request["program"])
+
+    def prop(tc):
+        calls.append([tc.draw(gen)])
+
+    h.run(prop, database=None, seed=request["seed"], test_cases=request["budget"],
+          phases=[h.Phase.generate])
+    return dict(calls=calls, status="returned")
+
+
 def affine(request):
     p = request["program"]
     calls = []
@@ -202,6 +227,8 @@ if __name__ == "__main__":
             check = dependent
         elif program.get("program", {}).get("kind") in ("integer", "affine"):
             check = affine
+        elif program.get("program", {}).get("kind") == "tuple":
+            check = tuple_calls
         elif program.get("program", {}).get("kind") == "list":
             check = list_sum
         print(json.dumps(check(program)), flush=True)

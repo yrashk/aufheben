@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "282f8fbde0c79dfdd721c311ddc1f21a96e11168",
+  "c": "486c49c5c4577228fe3aeac2bee4f4e920f0572a",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -20155,7 +20155,7 @@
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "7930a5bad2ccb9ff2246b135ffefc9b3fb4d8b44",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "kotlin": "7930a5bad2ccb9ff2246b135ffefc9b3fb4d8b44",
+  "kotlin": "486c49c5c4577228fe3aeac2bee4f4e920f0572a",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
@@ -22392,12 +22392,8 @@
   "c": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -23315,11 +23311,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
+     "index": 61,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -23588,12 +23584,8 @@
    },
    "tuple-copies": {
     "differences": 0,
-    "error": {
-     "index": 864,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,

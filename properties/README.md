@@ -8908,3 +8908,56 @@ python -m unittest test_filtered_history.DiffuseHistory
 | Native scalar | [Before](reports/diffuse-history-before.json) | [Recheck](reports/diffuse-history.json) | [Fresh](reports/diffuse-history-fresh.json) |
 | Native tuple | [Before](reports/diffuse-tuple-before.json) | [Recheck](reports/diffuse-tuple.json) | [Fresh](reports/diffuse-tuple-fresh.json) |
 | Original and native Python scalar calls | — | [Callbacks](reports/diffuse-public.json) | [Fresh](reports/diffuse-public-fresh.json) |
+
+## Whole-block transfers with forced flags
+
+[diffuse-copy](diffuse_copy.py) extends the [first diffuse draw](#first-diffuse-integer-and-following-tuple-draw)
+to two blocks of three choices. The pinned [span selector](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3707)
+compares the leading constraints, constructs a candidate and skips a
+previously seen tape. The receiving generator
+[forces its Boolean](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3420-L3440)
+and [repairs its integer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3543-L3553).
+Hegel varies bounds, scales, offsets, seeds and budgets. Keep schedules
+where the tenth tape has exactly one leading 65535 and the eleventh
+has two, with the receiving tail changed to its first valid neighbor.
+Both directions occur. Recompute the displayed tuple independently
+from each tape. These conditions constrain observations. The targeted
+mutations test the underlying choices separately.
+
+| Stable subset of diffuse-copy | Constraint |
+| --- | --- |
+| cut | Stop at ten valid cases and check the entire prefix. |
+| copy | Preserve both imposed flags while copying a raw 65535. The tail changes to 1 or twice the width plus one. Continue to the generated budget. |
+| constant | Zero both scales to hide the transferred value. Preserve every raw choice. |
+| flat | Remove the inner tuple wrappers. Keep the first ten tapes and require a different eleventh tape. |
+
+At seed 1496002 and budget 20 the tenth raw tape is
+`[65535,true,23,65369,false,254]`. On the next call the second block
+becomes `[65535,false,175]`. The [earlier comparison](reports/diffuse-copy-before.json)
+records 174 in Kotlin and an unsupported request in C. Removing
+the maps and flags, narrowing the domains and stopping at eleven
+preserves the Kotlin integer discrepancy at seed one. The
+[reduction](reports/product-copy-minimum.json) and [recheck](reports/product-copy-minimum-recheck.json)
+retain the differing node and values. A saved recording remains subject
+to strict bounds checks.
+
+[Same seed](reports/diffuse-copy.json) · [Fresh inputs](reports/diffuse-copy-fresh.json)
+· [Controls](reports/diffuse-copy-control.json) · [Python public calls](reports/diffuse-copy-public.json)
+· [Fresh public calls](reports/diffuse-copy-public-fresh.json)
+
+From properties with both workers built and GSON_JAR set run
+
+```sh
+python diffuse_copy.py --worker c ../implementations/c/build/worker --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/copy.json
+python diffuse_copy.py --seed 1496133 --subset constant --worker c ../implementations/c/build/worker --out /tmp/constant.json
+python diffuse_copy_public.py --seed 1496133 --subset constant
+python -m unittest test_diffuse_copy
+```
+
+For the two controls build separate copies of the C worker.
+In the product branch of `draw` in hegel.c, omit the two steps
+away from the clamped center for `center`. For `unforced` keep those
+steps and omit the assignment for a forced probability. Run the
+first seed with both binaries. Each control changes all ten transfers
+in each nested full-budget subset. The first difference is at a
+different choice index. Both controls preserve cut and flat.

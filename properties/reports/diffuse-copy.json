@@ -1,0 +1,267 @@
+{
+  "seed": 1496001,
+  "examples": [
+    {
+      "lo": 65000,
+      "width": 87,
+      "scale": 1,
+      "offset": 29,
+      "seed": 1496002,
+      "budget": 20
+    },
+    {
+      "lo": 65000,
+      "width": 26,
+      "scale": 3,
+      "offset": -94,
+      "seed": 21173817,
+      "budget": 13
+    },
+    {
+      "lo": 65278,
+      "width": 113,
+      "scale": 3,
+      "offset": 24,
+      "seed": 1496057,
+      "budget": 26
+    },
+    {
+      "lo": 32768,
+      "width": 250,
+      "scale": 1,
+      "offset": -48,
+      "seed": 244668895,
+      "budget": 21
+    },
+    {
+      "lo": 49152,
+      "width": 243,
+      "scale": 1,
+      "offset": -70,
+      "seed": 2020289,
+      "budget": 17
+    },
+    {
+      "lo": 32768,
+      "width": 77,
+      "scale": 5,
+      "offset": -54,
+      "seed": 1495955,
+      "budget": 17
+    },
+    {
+      "lo": 65000,
+      "width": 177,
+      "scale": 3,
+      "offset": 96,
+      "seed": 1497225,
+      "budget": 12
+    },
+    {
+      "lo": 49152,
+      "width": 55,
+      "scale": 7,
+      "offset": 34,
+      "seed": 1679730,
+      "budget": 26
+    },
+    {
+      "lo": 65000,
+      "width": 103,
+      "scale": 5,
+      "offset": 75,
+      "seed": 1495754,
+      "budget": 16
+    },
+    {
+      "lo": 65278,
+      "width": 88,
+      "scale": 1,
+      "offset": -100,
+      "seed": 42703638,
+      "budget": 24
+    }
+  ],
+  "sha256": "8f1ec03c5d025111c9c6e42c673caac07853161ed64976a7dc87afbf0cd2ac15",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "lua": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "cut": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "constant": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "flat": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "486c49c5c4577228fe3aeac2bee4f4e920f0572a"
+}

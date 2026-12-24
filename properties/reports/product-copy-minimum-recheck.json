@@ -1,0 +1,67 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "486c49c5c4577228fe3aeac2bee4f4e920f0572a",
+  "sources": {
+    "product-copy-minimum.json": {
+      "count": 1,
+      "sha256": "8edfe4828d9f6d509a75b46cd727be77a0de002a6ee2964b34198d0e530d3e33",
+      "start": 0
+    }
+  },
+  "workers": {
+    "c": {
+      "product-copy-minimum.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "kotlin": {
+      "product-copy-minimum.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "kotlin-67af36e9": {
+      "product-copy-minimum.json": {
+        "difference": {
+          "call": 10,
+          "candidate": 1,
+          "candidate_draws": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[3].value",
+          "index": 0,
+          "rust": 2,
+          "rust_draws": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 0
+      }
+    }
+  }
+}
