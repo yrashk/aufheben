@@ -26,7 +26,8 @@ actual = json.loads(Path(sys.argv[1]).read_text())
 expected = json.loads(Path('reports/dependent-width-control.json').read_text())
 for data in actual, expected:
     del data['revision']
-if actual != expected:
+from lua_diagnostics import stable_diagnostics
+if stable_diagnostics(actual) != stable_diagnostics(expected):
     raise SystemExit('Changed mixed-width replay controls')
 PY
 fi

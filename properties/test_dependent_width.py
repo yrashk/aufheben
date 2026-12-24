@@ -13,6 +13,7 @@ import dependent_switch
 from affine_history import measure, request
 from dependent_width import campaign, fixed
 from mixed_campaign import payload
+from lua_diagnostics import stable_diagnostics
 from test_dependent_switch import key
 from test_masked_distance import PATHS
 from test_wide_replay import DIRECTORY, report
@@ -104,6 +105,15 @@ class Width(unittest.TestCase):
                     category = 'replay:event'
                 self.assertEqual(groups[s]['counts'],{category:6})
 
+    def test_diagnostic_identity(self):
+        old = dict(category='worker', error='lua/hegel.lua:74: expected ordered integer bounds')
+        current = dict(old, error='lua/hegel.lua:75: expected ordered integer bounds')
+        self.assertEqual(stable_diagnostics(old), stable_diagnostics(current))
+        for change in ('other.lua:74: expected ordered integer bounds', 'hegel.lua:75: invalid replay'):
+            self.assertNotEqual(stable_diagnostics(old), stable_diagnostics(dict(old, error='lua/'+change)))
+        self.assertNotEqual(stable_diagnostics(old), stable_diagnostics(dict(old, category='replay:error')))
+        self.assertEqual(stable_diagnostics({'draws':[old['error']]}), {'draws':[old['error']]})
+
     def test_retained(self):
         for module,seeds in [(dependent_gate,[1516101,1516257,0]),
                              (dependent_failure,[1515101,1515257,0]),
@@ -125,7 +135,8 @@ class Width(unittest.TestCase):
                 if cmd := os.getenv('LUA_WORKER'):
                     _,histories,digest = module.campaign(seed)
                     self.assertEqual(digest,update['sha256'])
-                    self.assertEqual(measure(cmd,histories),groups)
+                    self.assertEqual(stable_diagnostics(measure(cmd,histories)),
+                                     stable_diagnostics(groups))
         replay = report('dependent-width-replay')
         self.assertTrue(replay['exact_blob'])
         name = 'dependent-failure-history.json'

@@ -12124,3 +12124,9 @@ truncate raw precision, accept an integer as a float or omit the ceiling.
 [Fresh generation](reports/lua-float-generation.json) returned 48 errors
 on 48 requests. The first reduced case uses width 32, seed
 1270680123051919245 and budget 1. No ranking points were added.
+
+The retained Lua dependent-width tests compare the worker error category,
+source path, message and full event. They ignore the numeric line prefix
+in diagnostics from hegel.lua and protocol.lua because editing the source
+moves those lines. Archived reports keep the original locations. The same
+comparison applies to the signed-reader mutant.
