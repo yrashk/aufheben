@@ -265,3 +265,28 @@ above. The verifier compared 348 runs and 174 replays without skips.
 Both edition 2 tasks passed. The index and rounding mutations exited 1
 with AAEAAAAACgEAAAAA and AAEAAAAACgEAAAAB. Replaying the latter
 exited 1 with truncation and 0 after repair.
+
+## Signed pairs and rejected recordings
+
+Fixed pairs of signed 64-bit integers now use the pair reducer when
+their common interval contains zero. The worker accepts a boolean
+`observe_rejection` on replay. With true, it returns the verdict and
+the consumed recording from `ah_replay` even for a rejection. Missing
+and false flags still produce nonreproduction on a rejected example.
+A string flag and an empty blob also returned errors. Variable lengths
+and intervals strictly on one side of zero remain outside these pair
+passes. During a partial replay the C callback can see a fallback value
+for the missing element. The trace reports the interrupted prefix only.
+
+GCC 14.2.0 and json-c 0.18 passed `make -B test build/worker build/verify`,
+the verifier command above (348 runs and 174 replays, zero skipped),
+and the AddressSanitizer and UndefinedBehaviorSanitizer build above
+with `-fno-sanitize-recover=all`. Both edition 2 examples passed.
+Changing 7 - i to 8 - i exited 1 with AAEAAAAACgEAAAAA. Truncated page
+division exited 1 at one row with AAEAAAAACgEAAAAB. Replaying it exited
+1 before repair and 0 afterward.
+
+Both batches of pair-filter-history, pair-health-history,
+singleton-history and singleton-stalled retained their original input
+digests and scores (326 checks). See the [precision law](../../properties/signed_pair_precision.py)
+for cancellation and changed-predicate replay above 2⁵³.

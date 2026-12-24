@@ -137,14 +137,22 @@ static void minimize(scalar *s) {
     }
 }
 
+/* A bounded interval alternates signs until only the longer tail remains. */
+static distance integer_index(distance lo, distance hi, distance x) {
+    distance paired = -lo < hi ? -lo : hi;
+    return magnitude(x) <= paired ? rank_of(x) : magnitude(x)+paired;
+}
+
+static distance integer_at(distance lo, distance hi, distance pos) {
+    distance paired = -lo < hi ? -lo : hi;
+    if (pos <= 2*paired) return pos%2 ? (pos+1)/2 : -pos/2;
+    return hi > -lo ? pos-paired : paired-pos;
+}
+
 static void neighbor(scalar *s, distance x, int delta) {
-    distance paired = -s->lo < s->hi ? -s->lo : s->hi;
-    distance pos = magnitude(x) <= paired ? rank_of(x) : magnitude(x)+paired;
-    pos += delta;
+    distance pos = integer_index(s->lo,s->hi,x) + delta;
     if (pos < 0 || pos > s->hi-s->lo) return;
-    distance v = pos <= 2*paired ? (pos%2 ? (pos+1)/2 : -pos/2)
-                                : (s->hi > -s->lo ? pos-paired : paired-pos);
-    candidate(s, v, PROBE);
+    candidate(s, integer_at(s->lo,s->hi,pos), PROBE);
 }
 
 static void scalar_pass(scalar *s, int pass) {

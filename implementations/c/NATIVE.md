@@ -70,3 +70,12 @@ reuses the C scalar minimizer for individual coordinates. The engine
 caches complete attempts, reprioritizes successful passes and probes
 [redistribution and simultaneous decreases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465).
 It stops adopting after 500 improvements. No other runtime participates.
+
+For signed pairs spanning zero, the pass order also follows
+[Lua's signed list reducer](../lua/list_shrink.lua). The scalar and pair
+reducers share the bounded sign index. A successful sign flip can lower
+the [common offset](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L697-L755)
+immediately. A [stalled inspection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211)
+can cache a callback without adopting it. Signed 128-bit intermediates
+hold the complete product of two signed 64-bit coordinates and the
+exact sum during redistribution.

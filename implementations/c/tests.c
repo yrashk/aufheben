@@ -167,7 +167,43 @@ static bool filtered_pair(ah_case *tc, void *ctx) {
     return sum != data[2];
 }
 
+typedef struct {
+    int64_t lo, hi, target, divisor, xs[2];
+} signed_window;
+
+static bool signed_pair(ah_case *tc, void *ctx) {
+    signed_window *p = ctx;
+    ah_int_list(tc,2,2,p->lo,p->hi,p->xs);
+    __int128 sum = (__int128)p->xs[0] + p->xs[1];
+    if (sum % p->divisor) return ah_reject(tc);
+    return sum != p->target;
+}
+
+static void signed_pair_tests(void) {
+    signed_window p = {.lo=-(INT64_C(1)<<59), .hi=(INT64_C(1)<<58)+1,
+                       .target=1-(INT64_C(1)<<58), .divisor=3};
+    assert(ah_check(signed_pair,&p,20,3).status == AH_PASS);
+    ah_result failure = ah_check(signed_pair,&p,20,4);
+    assert(failure.status == AH_FAIL && failure.cases == 6 && failure.rejected == 2);
+    assert(p.xs[0] == 0 && p.xs[1] == p.target);
+    assert(ah_replay(signed_pair,&p,failure.blob).status == AH_FAIL);
+    p.target = -(INT64_C(1)<<58);
+    assert(ah_replay(signed_pair,&p,failure.blob).status == AH_PASS);
+    p.divisor = 2;
+    ah_result rejected = ah_replay(signed_pair,&p,failure.blob);
+    assert(rejected.status == AH_REJECT && rejected.rejected == 1);
+    assert(!strcmp(rejected.blob,failure.blob));
+    p.lo = p.target+2;
+    assert(ah_replay(signed_pair,&p,failure.blob).status == AH_INVALID);
+
+    p = (signed_window){.lo=-9, .hi=9, .target=-6, .divisor=2};
+    failure = ah_check(signed_pair,&p,0,5);
+    assert(failure.status == AH_FAIL && p.xs[0] == 0 && p.xs[1] == -6);
+    assert(!strcmp(failure.blob,"AXicY2IAAi5GBjj1CwAB/wET"));
+}
+
 static void list_tests(void) {
+    signed_pair_tests();
     int64_t data[] = {0,0,16};
     assert(ah_check(filtered_pair,data,0,4).status == AH_PASS);
     ah_result pair = ah_check(filtered_pair,data,0,5);

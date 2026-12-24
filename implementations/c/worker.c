@@ -195,8 +195,16 @@ static bool filtered_window(const program *p) {
 static bool request(json *input) {
     json *obj = json_object_object_get(input, "program");
     json *kind = json_object_object_get(obj, "kind");
+    json *option;
+    bool observe_rejection = false;
+    bool specified = json_object_object_get_ex(input, "observe_rejection", &option);
+    if (specified) {
+        if (!json_object_is_type(option, json_type_boolean) || !json_object_object_get(input,"op"))
+            return false;
+        observe_rejection = json_object_get_boolean(option);
+    }
     if (!json_object_is_type(kind, json_type_string) ||
-        json_object_object_length(input) != 3) return false;
+        json_object_object_length(input) != 3 + specified) return false;
     const char *name = json_object_get_string(kind);
     json *op = json_object_object_get(input, "op");
     if (op && (!json_object_is_type(op, json_type_string) ||
@@ -256,7 +264,7 @@ static bool request(json *input) {
                        (p.hi > INT64_MAX && p.lo < 0))) return false;
         if (p.list && !op && p.threshold && !filtered_window(&p) &&
             (p.minimum != 1 || p.maximum != 1) &&
-            (p.minimum != 2 || p.maximum != 2 || p.lo != 0)) return false;
+            (p.minimum != 2 || p.maximum != 2 || p.lo > 0 || p.hi < 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
         if (affine) {
             wide left, right;
@@ -276,12 +284,13 @@ static bool request(json *input) {
         json *blob = json_object_object_get(input, "blob");
         if (!p.integer || !json_object_is_type(blob, json_type_string)) return false;
         ah_result replay = ah_replay(evaluate, &p, json_object_get_string(blob));
-        if (replay.status == AH_INVALID || replay.status == AH_REJECT) {
+        if (replay.status == AH_INVALID || (replay.status == AH_REJECT && !observe_rejection)) {
             puts("{\"error\":\"did not reproduce\"}");
             return true;
         }
         printf("{\"blob\":\"%s\",\"event\":", replay.blob);
-        emit(&p, "final", replay.status == AH_FAIL ? "fail" : "pass", false);
+        emit(&p, "final", replay.status == AH_REJECT ? "reject" :
+             replay.status == AH_FAIL ? "fail" : "pass", false);
         puts("}");
         return true;
     }

@@ -444,6 +444,7 @@ ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
         if (tc.rejected) {
             result.status = AH_REJECT;
             result.rejected = 1;
+            encode(&tc, result.blob);
             return result;
         }
         result.status = pass ? AH_PASS : AH_FAIL;
@@ -550,7 +551,8 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
                 ah_rankable(tc.tape[0].lo, tc.tape[0].hi)) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
             } else if (tc.used == 2 && tc.list_end == 2 && !tc.markers &&
-                       !tc.tape[0].lo && !tc.tape[1].lo && tc.tape[0].hi == tc.tape[1].hi) {
+                       tc.tape[0].lo <= 0 && tc.tape[0].hi >= 0 &&
+                       tc.tape[0].lo == tc.tape[1].lo && tc.tape[0].hi == tc.tape[1].hi) {
                 if (!reduce_pair(&tc,property,ctx,observe)) return result;
             } else {
                 reduce(&tc, property, ctx);
