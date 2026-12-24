@@ -11157,3 +11157,20 @@ python public_history.py grammar --subset fit-compose
 python public_history.py grammar --seed 1551259 --subset slots-remove
 python -m unittest test_public_history
 ```
+
+### Wall times and UTC precision
+
+[F407–409](../antithesis/scratchbook/properties/clocks.md) use synthetic
+transitions and fixed offsets. The integer k varies the date and jump
+size. Five wall-time seeds select opposite fold and continuation bits.
+The generated budget chooses hours, minutes or seconds. Aware bounds
+span 59/60 of the chosen unit and use the generated seed with a budget
+of at least three. Compare [first](reports/public-clocks.json) and
+[fresh](reports/public-clocks-fresh.json) separately. Every row records
+both the UTC conversion and the wall-clock round trip.
+
+```sh
+python public_history.py clocks --subset fold-fix
+python public_history.py clocks --seed 1552259 --subset instant-miss
+python -m unittest test_public_history
+```

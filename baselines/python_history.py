@@ -580,6 +580,51 @@ def grammar(tc,p,calls):
         raise ValueError(x)
 
 
+def clock(tc,p,calls):
+    import datetime as dt
+
+    class Jump(dt.tzinfo):
+        # One UTC transition, independent of the host's zone database.
+        def fromutc(self,value):
+            utc = value.replace(tzinfo=None)
+            if utc<transition:
+                return value
+            return (value+delta).replace(fold=int(utc<transition-delta))
+
+        def utcoffset(self,value):
+            wall = value.replace(tzinfo=None)
+            edge = (min if value.fold else max)(transition,transition+delta)
+            return delta if wall>=edge else dt.timedelta(0)
+
+        def dst(self,value):
+            return dt.timedelta(0)
+
+        def __repr__(self):
+            return 'Jump()'
+
+    row = []
+    calls.append(row)
+    base = dt.datetime.fromisoformat(p['clock'])
+    delta = dt.timedelta(seconds=p['offset'])
+    if 'window' in p:
+        low,high = [base+dt.timedelta(seconds=t) for t in p['window']]
+        zone = dt.timezone(delta)
+    else:
+        low = high = base
+        transition = base-delta/2
+        zone = Jump()
+    gen = g.temporal.datetimes(low,high,zones=g.just(zone),ambiguous=p.get('fold','both'),
+                               precision=p['unit'],allow_imaginary=p.get('allow',True))
+    value = tc.draw(gen,name='wall')
+    instant = value.astimezone(dt.UTC)
+    row.append([value.isoformat(),value.fold,instant.isoformat(),
+                instant.astimezone(zone).replace(tzinfo=None).isoformat()])
+    bit = tc.draw(g.booleans(),name='bit')
+    row.append(bit)
+    if bit==p['goal'] and ('moment' not in p or p['moment']==instant.isoformat()):
+        raise ValueError(bit)
+
+
 def run(p, db):
     if 'outer' in p:
         return reentrant(p)
@@ -589,6 +634,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'clock' in p:
+            return clock(tc,p,calls)
         if 'grammar' in p:
             return grammar(tc,p,calls)
         if 'side' in p:

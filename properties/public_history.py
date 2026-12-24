@@ -1773,6 +1773,89 @@ def grammar(k,seed,budget):
     yield replay('slots-move',dict(q,terminals=constant,goal=digits[-1]),shifted,True)
 
 
+def clocks(k,seed,budget):
+    import datetime as dt
+    from mixed_campaign import payload
+    from tree_markers import number, TRUE, FALSE
+    base = dt.datetime(2000,1,1)+dt.timedelta(days=k-2)
+    # These seeds draw unequal bits at the fold and the continuation.
+    inner = [1,2,6,9,11][seed%5]
+    first = inner in (1,2)
+    unit = ['hours','minutes','seconds'][(budget-1)%3]
+    width = {'hours':3600,'minutes':60,'seconds':1}[unit]
+    jump = [3600,1800,900,7200][(k-2)%4]
+
+    def wall(offset,fold,skipped=False):
+        local = base.replace(tzinfo=dt.timezone(dt.timedelta(seconds=offset)))
+        utc = (base-dt.timedelta(seconds=offset)).replace(tzinfo=dt.UTC)
+        returned = base+dt.timedelta(seconds=jump if skipped else 0)
+        return [local.isoformat(),fold,utc.isoformat(),returned.isoformat()]
+
+    def moment(offset,instant):
+        utc = base.replace(tzinfo=dt.UTC)+dt.timedelta(seconds=instant)
+        local = utc.astimezone(dt.timezone(dt.timedelta(seconds=offset)))
+        return [local.isoformat(),0,utc.isoformat(),local.replace(tzinfo=None).isoformat()]
+
+    earlier = wall(0,0)
+    later = wall(-jump,1)
+    both = later if first else earlier
+    gap = wall(0,0,True)
+    p = dict(clock=base.isoformat(),offset=-jump,unit=unit,seed=inner,budget=1,
+             phases=['generate'],goal=not first)
+    half = width/2
+    step = width/60
+    low,high = half+step,width+half
+    upper = moment(half,high)
+    lower = moment(half-step,low)
+    aware = dict(p,clock=base.replace(tzinfo=dt.UTC).isoformat(),offset=half,
+                 window=[low,high],goal=False,moment=upper[2],seed=seed,budget=2+budget)
+    sources = [('fold',p,[both,not first]),('gap',dict(p,offset=jump,goal=first),[gap,first]),
+               ('instant',aware,[upper,False])]
+    captures, = execute([sources],'-I')
+    blobs = {}
+    for (name,q,row),r in zip(sources,captures,strict=True):
+        blob, = r['hints']
+        blobs[name] = blob
+        integers = 1 if name=='instant' else 2
+        bits = [first,not first] if name=='fold' else [row[-1]]
+        records = [number(0)]*integers+[TRUE if bit else FALSE for bit in bits]
+        if payload(blob)!=len(records).to_bytes(4,'little')+b''.join(records):
+            raise ValueError((name,'wrong time choices'))
+        if (r['calls']!=[row]*6 or r['failures']!=[['ValueError',[str(row[-1])]]]
+                or len(r['events'])!=2):
+            raise ValueError((name,'unexpected wall or instant',r['calls'][:2]))
+        for phase,event in zip(['generate',None],r['events']):
+            args = event[2]
+            if event[:2]!=[phase,'failed'] or args['bit_1'] is not row[-1] or not args['wall_1']:
+                raise ValueError((name,'wrong temporal observation'))
+            flags = [dict(type='boolean',value=b,was_forced=False,constraints=dict(p=0.5)) for b in bits]
+            node = observed(dict(lo=0,hi=int(name=='instant')),[],[(phase,0)],[],None)['events'][0][3]
+            if difference(node*integers+flags,event[3]):
+                raise ValueError((name,'wrong temporal node constraints'))
+        yield name,q,r
+
+    def replay(name,q,row,hit):
+        error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    fold = dict(p,blob=blobs['fold'])
+    fixed = dict(fold,fold='later' if first else 'earlier')
+    yield replay('fold-repeat',fold,[both,not first],True)
+    yield replay('fold-fix',fixed,[both,first],False)
+    yield replay('fold-shift',dict(fixed,goal=first),[both,first],True)
+    yield replay('fold-reverse',dict(fold,offset=jump),[gap,first],False)
+    skipped = dict(p,offset=jump,goal=first,blob=blobs['gap'])
+    yield replay('gap-repeat',skipped,[gap,first],True)
+    yield replay('gap-disallow',dict(skipped,allow=False),[],False)
+    yield replay('gap-fold',dict(skipped,offset=-jump),[both],False)
+    yield replay('gap-later',dict(skipped,offset=-jump,fold='later'),[later,first],True)
+    utc = dict(aware,blob=blobs['instant'])
+    yield replay('instant-repeat',utc,[upper,False],True)
+    yield replay('instant-miss',dict(utc,offset=half-step/2),[],False)
+    yield replay('instant-lower',dict(utc,offset=half-step),[lower,False],False)
+    yield replay('instant-move',dict(utc,offset=half-step,moment=lower[2]),[lower,False],True)
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1867,7 +1950,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,), 1551101:(grammar,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,), 1551101:(grammar,), 1552101:(clocks,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

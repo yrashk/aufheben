@@ -3332,6 +3332,27 @@
       "title": "A grammar wrapper preserves replay while a changed separator stops it",
       "case": "Keep the terminal names and put the original sequence inside an extra rule. Then change only the literal separator.",
       "body": "The wrapper and a reversed terminal mapping both preserve the original values. Changing the colon to a slash [interrupts replay before any terminal callback](properties/reports/public-grammar-fresh.json). A separate marker mutation leaves the plain text readable while the grammar rejects it. Native Python lacks the grammar builder."
+    },
+    {
+      "id": "F407",
+      "category": "Replay",
+      "title": "Fixing a repeated time can change the next Boolean",
+      "case": "At seed one draw midnight on 1 January 2000 in a synthetic zone where the clock moves back an hour. Draw a Boolean afterward. Replay the same occurrence by explicitly requesting the later one.",
+      "body": "Both runs give midnight with fold one and UTC offset minus one hour. The first draw used true to select the fold and left false for the following Boolean. Requesting the later occurrence directly [leaves true for the Boolean](properties/reports/public-clocks.json). Changing the predicate restores the failure."
+    },
+    {
+      "id": "F408",
+      "category": "Replay",
+      "title": "Reversing a clock change moves the point where replay stops",
+      "case": "Record a skipped midnight with imaginary times allowed. Replay after disallowing them or reversing the jump to make midnight happen twice.",
+      "body": "Disallowing the skipped time interrupts four attempts before the datetime returns. With the reversed jump, the repeated midnight [uses the recorded Boolean to choose a fold](properties/reports/public-clocks-fresh.json). Each attempt now returns the datetime and stops before the next Boolean. Fixing the fold restores one complete failure."
+    },
+    {
+      "id": "F409",
+      "category": "Generation",
+      "title": "A thirty-second offset change can remove every valid local hour",
+      "case": "Allow UTC instants from 00:31 through 01:30. Require whole hours on the local clock. Reduce a positive thirty-minute offset in two steps of thirty seconds.",
+      "body": "The first offset reaches 02:00 local at the upper UTC bound. The intermediate offset leaves no whole local hour in the window. The last reaches 01:00 local at the lower bound. The [same recording](properties/reports/public-clocks.json) reproduces there once the predicate changes to the earlier instant."
     }
   ]
 }

@@ -6872,3 +6872,13 @@ The [grammar histories](antithesis/scratchbook/properties/grammar.md)
 compare silent terminal draws, Unicode size retries and the following
 integer on the pinned Python frontend. Controls count only as transport
 evidence and do not enter the worker ranking.
+
+### Repeated times and instant precision
+
+| Law | 1552101 | 1552259 | Native limitation |
+| --- | --- | --- | --- |
+| F407–409 clocks | [0/60](properties/reports/public-clocks.json) | [0/60](properties/reports/public-clocks-fresh.json) | All 60 histories per batch error at the missing ZonedSpec before the datetime returns. |
+
+The [clock histories](antithesis/scratchbook/properties/clocks.md)
+exercise deterministic transitions and fixed offsets without the host
+time zone database. They remain outside the worker ranking.

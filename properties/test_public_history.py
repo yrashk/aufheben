@@ -828,3 +828,37 @@ class Histories(unittest.TestCase):
         failed,control = law.execute([[('replace',q,None),('raw',dict(q,raw=3),None)]],'-I')[0]
         self.assertEqual(failed['calls'],[[]]*4)
         self.assertEqual(control['failures'],[['ValueError',['0']]])
+
+    def test_clock_histories(self):
+        for seed,tail in [(1552101,''),(1552259,'-fresh')]:
+            batch = law.run(law.clocks,seed)
+            self.assertEqual(batch,report('public-clocks'+tail))
+            self.assertEqual(len(batch['subsets']),15)
+            for r in batch['subsets'].values():
+                self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                self.assertIn('ZonedSpec',error[1][0])
+
+    def test_clock_mutations(self):
+        steps = list(law.clocks(2,0,1))
+        results, = law.execute([steps],'-I')
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,results,strict=True)}
+        old = rows['fold-repeat'][1]['calls'][0]
+        new = rows['fold-fix'][1]['calls'][0]
+        self.assertEqual(old[0],new[0])
+        self.assertEqual(old[0][1],1)
+        self.assertEqual([old[1],new[1]],[False,True])
+        self.assertEqual(rows['gap-disallow'][1]['calls'],[[]]*4)
+        self.assertEqual(rows['gap-fold'][1]['calls'],[[old[0]]]*4)
+        self.assertEqual(rows['instant-miss'][1]['calls'],[[]]*4)
+        self.assertEqual(rows['instant-lower'][1]['calls'][0][0][2],'2000-01-01T00:31:00+00:00')
+        # Crossing the allowed instant by one microsecond loses the draw.
+        p = rows['instant-move'][0]
+        q = dict(p,offset=p['offset']+0.000001)
+        # Changing only the fold selection changes UTC but preserves the suffix.
+        early = dict(rows['fold-shift'][0],fold='earlier')
+        missing,other = law.execute([[('outside',q,None),('earlier',early,None)]],'-I')[0]
+        self.assertEqual(missing['calls'],[[]]*4)
+        self.assertNotEqual(other['calls'][0][0][2],new[0][2])
+        self.assertEqual(other['calls'][0][1],new[1])

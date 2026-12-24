@@ -253,3 +253,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   values, recording contents, forced decisions and progress on repair.
 * [F404–406 explicit terminals](properties/grammar.md) check retry
   exhaustion, Unicode length, template validation and silent draws.
+* [F407–409 wall times and UTC windows](properties/clocks.md) distinguish
+  fold consumption, skipped times, local precision and replay progress.

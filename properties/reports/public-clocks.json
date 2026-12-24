@@ -1,0 +1,1256 @@
+{
+  "law": "clocks",
+  "seed": 1552101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 1322,
+      "seed": 8838,
+      "budget": 6
+    },
+    {
+      "k": 320,
+      "seed": 22631,
+      "budget": 5
+    },
+    {
+      "k": 256,
+      "seed": 1023,
+      "budget": 11
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "4ac15afbb10b2a34f01b5b8d8e7e63c835d59fd4c2abc390ebf994de81889084",
+  "subsets": {
+    "fold": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "bit_1": false,
+                "wall_1": "datetime.datetime(2000, 1, 1, 0, 0, fold=1, tzinfo=Jump())"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "bit_1": false,
+                "wall_1": "datetime.datetime(2000, 1, 1, 0, 0, fold=1, tzinfo=Jump())"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2EAAi5GBgTFyMjIAAABngAe"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "gap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "bit_1": true,
+                "wall_1": "datetime.datetime(2000, 1, 1, 0, 0, tzinfo=Jump())"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "bit_1": true,
+                "wall_1": "datetime.datetime(2000, 1, 1, 0, 0, tzinfo=Jump())"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GBgTFyAgAAU4AHA=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "instant": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "bit_1": false,
+                "wall_1": "datetime.datetime(2000,\n                  1,\n                  1,\n                  2,\n                  0,\n                  tzinfo=datetime.timezone(datetime.timedelta(seconds=1800)))"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "bit_1": false,
+                "wall_1": "datetime.datetime(2000,\n                  1,\n                  1,\n                  2,\n                  0,\n                  tzinfo=datetime.timezone(datetime.timedelta(seconds=1800)))"
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAAAAQA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fold-repeat": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fold-fix": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fold-shift": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fold-reverse": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ],
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "gap-repeat": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00+00:00",
+                0,
+                "2000-01-01T00:00:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "gap-disallow": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "gap-fold": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ]
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ]
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ]
+            ],
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "gap-later": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T00:00:00-01:00",
+                1,
+                "2000-01-01T01:00:00+00:00",
+                "2000-01-01T00:00:00"
+              ],
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "instant-repeat": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T02:00:00+00:30",
+                0,
+                "2000-01-01T01:30:00+00:00",
+                "2000-01-01T02:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "instant-miss": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "instant-lower": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T01:00:00+00:29",
+                0,
+                "2000-01-01T00:31:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T01:00:00+00:29",
+                0,
+                "2000-01-01T00:31:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T01:00:00+00:29",
+                0,
+                "2000-01-01T00:31:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              false
+            ],
+            [
+              [
+                "2000-01-01T01:00:00+00:29",
+                0,
+                "2000-01-01T00:31:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "instant-move": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "2000-01-01T01:00:00+00:29",
+                0,
+                "2000-01-01T00:31:00+00:00",
+                "2000-01-01T01:00:00"
+              ],
+              false
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "False"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'ZonedSpec'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

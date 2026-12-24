@@ -147,3 +147,8 @@ generation to the engine, calling back into generators for explicit
 terminal text. Probe changes to grammar, Unicode size, terminal mapping
 and subsequent draws. Focus on data integrity, retry, protocol, lifecycle
 and replay. No parallel callers or filesystem imports.
+
+### Temporal replay
+Pinned Python temporal.py:1151–1176,1274–1318,1408–1508 distinguishes
+wall times from moments. Probe fold, gap, precision and an adjacent choice
+under deterministic zone rules. Exclude host database drift and timing.

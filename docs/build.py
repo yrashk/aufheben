@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'clocks': ('F407','F408','F409'),
     'grammar': ('F404','F405','F406'),
     'spines': ('F401','F402','F403'),
     'minima': ('F399','F400'),
@@ -1767,6 +1768,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('clocks','Which choice follows a repeated or skipped wall time?',
+         'Change a synthetic clock transition and replay with a different fold policy. '
+         'Then hold the interval fixed in UTC and vary the offset. Native Python lacks '
+         'ZonedSpec and errors before the datetime returns.'),
         ('grammar','How do silent terminal draws change the next integer?',
          'Replay a grammar after editing a terminal, the size limit or the grammar itself. '
          'Native Python lacks GrammarBuilder. Only fit-transport reads the template as '

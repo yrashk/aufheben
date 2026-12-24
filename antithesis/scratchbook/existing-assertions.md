@@ -106,3 +106,7 @@ an independently constrained continuation.
 Retained test_generators_grammar.py exercises size caps, explicit
 terminals and shrinking. No grammar findings or public histories
 compare edited grammar recordings and continuations.
+
+The retained test_generators_temporal.py checks both folds and imaginary
+times in generation, without replay after changing ambiguity policy or
+checking the next Boolean. No temporal public history exists at 491ca47e.
