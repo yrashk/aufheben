@@ -399,3 +399,8 @@ replay the projection directly. Check sign-aware raw admissibility.
 Pinned state.rs:1326–1338 rounds the product before addition, then
 clamps. Move a negative ceiling through half an ulp of f32::MAX in
 binary64 and verify the first nonzero result, plateau and next step.
+
+F503–504 examine float and integer replay positions under a width change
+and forced replacement. The Lua decoder skipped tag 2 and its JSON
+writer preserved extra precision only for probabilities. Binary64 values
+one step apart can print identically with default dkjson.

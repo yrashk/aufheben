@@ -7122,3 +7122,8 @@ these controls match both histories of all three laws. See the
 [before reports](properties/reports/endpoint-before/) for Go, Java,
 TypeScript and the two C++ frontends sharing one engine. The seven error
 paths remain open. These targeted histories do not change ranked scores.
+
+[F503–504](antithesis/scratchbook/properties/float-slots.md) compare mixed
+numeric slots. Initially eight paths accepted both numeric controls,
+twelve replaced the float with a forced Boolean and all fifteen read
+the replacement. Each rejection needs a valid control and a successful retry.

@@ -4004,6 +4004,20 @@
       "title": "Rounding the multiplication separately changes the callback",
       "case": "Replay AAEAAAAC/v///////8c= with the same ceiling of −2⁷⁴. The raw mantissa has one fewer set bit.",
       "body": "The product rounds before the minimum is added back. Pinned replay returns −2⁷⁶. A fused operation gives the adjacent binary32 value toward zero. The [negative controls](properties/test_float_plateau.py) also catch unconditional substitution of the endpoint."
+    },
+    {
+      "id": "F503",
+      "category": "Reports",
+      "title": "A one-bit difference can survive an equal callback",
+      "case": "Replay AAMAAAACAQAAAAAA8D8ACgEAAAABAQE= as a float, integer and Boolean.",
+      "body": "Width 32 gives 1, 1 and True. Width 64 reveals that the first value exceeds 1. Neither numeric slot accepts the other type. The [paired probes](properties/float_slots.py) vary order and compression."
+    },
+    {
+      "id": "F504",
+      "category": "Reports",
+      "title": "A forced Boolean can replace a float without shifting its neighbors",
+      "case": "In the F503 tuple force the first Boolean to True. Read the new recording with an ordinary Boolean.",
+      "body": "Both callbacks see True, 1 and True. Only the first marks a forced choice. All 15 workers read the rewritten recording. Ada, Pascal and Fortran errored during replacement in the [first run](properties/reports/float-slots.json)."
     }
   ]
 }

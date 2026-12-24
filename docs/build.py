@@ -2996,6 +2996,27 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_slots_law(data):
+    steps = 'equal adjacent wide as_integer as_float forced reread'.split()
+    matched, rows, code = history_results(data, 'float-slots', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    return f"""<details class="prose" id="float-slots">
+    <summary>F503 / F504 · Can two equal numbers exchange recording slots?</summary>
+    <p>Pair a float with the same integer. Move the float one binary64 step away from zero.
+    <a href="findings.html#F503">Widen the callback</a> to reveal the difference.
+    Change either type and check rejection between successful controls.
+    Then <a href="findings.html#F504">force a Boolean</a> in the float slot and
+    read the rewritten tape with an ordinary Boolean. Keep the final bit intact.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts matches
+    in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-slots.json">Seed 1584101</a> ·
+    <a href="{BLOB}/properties/reports/float-slots-fresh.json">Seed 1584259</a> ·
+    <a href="{BLOB}/properties/test_float_slots.py">Predicate and mutation tests</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_plateau_law(data):
     steps = 'half product below shift_below tie shift_tie above shift_above finite'.split()
     matched, rows, code = history_results(data, 'float-plateau', 12, steps, has_before=False)
@@ -5717,6 +5738,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_slots_law(data)}
     {float_plateau_law(data)}
     {zero_projection_law(data)}
     {float_collision_law(data)}
@@ -6196,6 +6218,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F503', 'F504'):
+            extra += '<p><a href="properties.html#float-slots">See the slot law and subset scores</a></p>'
         if e['id'] in ('F501', 'F502'):
             extra += '<p><a href="properties.html#float-plateau">See the rounding law and subset scores</a></p>'
         if e['id'] in ('F499', 'F500'):

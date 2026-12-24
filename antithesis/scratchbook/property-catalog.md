@@ -328,3 +328,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F501–502 cancellation plateaus](properties/float-plateau.md) (high
   priority) distinguish an endpoint clamp from separate rounding and
   from unconditional endpoint substitution. Seven worker errors remain.
+* [F503–504 mixed numeric slots](properties/float-slots.md) (high priority)
+  check raw precision, incompatible positions and forced rewriting.

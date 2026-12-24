@@ -12097,3 +12097,12 @@ one copy of five byte-identical reports with the worker names added.
 Budgets span 1 to 64. [Open bounds](reports/endpoint-open.json) records
 only differences per worker across 72 cases. These samples overlap.
 Both C++ paths share the engine. Neither sample adds ranking points.
+
+### Mixed numeric replay slots (F503–504)
+
+    python float_slots.py --seed 1584101 --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/slots.json
+    python float_slots.py --seed 1584259 --subset forced --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/forced.json
+    python -m unittest test_float_slots
+
+[Seven subsets and two reports](../antithesis/scratchbook/properties/float-slots.md)
+separate replay type checks from forced replacement. No ranking points.

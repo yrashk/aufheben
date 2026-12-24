@@ -322,3 +322,7 @@ raw zero admission and tuple position across native workers.
 F489 covers integer bounds through 2^24. F499 covers exact zeros.
 Neither crosses the half-ulp boundary where simple endpoint replacement
 can be wrong nor tests adjacent mantissas around that transition.
+
+Choice-kind rejects floats at integer positions. Float transfer preserves
+payloads across widths. Neither exposes a one-bit difference alongside an
+equal integer and then forces and rereads a replacement in the same slot.
