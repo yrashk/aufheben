@@ -1,0 +1,37 @@
+{
+  "law": "list-health-public",
+  "seed": 1488001,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "7f0ace1572a2bf6e0a54f93f224295b67a2ea880f784bc61d10ad8a56c86916b",
+  "subsets": {
+    "strict": {
+      "exact": 6,
+      "total": 6
+    },
+    "late": {
+      "exact": 6,
+      "total": 6
+    },
+    "partial": {
+      "exact": 6,
+      "total": 6
+    },
+    "empty": {
+      "exact": 6,
+      "total": 6
+    },
+    "replay": {
+      "exact": 6,
+      "total": 6
+    },
+    "repair": {
+      "exact": 6,
+      "total": 6
+    },
+    "blocked": {
+      "exact": 6,
+      "total": 6
+    }
+  }
+}

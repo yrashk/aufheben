@@ -2646,6 +2646,13 @@
       "title": "Filtering pairs changes the budget and preserves the reduction path",
       "case": "Seed 0, two digits from 0 to 9. Fail on a total of 16. Reject odd sums and compare valid budgets of four and five.",
       "body": "The eighth pair [8, 8] is the fifth valid pair. Both the unfiltered and filtered searches accept [7, 9] at trace index 29. [Disabling redistribution in C](properties/reports/pair-filter-history-control.json) tries [0, 9] there instead. The [earlier worker](properties/reports/pair-filter-history-before.json) supported only the two replay steps. C now matches all five steps on the [same inputs](properties/reports/pair-filter-history.json) and [fresh seed](properties/reports/pair-filter-history-fresh.json). The [public Python comparison](properties/reports/list-pair-public.json) checks callbacks and outcomes separately."
+    },
+    {
+      "id": "F309",
+      "category": "Replay",
+      "title": "A late pair failure needs health suppression, and exhaustion still applies",
+      "case": "Seed 0, budget 9, two integers in [0, 127]. Keep multiples of 149 and fail on 149.",
+      "body": "The default check stops on callback 51. Suppression reaches [94, 55] on callback 76. The minimum [22, 127] reproduces with the default check and passes after changing the target to 150. With divisor 255, [0, 0] is the only valid pair. Removing it changes a pass after 560 calls into an unsatisfiable run after 459. The [early-stop control](properties/reports/pair-health-history-control.json) misses the last callback on all three stopping boundaries. C and Java [previously refused](properties/reports/pair-health-history-before.json) the empty and blocked subsets. Both now match the [same inputs](properties/reports/pair-health-history.json) and [fresh seed](properties/reports/pair-health-history-fresh.json). [Signed windows including a multiple](properties/reports/pair-filter-edges.json) remain unsupported on both paths."
     }
   ]
 }

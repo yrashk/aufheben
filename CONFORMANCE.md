@@ -5570,3 +5570,30 @@ for seed in 1487187 1487397; do
     --family fixed-pair-bytes --out "pairs-$seed.json" --worker "$worker"
 done
 ```
+
+### Health checks, exhaustion and filtered list windows
+
+[Seven subsets](properties/README.md#health-checks-during-filtered-pair-searches)
+compare complete traces under hegeltest 0.6.1 and libhegel 0.53.8.
+C and Java each moved from [30/42](properties/reports/pair-health-history-before.json)
+to [42/42](properties/reports/pair-health-history.json) and
+[42/42 fresh](properties/reports/pair-health-history-fresh.json).
+Kotlin, Lua, Racket and both Python workers matched both batches.
+There are 77 distinct requests per path across 84 executions.
+Original and native Python separately matched public calls and exceptions
+on [seed 1488001](properties/reports/list-health-public.json) and
+[seed 1488127](properties/reports/list-health-public-fresh.json).
+The two workers now admit filtered failure windows between multiples
+on signed lists. The [endpoint probes](properties/reports/pair-filter-edges.json)
+retain 32 unsupported requests per path where a multiple is included.
+These supplemental comparisons do not change ranked scores.
+
+The four fixed-pair families also matched in both varied-budget batches
+for [C first](properties/reports/c-health-pairs-1488187.json),
+[C second](properties/reports/c-health-pairs-1488397.json),
+[Java first](properties/reports/java-health-pairs-1488187.json) and
+[Java second](properties/reports/java-health-pairs-1488397.json).
+Repeat the preceding differential.py loop with seeds 1488187 and
+1488397 and 16 cases per family. Use separate output files for
+`--worker ../implementations/c/build/worker` and
+`--worker sh ../implementations/java/worker.sh`.

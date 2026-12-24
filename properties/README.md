@@ -8528,3 +8528,50 @@ python pair_filter_history.py --seed 1487001 --subset filtered --worker c ../imp
 python list_shrink_public.py pair --seed 1487001 --subset filtered
 python -m unittest test_pair_filter_history
 ```
+
+### Health checks during filtered pair searches
+
+[pair-health-history](pair_health_history.py) extends the
+[filtered pair law](#filtered-pair-budgets-and-redistribution) and keeps the
+scalar filter checks separate. The pinned runner checks
+[50 discards before ten valid cases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L652-L671)
+and independently enforces an [invalid budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1328-L1340).
+Vary h from 63, 100, 127, 128, 255 and 256, target t from h+1 to
+2h−2, 32-bit seed and valid budget 2–10. Draw two integers in [0,h].
+Keep multiples of t and fail at t. Require an actual health stop,
+later failure, accepted transfer and exhaustion in the companion run.
+
+| Subset ID | Required observation |
+| --- | --- |
+| strict | Stop at the fiftieth rejection with filter_too_much |
+| late | Suppress that check. Keep the exact strict prefix, reach t and shrink to [t−h,h] |
+| partial | Change divisor to 2h+1. Preserve the prefix. With v valid pairs, pass on rejection 459+100v before reaching the valid budget |
+| empty | Raise the lower bound to one. All 459 attempts reject and the run is unsatisfiable |
+| replay | Restore the default health check and reproduce the late failure from its bytes |
+| repair | Raise the target to t+1 and pass on the same recording |
+| blocked | Draw one to 2–5 integers in [1,d+1] with d from 2–5. Add four to the budget. Reject a sum strictly between d and 2d even when it falls in the failure interval |
+
+Seed zero with h=127, t=149 and budget nine reaches [94,55] at
+callback 76. The minimum records as `AAIAAAAACgEAAAAWAAoBAAAAfw==`.
+The default check stops at callback 51. The [control](reports/pair-health-history-control.json)
+changes the C health cutoff to 49 and the invalid budget comparison
+from > to >=. Strict, partial and empty stop one call early on all
+six examples. The other four subsets remain exact.
+
+[pair-filter-edges](pair_filter_edges.py) tests the same rejection order
+on signed lists of length 1–3 in [−6,6]. For d in 2,3,5,7 and k from
+−2 to 1, `inside` fails only strictly between kd and (k+1)d.
+The `left` and `right` subsets include one endpoint. The oracle fails
+on 12 left and 10 right requests. C and Java still report unsupported
+on all 16 requests per endpoint. See [before](reports/pair-filter-edges-before.json)
+and [after](reports/pair-filter-edges.json).
+
+Run from properties/ with any named subset, or omit the selector.
+For the health history use seeds 1488001 and 1488127.
+
+```sh
+python pair_health_history.py --seed 1488001 --subset strict --worker c ../implementations/c/build/worker --out strict.json
+python list_shrink_public.py health --seed 1488001 --subset strict
+python pair_filter_edges.py --subset inside --worker java 'sh ../implementations/java/worker.sh' --out inside.json
+python -m unittest test_pair_health_history test_pair_filter_history
+```

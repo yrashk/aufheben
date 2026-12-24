@@ -1,0 +1,318 @@
+{
+  "seed": 1488001,
+  "examples": [
+    {
+      "seed": 0,
+      "hi": 127,
+      "target": 149,
+      "budget": 9,
+      "size": 3,
+      "divisor": 3
+    },
+    {
+      "seed": 6,
+      "hi": 63,
+      "target": 83,
+      "budget": 2,
+      "size": 2,
+      "divisor": 4
+    },
+    {
+      "seed": 5,
+      "hi": 63,
+      "target": 107,
+      "budget": 8,
+      "size": 5,
+      "divisor": 2
+    },
+    {
+      "seed": 8247989,
+      "hi": 127,
+      "target": 215,
+      "budget": 7,
+      "size": 4,
+      "divisor": 5
+    },
+    {
+      "seed": 4469536,
+      "hi": 128,
+      "target": 221,
+      "budget": 6,
+      "size": 4,
+      "divisor": 2
+    },
+    {
+      "seed": 1364227,
+      "hi": 100,
+      "target": 113,
+      "budget": 8,
+      "size": 5,
+      "divisor": 3
+    }
+  ],
+  "sha256": "042670cdc81f6bedae30aac8437a553db0e2e382d5474ee0379e8d09c768a1fa",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "java": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "strict": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "late": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "partial": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "empty": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "blocked": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "69be9df8fad3941b46001af7640a41fa44d56201"
+}

@@ -1370,6 +1370,13 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('health', ['strict','late','partial','empty','replay','repair','blocked'], 77,
+         'Can a health check hide a shrinking failure?',
+         'Keep sums divisible by 149. After one valid pair and 50 rejections the default '
+         'check stops. Suppression reaches [94, 55] at draw 76 and reduces it to [22, 127]. '
+         'With divisor 255, a single valid pair leads to a pass after 560 calls. Raising '
+         'the lower bound to one leaves no valid pair and stops after 459 calls. The last '
+         'column checks variable lists where the filter rejects every sum in the failure window.'),
         ('pair', ['raw','short','filtered','replay','repair'], 93,
          'How many pairs count toward the failure budget?',
          'Seed 0 reaches [8, 8] on draw eight. Three earlier sums were odd. Keeping only '
@@ -1395,15 +1402,23 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = 10 if name == 'pair' else 8
-        slug = {'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history'}.get(
+        count = {'pair': 10, 'health': 6}.get(name, 8)
+        slug = {'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
+                'health': 'pair-health-history'}.get(
             name, f'list-{name}-history')
-        earlier = ('C previously returned errors on raw, short and filtered runs.' if name == 'pair'
+        earlier = ('C and Java previously returned errors on empty and blocked runs.' if name == 'health'
+                   else 'C previously returned errors on raw, short and filtered runs.' if name == 'pair'
                    else 'Java and Lua previously returned errors on both searches.' if name == 'filtered'
                    else 'Kotlin and Lua previously returned errors on the searches.')
-        rerun = '' if name in ('filtered', 'pair') else (
+        rerun = '' if name in ('filtered', 'pair', 'health') else (
             f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
             f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
+        if name == 'health':
+            rerun = f"""</p><p>Signed windows in C and Java · each path moved from
+            <a href="{BLOB}/properties/reports/pair-filter-edges-before.json">0/16</a> to
+            <a href="{BLOB}/properties/reports/pair-filter-edges.json">16/16</a> between
+            multiples. Including the left or right multiple still gives 16 unsupported
+            requests per side and path. <a href="{BLOB}/properties/pair_filter_edges.py">Endpoint law</a>"""
         matched, rows, code = history_results(data, slug, count, steps)
         headers = ''.join(f'<th>{esc(s.replace("_", " "))}</th>' for s in steps)
         public = []
