@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'wrappers' in p:
+        return wrappers(p)
     if 'outer' in p:
         return reentrant(p)
     if 'listeners' in p:
@@ -965,6 +967,70 @@ def representatives(tc,p,calls):
     row.append(suffix)
     if (suffix>=p['threshold'] if 'threshold' in p else [members,suffix]==p['goal']):
         raise ValueError(suffix)
+
+
+def wrappers(p):
+    import inspect
+    calls,events,failures = [],[],[]
+    def observe(o):
+        if isinstance(o,h.InfoObservation):
+            events.append([label,'summary' if o.title=='Hegel Statistics' else 'info',o.title])
+        elif isinstance(o,h.TestCaseObservation):
+            events.append([label,o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
+
+    class Owner:
+        pass
+
+    owner = Owner()
+    inserted = False
+    def check(self,tc,key,*,fail):
+        nonlocal inserted
+        x = tc.draw(g.integers(0,p['hi']),name='x')
+        seen.append([self is receiver,key,x])
+        if label=='c' and not inserted:
+            h.reproduce_failure(p['wrappers'][2])(c)
+            inserted = True
+        if x in fail:
+            raise ValueError(x)
+
+    decorate = h.test(seed=p['seed'],test_cases=p['budget'],phases=[h.Phase.explicit],
+                      database='',report_multiple_failures=False,verbosity=h.Verbosity.quiet)
+    h.explicit_test_case(x_1=p['hi']+1)(check)
+    a,b = decorate(check),decorate(check)
+    h.explicit_test_case(p['hi']+2)(a)
+    h.explicit_test_case(p['hi']+3)(check)
+    e = decorate(check)
+    h.reproduce_failure(p['wrappers'][0])(check)
+    c,d = decorate(check),decorate(check)
+    h.reproduce_failure(p['wrappers'][1])(c)
+    h.explicit_test_case(p['hi']+4)(c)
+    for name,fn in [('a',a),('b',b),('c',c),('d',d),('e',e)]:
+        setattr(Owner,name,classmethod(fn) if p['class_method'] else fn)
+    receiver = Owner if p['class_method'] else owner
+    with h.observe(observe):
+        for label,mode,fail in p['schedule']:
+            fn = getattr(owner,label) if mode=='bound' else vars(Owner)[label]
+            if isinstance(fn,classmethod):
+                fn = fn.__func__
+            args = [receiver] if mode=='positional' else []
+            kwargs = dict(key=p['seed'],fail=fail)
+            if mode in ('keyword','missing'):
+                kwargs['self'] = receiver
+            if mode=='missing':
+                del kwargs['fail']
+            signature = inspect.signature(fn)
+            try:
+                signature.bind(*args,**kwargs)
+                accepted = True
+            except TypeError:
+                accepted = False
+            seen = []
+            calls.append([label,str(signature),accepted,seen])
+            try:
+                fn(*args,**kwargs)
+            except Exception as exc:
+                failures.append([label,tree(exc)])
+    return dict(calls=calls,events=events,failures=failures,hints=[])
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

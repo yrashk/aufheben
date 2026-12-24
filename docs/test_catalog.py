@@ -1801,3 +1801,14 @@ class HistoryEntriesTest(unittest.TestCase):
                     for fn in ('from_type','register_type_generator','builds'):
                         self.assertIn('hegel.generators.'+fn,calls)
                     self.assertEqual('hegel.generators.one_of' in calls,step=='pair')
+
+    def test_method_binding_reach(self):
+        law = self.data['laws']['wrappers']
+        for path in ('original','native'):
+            for step in ('missing','keyword','bound','positional'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    for decorator in ('test','explicit_test_case','reproduce_failure'):
+                        self.assertIn('hegel.'+decorator,calls)
+                    self.assertEqual('hegel.run' in calls,step!='missing')
+                    self.assertEqual('hegel.TestCase.draw' in calls,step in ('bound','positional'))

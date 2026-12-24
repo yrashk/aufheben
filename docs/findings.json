@@ -3437,6 +3437,27 @@
       "title": "Four interrupted set draws disappear behind a matching signed zero",
       "case": "Sample false, negative zero and one. Exclude Booleans and require two distinct members. Fail on a positive suffix from zero through five. Use seed zero and budget twenty.",
       "body": "Both Python paths save choices 0, 0, 0, 1 and retain negative zero. The original makes 24 calls including four partial selections. Native Python makes 17. The [recorded traces](properties/reports/public-representatives.json) include every candidate. Accepting the Boolean on replay keeps false instead of negative zero."
+    },
+    {
+      "id": "F422",
+      "category": "Replay",
+      "title": "Sibling test methods keep separate explicit cases and recordings",
+      "case": "Attach explicit three to a function. Wrap it twice, then prepend four to the first wrapper and five to the original. Wrap the original again. Fail on all three values.",
+      "body": "The three methods stop on four, three and five respectively, even in reverse call order. Explicit values outside the generator bounds are delivered. Later recordings on the original take precedence only for newly created wrappers. See [the sibling histories](properties/reports/public-wrappers.json)."
+    },
+    {
+      "id": "F423",
+      "category": "Replay",
+      "title": "A recording added inside a replay takes effect on the next call",
+      "case": "Replay one and zero, adding a recording for two during the first callback. Fail on all three values and call the same method twice.",
+      "body": "The first call reports one and zero. The next reports two, one and zero. Changing the predicate to accept every value causes four attempts per recording and no fallback to explicit cases. The original emits statistics once per recording. Native Python omits them. See [the ordered traces](properties/reports/public-wrappers-fresh.json)."
+    },
+    {
+      "id": "F424",
+      "category": "Reports",
+      "title": "A keyword receiver passes signature binding but fails before the test body",
+      "case": "Pass self by keyword to the unbound wrapper of a method that also requires a keyword-only argument. Compare a positional receiver and a missing argument.",
+      "body": "Both Python frontends accept the advertised signature and then supply self twice. The original emits statistics during replay despite never entering the body. A missing argument fails before replay and produces no observation. Passing the receiver positionally reaches the body. See the [binding controls](properties/reports/public-wrappers.json)."
     }
   ]
 }

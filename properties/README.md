@@ -11288,3 +11288,26 @@ The native shrink subset matches the final failures and recordings
 but misses exact traces. These Python comparisons leave worker ranks
 unchanged. Numeric set members are sorted in callbacks. The argument
 order in observations is specific to the selected CPython inputs.
+
+### Decorator snapshots and receiver binding (F422–F424)
+
+Run here in the pinned Python environment.
+
+```sh
+python public_history.py wrappers --subset siblings
+python public_history.py wrappers --subset insert
+python public_history.py wrappers --seed 1557259 --subset keyword
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2311-L2375) wraps the same function at
+different times, adds a recording inside a callback and varies predicates
+across repeated calls. The pinned writer records three integers separately.
+Test actual method and class method binding, signatures, explicit values,
+callbacks, exception groups and observation titles. Timing text is excluded.
+The [primary](reports/public-wrappers.json) and
+[fresh](reports/public-wrappers-fresh.json) batches each show 20/60
+exact comparisons over 15 subsets. Each has 60/60 matches when statistics
+events are excluded. This diagnostic overlaps the exact comparison.
+Both include a common boundary example. Neither changes worker scores.

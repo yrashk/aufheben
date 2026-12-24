@@ -1014,3 +1014,43 @@ class Histories(unittest.TestCase):
             self.assertEqual(rows['allow-bool'][0][2][0],['bool',False])
             self.assertEqual(rows['earlier'],rows['lower']*4)
             self.assertEqual(rows['lower'][0][-1],0)
+
+    def test_decorated_histories(self):
+        exact = {'siblings','reverse','fallthrough','missing','explicit-keyword'}
+        for seed,tail in [(1557101,''),(1557259,'-fresh')]:
+            batch = law.run(law.wrappers,seed)
+            self.assertEqual(batch,report('public-wrappers'+tail))
+            self.assertEqual(len(batch['subsets']),15)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(4 if name in exact else 0,4),name)
+                self.assertEqual(r['without_statistics'],4)
+                if name not in exact:
+                    original,native = (r['first'][path] for path in ('original','native'))
+                    self.assertTrue(original['events'])
+                    self.assertEqual(native['events'],[])
+
+    def test_decorator_mutations(self):
+        steps = list(law.wrappers(2,0,1))
+        inputs = {name:q for name,q,_ in steps}
+        p = inputs['insert']
+        # Duplicate recordings must survive in both callback and report order.
+        a,b,c = p['wrappers']
+        steps.append(('duplicate',dict(p,wrappers=[a,a,c]),None))
+        steps.append(('swap',dict(p,wrappers=[b,a,c]),None))
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+            def visits(name):
+                return [[entry[-1] for entry in row[-1]] for row in rows[name]['calls']]
+            self.assertEqual(visits('insert'),[[1,0],[2,1,0]])
+            self.assertEqual(visits('swap'),[[0,1],[2,0,1]])
+            self.assertEqual(visits('duplicate'),[[0,0],[2,0,0]])
+            self.assertEqual(rows['duplicate']['failures'][0][1],
+                             ['MultipleFailures',[['ValueError',['0']]]*2])
+            self.assertEqual(visits('precedence'),[[1]*4+[0]*4,[0]*4])
+            self.assertEqual(visits('siblings'),[[4],[3],[5]])
+            self.assertEqual(visits('keyword'),[[]])
+            self.assertTrue(rows['keyword']['calls'][0][2])
+            self.assertFalse(rows['missing']['calls'][0][2])
+            self.assertEqual(visits('positional'),[[0]])
+            self.assertEqual(visits('retry'),[[],[],[0]*4,[0]])

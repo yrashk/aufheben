@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'wrappers': ('F422','F423','F424'),
     'representatives': ('F419','F420','F421'),
     'fields': ('F416','F417','F418'),
     'picks': ('F413','F414','F415'),
@@ -1827,6 +1828,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('wrappers','Which cases belong to a decorated method?',
+         'Build sibling wrappers around one function. Change explicit cases and recordings '
+         'before and during calls. Compare bound, positional and keyword receivers. Both '
+         'paths reject an advertised call form. Native Python omits statistics events.'),
         ('representatives','Which equal element survives a set draw?',
          'Track the type of each candidate as a filter changes. Compare sets, frozen sets and '
          'samples with and without replacement. The original and native paths save the same '
@@ -1979,7 +1984,7 @@ def public_history_laws():
                 label = f'{r["exact"]}/{r["total"]}'
                 if 'same_minimum' in r:
                     label += f' ({r["same_minimum"]} final failures, {r["same_blob"]} recordings match)'
-                if name in ('listeners','reentrant'):
+                if name in ('listeners','reentrant','wrappers'):
                     label += f' ({r["without_statistics"]}/{r["total"]} without statistics)'
                 if r.get('unreached'):
                     label += f' ({r["unreached"]} unreached)'

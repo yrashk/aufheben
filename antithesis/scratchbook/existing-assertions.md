@@ -144,3 +144,10 @@ tests/test_generators_collections.py:62–133 covers type, capacity and
 drawing the full population. F367–368 project independent list keys and
 dict keys, F413–415 replay selections of equal lists. None measures
 which equal set representative survives a changed filter on replay.
+
+Through F421 the public entry matrix contains no calls to test,
+explicit_test_case or reproduce_failure. Baseline runner tests
+test_runner.py:102–257,986,1216–1299 cover decorated failure replay
+and explicit cases separately. F374 and other public histories use
+run directly. Check stacked precedence and sibling isolation in the
+presence of bound methods and post-construction decorator changes.

@@ -1913,7 +1913,7 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
-            if law in (listeners,reentrant):
+            if law in (listeners,reentrant,wrappers):
                 group['without_statistics'] = group.get('without_statistics',0)+int(
                     without_statistics(a)==without_statistics(b))
             # Empty callbacks alone cannot establish key isolation or deletion.
@@ -2308,7 +2308,75 @@ def representatives(k,seed,budget):
     yield replay('lower',dict(plain,threshold=0),tape,True)
 
 
+def wrappers(k,seed,budget):
+    # Three distinct replay values. Explicit cases lie outside the domain.
+    lo,mid,hi = 0,1+seed%(k-1),k
+    tapes = [lo,mid,hi]
+    p = dict(wrappers=[canonical((v,)) for v in tapes],hi=k,seed=seed,budget=budget,
+             class_method=bool(seed%2))
+    explicit = dict(a=[k+2,k+1],b=[k+1],e=[k+3,k+1])
+
+    def step(name,*schedule,invert=False):
+        q = dict(p,schedule=[list(s) for s in schedule],class_method=p['class_method']!=invert)
+        calls,events,failures = [],[],[]
+        stack = [mid,lo]
+        for label,mode,fail in schedule:
+            signature = '(key, *, fail)' if mode=='bound' else '(self, key, *, fail)'
+            seen = []
+            calls.append([label,signature,mode!='missing',seen])
+            stats = 0
+            errors = []
+            if mode=='missing':
+                errors.append(['TypeError',["missing a required argument: 'fail'"]])
+            elif mode=='keyword':
+                errors.append(['TypeError',["wrappers.<locals>.check() got multiple values for argument 'self'"]])
+                stats = int(label=='d')
+            elif label in explicit:
+                for x in explicit[label]:
+                    seen.append([True,seed,x])
+                    if x in fail:
+                        errors.append(['ValueError',[str(x)]])
+                        break
+                else:
+                    stats = 1
+            else:
+                recordings = stack if label=='c' else [lo]
+                for x in recordings:
+                    stats += 1
+                    seen.extend([[True,seed,x]]*(1 if x in fail else 4))
+                    if x in fail:
+                        errors.append(['ValueError',[str(x)]])
+                if label=='c':
+                    stack = [hi,mid,lo]
+                if not errors:
+                    errors.append(['DidNotReproduce',[]])
+            events.extend([[label,'summary','Hegel Statistics']]*stats)
+            if errors:
+                error = errors[0] if len(errors)==1 else ['MultipleFailures',errors]
+                failures.append([label,error])
+        return name,q,dict(calls=calls,events=events,failures=failures,hints=[])
+
+    stop = [k+1,k+2,k+3,k+4]
+    siblings = [('a','bound',stop),('b','bound',stop),('e','bound',stop)]
+    yield step('siblings',*siblings)
+    yield step('reverse',*reversed(siblings),invert=True)
+    yield step('fallthrough',('a','bound',[k+1]),('e','positional',[k+1]))
+    yield step('explicit-pass',('a','bound',[]),('b','bound',[]),('e','bound',[]))
+    yield step('precedence',('c','bound',stop),('d','bound',stop))
+    yield step('insert',('c','bound',tapes),('c','bound',tapes))
+    yield step('isolate',('c','bound',[lo]),('d','bound',[lo]),*siblings,('c','bound',[mid]))
+    yield step('repair',('c','bound',[]),('c','bound',stop),('c','bound',[hi]),invert=True)
+    yield step('restore',('c','bound',tapes),('c','bound',[]),('c','bound',tapes))
+    yield step('bound',('d','bound',[lo]))
+    yield step('positional',('d','positional',[lo]))
+    yield step('keyword',('d','keyword',[lo]))
+    yield step('missing',('d','missing',[lo]))
+    yield step('explicit-keyword',('e','keyword',stop))
+    yield step('retry',('d','missing',[]),('d','keyword',[]),('d','bound',[]),('d','bound',[lo]))
+
+
 seeds = {
+    1557101:(wrappers,),
     1556101:(representatives,),
     1555101:(fields,),
     1554101:(picks,),

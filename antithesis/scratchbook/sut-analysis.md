@@ -189,3 +189,13 @@ Check representatives equal under Python equality but distinguishable
 by type, and exhaustion after projected collisions. Focus on integrity,
 protocol, lifecycle, finite resources and replay. Exclude hash-dependent
 display order, parallel mutation, external services and version changes.
+
+### Decorated call sites and replay precedence
+
+Pinned Python runner.py:640–676,767–839,1038–1084 copies decorator
+lists onto the wrapper and supplies test case arguments for free
+functions and methods. Test siblings built from one function under
+different phases, explicit cases on either side and stacked recordings.
+Focus lifecycle, integrity, failure recovery, protocol and replay.
+Single process and synchronous callbacks. No external database,
+concurrency, security boundary or version changes.

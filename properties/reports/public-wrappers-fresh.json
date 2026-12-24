@@ -1,0 +1,2299 @@
+{
+  "law": "wrappers",
+  "seed": 1557259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 151,
+      "seed": 168470517,
+      "budget": 6
+    },
+    {
+      "k": 1361,
+      "seed": 510511,
+      "budget": 19
+    },
+    {
+      "k": 2047,
+      "seed": 2298,
+      "budget": 16
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "717ddd9addb6f1f863f607fc90c30850daca04314f8ae26bc0183544aacc1b7c",
+  "subsets": {
+    "siblings": {
+      "exact": 4,
+      "total": 4,
+      "without_statistics": 4
+    },
+    "reverse": {
+      "exact": 4,
+      "total": 4,
+      "without_statistics": 4
+    },
+    "fallthrough": {
+      "exact": 4,
+      "total": 4,
+      "without_statistics": 4
+    },
+    "explicit-pass": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "a",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  4
+                ],
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "b",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "e",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  5
+                ],
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "a",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "b",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "e",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "a",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  4
+                ],
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "b",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "e",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  5
+                ],
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [],
+          "hints": []
+        }
+      }
+    },
+    "precedence": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "d",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "d",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "insert": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "isolate": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "a",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  4
+                ]
+              ]
+            ],
+            [
+              "b",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "e",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  5
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "a",
+              [
+                "ValueError",
+                [
+                  "4"
+                ]
+              ]
+            ],
+            [
+              "b",
+              [
+                "ValueError",
+                [
+                  "3"
+                ]
+              ]
+            ],
+            [
+              "e",
+              [
+                "ValueError",
+                [
+                  "5"
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "1"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "a",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  4
+                ]
+              ]
+            ],
+            [
+              "b",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  3
+                ]
+              ]
+            ],
+            [
+              "e",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  5
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "a",
+              [
+                "ValueError",
+                [
+                  "4"
+                ]
+              ]
+            ],
+            [
+              "b",
+              [
+                "ValueError",
+                [
+                  "3"
+                ]
+              ]
+            ],
+            [
+              "e",
+              [
+                "ValueError",
+                [
+                  "5"
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "1"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "repair": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "2"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "ValueError",
+                [
+                  "2"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "restore": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "c",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "c",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  2
+                ],
+                [
+                  true,
+                  0,
+                  1
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "c",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "c",
+              [
+                "MultipleFailures",
+                [
+                  [
+                    "ValueError",
+                    [
+                      "2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "0"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "bound": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "positional": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "keyword": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              []
+            ]
+          ],
+          "events": [
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "wrappers.<locals>.check() got multiple values for argument 'self'"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              []
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "wrappers.<locals>.check() got multiple values for argument 'self'"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    },
+    "missing": {
+      "exact": 4,
+      "total": 4,
+      "without_statistics": 4
+    },
+    "explicit-keyword": {
+      "exact": 4,
+      "total": 4,
+      "without_statistics": 4
+    },
+    "retry": {
+      "exact": 0,
+      "total": 4,
+      "without_statistics": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              false,
+              []
+            ],
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              []
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ],
+            [
+              "d",
+              "summary",
+              "Hegel Statistics"
+            ]
+          ],
+          "failures": [
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "missing a required argument: 'fail'"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "wrappers.<locals>.check() got multiple values for argument 'self'"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        },
+        "native": {
+          "calls": [
+            [
+              "d",
+              "(self, key, *, fail)",
+              false,
+              []
+            ],
+            [
+              "d",
+              "(self, key, *, fail)",
+              true,
+              []
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ],
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              "d",
+              "(key, *, fail)",
+              true,
+              [
+                [
+                  true,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "events": [],
+          "failures": [
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "missing a required argument: 'fail'"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "TypeError",
+                [
+                  "wrappers.<locals>.check() got multiple values for argument 'self'"
+                ]
+              ]
+            ],
+            [
+              "d",
+              [
+                "DidNotReproduce",
+                []
+              ]
+            ],
+            [
+              "d",
+              [
+                "ValueError",
+                [
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "hints": []
+        }
+      }
+    }
+  }
+}

@@ -263,3 +263,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   collisions, nullable decisions and suffix exhaustion during shrinking.
 * [F419–421 set representatives](properties/representatives.md) distinguish
   equal typed elements, sample replacement and interrupted shrink probes.
+* [F422–424 decorated methods](properties/wrappers.md) check sibling
+  snapshots, changes during replay and keyword receiver binding.

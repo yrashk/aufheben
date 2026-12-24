@@ -6915,3 +6915,12 @@ add Python comparisons for retained types, signed zeros, population
 exhaustion and sample replacement. Both paths replay the typed predicates.
 F421 keeps the native shrink callback and observation differences open
 even when signed zeros and final recordings match.
+
+### Decorated Python methods
+
+[F422–F424](properties/README.md#decorator-snapshots-and-receiver-binding-f422f424)
+exercise test, explicit_test_case and reproduce_failure through bound
+methods and unbound wrappers. Both frontends mishandle an unbound
+keyword receiver after accepting the call signature. Native statistics
+delivery remains open. Keep exact scores separate from the comparison
+that excludes statistics.
