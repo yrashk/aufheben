@@ -110,3 +110,13 @@ compare edited grammar recordings and continuations.
 The retained test_generators_temporal.py checks both folds and imaginary
 times in generation, without replay after changing ambiguity policy or
 checking the next Boolean. No temporal public history exists at 491ca47e.
+
+### Public Python history entry audit through F409
+
+The primary seeds for 32 laws exercised 520 named steps on four examples each.
+Of 100 indexed Python bodies per path, 46 had original entries and 43 native.
+Pool.add, Pool.values_consumed and TestCase.note had only original entries.
+Neither path entered from_type, register_type_generator, builds, deferred,
+one_of or from_regex here. Check registry resolution against deferred draws
+and changed replay next. Other suites may exercise these independently.
+See properties/history_surface.py and properties/reports/python-history-surface.json.

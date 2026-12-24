@@ -6882,3 +6882,9 @@ evidence and do not enter the worker ranking.
 The [clock histories](antithesis/scratchbook/properties/clocks.md)
 exercise deterministic transitions and fixed offsets without the host
 time zone database. They remain outside the worker ranking.
+
+The [Python entry index](properties/reports/python-history-surface.json)
+maps primary public-history examples to original and native function bodies.
+[Scope and replay](properties/README.md#python-function-entries) cover the
+inventory and trace check. Entries guide discovery only. Counts of ranked
+worker families, law sections and subset outcomes are unchanged by this index.

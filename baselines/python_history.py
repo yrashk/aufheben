@@ -778,11 +778,55 @@ def run(p, db):
     return result
 
 
+def trace_entries():
+    """Collect function entries, including calls on joined producer threads."""
+    import inspect
+    from collections import defaultdict
+    from sys import monitoring
+
+    root = Path(h.__file__).parent
+    names = defaultdict(list)
+    for owner in (h,g,g.temporal,h.TestCase,h.Generator,h.Machine,h.Collection,
+                  h.Pool,h.ConcurrentPool,h.StateMachine):
+        prefix = owner.__name__ if inspect.ismodule(owner) else 'hegel.'+owner.__name__
+        for name in getattr(owner,'__all__',vars(owner)):
+            if name.startswith('_'):
+                continue
+            fn = getattr(owner,name)
+            if inspect.isfunction(fn):
+                names[inspect.unwrap(fn).__code__].append(prefix+'.'+name)
+    catalog = {}
+    keys = {}
+    for code,aliases in names.items():
+        key = min(aliases)
+        keys[code] = key
+        lines,start = inspect.getsourcelines(code)
+        path = Path(code.co_filename).relative_to(root).as_posix()
+        catalog[key] = dict(names=sorted(aliases),file=path,start=start,end=start+len(lines)-1)
+    print(json.dumps(catalog),flush=True)
+    active = set()
+    def entered(code,offset):
+        key = keys.get(code)
+        if key is None:
+            return monitoring.DISABLE
+        active.add(key)
+    tool = monitoring.PROFILER_ID
+    monitoring.use_tool_id(tool,'aufheben-public-history')
+    monitoring.register_callback(tool,monitoring.events.PY_START,entered)
+    monitoring.set_events(tool,monitoring.events.PY_START)
+    return active
+
+
+entries = trace_entries() if '--entries' in sys.argv else None
 for line in sys.stdin:
     history = json.loads(line)
     with TemporaryDirectory() as db:
         outputs = []
+        visits = []
         for p in history:
+            if entries is not None:
+                entries.clear()
+                visits.append([])
             if 'recordings' in p:
                 hints = outputs[p['recordings']]['hints']
                 if len(hints)!=2:
@@ -796,4 +840,6 @@ for line in sys.stdin:
                     continue
                 p = dict(p,blob=hints[0])
             outputs.append(run(p,db))
-        print(json.dumps(outputs),flush=True)
+            if entries is not None:
+                visits[-1] = sorted(entries)
+        print(json.dumps(outputs if entries is None else [outputs,visits]),flush=True)

@@ -1943,16 +1943,18 @@ def run(law,seed,subset=None):
                 libhegel=ref.h._native.version(),sha256=digest,subsets=groups)
 
 
+seeds = {
+    1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
+    1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
+    1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
+    1541101:(identity,confirmation,signals), 1542101:(walks,),
+    1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,), 1551101:(grammar,), 1552101:(clocks,),
+}
+laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
+
+
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    seeds = {
-        1530101:(database,origins), 1531101:(pool,search), 1532101:(edits,),
-        1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
-        1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
-        1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,), 1551101:(grammar,), 1552101:(clocks,),
-    }
-    laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)
     parser.add_argument('--seed',type=int)
     parser.add_argument('--subset')

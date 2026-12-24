@@ -11174,3 +11174,25 @@ python public_history.py clocks --subset fold-fix
 python public_history.py clocks --seed 1552259 --subset instant-miss
 python -m unittest test_public_history
 ```
+
+### Python function entries
+
+Run `python history_surface.py` here with CPython 3.12 and the Pages requirements.
+Each primary public history runs again with `sys.monitoring` on Python function
+entry in separate original (-I) and native (-S) processes. The command first
+checks the complete program and output digest for each law against its primary
+report. It then compares the inventory, source spans and per-step entry sets
+with [the index](reports/python-history-surface.json). Use `--write` after
+reviewing drift. For example, look up `laws.grammar.subsets.fit[0]` in
+`laws.grammar.profiles` to compare the functions reached on the first example.
+Use the same step in [the primary report](reports/public-grammar.json) for outcomes.
+
+The inventory includes exported Python functions in hegel, hegel.generators
+and hegel.generators.temporal and public Python methods defined directly on
+TestCase, Generator, Machine, Collection, Pool, ConcurrentPool and StateMachine.
+It groups aliases by unwrapped code object. Constructors, properties, inherited
+methods on subclasses, extension functions and other modules are outside scope.
+An entry includes indirect calls, joined threads and calls that raise. A step
+without a usable recording can have no entries. The index measures neither
+arguments, multiplicity, nor success. Refresh seeds and other suites stay
+separate. The Pages workflow reruns the comparison without writing.

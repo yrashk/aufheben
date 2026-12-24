@@ -1760,3 +1760,34 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(target or file, pages)
                 if fragment:
                     self.assertIn(fragment, ids[target or file], (file, link))
+
+
+class HistoryEntriesTest(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((DOCS.parent/'properties/reports/python-history-surface.json').read_text())
+
+    def test_entry_is_independent_of_success(self):
+        import build
+        table = build.history_entries(self.data)
+        self.assertIn('href="#public-grammar"', table)
+        law = self.data['laws']['grammar']
+        for origin in ('original','native'):
+            self.assertEqual(self.data['functions'][origin]['hegel.composite']['names'],
+                             ['hegel.composite','hegel.generators.composite'])
+            for step in ('fit','fit-transport'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][origin]
+                    self.assertEqual('hegel.generators.from_lark' in calls, step=='fit')
+                    self.assertEqual('hegel.TestCase.draw' in calls, origin=='original' or step=='fit-transport')
+
+    def test_history_drift(self):
+        import build
+        law = self.data['laws']['grammar']
+        digest = law['sha256']
+        law['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError,'history mismatch'):
+            build.history_entries(self.data)
+        law['sha256'] = digest
+        law['subsets']['fit'][0] = -1
+        with self.assertRaisesRegex(ValueError,'invalid profile'):
+            build.history_entries(self.data)

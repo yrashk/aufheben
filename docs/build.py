@@ -1763,6 +1763,61 @@ PUBLIC_FINDINGS = {
 }
 
 
+def history_entries(data):
+    revision = 'd5c3c7388768de8c039a46bc09edb44344ec438f'
+    require(data['revision']==revision and set(data['laws'])==set(PUBLIC_FINDINGS),
+            'Python history inventory drift')
+    roots = dict(original=f'https://github.com/hegeldev/hegel/blob/{revision}/frontends/python/python/hegel',
+                 native=f'{BLOB}/implementations/python/hegel')
+    catalogs = data['functions']
+    hits = {origin:{key:[] for key in catalogs[origin]} for origin in roots}
+    for name,law in data['laws'].items():
+        report = json.loads((ROOT/f'properties/reports/public-{name}.json').read_text())
+        require(all(data[k]==report[k] for k in ('hegeltest','libhegel')) and
+                all(law[k]==report[k] for k in ('sha256','seed')) and
+                set(law['subsets'])==set(report['subsets']), f'{name} history mismatch')
+        used = set()
+        for step,indices in law['subsets'].items():
+            require(len(indices)==report['subsets'][step]['total'] and
+                    all(type(i) is int and 0<=i<len(law['profiles']) for i in indices),
+                    f'{name}/{step} invalid profile')
+            used.update(indices)
+        require(used==set(range(len(law['profiles']))), f'{name} unused profile')
+        for origin in roots:
+            for key in {key for p in law['profiles'] for key in p[origin]}:
+                require(key in hits[origin], f'{name} unknown function {key}')
+                hits[origin][key].append(name)
+
+    def cell(origin,key):
+        if key not in catalogs[origin]:
+            return '<td>Outside inventory</td>'
+        meta = catalogs[origin][key]
+        require(min(meta['names'])==key and 0<meta['start']<=meta['end'], f'Invalid span for {key}')
+        url = f"{roots[origin]}/{meta['file']}#L{meta['start']}-L{meta['end']}"
+        names = hits[origin][key]
+        links = ' · '.join(f'<a href="#public-{name}">{name}</a>' for name in sorted(names))
+        if len(names)>4:
+            links = f'<details><summary>{len(names)} laws</summary>{links}</details>'
+        return f'<td><a href="{esc(url)}">Source ↗</a> · {links or "No entry"}</td>'
+
+    rows = []
+    for key in sorted(set().union(*hits.values())):
+        aliases = sorted({n for c in catalogs.values() if key in c for n in c[key]['names']})
+        label = '<br>'.join(f'<code>{esc(n)}</code>' for n in aliases)
+        rows.append(f'<tr><th scope="row">{label}</th>{cell("original",key)}{cell("native",key)}</tr>')
+    totals = ' · '.join(f'{o} {sum(map(bool,h.values()))}/{len(h)}' for o,h in hits.items())
+    return f'''<details class="prose" id="python-entry-matrix">
+    <summary>Python function entries · {totals}</summary>
+    <p>Which functions did the {len(data["laws"])} Python histories enter on their primary seeds?
+    Follow a law to compare its subset results. Internal calls and calls that raised count as entries.
+    Entry alone earns no credit. Other suites and refresh seeds are outside this table.</p>
+    <p>Each row represents one Python function or method body. Aliases share a row.
+    The <a href="{BLOB}/baselines/python_history.py">inventory</a> covers selected public modules and classes,
+    excluding constructors and properties. See <a href="{BLOB}/properties/reports/python-history-surface.json">entries by subset and example ↗</a>.</p>
+    <table><thead><tr><th>Function</th><th>Original {esc(data["hegeltest"])}</th><th>Native Python</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table></details>'''
+
+
 def public_history_laws():
     source = (ROOT / 'properties/public_history.py').read_text()
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
@@ -5421,6 +5476,7 @@ def guide(items, branches, source, data):
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
     An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
+    {history_entries(json.loads((ROOT/"properties/reports/python-history-surface.json").read_text()))}
     {cumulative(items, labels, report)}
     {toolbar('properties', list(counts)+sorted({i['group'] for i in items}), total)}
     <div class="law-sections">{sections}</div>
