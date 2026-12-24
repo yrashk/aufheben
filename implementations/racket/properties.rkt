@@ -16,6 +16,17 @@
                (equal? (hash-ref (replay (hash-set one 'fail_through -11) saved) 'verdict) "pass"))
     (error 'singleton "changed scalar reduction")))
 
+;; A change to the second coordinate makes zero a new probe on the first.
+(let ([p (hash-set* (lists (integers -84 84) 2 2) 'multiple_of 3
+                    'fail_at 37 'fail_through 79 'suppress_filter #t)])
+  (define-values (events result) (run p 5868043997076834849 31))
+  (define saved (hash-ref result 'blob))
+  (unless (and (equal? (hash-ref (list-ref events 67) 'draws) '((0 58)))
+               (equal? (hash-ref result 'draws) '((0 39)))
+               (equal? (replay p saved) (last events))
+               (equal? (hash-ref (replay (hash-set p 'fail_at 40) saved) 'verdict) "pass"))
+    (error 'signed-pair "lost zero probe")))
+
 ;; F258 reduced to 31 signed choices. The header needs length limiting.
 (let ((xs '(-63 -1811 6103 428 28664 -128 -2603 -2218 32766 417 -6769 2983 -8 12456 27038 -2876 -371 6469 2019 -407 -29 -20379 -24741 335 -981 -32768 20419 -571 17403 8989 -3263))
       (saved "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="))

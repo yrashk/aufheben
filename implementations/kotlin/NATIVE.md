@@ -44,3 +44,13 @@ A shrink attempt has a strict prefix budget. The
 [pinned runner](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
 distinguishes bounded prefixes from probes allowed to extend. Blob replay
 may supply a forced terminal marker when the recording ends.
+
+## Signed pair histories
+
+Aufheben.kt shares the scalar magnitude order and uses BigInteger for transfers.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+See the [pinned integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465)
+and the [signed pair law](../../properties/signed_pair_history.py).

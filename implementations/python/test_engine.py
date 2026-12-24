@@ -291,6 +291,15 @@ class Conformance(unittest.TestCase):
                 self.assertFalse(event["accepted"])
                 self.assertEqual([n["value"] for n in event["choice_nodes"]], [True, 0, True, 2, True])
 
+    def test_signed_pair_reprobe(self):
+        p = dict(kind="list", minimum=2, maximum=2, lo=-84, hi=84,
+                 multiple_of=3, fail_at=37, fail_through=79, suppress_filter=True)
+        trace, result = run_program(p, 5868043997076834849, 31)
+        self.assertEqual(trace[67]["draws"], [[0,58]])
+        self.assertEqual(trace[67]["verdict"], "reject")
+        self.assertEqual(result["draws"], [[0,39]])
+        self.assertEqual(replay(dict(p,fail_at=40), result["blob"])["verdict"], "pass")
+
     def test_singleton_choice(self):
         scalar = dict(kind="integer", lo=-100, hi=100, multiple_of=2, fail_at=-100, fail_through=-9)
         p = dict(scalar, kind="list", minimum=1, maximum=1)

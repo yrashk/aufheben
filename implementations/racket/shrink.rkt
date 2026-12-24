@@ -331,7 +331,7 @@
               (or (equal? (verdict p '(0)) "fail") (<= (hash-ref p 'hi) 10)))
          (shrink-counted p rng generated xs)]
         [(equal? (hash-ref end 'verdict) "fail")
-         (if (or (singleton? p) (equal? (hash-ref p 'kind) "integer")
+         (if (or (singleton? p) (signed-pair? p) (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
                       (or (< (hash-ref p 'minimum) (hash-ref p 'maximum))
                           (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum)))
@@ -349,12 +349,19 @@
   (and (equal? (hash-ref p 'kind) "list")
        (= 1 (hash-ref p 'minimum) (hash-ref p 'maximum))))
 
+(define (signed-pair? p)
+  (and (equal? (hash-ref p 'kind) "list")
+       (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))
+       (negative? (hash-ref p 'lo)) (>= (hash-ref p 'hi) 0)))
+
 (define (shrink p rng generated initial [depth 0] #:child? [child? #f])
   (define single? (singleton? p))
   (define list-mode? (and (not single?) (list? (car initial))))
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
   (define nested-pair? (and fixed-pair? (positive? depth)))
+  (define signed-list? (and (zero? depth) (signed-pair? p)))
+  (define pair-search? (or nested-pair? signed-list?))
   ;; Scalar and cloned integer passes work in distances from the
   ;; nearest allowed value to zero. Callbacks and tapes use real values.
   (define plain-list? (and list-mode? (not nested-pair?)))
@@ -400,7 +407,7 @@
     (define better (smaller? vs best))
     (and (< improvements 500) (>= (length vs) minimum)
          (or (not fixed-pair?) (= 2 (length vs)))
-         (or (not nested-pair?) (for/and ([x vs] [i (in-naturals)]) (<= lo x (upper i))))
+         (or (not pair-search?) (for/and ([x vs] [i (in-naturals)]) (<= lo x (upper i))))
          (or better (not (eq? mode 'reduce)))
          (let* ([known (hash-has-key? seen vs)]
                 [e (complete (draws vs) "shrink")]
@@ -520,7 +527,7 @@
   (define (by-index i delta [mode 'inspect] [v (list-ref best i)])
     (define j (+ delta (position v)))
     (when (<= 0 j (- (upper i) lo)) (replace i (at j) mode)))
-  (when (and list-mode? (not nested-pair?))
+  (when (and list-mode? (not pair-search?))
     (for ([i (length best)] #:when (<= (list-ref best i) 10)) (replace i 0 'inspect)))
   (when (and fixed-pair? (not nested-pair?)) (try '(0 0)))
   (define (lower-common-offset)
@@ -529,7 +536,7 @@
     (when (> (length active) 1)
       (define base best)
       (define offset (apply min (map (lambda (i) (abs (list-ref base i))) active)))
-      (for ([mirror (if (and nested-pair? (negative? lo)) '(1 -1) '(1))])
+      (for ([mirror (if (and pair-search? (negative? lo)) '(1 -1) '(1))])
         (search (lambda (k)
                   (and (<= k offset)
                        (try (for/list ([x base] [i (in-naturals)])
@@ -559,7 +566,7 @@
           (when (and (not (zero? value)) (> (length places) 1))
             (define (reduce-group positions)
               (define (group x)
-                (and (or nested-pair? (>= x 0))
+                (and (or pair-search? (>= x 0))
                      (try (for/fold ([vs best]) ([i positions]) (list-set vs i x)))))
               (group 0)
               (let ([v (list-ref best (car positions))])
@@ -633,6 +640,7 @@
     (let repeat ()
       (define checkpoint best)
       (for ([i (length best)])
+        (when signed-list? (replace i 0))
         (let bisect ([a 0] [b (if reflected? 0 (list-ref best i))])
           (when (> (- b a) 1)
             (define mid (quotient (+ a b) 2))
@@ -679,11 +687,20 @@
       (emit (hash 'phase "shrink" 'draws values 'verdict "interrupted"
                   'choice_nodes (chain-nodes depth depth partial 2)) #f))
     (define (deletions)
-      ;; The two node programs remove both, then either single slot.
-      (cut '())
-      (cut (cdr best))
-      (cut (take best 1))
-      (for ([width (in-range 8 0 -1)]) (cut (drop best (min width 2)))))
+      (cond
+        [signed-list?
+         ;; A list draw returns nothing on overrun. Each deletion pass
+         ;; tries the second value alone unless its prefix is cached.
+         (define prefix (cadr best))
+         (unless (for/or ([prior (in-hash-keys seen)]) (= prefix (car prior)))
+           (for ([_ 2])
+             (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
+                         'choice_nodes (list (int-node p prefix))) #f)))]
+        [else
+         (cut '())
+         (cut (cdr best))
+         (cut (take best 1))
+         (for ([width (in-range 8 0 -1)]) (cut (drop best (min width 2))))]))
     (define (signs)
       (for ([i 2])
         (replace i 0)
@@ -730,15 +747,28 @@
       (for ([(anchor i) (in-indexed best)])
         (for* ([delta (in-range 1 6)] [sign '(1 -1)])
           (by-index i (* delta sign) 'probe anchor))))
-    (schedule (list duplicates trivial reorder
-                    deletions (lambda () (try '(0 0)) (trivial)) signs
-                    binary-pass bisect-pass lower-common-offset transfer together bump shorten mutate)))
+    (define (scale)
+      (define x (car best))
+      (define y (cadr best))
+      (unless (or (zero? x) (zero? y))
+        (when (or (and (negative? x) (try (list (- x) (- y))))
+                  (for/or ([target (list (if (positive? y) hi lo) (* y 2) (* y 10))]
+                           #:when (and (<= lo target hi) (> (abs target) (abs y))))
+                    (define q (quotient (abs (* x y)) (abs target)))
+                    (for/or ([i (list q (add1 q))] #:when (< i (abs x)))
+                      (try (list (if (negative? x) (- i) i) target)))))
+          (scale))))
+    (schedule (append (list duplicates trivial reorder
+                            deletions (lambda () (try '(0 0)) (trivial)) signs
+                            binary-pass bisect-pass lower-common-offset transfer together)
+                      (if signed-list? (list reorder scale) '())
+                      (list bump shorten mutate))))
   (define (children level)
     (define (descend)
       (define before best)
       (children (add1 level))
       (unless (equal? before best) (descend)))
-    (if (= level depth) (if nested-pair? (pair-sweep) (scalar-sweep))
+    (if (= level depth) (if pair-search? (pair-sweep) (scalar-sweep))
         (schedule (list (lambda () (delete-child level))
                         (lambda () (empty-child (add1 level))) descend))))
   (define (scalar-sweep)
@@ -837,7 +867,7 @@
        (for/list ([i 5])
          (define event (evaluate p initial "unreported"))
          (if nested-pair? (hash-update event 'draws car) event)))
-     (if (and list-mode? (not nested-pair?)) (list-sweep) (children 0))
+     (if (and list-mode? (not pair-search?)) (list-sweep) (children 0))
      (define final (complete (draws best) "final"))
      (values (append generated confirmations (reverse log) (list final))
              (hash 'status "fail" 'draws (hash-ref final 'draws)

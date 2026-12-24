@@ -56,3 +56,13 @@ packet must start with a positive price, and one must fail on its own.
 the count probes with that price reduced to one. Deleting the original
 count gives two interrupted reads unless it equals the first price.
 A zero first price and higher failure thresholds remain unsupported.
+
+## Signed pair histories
+
+The child pair search in shrink.rkt also handles two list elements.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+See the [pinned integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465)
+and the [signed pair law](../../properties/signed_pair_history.py).

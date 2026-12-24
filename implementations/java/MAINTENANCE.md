@@ -412,3 +412,14 @@ remain open. OpenJDK 21.0.13 and ECJ 3.40.0 passed sh test.sh with 88
 tests, 739 runs, 25,261 callbacks, 198 replays and zero skips. Both
 edition 2 programs passed in build/manual. Whole-hour conversion lost
 minute one and inclusive overlap collided at 30. Both mutations exited 1.
+
+## Signed pair histories
+
+BranchPairShrink handles depth zero for equal bounds within ±2^60.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+Java 21 and ECJ 3.40 passed 89 tests, 739 runs and 198 replays.
+The booking mutation lost a minute at 1 and overlap failed at 30.
+Both edition 2 manual tasks passed before mutation.

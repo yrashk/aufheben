@@ -8,8 +8,8 @@ from oracle import validate_sequence
 from pair_replay import body
 
 
-def program(hi):
-    return dict(kind='list', lo=0, hi=hi, minimum=2, maximum=2)
+def program(hi, lo=0):
+    return dict(kind='list', lo=lo, hi=hi, minimum=2, maximum=2)
 
 
 def examples(seed):
@@ -36,6 +36,11 @@ def examples(seed):
     return rows
 
 
+def order(pair):
+    # Magnitude first, positive before negative at equal distance.
+    return [(abs(x), x < 0) for x in pair]
+
+
 def validate(raw, filtered, p, valid):
     validate_sequence(p, raw)
     validate_sequence(p, filtered)
@@ -58,7 +63,7 @@ def validate(raw, filtered, p, valid):
         if e['phase'] == 'generate' and verdict == 'fail':
             best = xs
         if e.get('accepted'):
-            if verdict != 'fail' or xs >= best:
+            if verdict != 'fail' or order(xs) >= order(best):
                 raise ValueError('invalid redistribution')
             best = xs
         expected.append(dict(e, verdict=verdict))
@@ -66,7 +71,7 @@ def validate(raw, filtered, p, valid):
         raise ValueError('changed choices or missing rejection')
     if sum(e['phase'] == 'generate' and e['verdict'] != 'reject' for e in expected) != valid:
         raise ValueError('wrong valid count')
-    right = min(p['hi'], p['fail_at'])
+    right = max(p['lo'], min(p['hi'], p['fail_at']))
     target = [p['fail_at']-right, right]
     result = filtered['result']
     if (best != target or result['draws'] != [target] or raw['result'] != result
@@ -74,8 +79,8 @@ def validate(raw, filtered, p, valid):
         raise ValueError('wrong minimum or recording')
 
 
-def probes(hi, seed, budget, divisor):
-    base = program(hi)
+def probes(hi, seed, budget, divisor, lo=0):
+    base = program(hi, lo)
     generated = ref.record(base, seed, budget=budget)['trace']
     totals = [sum(e['draws'][0]) for e in generated]
     valid = sum(x % divisor == 0 for x in totals)

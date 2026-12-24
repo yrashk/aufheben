@@ -108,6 +108,8 @@ public final class Check {
                  Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter",
                         "fail_at","fail_through").containsAll(p.keySet()) &&
                  (filteredWindow(p) ||
+                  p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2 &&
+                  BranchPairShrink.signedListBounds(number(p.get("lo")),number(p.get("hi"))) ||
                   p.get("minimum").getAsInt()==1 && p.get("maximum").getAsInt()==1 ||
                   (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() ||
                    p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&

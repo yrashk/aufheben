@@ -1104,11 +1104,16 @@ SINGLETONS = {"singleton-"+name: name for name in
               ("crossing-window", "negative-window", "divisible-window", "shifted-window")}
 
 
+SIGNED_PAIRS = {"pair-"+name: name for name in ("crossing-window", "divisible-window")}
+WRAPPERS = SINGLETONS | SIGNED_PAIRS
+
+
 def draw(tc, family, salt, vary_budget=False, budget=None):
     # Salt edge-biased draws to avoid repeatedly testing seed 0 across campaigns.
-    p = program(tc, SINGLETONS.get(family, family))
-    if family in SINGLETONS:
-        p = dict(p, kind="list", minimum=1, maximum=1)
+    p = program(tc, WRAPPERS.get(family, family))
+    if family in WRAPPERS:
+        size = 1 if family in SINGLETONS else 2
+        p = dict(p, kind="list", minimum=size, maximum=size)
     case = dict(program=p, seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
     if budget is not None:
         case["budget"] = budget
@@ -1295,7 +1300,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + tuple(SINGLETONS), action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + tuple(WRAPPERS), action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     budgets = parser.add_mutually_exclusive_group()
@@ -1361,7 +1366,7 @@ def main():
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
-            salt = (args.seed + SALT_ORDER.index(SINGLETONS.get(family, family)) * 0x9e3779b97f4a7c15) % 2**64
+            salt = (args.seed + SALT_ORDER.index(WRAPPERS.get(family, family)) * 0x9e3779b97f4a7c15) % 2**64
             batch = exercise(campaign, family, salt, args.cases, args.vary_budget, args.budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")

@@ -255,3 +255,15 @@ worker and property checks. Both edition 2 examples passed. Removing
 the absolute value failed on (12 -2 0). Using remainder failed at
 offset -1. Replaying AAEAAAAACgEAAAD/ returned fail with remainder and
 pass with modulo.
+
+## Signed pair histories
+
+The child pair search in shrink.rkt also handles two list elements.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+Racket 8.16 passed sh test.sh. Dropping abs failed at (12 -2 0).
+Remainder failed at -1. AAEAAAAACgEAAAD/ failed with remainder and
+passed with modulo.
+Both edition 2 manual tasks passed before mutation.

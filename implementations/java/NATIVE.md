@@ -115,3 +115,13 @@ The [total example](MAINTENANCE.md#does-the-count-belong-in-the-total) uses
 readings and any shared bound. Filters and inclusive failure thresholds
 use the sum of the consumed readings. The [native checks](src/test/java/dev/hegel/NativeTest.java)
 exercise replay with a sum predicate.
+
+## Signed pair histories
+
+BranchPairShrink handles depth zero for equal bounds within ±2^60.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+See the [pinned integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465)
+and the [signed pair law](../../properties/signed_pair_history.py).

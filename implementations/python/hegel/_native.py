@@ -550,7 +550,7 @@ class Run:
         c = case.collections[0]
         if c.spec["minimum"] == c.spec["maximum"] == c.count == 2 and not c.rejected:
             return (len(case.nodes) == 2 and all(n["type"] == "integer" for n in case.nodes)
-                    and case.nodes[0]["constraints"]["min_value"] == 0
+                    and case.nodes[0]["constraints"]["min_value"] <= 0 <= case.nodes[0]["constraints"]["max_value"]
                     and case.nodes[0]["constraints"] == case.nodes[1]["constraints"])
         if not c.count or c.rejected or len(case.nodes) != 2*c.count+1:
             return False

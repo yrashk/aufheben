@@ -145,3 +145,14 @@ Kotlin/JVM 2.1.21 and OpenJDK 21.0.13 passed the commands above with
 2 examples passed. The first-digit parser failed with [10] and the
 strict delivery threshold with [5]. The recordings were
 AAEAAAAACgEAAAAK and AAEAAAAACgEAAAAF respectively.
+
+## Signed pair histories
+
+Aufheben.kt shares the scalar magnitude order and uses BigInteger for transfers.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+Kotlin 2.1.21 passed Tests and Verify with 522 traces and 174 replays.
+The two changed examples failed on [10] and [5].
+Both edition 2 manual tasks passed before mutation.

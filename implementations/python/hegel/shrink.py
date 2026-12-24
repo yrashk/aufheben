@@ -125,9 +125,14 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     lists = p["kind"] == "list" and not singleton
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
-    product = p["kind"] == "tuple"
+    # A signed fixed pair has the same two primitive spans as a tuple.
+    # Keep list-shaped draws and their sum predicate in the direct engine.
+    signed_list = fixed_pair and p["lo"] < 0 <= p["hi"]
+    product = p["kind"] == "tuple" or signed_list
     if product:
-        if evaluate:
+        if signed_list:
+            reorder_fields = True
+        elif evaluate:
             reorder_fields = p["reorder"]
         else:
             parts = p["parts"]
@@ -209,7 +214,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         return out + [bool_node(False, q, len(xs) == p["maximum"])]
 
     def event(xs, phase, cached=None):
-        if product and not evaluate:
+        if signed_list:
+            draws = [list(xs)]
+        elif product and not evaluate:
             draws = [Case(None, tuple(map(restore, xs))).draw(p)]
         elif pair:
             draws = list(map(restore, xs))
@@ -522,6 +529,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         while True:
             old = best
             for i in range(len(best)):
+                if signed_list:
+                    replace(i, 0)
                 a, b = 0, 0 if reflected else best[i]
                 while b-a > 1:
                     mid = (a+b)//2
@@ -811,7 +820,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     if child:
         scalar_passes()
         return restore(best[0])
-    if not lists:
+    if not lists or signed_list:
         children(0)
     else:
         for i in range(len(best)):

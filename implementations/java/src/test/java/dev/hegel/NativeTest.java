@@ -21,6 +21,21 @@ class NativeTest {
         assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
     }
 
+    @Test void signedListReprobesZero() {
+        var p = JsonParser.parseString("""
+            {"kind":"list","minimum":2,"maximum":2,"lo":-84,"hi":84,"multiple_of":3,
+             "fail_at":37,"fail_through":79,"suppress_filter":true}
+            """).getAsJsonObject();
+        var run = Check.run(p,5868043997076834849L,31);
+        var probe = run.getAsJsonArray("trace").get(67).getAsJsonObject();
+        assertEquals("[[0,58]]",probe.get("draws").toString());
+        assertEquals("reject",probe.get("verdict").getAsString());
+        String blob = run.getAsJsonObject("result").get("blob").getAsString();
+        assertEquals("fail",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        p.addProperty("fail_at",40);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+    }
+
     @Test void negativeWindowBetweenMultiples() {
         var p = JsonParser.parseString("""
             {"kind":"list","minimum":1,"maximum":3,"lo":-4,"hi":-1,"multiple_of":3,

@@ -7,7 +7,8 @@ import static java.math.BigInteger.*;
 import static java.lang.Math.*;
 import dev.hegel.TestCase.IntegerChoice;
 
-/** Fixed two-integer leaf under a chain of branches. Keep endpoints exact,
+/** Fixed signed integer list (depth zero) or two integers under branches.
+ * Keep endpoints exact,
  * bounding only the distances used by coordinated searches. */
 final class BranchPairShrink extends ShrinkTrials {
     private record Pair(long x, long y) {
@@ -25,6 +26,12 @@ final class BranchPairShrink extends ShrinkTrials {
     private Pair best, checkpoint;
     private int changed, improvements;
     private final Map<Pair,Boolean> cache = new HashMap<>();
+
+    static boolean signedListBounds(BigInteger low, BigInteger high) {
+        var limit = ONE.shiftLeft(60);
+        return low.signum()<0 && high.signum()>=0 &&
+            low.negate().compareTo(limit)<=0 && high.compareTo(limit)<=0;
+    }
 
     static boolean supports(IntegerChoice a, IntegerChoice b) {
         if (!a.lo().equals(b.lo()) || a.lo().signum()!=0 && !a.hi().equals(b.hi())) return false;
@@ -148,6 +155,14 @@ final class BranchPairShrink extends ShrinkTrials {
     }
 
     private void deletions() {
+        if (depth==0) {
+            // A list returns nothing if either deletion pass runs out of choices.
+            if (cache.keySet().stream().noneMatch(p -> p.x==best.y)) {
+                cut(List.of(restore(best.y)));
+                cut(List.of(restore(best.y)));
+            }
+            return;
+        }
         cut(List.of());
         cut(List.of(restore(best.y>first ? min(1,first) : best.y)));
         cut(List.of(restore(best.x)));
@@ -167,6 +182,7 @@ final class BranchPairShrink extends ShrinkTrials {
     private void bisect() {
         if (reflected) return;
         for (int i=0;i<2;i++) {
+            if (depth==0) replace(i,0);
             long a=0, b=best.at(i);
             while (b-a>1) {
                 long mid=(a+b)/2;
@@ -192,6 +208,19 @@ final class BranchPairShrink extends ShrinkTrials {
     private void together() {
         long x=best.x, y=best.y;
         search(k -> k<=abs(x) && pair(x-sign(x)*k,y-sign(x)*k));
+    }
+
+    private void scale() {
+        long x=best.x, y=best.y;
+        if (x==0 || y==0 || x<0 && pair(-x,-y)) return;
+        var product=valueOf(x).multiply(valueOf(y)).abs();
+        long edge=y>0 ? second : lo;
+        for (long target : new long[]{edge, y*2, abs(y)<=abs(edge)/10 ? y*10 : edge}) {
+            if (target<lo || target>second || abs(target)<=abs(y)) continue;
+            long q=product.divide(valueOf(abs(target))).longValueExact();
+            for (long i=q;i<=q+1 && i<abs(x);i++)
+                if (pair(sign(x)*i,target)) return;
+        }
     }
 
     private void bump() {
@@ -247,7 +276,8 @@ final class BranchPairShrink extends ShrinkTrials {
                () -> repeat(() -> descend(level+1))));
             return;
         }
-        schedule(List.of(() -> repeat(this::duplicates), () -> repeat(this::trivial),
+        var passes = new ArrayList<Runnable>();
+        passes.addAll(List.of(() -> repeat(this::duplicates), () -> repeat(this::trivial),
             this::reorder, this::deletions, () -> { pair(0,0); repeat(this::trivial); },
             () -> {
                 for (int i=0;i<2;i++) {
@@ -256,7 +286,12 @@ final class BranchPairShrink extends ShrinkTrials {
                 }
             }, () -> repeat(() -> { minimize(0); minimize(1); }),
             () -> repeat(this::bisect), this::offset, () -> repeat(this::transfer),
-            this::together, this::bump, () -> {
+            this::together));
+        if (depth==0) {
+            passes.add(this::reorder);
+            passes.add(() -> repeat(this::scale));
+        }
+        passes.addAll(List.of(this::bump, () -> {
                 for (int i=0;i<2;i++) {
                     probe(i,index(best.at(i))+1);
                     probe(i,(i==0 ? first : second)-lo);
@@ -270,11 +305,13 @@ final class BranchPairShrink extends ShrinkTrials {
                     }
                 }
             }));
+        schedule(passes);
     }
 
     RunReport run() {
         for (int i=0;i<5;i++) if (evaluate(tape(best),"unreported",false).failure()==null) return flaky();
         cache.put(best,true);
+        if (depth==0) pair(0,0);
         descend(0);
         var last=evaluate(tape(best),"final",false);
         if (last.failure()==null) return flaky();

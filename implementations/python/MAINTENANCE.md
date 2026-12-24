@@ -251,3 +251,15 @@ CPython 3.12.14 passed 65 tests with
 snippets passed. Strict picker comparisons failed on three zeroes and
 adding a dollar failed at zero cents. Replaying AAEAAAAACgEAAAAA failed
 again before repair and raised DidNotReproduce afterward.
+
+## Signed pair histories
+
+The direct and adapted paths share the tuple search in hegel/shrink.py.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+Python 3.12 passed 67 tests. The strict picker failed at (0, 0).
+The dollar mutation failed at zero cents. AAEAAAAACgEAAAAA reproduced
+that failure and raised DidNotReproduce after repair.
+Both edition 2 manual tasks passed before mutation.

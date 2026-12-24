@@ -97,6 +97,12 @@ public final class Hegel {
                     return new CountedShrink(tc,root,body,observer,failure,valid,invalid).run();
                 if (tc.choices.size()==1 && tc.choices.getFirst() instanceof TestCase.IntegerChoice node)
                     return new IntegerShrink(body,observer,failure,node,valid,invalid).run();
+                if (tc.variableListMinimum()==2 && tc.variableListLimit()==2 &&
+                    tc.choices.size()==2 && tc.choices.getFirst() instanceof TestCase.IntegerChoice a &&
+                    tc.choices.getLast() instanceof TestCase.IntegerChoice b &&
+                    a.lo().equals(b.lo()) && a.hi().equals(b.hi()) &&
+                    BranchPairShrink.signedListBounds(a.lo(),a.hi()))
+                    return new BranchPairShrink(a,b,0,body,observer,failure,valid,invalid).run();
                 if (ListShrink.supports(tc))
                     return new ListShrink(tc,root,body,observer,failure,valid,invalid).run();
                 return failed(tc, failure, new RunStatistics(valid,invalid,0,1), Tape.encode(tc.choices));

@@ -109,6 +109,13 @@ fun main() {
     }
     // An exhausted shrink prefix cannot synthesize the forced stop that
     // explicit replay supplies at the upper bound.
+    fun signedPair(target: Long): Trial.() -> Boolean = {
+        list(2,2) { integer(-9,9) }.sum() != target
+    }
+    val signed = checkNotNull(forAll(0u, cases=7, property=signedPair(-6)))
+    check(signed.draws == listOf(0L,-6L))
+    check(replay(signed.blob, signedPair(-6)) == signed)
+    check(replay(signed.blob, signedPair(-4)) == null)
     val prefix = listOf(true,1L,true,0L)
     val partial = Trial(null, prefix, shrinking=true)
     check(runCatching { partial.list(0,2) { integer(0,3) } }.exceptionOrNull() is MissingChoice)

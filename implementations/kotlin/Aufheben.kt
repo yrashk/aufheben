@@ -223,9 +223,11 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
         val (low, high) = listShape ?: return false
         if (choices.size != listEnd || (low == high && low != 2)) return false
         val elements = choices.filter { it.type == "integer" }
-        if (elements.isEmpty() || elements.first().constraints["min_value"] != 0L ||
-            elements.any { it.constraints != elements.first().constraints }) return false
-        if (low == high) return elements.size == 2 && choices.size == 2
+        if (elements.isEmpty() || elements.any { it.constraints != elements.first().constraints }) return false
+        val bounds = elements.first().constraints
+        if (low == high) return elements.size == 2 && choices.size == 2 &&
+            (bounds["min_value"] as Long) <= 0L && (bounds["max_value"] as Long) >= 0L
+        if (bounds["min_value"] != 0L) return false
         return choices.size == 2*elements.size+1 && choices.indices.all { i ->
             if (i%2 == 0) choices[i].value == (i != choices.lastIndex) else choices[i].type == "integer"
         }
@@ -493,7 +495,22 @@ private fun minimizeDistance(current: () -> BigInteger, lower: (BigInteger) -> B
     }
 }
 
-// One homogeneous nonnegative integer list. Adapted from the Java port's
+private fun rank(x: BigInteger) = x.abs()*two - if (x > zero) one else zero
+
+// Alternate signs until one side of the interval runs out.
+private class IntegerOrder(lo: BigInteger, hi: BigInteger) {
+    private val paired = minOf(-lo, hi)
+    private val positiveTail = hi > -lo
+    val limit = hi-lo
+    fun index(x: BigInteger) = if (x.abs() <= paired) rank(x) else x.abs()+paired
+    fun value(index: BigInteger) = when {
+        index > paired*two -> if (positiveTail) index-paired else paired-index
+        index.testBit(0) -> (index+one)/two
+        else -> -index/two
+    }
+}
+
+// One homogeneous nonnegative list or a signed fixed pair. Adapted from the Java port's
 // ListShrink. A candidate is ranked by length and then lexicographically.
 internal class ListSearch(
     choices: List<Choice>, private val minimum: Int, private val maximum: Int,
@@ -503,6 +520,9 @@ internal class ListSearch(
     private val probability = if (fixed) 0.0 else choices.first().constraints["p"] as Double
     private val elements = choices.filter { it.type == "integer" }
     private val hi = (elements.first().constraints["max_value"] as Long).toBigInteger()
+    private val lo = (elements.first().constraints["min_value"] as Long).toBigInteger()
+    private val signed = lo < zero
+    private val order = IntegerOrder(lo, hi)
     private var best = elements.map { (it.value as Long).toBigInteger() }
     private var checkpoint = best
     private val changed = mutableSetOf<Int>()
@@ -520,9 +540,9 @@ internal class ListSearch(
     }
 
     private fun attempt(xs: List<BigInteger>, mode: Mode = Mode.REDUCE): Boolean {
-        if (improvements >= 500 || xs.size < minimum) return false
+        if (improvements >= 500 || xs.size < minimum || signed && xs.any { it !in lo..hi }) return false
         val better = if (xs.size != best.size) xs.size < best.size else
-            xs.indices.firstOrNull { xs[it] != best[it] }?.let { xs[it] < best[it] } ?: false
+            xs.indices.firstOrNull { xs[it] != best[it] }?.let { rank(xs[it]) < rank(best[it]) } ?: false
         if (!better && mode == Mode.REDUCE) return false
         val eligible = better && mode != Mode.INSPECT
         val key = xs.toList()
@@ -540,16 +560,18 @@ internal class ListSearch(
 
     private fun replace(i: Int, x: BigInteger, mode: Mode = Mode.REDUCE): Boolean {
         if (x == best[i]) return true
-        return x in zero..hi && attempt(best.toMutableList().apply { set(i, x) }, mode)
+        return x in lo..hi && attempt(best.toMutableList().apply { set(i, x) }, mode)
     }
 
     private fun offset() {
         val base = best
-        val active = changed.filter { base[it] > zero }
+        val active = changed.filter { base[it] != zero }
         if (active.size < 2) return
-        val limit = active.minOf { base[it] }
-        search { k ->
-            k <= limit && attempt(base.mapIndexed { i, x -> if (i in active) x-k else x })
+        val limit = active.minOf { base[it].abs() }
+        for (mirror in if (signed) listOf(one,-one) else listOf(one)) search { k ->
+            k <= limit && attempt(base.mapIndexed { i, x ->
+                if (i !in active) x else mirror * (if (x < zero) x+k else x-k)
+            })
         }
         changed.clear()
         checkpoint = best
@@ -564,21 +586,22 @@ internal class ListSearch(
 
     private fun binary() = repeatPass {
         for (i in best.indices) {
-            minimizeDistance({ best[i] }, { x ->
-                replace(i, x).also { if (it) offset() }
-            }, { replace(i, it) })
+            minimizeDistance({ best[i].abs() }, { x ->
+                (replace(i, x) || signed && x > zero && replace(i, -x)).also { if (it) offset() }
+            }, { replace(i, if (best[i] < zero) -it else it) })
         }
     }
 
     private fun group(indices: List<Int>) {
-        fun lower(x: BigInteger) = x >= zero && attempt(best.mapIndexed { i, v ->
+        fun lower(x: BigInteger) = x >= lo && attempt(best.mapIndexed { i, v ->
             if (i in indices) x else v
         })
         lower(zero)
         val i = indices.first()
         val base = best[i]
-        search { lower(base.shiftRight(it.intValueExact())) }
-        for (step in listOf(two, one)) search { lower(best[i]-step*it) }
+        val direction = if (base < zero) -one else one
+        search { lower(direction*base.abs().shiftRight(it.intValueExact())) }
+        for (step in listOf(two, one)) search { lower(best[i]-direction*step*it) }
     }
 
     private fun duplicates() {
@@ -703,12 +726,13 @@ internal class ListSearch(
     private fun balance(i: Int, j: Int) {
         val total = best[i]+best[j]
         var left = zero
-        var right = best[i]
+        val direction = if (best[i] < zero) -one else one
+        var right = best[i].abs()
         if (total <= hi && pair(i, zero, j, total)) return
         while (right-left > one) {
             val mid = (left+right)/two
-            val other = total-mid
-            if (other <= hi && pair(i, mid, j, other)) right = mid else left = mid
+            val other = total-direction*mid
+            if (other <= hi && pair(i, direction*mid, j, other)) right = mid else left = mid
         }
     }
 
@@ -799,6 +823,7 @@ internal class ListSearch(
     private fun bisect() = repeatPass {
         for (i in best.indices) {
             var a = zero
+            if (signed) replace(i, zero)
             var b = best[i]
             while (b-a > one) {
                 val mid = (a+b)/two
@@ -850,21 +875,89 @@ internal class ListSearch(
         } else if (best.size > 1) chunks()
     }
 
+    // Signed pairs share the primitive passes with lists. The later
+    // passes exchange distances and probe neighbors in choice order.
+    private fun together() {
+        val (x, y) = best
+        search { k ->
+            val d = if (x < zero) k else -k
+            k <= x.abs() && attempt(listOf(x+d, y+d))
+        }
+    }
+
+    private fun scale() = repeatPass {
+        val (x,y) = best
+        if (x == zero || y == zero || x < zero && attempt(listOf(-x,-y))) return@repeatPass
+        for (target in listOf(if (y > zero) hi else lo, y*two, y*BigInteger.TEN)) {
+            if (target !in lo..hi || target.abs() <= y.abs()) continue
+            val q = (x*y).abs()/target.abs()
+            for (i in listOf(q,q+one))
+                if (i < x.abs() && attempt(listOf(if (x < zero) -i else i,target))) return@repeatPass
+        }
+    }
+
+    private fun bumpSigned() {
+        val (x,y) = best
+        if (x == zero) return
+        if (x < zero) attempt(listOf(-x,-y))
+        for (a in setOf(zero, order.value(order.index(x)-one))) {
+            fun probe(j: BigInteger) = j <= order.limit && attempt(listOf(a, order.value(j)))
+            attempt(listOf(a,y))
+            attempt(listOf(a,zero))
+            if (listOf(1,2,4).any { probe(order.index(y)+it.toBigInteger()) }) continue
+            var k = one
+            while (k <= order.limit && k <= 128.toBigInteger()) {
+                probe(k-one)
+                probe(k)
+                k *= two
+            }
+            probe(order.limit)
+        }
+    }
+
+    private fun signedProbes() {
+        fun probe(i: Int, j: BigInteger) {
+            if (j in zero..order.limit) replace(i, order.value(j), Mode.PROBE)
+        }
+        for (i in best.indices) {
+            probe(i, order.index(best[i])+one)
+            probe(i, order.limit)
+        }
+        for ((i,x) in best.withIndex()) for (d in 1..5) {
+            probe(i, order.index(x)+d.toBigInteger())
+            probe(i, order.index(x)-d.toBigInteger())
+        }
+    }
+
     fun run(): List<Any> {
-        for (i in best.indices) if (best[i] <= BigInteger.TEN) replace(i, zero, Mode.INSPECT)
+        if (!signed) for (i in best.indices) if (best[i] <= BigInteger.TEN) replace(i, zero, Mode.INSPECT)
         if (fixed) attempt(listOf(zero, zero))
         var passes = buildList<() -> Unit> {
             if (!fixed) add(::deleteSpans)
             add(::duplicates)
-            add(::simplify)
-            add { if (best.size > 1) attempt(best.sorted()) }
+            if (signed) add { repeatPass { simplify() } } else add(::simplify)
+            add { if (best.size > 1) attempt(best.sortedBy(::rank)) }
             add(::deleteSlots)
+            if (signed) add {
+                for (i in best.indices) {
+                    replace(i, zero)
+                    if (best[i] < zero) replace(i, -best[i])
+                }
+            }
             add(::binary)
             add(::bisect)
             add(::offset)
             add(::transfer)
-            add(::lowerTogether)
-            add(::probe)
+            if (signed) {
+                add(::together)
+                add { attempt(best.reversed()) }
+                add(::scale)
+                add(::bumpSigned)
+                add(::signedProbes)
+            } else {
+                add(::lowerTogether)
+                add(::probe)
+            }
         }
         // Stable priority for passes that first shortened, then simplified.
         while (true) {
@@ -897,7 +990,6 @@ internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boole
     private val seen = mutableMapOf(best to true)
 
     private fun raw(x: BigInteger) = (if (reflected) origin - x else origin + x).longValueExact()
-    private fun rank(x: BigInteger) = x.abs()*two - if (x > zero) one else zero
     private enum class Mode { REDUCE, PROBE, INSPECT }
 
     private fun replace(x: BigInteger, mode: Mode = Mode.REDUCE): Boolean {
@@ -914,16 +1006,10 @@ internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boole
         return true
     }
 
+    private val order = IntegerOrder(lo, hi)
     private fun neighbor(delta: Int, anchor: BigInteger) {
-        val paired = minOf(-lo, hi)
-        val index = (if (anchor.abs() <= paired) rank(anchor) else anchor.abs()+paired) + delta.toBigInteger()
-        if (index !in zero..(hi-lo)) return
-        val x = when {
-            index > paired*two -> if (hi > -lo) index-paired else paired-index
-            index.testBit(0) -> (index+one)/two
-            else -> -index/two
-        }
-        replace(x, Mode.PROBE)
+        val index = order.index(anchor) + delta.toBigInteger()
+        if (index in zero..order.limit) replace(order.value(index), Mode.PROBE)
     }
 
     private fun minimize() = minimizeDistance({ best.abs() }, { x ->

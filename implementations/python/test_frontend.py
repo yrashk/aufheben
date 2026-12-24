@@ -365,6 +365,27 @@ class NativeProperties(unittest.TestCase):
                           reproduce_blob=blob([True, 0, True, 0, True, threshold, False]))
             self.assertEqual(replayed.exception.args, failure.exception.args)
 
+    def test_signed_list_redistribution(self):
+        calls = []
+        target = -6
+        def prop(tc):
+            xs = tc.draw(g.lists(g.integers(-9, 9), min_size=2, max_size=2))
+            calls.append(xs)
+            tc.assume(sum(xs) % 2 == 0)
+            if target-1 <= sum(xs) <= target+1:
+                raise ValueError(xs)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, seed=0, test_cases=5, database=None)
+        self.assertEqual(calls[6:12], [[-3,-3]]*6)
+        self.assertEqual(failure.exception.args, ([0,-6],))
+        saved = blob([0,-6])
+        with self.assertRaises(ValueError):
+            hegel.run(prop, reproduce_blob=saved, database=None)
+        target = -4
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, reproduce_blob=saved, database=None)
+
     def test_fixed_pair_and_early_failure(self):
         pair = "AXicY2IAAi5GICEPpQACHABX"
         def prop(tc):

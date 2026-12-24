@@ -110,3 +110,13 @@ the parent and its clones. An unmatched clone still returns a handle, so
 a user exception before the next draw can reproduce. See the [divergence
 law](../../properties/README.md#python-replay-divergence) for sequential
 stream coverage and limits.
+
+## Signed pair histories
+
+The direct and adapted paths share the tuple search in hegel/shrink.py.
+For fixed pairs with equal bounds spanning zero, check interrupted
+deletions, sign changes, redistribution and zero probes after either
+coordinate changes. Variable lengths remain outside this evidence.
+
+See the [pinned integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465)
+and the [signed pair law](../../properties/signed_pair_history.py).
