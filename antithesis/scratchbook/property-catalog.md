@@ -304,3 +304,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   outcomes, alias retries and eager and lazy source preparation.
 * [F479–481 sequence output](properties/sequences.md) compare nested
   width thresholds, speculative comments and disabled printer dispatch.
+* [F482–484 phase and health settings](properties/gates.md) compare
+  the rejection cutoff, health causes and explicit failure precedence
+  with replay after all phases are removed.

@@ -2016,3 +2016,15 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual(prefix+'deferred' in calls,pair)
                     for operation in ('comment','if_break','shift_indent'):
                         self.assertEqual(prefix+operation in calls,not pair)
+
+    def test_phase_and_health_complements(self):
+        law = self.data['laws']['gates']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.HealthCheck.all',calls)
+                    self.assertIn('hegel.Phase.all',calls)
+                    self.assertEqual('hegel.TestCase.assume' in calls,step not in ('explicit-only','no-input'))
+                    self.assertEqual('hegel.reproduce_failure' in calls,
+                                     step in ('all-replay','no-generation','empty-replay'))

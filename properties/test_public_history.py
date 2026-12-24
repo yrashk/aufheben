@@ -1777,3 +1777,40 @@ class Histories(unittest.TestCase):
             self.assertEqual(rows['wide'],rows['comment'])
             self.assertEqual('7,  # note' in rows['comment'][-1],flag=='-I')
             self.assertNotIn('note',rows['fit'][-1])
+
+    def test_gate_histories(self):
+        for seed,suffix in [(1577101,''),(1577259,'-fresh')]:
+            actual = law.run(law.gates,seed)
+            self.assertEqual(actual,report('public-gates'+suffix))
+            self.assertEqual(len(actual['subsets']),12)
+            for name,result in actual['subsets'].items():
+                diagnostic = name in ('cutoff','reverse','cause','generated-only')
+                self.assertEqual((result['exact'],result['total']),(0 if diagnostic else 4,4),name)
+                if diagnostic:
+                    pair = result['first']
+                    self.assertEqual(pair['original']['calls'],pair['native']['calls'])
+                    self.assertEqual(pair['original']['retry']['calls'],pair['native']['retry']['calls'])
+
+    def test_gate_mutations(self):
+        steps = list(law.gates(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        for flag in ('-I','-S'):
+            results, = law.execute([steps],flag)
+            rows = {n:r for (n,_,_),r in zip(steps,results,strict=True)}
+            self.assertEqual(rows['cutoff']['calls'][-1],1925)
+            self.assertEqual(len(rows['cutoff']['calls']),51)
+            self.assertEqual(rows['cause']['cause'],rows['cutoff']['failures'][0])
+            self.assertEqual(rows['cause']['failures'],rows['explicit-only']['failures'])
+            self.assertEqual(rows['cause']['retry'],rows['group']['retry'])
+            self.assertEqual(rows['group']['calls'][51:],[128]*6)
+            def recording(run):
+                return run['failures'][0][2][-1].split('"')[1]
+            late,early = recording(rows['released']),recording(rows['released']['retry'])
+            self.assertEqual(late,'AAEAAAAACgIAAACAAA==')
+            names = ['all-replay','no-generation','empty-replay']
+            replay = [(n,dict(inputs[n],blob=early if n=='empty-replay' else late),None) for n in names]
+            replay.append(('swap',dict(inputs['empty-replay'],blob=late),None))
+            actual, = law.execute([replay],flag)
+            self.assertEqual(actual[:-1],[rows[n] for n in names])
+            self.assertEqual(actual[-1]['calls'],[128])
+            self.assertEqual(actual[-1]['retry']['calls'],[128]*4)

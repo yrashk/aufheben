@@ -11854,3 +11854,45 @@ Seeds 0 through 9 repeated this ratio in exploratory runs. All five
 divergent subsets retain their own scores and first witness.
 The primary inventory reaches 145/147 original and 136/147 native
 bodies. All 8,176 earlier per-path entry sets through 67805370 remain.
+
+### Phase and health complements (F482–F484)
+
+Run from this directory in the pinned Python environment.
+
+    python public_history.py gates
+    python public_history.py gates --seed 1577259
+    python public_history.py gates --subset cause
+    python -m unittest test_public_history.Histories.test_gate_mutations
+
+The [model](public_history.py#L3931-L4000) asks the pinned generator
+for 52 passing examples. It selects predicates whose first matches
+are at 50 and 51, accounting for the absent initial zero at budget one.
+If an earlier example has the same value, it tries the next seed.
+That prefix supplies expected values, not a model of the random number
+generator. The [driver](../baselines/python_history.py#L2021-L2060)
+generates independently on each path. The comparison includes every
+draw, both wrapper calls, exception notes, group order and health causes.
+
+* F482 covers cutoff, reverse, released and other-check. Seed zero,
+  k=2 and budget one give 1925 on attempt 50 and 128 on attempt 51.
+  Re-enable only filtering or only the timing check and change the
+  predicate on the same wrapper.
+* F483 covers cause, group, generated-only, explicit-only and no-input.
+  At -2 the explicit failure can acquire a health error as its cause.
+  Suppressing filtering allows both failures to surface together.
+* F484 covers all-replay, no-generation and empty-replay. The mutation
+  test extracts both recordings from the released run and checks
+  which predicate now rejects four times, even without active phases.
+
+The [primary](reports/public-gates.json) and [fresh](reports/public-gates-fresh.json)
+batches match 32/48 each. In a separate diagnostic comparison of both
+batches and exploratory seeds 0 through 9, the only differences were
+the shorter native FilterTooMuch messages, including on retry and as
+a cause. All 16 differences per batch remain in the scores.
+
+Across 57 primary histories all 147 indexed original function bodies
+and 138 native bodies were entered. All 8,352 earlier per-path entry
+sets through e7e4b3fa were retained. Remaining native gaps in this
+index include pool operations and zone links, name information and
+wall-time resolution. This is a selected API inventory, not a measure
+of full conformance.

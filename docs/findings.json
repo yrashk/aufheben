@@ -3857,6 +3857,27 @@
       "title": "A disabled printer and a silent draw consume different choices",
       "case": "Replay false, true, false. Give only the first of two generators a printer. Draw both through deferred printers and catch NotPrintable before drawing a suffix.",
       "body": "A disabled printer still requires printable values. The second item fails before drawing, leaving true for the suffix. A silent draw consumes both items and leaves false. Adding a printer to the second item also leaves false. Both Python paths match the [dispatch checks](properties/reports/public-sequences.json)."
+    },
+    {
+      "id": "F482",
+      "category": "Reports",
+      "title": "One more rejection stops the run before the failing input",
+      "case": "With seed zero and one case, accept only 128 in the range zero to one million. Retry the wrapper accepting only 1925. Enable just the filtering check, then suppress it.",
+      "body": "The 50th generated input is 1925 and the 51st is 128. Rejecting the first 50 stops generation when the check is enabled. Retrying for 1925 reaches the failure. Both paths take the same draws, but native Python shortens the [health diagnostic](properties/reports/public-gates.json)."
+    },
+    {
+      "id": "F483",
+      "category": "Reports",
+      "title": "An explicit failure can carry a health error as its cause",
+      "case": "Fail on an explicit input outside the generated range. With multiple failures enabled, require a value that first appears on generated attempt 51.",
+      "body": "The explicit exception stays primary and the health error becomes its cause. Suppressing the check yields a group with both failures. Omitting explicit inputs leaves the health error alone. The [fresh histories](properties/reports/public-gates-fresh.json) also omit generation."
+    },
+    {
+      "id": "F484",
+      "category": "Reports",
+      "title": "Replay bypasses both the explicit case and the generation cutoff",
+      "case": "Record the failures at generated attempts 50 and 51. Remove generation, then remove every phase and exchange recordings on the same two predicates.",
+      "body": "The stored value reaches the body directly, even with no active phase. A matching predicate gives one failure and the changed predicate rejects four attempts. Both paths match the [replay subsets](properties/reports/public-gates.json)."
     }
   ]
 }

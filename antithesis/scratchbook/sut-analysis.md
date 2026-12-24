@@ -348,3 +348,10 @@ Five unentered PrettyPrinter bodies through loading concern sequences,
 comments, break-only text, indentation changes and noop. Check which
 groups break, callback traversal and choice consumption after changing
 the sink or retracting a comment inside a group.
+
+### Phase and health complements
+
+HealthCheck.all and Phase.all are the two remaining original API bodies
+outside primary Python histories through sequences. Check removing a
+single phase or suppression around explicit inputs, rejected generation,
+recording replay and a subsequent call on the same wrapper.

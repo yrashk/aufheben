@@ -3928,7 +3928,80 @@ def sequences(k,seed,budget):
             yield replay(name+'-inverse',dict(q,goal=False),row,not missing)
 
 
+def gates(k,seed,budget):
+    # Select two distinct first occurrences using ordinary passing examples.
+    # This prefix has no rejections, health checks, explicit cases or failures.
+    hi = 1000000+k-2
+    for inner in range(seed,seed+100):
+        trace = ref.record(dict(kind='integer',lo=0,hi=hi),inner,budget=52)['trace']
+        xs = [e['draws'][0] for e in trace][int(budget==1):][:51]
+        if len(xs)==51 and xs.index(xs[49])==49 and xs.index(xs[50])==50:
+            break
+    else:
+        raise ValueError(('no distinct cutoff witnesses',seed))
+    early,late = xs[49:]
+    tapes = {d:canonical((d,)) for d in (early,late)}
+    phases = {'explicit','generate','reuse','target','shrink'}
+    checks = {'filter_too_much','too_slow','test_cases_too_large','large_initial_test_case'}
+    health = ['FailedHealthCheck',[
+        'FailedHealthCheck: FilterTooMuch — it looks like this test is filtering out too many inputs. '
+        '50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. '
+        'If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\n'
+        'The failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much].'],[]]
+    def step(name,omit=('shrink',),enable=('filter_too_much',),both=True,replay=None,reverse=False):
+        active = phases.difference(omit)
+        suppressed = checks.difference(enable)
+        schedule = [[x,'both' if both else 'draw'] for x in ((early,late) if reverse else (late,early))]
+        p = dict(gates=True,seed=inner,hi=hi,budget=budget,omit=list(omit),enable=list(enable),
+                 explicit=-k,multi=both,schedule=schedule)
+        if replay is not None:
+            p['blob'] = tapes[replay]
+        def run(wanted):
+            notes = [f'x_1 = {wanted}']
+            failure = ['ValueError',[str(wanted)],notes]
+            if replay is not None:
+                hit = wanted==replay
+                return dict(calls=[replay]*(1 if hit else 4),cause=None,
+                            failures=[failure if hit else ['DidNotReproduce',[],[]]])
+            calls,errors,cause = [],[],None
+            if 'explicit' in active:
+                calls.append(-k)
+                if both:
+                    errors.append(['LookupError',[str(-k)],[f'x_1 = {-k}']])
+            if 'generate' in active:
+                calls.extend(xs[:50])
+                if wanted==late and 'filter_too_much' not in suppressed:
+                    if errors:
+                        cause = health
+                    else:
+                        errors.append(health)
+                else:
+                    calls.extend([wanted]*(6 if wanted==late else 5))
+                    notes.append('To reproduce this failure, add this decorator below @hegel.test:\n'
+                                 f'    @hegel.reproduce_failure("{tapes[wanted]}")')
+                    errors.append(failure)
+            if len(errors)==2:
+                errors = [['_MultipleExceptions',errors]]
+            return dict(calls=calls,cause=cause,failures=errors)
+        result = run(schedule[0][0])
+        result.update(retry=run(schedule[1][0]),settings=[sorted(active),sorted(suppressed)])
+        return name,p,result
+    yield step('cutoff',both=False)
+    yield step('reverse',both=False,reverse=True)
+    yield step('released',both=False,enable=())
+    yield step('other-check',both=False,enable=('too_slow',))
+    yield step('cause')
+    yield step('group',enable=())
+    yield step('generated-only',omit=('explicit','shrink'))
+    yield step('explicit-only',omit=('generate',))
+    yield step('no-input',omit=('generate','explicit'))
+    yield step('all-replay',omit=(),enable=(),replay=late)
+    yield step('no-generation',omit=('generate',),replay=late)
+    yield step('empty-replay',omit=sorted(phases),replay=early)
+
+
 seeds = {
+    1577101:(gates,),
     1576101:(sequences,),
     1575101:(loading,),
     1574101:(annual,),

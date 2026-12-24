@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'gates' in p:
+        return gates(p)
     if 'partitions' in p:
         return partitions(p)
     if 'wire' in p:
@@ -2014,6 +2016,48 @@ def sequences(tc,p,row):
     row.extend([value,text])
     if text==p['goal']:
         raise ValueError(value)
+
+
+def gates(p):
+    phases = h.Phase.all()-{h.Phase[name] for name in p['omit']}
+    suppressed = h.HealthCheck.all()-{h.HealthCheck[name] for name in p['enable']}
+    calls = []
+    def body(tc):
+        x = tc.draw(g.integers(0,p['hi']),name='x')
+        calls.append(x)
+        if x==p['explicit']:
+            if fail in ('example','both'):
+                raise LookupError(x)
+            return
+        tc.assume(x==wanted)
+        if fail in ('draw','both'):
+            raise ValueError(x)
+    fn = h.test(seed=p['seed'],test_cases=p['budget'],database=False,phases=phases,
+                suppress_health_check=suppressed,report_multiple_failures=p['multi'],print_blob=True)(body)
+    h.explicit_test_case(p['explicit'])(fn)
+    if 'blob' in p:
+        h.reproduce_failure(p['blob'])(fn)
+    def failure(exc):
+        if isinstance(exc,BaseExceptionGroup):
+            return [type(exc).__name__,[failure(c) for c in exc.exceptions]]
+        args = [] if isinstance(exc,h.DidNotReproduce) else list(map(str,exc.args))
+        return [type(exc).__name__,args,getattr(exc,'__notes__',[])]
+    def invoke():
+        calls.clear()
+        failures,cause = [],None
+        try:
+            fn()
+        except Exception as exc:
+            failures.append(failure(exc))
+            if exc.__cause__:
+                cause = failure(exc.__cause__)
+        return dict(calls=calls.copy(),failures=failures,cause=cause)
+    wanted,fail = p['schedule'][0]
+    result = invoke()
+    wanted,fail = p['schedule'][1]
+    result['retry'] = invoke()
+    result['settings'] = [sorted(v.name for v in s) for s in (phases,suppressed)]
+    return result
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

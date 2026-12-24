@@ -1,0 +1,1341 @@
+{
+  "law": "gates",
+  "seed": 1577259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 4095,
+      "seed": 131,
+      "budget": 7
+    },
+    {
+      "k": 2527,
+      "seed": 1327210,
+      "budget": 6
+    },
+    {
+      "k": 1338,
+      "seed": 9022478,
+      "budget": 6
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "e8e406972b472f3754c87baa2e52b1b61231d7282ef7309b136309aa051fe9bf",
+  "subsets": {
+    "cutoff": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][1][0]",
+        "original": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FailedHealthCheck: FilterTooMuch \u2014 it looks like this test is filtering out too many inputs. 50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\nThe failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much]."
+              ],
+              []
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "1925"
+                ],
+                [
+                  "x_1 = 1925",
+                  "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FilterTooMuch"
+              ],
+              []
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "1925"
+                ],
+                [
+                  "x_1 = 1925",
+                  "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        }
+      }
+    },
+    "reverse": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".retry.failures[0][1][0]",
+        "original": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925,
+            1925,
+            1925,
+            1925,
+            1925,
+            1925
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1925"
+              ],
+              [
+                "x_1 = 1925",
+                "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+              ]
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925
+            ],
+            "failures": [
+              [
+                "FailedHealthCheck",
+                [
+                  "FailedHealthCheck: FilterTooMuch \u2014 it looks like this test is filtering out too many inputs. 50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\nThe failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much]."
+                ],
+                []
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925,
+            1925,
+            1925,
+            1925,
+            1925,
+            1925
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1925"
+              ],
+              [
+                "x_1 = 1925",
+                "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+              ]
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925
+            ],
+            "failures": [
+              [
+                "FailedHealthCheck",
+                [
+                  "FilterTooMuch"
+                ],
+                []
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        }
+      }
+    },
+    "released": {
+      "exact": 4,
+      "total": 4
+    },
+    "other-check": {
+      "exact": 4,
+      "total": 4
+    },
+    "cause": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".cause[1][0]",
+        "original": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "LookupError",
+              [
+                "-2"
+              ],
+              [
+                "x_1 = -2"
+              ]
+            ]
+          ],
+          "cause": [
+            "FailedHealthCheck",
+            [
+              "FailedHealthCheck: FilterTooMuch \u2014 it looks like this test is filtering out too many inputs. 50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\nThe failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much]."
+            ],
+            []
+          ],
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "_MultipleExceptions",
+                [
+                  [
+                    "LookupError",
+                    [
+                      "-2"
+                    ],
+                    [
+                      "x_1 = -2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1925"
+                    ],
+                    [
+                      "x_1 = 1925",
+                      "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            -2,
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "LookupError",
+              [
+                "-2"
+              ],
+              [
+                "x_1 = -2"
+              ]
+            ]
+          ],
+          "cause": [
+            "FailedHealthCheck",
+            [
+              "FilterTooMuch"
+            ],
+            []
+          ],
+          "retry": {
+            "calls": [
+              -2,
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "_MultipleExceptions",
+                [
+                  [
+                    "LookupError",
+                    [
+                      "-2"
+                    ],
+                    [
+                      "x_1 = -2"
+                    ]
+                  ],
+                  [
+                    "ValueError",
+                    [
+                      "1925"
+                    ],
+                    [
+                      "x_1 = 1925",
+                      "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "explicit",
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        }
+      }
+    },
+    "group": {
+      "exact": 4,
+      "total": 4
+    },
+    "generated-only": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][1][0]",
+        "original": {
+          "calls": [
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FailedHealthCheck: FilterTooMuch \u2014 it looks like this test is filtering out too many inputs. 50 inputs were rejected by assume() or a filter while only 0 valid inputs were generated. If this is expected, suppress the FilterTooMuch health check with the suppress_health_check setting.\nThe failed health check is HealthCheck.filter_too_much; suppress it with suppress_health_check=[HealthCheck.filter_too_much]."
+              ],
+              []
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "1925"
+                ],
+                [
+                  "x_1 = 1925",
+                  "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            55520,
+            1217,
+            10013,
+            511,
+            220065,
+            947,
+            129978,
+            9287,
+            5110,
+            64,
+            7014,
+            7,
+            3937,
+            410873,
+            4456,
+            392,
+            2,
+            296,
+            63,
+            405,
+            23,
+            336,
+            255,
+            31,
+            12242,
+            7,
+            262145,
+            180,
+            1649,
+            103042,
+            127,
+            5,
+            10947,
+            1355,
+            8382,
+            368,
+            82166,
+            546947,
+            1348,
+            5324,
+            165,
+            26300,
+            511,
+            27808,
+            13695,
+            6,
+            2328,
+            1179,
+            2800,
+            1925
+          ],
+          "failures": [
+            [
+              "FailedHealthCheck",
+              [
+                "FilterTooMuch"
+              ],
+              []
+            ]
+          ],
+          "cause": null,
+          "retry": {
+            "calls": [
+              55520,
+              1217,
+              10013,
+              511,
+              220065,
+              947,
+              129978,
+              9287,
+              5110,
+              64,
+              7014,
+              7,
+              3937,
+              410873,
+              4456,
+              392,
+              2,
+              296,
+              63,
+              405,
+              23,
+              336,
+              255,
+              31,
+              12242,
+              7,
+              262145,
+              180,
+              1649,
+              103042,
+              127,
+              5,
+              10947,
+              1355,
+              8382,
+              368,
+              82166,
+              546947,
+              1348,
+              5324,
+              165,
+              26300,
+              511,
+              27808,
+              13695,
+              6,
+              2328,
+              1179,
+              2800,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925,
+              1925
+            ],
+            "failures": [
+              [
+                "ValueError",
+                [
+                  "1925"
+                ],
+                [
+                  "x_1 = 1925",
+                  "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgIAAACFBw==\")"
+                ]
+              ]
+            ],
+            "cause": null
+          },
+          "settings": [
+            [
+              "generate",
+              "reuse",
+              "target"
+            ],
+            [
+              "large_initial_test_case",
+              "test_cases_too_large",
+              "too_slow"
+            ]
+          ]
+        }
+      }
+    },
+    "explicit-only": {
+      "exact": 4,
+      "total": 4
+    },
+    "no-input": {
+      "exact": 4,
+      "total": 4
+    },
+    "all-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "no-generation": {
+      "exact": 4,
+      "total": 4
+    },
+    "empty-replay": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

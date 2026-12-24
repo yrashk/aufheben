@@ -284,3 +284,10 @@ test_pretty.py exercises simple sequences and final comments. F461–463
 check deferred slots, filter rejection and post-finish writes. No earlier
 history combines nested sequence comments with conditional text, indent
 changes or a disabled sink.
+
+### Phase and health complements
+
+F365 tests ordered size and filtering checks. F353 checks late exhaustion
+of generated collections. Wrapper histories exercise explicit cases and
+blob order. Check phase complements and suppression with a common program
+where the first acceptable draw comes just after the filter cutoff.

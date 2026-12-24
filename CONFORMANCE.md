@@ -7065,3 +7065,11 @@ capture. Its engine lacks timezone_offset_at, add_tzif and add_oracle.
 track nested break boundaries, indentation and retained comments.
 Native Python matches the sampled silent and disabled draws but
 differs on comment placement and the width-seven boundary.
+
+### Phase selection at the rejection cutoff
+
+[F482–F484](properties/README.md#phase-and-health-complements-f482f484)
+distinguish the 50th and 51st input, primary and chained health failures,
+and explicit cases bypassed by replay. Keep the native diagnostic
+difference in the exact score. The inventory covers selected Python
+entry points and does not establish complete behavioral coverage.
