@@ -24,26 +24,26 @@ def examples(seed):
     return rows
 
 
-def probes(minimum, maximum, hi, seed, budget):
-    base = dict(kind='list', minimum=minimum, maximum=maximum, lo=1, hi=hi)
-    impossible = maximum*hi + 1
+def probes(minimum, maximum, hi, seed, budget, *, lo=1, release=1):
+    base = dict(kind='list', minimum=minimum, maximum=maximum, lo=lo, hi=hi)
+    impossible = maximum*max(abs(lo),abs(hi)) + 1
     prefix = None
     for name, divisor, suppress, count, status in [
         ('health', impossible, False, 50, dict(status='health_check', check='filter_too_much')),
         ('exhaust', impossible, True, 459, dict(status='unsatisfiable')),
-        ('release', 1, False, budget, dict(status='pass')),
+        ('release', release, False, budget, dict(status='pass')),
     ]:
         p = dict(base, multiple_of=divisor, suppress_filter=suppress)
         result = ref.record(p, seed, budget=budget)
         trace = result['trace']
         if result['result'] != status or len(trace) != count:
             raise ValueError('unexpected filter termination')
-        validate(p, trace, budget, expected_valid=budget if divisor == 1 else 0)
+        validate(p, trace, budget, expected_valid=budget if name == 'release' else 0)
         if prefix is None:
             prefix = trace
         elif suppress and trace[:50] != prefix:
             raise ValueError('suppression changed the rejected prefix')
-        elif divisor == 1:
+        elif name == 'release':
             for old, new in zip(prefix, trace[:10]):
                 if old['choice_nodes'] != new['choice_nodes']:
                     raise ValueError('predicate changed pre-mutation choices')

@@ -6591,7 +6591,27 @@ callback histories, including which retries reached the assertion.
 The [affine comparison](properties/reports/modulus-divisor-edge.json)
 separates replay from generation. COBOL accepts up to 4,096 divisor
 digits for scalar and affine programs and dependent replay, subject to
-request size. Counted programs retain an 18-digit limit. Lua list
-filters still require machine integers. C dependent generation still
+request size. Counted programs retain an 18-digit limit. Earlier Lua list
+filters required machine integers before F350. C dependent generation still
 refuses oversized divisors. The reruns and [nine historical failures](properties/reports/dependent-modulus-replay.json)
 overlap previous evidence and stay outside the general matrix.
+
+### Wide lists, order and recovery (F350–F351)
+
+Pinned hegeltest 0.6.1 and libhegel 0.53.8. The [subset index](properties/README.md#wide-list-totals-and-replay-order)
+maps the native histories, controls and original Python callback comparisons.
+
+| Surface | Exact native evidence | Limits |
+|---|---|---|
+| [Wide replay](properties/reports/list-total.json) | 12/12 paths matched 104 checks each across two seeds and zero, up from four paths | 96 distinct requests. Zero repeats one history |
+| [Order and recovery](properties/reports/list-order-fresh.json) | 12/12 matched both 48-step batches and eight seed-zero steps | Recovery is a protocol sequence. The seven public subsets compare Python only |
+| [Wide generation](properties/reports/list-total-budget-fresh.json) | Eight paths matched 24/24 | Ada, COBOL, Fortran and Pascal refused 24/24 each |
+| [Archive](properties/reports/list-total-replay.json) | Per path, 1,126 exact failures, 1,126 changed predicates, 101 upper-window checks | 632 nonfailures skipped per path |
+
+The paths are Ada, C, COBOL, both C++ workers, Fortran, Kotlin, Lua,
+Pascal, both native Python paths and Racket. Both C++ paths also matched
+the [existing exhaustion](properties/reports/cpp-list-exhaustion.json) and
+[precision](properties/reports/cpp-list-precision-filter.json) histories
+on both seeds. The [earlier adapted worker](properties/reports/cpp-list-exhaustion-before.json)
+ignored the divisor. The from-scratch worker refused these programs.
+These results overlap previous probes and add no ranking points.

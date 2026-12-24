@@ -1536,11 +1536,12 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
-def history_results(data, slug, count, steps):
+def history_results(data, slug, count, steps, *, has_before=True):
     def report(suffix):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
-    original, current, fresh = map(report, ('-before', '', '-fresh'))
+    original = report('-before') if has_before else None
+    current, fresh = map(report, ('', '-fresh'))
     if slug == 'cancel-filter':
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
             update = json.loads(
@@ -1608,8 +1609,9 @@ def history_results(data, slug, count, steps):
     extend_products(current, slug, '')
     extend_products(fresh, slug, '-fresh')
     keys = current['workers'].keys()
-    require(original['sha256'] == current['sha256'] and original['workers'].keys() <= keys,
-            f'Stale comparison for {slug}')
+    if original is not None:
+        require(original['sha256'] == current['sha256'] and original['workers'].keys() <= keys,
+                f'Stale comparison for {slug}')
     require(keys == fresh['workers'].keys() <= labels.keys(),
             f'Missing comparison for {slug}')
     rows, matched = [], 0
@@ -1913,6 +1915,43 @@ def nested_marker_law(data):
 
 def list_filter_laws(data):
     sections = []
+    for slug, count, steps, title, description, reports in [
+        ('list-total', 6, 'window multiple repair retune oversized cancel marked cut',
+         'Does the filter see the whole sum?',
+         'Record a wide prefix followed by its inverse. Cut the tape, move the failure window '
+         'and change the divisor. Even a prefix of 2⁶⁴ must reject before cancellation. '
+         'Seed zero repeats one history. The two main runs cover 96 distinct requests.',
+         [('-before','Before'),('-before-fresh','Before second seed'),('-before-edge','Before zero'),
+          ('-edge','Seed zero'),('-public-edge','Python zero'),('-control-c','C mutation'),
+          ('-control-lua','Lua mutation'),('-replay','Archive replay')]),
+        ('list-order', 6, 'grouped paired wide zero repair stop force recover',
+         'Can two lists with equal totals disagree after a cut?',
+         'Group terms by sign or interleave inverse pairs. After two choices only the paired '
+         'tape sums to zero. Raising the minimum can also force a list past a recorded stop. '
+         'Recover checks a valid replay on both sides of a short tape in one worker. '
+         'This protocol check has no public callback score.',
+         [('-edge','Seed zero'),('-public-edge','Python zero'),('-control-c','Reversed C values')]),
+        ('list-total-budget', 4, 'health exhaust release',
+         'Can the same paths generate wide lists?',
+         'An impossible divisor stops generation after 50 rejections or 459 with suppression. '
+         'The exact magnitude releases the budget. Ada, Pascal, Fortran and COBOL refused '
+         'all 24 generation requests. Their zeros represent unsupported operations.', []),
+    ]:
+        steps = steps.split()
+        matched, rows, code = history_results(data, slug, count, steps, has_before=slug=='list-total')
+        headers = ''.join(f'<th>{step}</th>' for step in steps)
+        public = [s for s in steps if s != 'recover']
+        public_headers = ''.join(f'<th>{step}</th>' for step in public)
+        links = ' · '.join(f'<a href="{BLOB}/properties/reports/{slug}{suffix}.json">{label}</a>'
+                           for suffix,label in [('', 'First'),('-fresh','Fresh'),*reports])
+        sections.append(f'''<details class="prose" id="{slug}">
+        <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
+        <p>{description}</p><p>Exact native results out of {2*count} per step, outside the ranking.</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>{links}</p><p>Original and native Python callback matches out of {count} per seed.</p>
+        <table><thead><tr><th>Seed</th>{public_headers}</tr></thead>
+        <tbody>{public_product_rows(slug, public, count)}</tbody></table>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
     for slug, steps, title, explanation in [
         ('list-exhaustion', ['health', 'exhaust', 'release'],
          'When should an impossible sum filter stop?',
@@ -1936,8 +1975,10 @@ def list_filter_laws(data):
         <p>{explanation}</p>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>Each cell counts exact matches out of twelve trials against the pinned Python oracle.
-        The table covers only the six measured paths and contributes no ranking points.</p>
-        <p>{links} · {history_links("kotlin-"+slug, "Kotlin")}</p><details><summary>Read the executable law</summary>{code}</details></details>''')
+        The table covers {len(rows)} measured paths and contributes no ranking points.</p>
+        <p>{links} · {history_links("kotlin-"+slug, "Kotlin")} · {history_links("cpp-"+slug,"C++")}
+        · <a href="{BLOB}/properties/reports/cpp-{slug}-before-fresh.json">C++ before second seed</a></p>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
 
 
@@ -2079,6 +2120,7 @@ def product_reports(slug):
 
 
 def product_updates():
+    yield 'cpp', {'cpp','cpp-adapted'}, ('list-exhaustion','list-precision-filter')
     retained = ('flag-runs', 'flag-errors', 'forced-product', 'wide-flag-runs',
                 'projection-edges', 'projection-release', 'giant-copy', 'giant-copy-edge')
     yield 'kotlin', {'kotlin'}, ('giant-copy','giant-copy-edge','giant-translation','giant-boundary')

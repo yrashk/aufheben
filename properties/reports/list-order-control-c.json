@@ -1,0 +1,205 @@
+{
+  "seed": 1527101,
+  "examples": [
+    {
+      "prefix": [
+        4611686018427387904,
+        4611686018427387904
+      ],
+      "padding": 0,
+      "minimum": 1,
+      "bits": 1087
+    },
+    {
+      "prefix": [
+        -4611686018427388177,
+        -4611686018427388342,
+        -4611686018427388267
+      ],
+      "padding": 205,
+      "minimum": 2,
+      "bits": 2047
+    },
+    {
+      "prefix": [
+        4611686018427387927,
+        4611686018427388089,
+        4611686018427388407,
+        4611686018427387193
+      ],
+      "padding": 122,
+      "minimum": 2,
+      "bits": 2047
+    },
+    {
+      "prefix": [
+        -4611686018427387920,
+        -4611686018427388337,
+        -4611686018427388170,
+        -4611686018427387967,
+        -4611686018427388317
+      ],
+      "padding": 248,
+      "minimum": 2,
+      "bits": 1087
+    },
+    {
+      "prefix": [
+        4611686018427387910,
+        4611686018427388008,
+        4611686018427388131,
+        4611686018427387908,
+        4611686018427388009,
+        4611686018427388206,
+        4611686018427387968,
+        4611686018427388188
+      ],
+      "padding": 164,
+      "minimum": 6,
+      "bits": 1535
+    },
+    {
+      "prefix": [
+        -4611686018427388145,
+        -4611686018427388132,
+        -4611686018427388214,
+        -4611686018427388199,
+        -4611686018427387920,
+        -4611686018427387919,
+        -4611686018427388117,
+        -4611686018427388068,
+        -4611686018427388031,
+        -4611686018427388159,
+        -4611686018427388160
+      ],
+      "padding": 142,
+      "minimum": 2,
+      "bits": 1535
+    }
+  ],
+  "sha256": "2b19667877bf01a8665eee60cd41288860d026deb99225a9b50753865e2690e2",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "grouped": {
+        "counts": {
+          "replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387904,
+            "candidate": -4611686018427387904
+          }
+        }
+      },
+      "paired": {
+        "counts": {
+          "replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387904,
+            "candidate": -4611686018427387904
+          }
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 1,
+          "replay:event": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].value",
+            "rust": -4611686018427388177,
+            "candidate": -4611686018427388342
+          }
+        }
+      },
+      "zero": {
+        "counts": {
+          "replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387904,
+            "candidate": -4611686018427387904
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].value",
+            "rust": 4611686018427387904,
+            "candidate": -4611686018427387904
+          }
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 1,
+          "replay:event": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[1].value",
+            "rust": -4611686018427388177,
+            "candidate": -4611686018427388267
+          }
+        }
+      },
+      "force": {
+        "counts": {
+          "replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[1].value",
+            "rust": 4611686018427387904,
+            "candidate": -4611686018427387904
+          }
+        }
+      },
+      "recover": {
+        "counts": {
+          "control:replay:event": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "control:replay:event",
+            "difference": {
+              "category": "replay:event",
+              "field": ".choice_nodes[0].value",
+              "rust": 4611686018427387904,
+              "candidate": -4611686018427387904
+            }
+          }
+        }
+      }
+    }
+  },
+  "revision": "7bf04c286104fe9c9631464c1f5195d930a754b3"
+}

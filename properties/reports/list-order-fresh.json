@@ -1,0 +1,590 @@
+{
+  "seed": 1527259,
+  "examples": [
+    {
+      "prefix": [
+        -4611686018427387904,
+        -4611686018427387904
+      ],
+      "padding": 0,
+      "minimum": 1,
+      "bits": 1087
+    },
+    {
+      "prefix": [
+        4611686018427388397,
+        4611686018427388066,
+        4611686018427388145
+      ],
+      "padding": 53,
+      "minimum": 2,
+      "bits": 2047
+    },
+    {
+      "prefix": [
+        -4611686018427387936,
+        -4611686018427387967,
+        -4611686018427387910,
+        -4611686018427387803
+      ],
+      "padding": 147,
+      "minimum": 1,
+      "bits": 1087
+    },
+    {
+      "prefix": [
+        4611686018427388190,
+        4611686018427388250,
+        4611686018427387904,
+        4611686018427388063,
+        4611686018427387971
+      ],
+      "padding": 98,
+      "minimum": 1,
+      "bits": 1087
+    },
+    {
+      "prefix": [
+        -4611686018427387912,
+        -4611686018427388243,
+        -4611686018427387937,
+        -4611686018427388096,
+        -4611686018427388415,
+        -4611686018427387940,
+        -4611686018427388177,
+        -4611686018427388222
+      ],
+      "padding": 60,
+      "minimum": 3,
+      "bits": 2047
+    },
+    {
+      "prefix": [
+        4611686018427387919,
+        4611686018427387953,
+        4611686018427388200,
+        4611686018427387905,
+        4611686018427388170,
+        4611686018427388123,
+        4611686018427388181,
+        4611686018427388401,
+        4611686018427388266,
+        4611686018427388117,
+        4611686018427387937
+      ],
+      "padding": 173,
+      "minimum": 10,
+      "bits": 1087
+    }
+  ],
+  "sha256": "e0cb8bac2cc90e33e6a738ac870b3da08bc7d2e0dd5fbc595d02b7c17c91b675",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "pascal": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "fortran": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp-adapted": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "lua": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cobol": {
+      "grouped": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "paired": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "recover": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "7bf04c286104fe9c9631464c1f5195d930a754b3"
+}

@@ -1,0 +1,14 @@
+# Wide list replay at 7bf04c28
+
+The JSON-lines client sends one request at a time to each persistent native
+worker. A list program selects bounds, size, divisibility and an inclusive
+failure window. Each recording is immutable. Fixed sizes consume integer
+choices. Variable lengths also consume continuation flags and can synthesize
+a forced stop. The worker must return the consumed recording with its final
+event. Rejecting a filter can hide assertion errors. See properties/list_total.py,
+variable_markers.py, affine_history.py and baselines/python_replay.py.
+
+Scope is local serialized replay, including the next request on the same
+process. No concurrency, distributed coordination, authentication, durable
+storage or mixed-version negotiation is involved. The Python reference
+is pinned to hegeltest 0.6.1 and libhegel 0.53.8 for oracle production.

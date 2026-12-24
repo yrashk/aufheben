@@ -117,7 +117,7 @@ def list_sum(request):
         if "multiple_of" in p:
             tc.assume(sum(xs) % p["multiple_of"] == 0)
         reached[-1] = True
-        if sum(xs) >= p["fail_at"] and ("fail_through" not in p or sum(xs) <= p["fail_through"]):
+        if "fail_at" in p and sum(xs) >= p["fail_at"] and ("fail_through" not in p or sum(xs) <= p["fail_through"]):
             raise KeyError(xs)
 
     try:

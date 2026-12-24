@@ -50,3 +50,6 @@ jobs:
           CC=gcc-14 sh check_dependent_sign.sh
           MODULUS_C=../implementations/c/build/worker python -m unittest test_dependent_modulus
           CC=gcc-14 sh check_dependent_modulus.sh c
+          TOTAL_C=../implementations/c/build/worker python -m unittest test_list_total
+          CC=gcc-14 sh check_list_total.sh c
+          CC=gcc-14 sh check_list_total.sh order

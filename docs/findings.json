@@ -2933,6 +2933,20 @@
       "title": "A wide filter may work on a recording but fail during generation",
       "case": "Generate the singleton zero, require divisibility by 2¹²⁷ and fail at zero. Replay the same raw choice after shifting the failure to one. Shifting the image to one instead must trigger the filter health check after 50 rejections.",
       "body": "After the replay fix, [COBOL matched 24 of 48](properties/reports/modulus-divisor-edge.json). It refused all generation requests. The [shared divisor parser](implementations/cobol/worker.cob) now passes [all 48](properties/reports/cobol-divisor-edge.json). With the health check suppressed, [longer runs](properties/reports/cobol-projected-release-fresh.json) reach 459 rejections. Counted programs retain the 18-digit limit."
+    },
+    {
+      "id": "F350",
+      "category": "Replay",
+      "title": "A sum wider than a machine word can still cancel",
+      "case": "Replay two copies of 2⁶² followed by their negatives. A divisor of 2¹⁰⁸⁷ + 1 rejects the first two values and accepts all four. Interleaving the same values changes the first two choices to a cancelling pair.",
+      "body": "Only four of twelve workers passed the full [initial campaign](properties/reports/list-total-before.json). All twelve matched the [recheck](properties/reports/list-total.json) and [permutation histories](properties/reports/list-order-fresh.json). Reversing C’s returned elements preserved each verdict but changed [46 of 48 checks](properties/reports/list-order-control-c.json). The two surviving prefixes contained identical elements."
+    },
+    {
+      "id": "F351",
+      "category": "Replay",
+      "title": "Replaying a wide list leaves a generation gap",
+      "case": "Generate two copies of −2⁶². Require divisibility by 2⁶³ + 1, suppress the filter check, then switch the divisor to 2⁶³.",
+      "body": "Ada, COBOL, Fortran and Pascal matched the [replay probes](properties/reports/list-total-edge.json) but refused every [generation probe](properties/reports/list-total-budget.json) and [fresh run](properties/reports/list-total-budget-fresh.json). Eight other workers matched the rejection counts and valid budgets. These four unsupported paths remain open."
     }
   ]
 }

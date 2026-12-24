@@ -10605,3 +10605,50 @@ python -m unittest test_dependent_modulus
 for lang in c lua cobol; do LUA=lua5.4 sh check_dependent_modulus.sh "$lang"; done
 python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --worker "$MODULUS_C" --worker "$MODULUS_LUA" --worker "$MODULUS_COBOL" --ids c lua cobol --record /tmp/recheck.json
 ```
+
+## Wide list totals and replay order
+
+Use the [local discovery skill](../.agents/skills/aufheben-property-discovery/SKILL.md)
+and [catalog](../antithesis/scratchbook/property-catalog.md) to extend this surface.
+The pinned [retry loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L274)
+makes four attempts on a miss. [Python callbacks](../baselines/python_replay.py#L106-L125)
+observe whether each attempt passed the assumption. The
+[health check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L653-L668)
+and [generation loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L169-L179)
+are separate observations. T denotes the exact signed prefix total, D its magnitude,
+H an odd modulus of 1088, 1536 or 2048 bits. Prefixes have 2, 3, 4, 5, 8 or 11
+elements near ±2⁶². The four-element prefix totals exactly ±2⁶⁴.
+
+| Parent and stable IDs | Subsets and constraints | Reports |
+|---|---|---|
+| [list-total](list_total.py#L35-L72), F350 | window at T, multiple by D, repair at T+1, retune to D+1, oversized by H, cancel using reversed negations, marked and cut with [forced choices](variable_markers.py#L46-L63) | [before](reports/list-total-before.json), [1525101](reports/list-total.json), [1525259](reports/list-total-fresh.json), [zero](reports/list-total-edge.json) |
+| [list-order](list_order.py), list-integrity | grouped and paired sum to zero, wide and zero cut to two choices, repair moves the zero window to one | [1527101](reports/list-order.json), [1527259](reports/list-order-fresh.json), [zero](reports/list-order-edge.json) |
+| list-order, list-wildcard | stop and force use the same false marker at the end of the prefix. Only the minimum changes | [public](reports/list-order-public.json), [fresh](reports/list-order-public-fresh.json) |
+| list-order, list-recovery | recover sends a short prefix between exact full replays in [one process](affine_history.py). No public callback score | [reversal control](reports/list-order-control-c.json) |
+| [list-total-budget](list_total_budget.py), F351 | [health, exhaust, release](list_exhaustion.py#L27-L51) use singleton bounds, lengths 2, 3, 4, 7 and budgets 1–15. D+1 rejects 50 or 459 times. D fills the budget | [1526101](reports/list-total-budget.json), [1526259](reports/list-total-budget-fresh.json), [public](reports/list-total-budget-public.json) |
+
+Seed zero fixes x = 2⁶². Replay [x,x,−x,−x] from
+`AXicfcehDQAACAOwCQThKk7nNKaWzKyuBZqGbNj5HiicAk0=`.
+Its two-choice prefix `AXicY2IAAi4OBjhwQOUBAAcgAKc=` is short for the original
+program. The paired order [x,−x,x,−x] changes the cut verdict from reject to
+fail. See [the public witness](reports/list-order-public-edge.json).
+Reversing C values loses 46/48 histories' steps. Two equal-element prefixes
+survive. Ignoring oversized C divisors loses [6/48](reports/list-total-control-c.json).
+Dropping Lua carries loses [24/48](reports/list-total-control-lua.json).
+
+From properties with built workers and pinned requirements, omit --subset
+for the full law. Set `TOTAL_<PATH>` with capitals and underscores to compare
+a live worker with the archive. The test always regenerates the oracle and
+both Python callback histories.
+
+```sh
+export TOTAL_C=../implementations/c/build/worker
+python list_total.py --seed 0 --subset retune --worker c "$TOTAL_C" --out /tmp/total.json
+python list_order.py --seed 1527101 --subset recover --worker c "$TOTAL_C" --out /tmp/order.json
+python list_total_budget.py --seed 1526259 --subset exhaust --worker c "$TOTAL_C" --out /tmp/budget.json
+python list_shrink_public.py order --seed 0 --subset force
+python list_shrink_public.py total --seed 1525101
+python list_shrink_public.py total-budget --seed 1526101
+python -m unittest test_list_total test_list_exhaustion
+for mode in c lua order; do LUA=lua5.4 sh check_list_total.sh "$mode"; done
+```

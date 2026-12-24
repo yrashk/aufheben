@@ -6,12 +6,14 @@ on:
       - implementations/fortran/**
       - implementations/c/**
       - properties/**
+      - baselines/python_replay.py
       - .github/workflows/fortran.yml
   pull_request:
     paths:
       - implementations/fortran/**
       - implementations/c/**
       - properties/**
+      - baselines/python_replay.py
       - .github/workflows/fortran.yml
   workflow_dispatch:
 
@@ -47,3 +49,4 @@ jobs:
           sh check_typed_slot.sh
           sh check_dependent_failure.sh
           sh check_dependent_gate.sh
+          TOTAL_FORTRAN="$FORTRAN_WORKER" python -m unittest test_list_total
