@@ -1,0 +1,28 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "94e8bbc3b618bb619ed0060fd0545441a3b8c22a",
+  "sources": {
+    "c-wide-fresh.json": {
+      "count": 128,
+      "sha256": "3d918b2925ddc19d900b57fb0edf418189319ae29eb6d8aa44c3fafbfeb7086b",
+      "start": 0
+    }
+  },
+  "workers": {
+    "c": {
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp": {
+      "c-wide-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

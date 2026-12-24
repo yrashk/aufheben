@@ -9592,3 +9592,57 @@ sh check_cancel_mutations.sh
 python differential.py --seed 1503889 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/ada.json --worker "$worker"
 python recheck.py reports/ada-scalar-fresh.json --worker "$worker" --replay-only --check-fixed --exact-blob --record /tmp/ada-replay.json --ids ada
 ```
+
+### Scalar cancellation boundaries
+
+The [cancel-boundary](cancel_boundary.py#L8-L52) subsets hold the raw
+choice at −3 or 3 while varying one source of width at a time. They
+extend [cancel-filter](cancel_filter.py#L9-L40) and retain its
+[raw-choice search contract](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L187-L345).
+The singleton has five confirmation calls and no shrink attempts.
+Generation, replay and a window translated by one must retain one blob
+per sign. The generated parent law separately requires accepted and
+rejected shrink attempts.
+
+Prefix the following names with negative_ or positive_. Use the bare
+combination for generation or append _replay or _repair. All 48 requests
+are distinct. The unit is the first multiple of 2(2¹²⁷−1) above 10⁵¹¹.
+
+| Shape | Constraint |
+| --- | --- |
+| small | Map to zero and require parity and divisibility by three. |
+| divisor | Change only the divisor to 2¹²⁷−1. Keep it for the following five shapes. |
+| cancel | Multiply by one unit and cancel exactly with the offset. |
+| carry | Subtract nine signed units from twelve, crossing back below 513 digits. |
+| image | Remove the offset and expose the 513-digit result. |
+| scale | Increase the coefficient to ten units. |
+| offset | Cancel twelve signed units with a 513-digit offset. |
+| limb | Use 2¹⁹¹−1 as both divisor and factor of the scale. |
+
+[Before](reports/cancel-boundary-before.json), C matched 12 and standalone
+C++ matched six. [After](reports/cancel-boundary.json), C, both C++
+workers, Ada and both Python workers each matched 48. Fortran matched
+12 and Pascal six. See F329 for the C++ validation difference. The
+[Python public comparison](reports/cancel-boundary-public.json) matched
+48 on these same programs. A [wrapping remainder](reports/cancel-boundary-control.json)
+changes both limb generation verdicts and fails all four limb replays.
+The [CI job](../.github/workflows/residue.yml) builds the mutation.
+
+C and standalone C++ each matched 48 on both generated reruns
+[1503601](reports/wide-cancel-filter.json) and
+[1503757](reports/wide-cancel-filter-fresh.json). The earlier 24 of 96
+for C remains available above. The same inputs count once.
+
+From properties with hegeltest 0.6.1 and libhegel 0.53.8, use GCC 14
+with 192-bit support for the C worker. Omit --subset for all shapes.
+
+```sh
+export CANCEL_C=../implementations/c/build/worker
+export CANCEL_CPP=../implementations/cpp/build/check
+python cancel_boundary.py --subset negative_limb_repair --worker c "$CANCEL_C" --worker cpp "$CANCEL_CPP" --out /tmp/limb.json
+python filtered_precision_public.py --boundary --seed 0
+python -m unittest test_cancel_filter
+sh check_cancel_width.sh
+python differential.py --seed 1504163 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/c-wide.json --worker "$CANCEL_C"
+python recheck.py reports/c-wide-fresh.json --worker "$CANCEL_C" --worker "$CANCEL_CPP" --replay-only --check-fixed --exact-blob --record /tmp/c-wide-replay.json --ids c cpp
+```

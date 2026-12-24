@@ -2786,6 +2786,13 @@
       "title": "A divisibility check stopped Ada replay at 6,433 bits",
       "case": "Replay one integer x between x−1 and x+1 with fail_at equal to x. At 7d3d9c49, GNAT 14.2 accepted 2^6432−1 and terminated with Storage_Error at 2^6432. The program specified no filter.",
       "body": "The worker converted the decoded decimal to a GNAT integer just to compute a remainder modulo one. It now skips that conversion, tests parity on the last digit and reduces digits for other divisors. The [persistent worker tests](properties/test_ada_recordings.py) retain seed 127258, both signs, changed predicates and small follow-up requests. Affine arithmetic still has the compiler’s size limit."
+    },
+    {
+      "id": "F329",
+      "category": "Integers",
+      "title": "A C++ validator narrowed the divisor before the callback",
+      "case": "Seed zero, budget one. Draw 3, subtract 3, require an even multiple of 2^127−1 and fail exactly at zero. Repeat with divisor 3. Replay the same recording with the window moved to 1.",
+      "body": "At 404e714b the standalone C++ worker returned stoull for the large divisor. The [adapted worker](properties/reports/cancel-boundary-before.json) sharing its engine accepted both programs. Validating the positive divisor with the same GMP parser used by the callback resolved the [generation and replay differences](properties/reports/cancel-boundary.json). This comparison covers two native frontends."
     }
   ]
 }

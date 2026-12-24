@@ -1,0 +1,1705 @@
+{
+  "seed": 1504163,
+  "cases": 32,
+  "control": false,
+  "batches": [
+    {
+      "family": "shifted-window",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 128,
+            "hi": 129,
+            "fail_at": 128,
+            "fail_through": 128
+          },
+          "seed": 15848095250000874287,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -256,
+            "hi": -1,
+            "fail_at": -255,
+            "fail_through": -32
+          },
+          "seed": 15848095249142042210,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36918,
+            "hi": 28617,
+            "fail_at": -34829,
+            "fail_through": 4125
+          },
+          "seed": 15848095250000715425,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2147483678,
+            "hi": -2147483422,
+            "fail_at": -2147483670,
+            "fail_through": -2147483448
+          },
+          "seed": 15848095250000872134,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -9007199254742012,
+            "hi": -9007199254676477,
+            "fail_at": -9007199254740993,
+            "fail_through": -9007199254740991
+          },
+          "seed": 15848095250000874320,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32832,
+            "hi": 32703,
+            "fail_at": -32785,
+            "fail_through": 0
+          },
+          "seed": 15848095250000874105,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4611686018427387936,
+            "hi": -4611686018427322401,
+            "fail_at": -4611686018427387915,
+            "fail_through": -4611686018427387904
+          },
+          "seed": 15848095249990640686,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 27,
+            "hi": 65562,
+            "fail_at": 109,
+            "fail_through": 252
+          },
+          "seed": 15848095250000129617,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 4503599627370494,
+            "hi": 4503599627370501,
+            "fail_at": 4503599627370496,
+            "fail_through": 4503599627370497
+          },
+          "seed": 15848095250000882479,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627370582,
+            "hi": -4503599627370455,
+            "fail_at": -4503599627370577,
+            "fail_through": -4503599627370487
+          },
+          "seed": 15848095250000886082,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 1,
+            "hi": 65536,
+            "fail_at": 127,
+            "fail_through": 65536
+          },
+          "seed": 15848095250039207120,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 4611686018427355137,
+            "hi": 4611686018427420672,
+            "fail_at": 4611686018427355138,
+            "fail_through": 4611686018427387905
+          },
+          "seed": 15848095250039207120,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -127,
+            "hi": 130,
+            "fail_at": -1,
+            "fail_through": 128
+          },
+          "seed": 15848095250000890721,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740737,
+            "hi": 9007199254740994,
+            "fail_at": 9007199254740738,
+            "fail_through": 9007199254740993
+          },
+          "seed": 15848095250000890721,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018963975,
+            "hi": -36028797018963968,
+            "fail_at": -36028797018963974,
+            "fail_through": -36028797018963968
+          },
+          "seed": 15848095250000875955,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018963975,
+            "hi": -36028797018962952,
+            "fail_at": -36028797018963974,
+            "fail_through": -36028797018963968
+          },
+          "seed": 15848095250000875955,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 36028797018963738,
+            "hi": 36028797018963993,
+            "fail_at": 36028797018963826,
+            "fail_through": 36028797018963988
+          },
+          "seed": 15848095249996284467,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 140737488355098,
+            "hi": 140737488355353,
+            "fail_at": 140737488355099,
+            "fail_through": 140737488355329
+          },
+          "seed": 15848095249996284467,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4611686018427387920,
+            "hi": -4611686018427386897,
+            "fail_at": -4611686018427387912,
+            "fail_through": -4611686018427387903
+          },
+          "seed": 15848095250000874279,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 36028797018963967,
+            "hi": 36028797018963968,
+            "fail_at": 36028797018963967,
+            "fail_through": 36028797018963968
+          },
+          "seed": 15848095250000871991,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 36028797018963967,
+            "hi": 36028797018964990,
+            "fail_at": 36028797018963967,
+            "fail_through": 36028797018963968
+          },
+          "seed": 15848095250000871991,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 127,
+            "hi": 128,
+            "fail_at": 128,
+            "fail_through": 128
+          },
+          "seed": 15848095250000871991,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -9007199254740992,
+            "hi": -9007199254740991,
+            "fail_at": -9007199254740992,
+            "fail_through": -9007199254740991
+          },
+          "seed": 15848095250000874111,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254708225,
+            "hi": 9007199254773760,
+            "fail_at": 9007199254740991,
+            "fail_through": 9007199254740992
+          },
+          "seed": 15848095250000371940,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 32681,
+            "hi": 32808,
+            "fail_at": 32696,
+            "fail_through": 32773
+          },
+          "seed": 15848095250000874031,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740873,
+            "hi": 9007199254741000,
+            "fail_at": 9007199254740949,
+            "fail_through": 9007199254740999
+          },
+          "seed": 15848079866128131969,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 140737488355328,
+            "hi": 140737488355329,
+            "fail_at": 140737488355328,
+            "fail_through": 140737488355329
+          },
+          "seed": 15848095250000874282,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 140737488355328,
+            "hi": 140737488355583,
+            "fail_at": 140737488355328,
+            "fail_through": 140737488355329
+          },
+          "seed": 15848095250000874282,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740992,
+            "hi": 9007199254740993,
+            "fail_at": 9007199254740992,
+            "fail_through": 9007199254740993
+          },
+          "seed": 15848095248141805241,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740992,
+            "hi": 9007199254741249,
+            "fail_at": 9007199254740992,
+            "fail_through": 9007199254740993
+          },
+          "seed": 15848095248141805241,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2147483655,
+            "hi": -2147483648,
+            "fail_at": -2147483654,
+            "fail_through": -2147483648
+          },
+          "seed": 15848095250000814716,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2147483655,
+            "hi": -2147483528,
+            "fail_at": -2147483654,
+            "fail_through": -2147483648
+          },
+          "seed": 15848095250000814716,
+          "budget": 33
+        }
+      ]
+    },
+    {
+      "family": "shifted-divisible",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 32767,
+            "hi": 32798,
+            "multiple_of": 2,
+            "fail_at": 32767,
+            "fail_through": 32768,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013379,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018964204,
+            "hi": -36028797018963949,
+            "multiple_of": 16,
+            "fail_at": -36028797018964140,
+            "fail_through": -36028797018963954,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165001764,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2147483695,
+            "hi": -2147483438,
+            "multiple_of": 5,
+            "fail_at": -2147483676,
+            "fail_through": -2147483600,
+            "suppress_filter": true
+          },
+          "seed": 6110722306298512508,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 2147483531,
+            "hi": 2147483658,
+            "multiple_of": 16,
+            "fail_at": 2147483584,
+            "fail_through": 2147483650,
+            "suppress_filter": true
+          },
+          "seed": 6110722306185690864,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627370507,
+            "hi": -4503599627370251,
+            "multiple_of": 3,
+            "fail_at": -4503599627370504,
+            "fail_through": -4503599627370384,
+            "suppress_filter": true
+          },
+          "seed": 6110722306219757657,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627370538,
+            "hi": -4503599627370282,
+            "multiple_of": 5,
+            "fail_at": -4503599627370534,
+            "fail_through": -4503599627370350,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165028426,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740980,
+            "hi": 9007199254745075,
+            "multiple_of": 11,
+            "fail_at": 9007199254740981,
+            "fail_through": 9007199254742359,
+            "suppress_filter": true
+          },
+          "seed": 6110722299011823896,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018964078,
+            "hi": -36028797018963822,
+            "multiple_of": 5,
+            "fail_at": -36028797018964004,
+            "fail_through": -36028797018963881,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165014049,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627370667,
+            "hi": -4503599627370411,
+            "multiple_of": 7,
+            "fail_at": -4503599627370593,
+            "fail_through": -4503599627370487,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165014239,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740929,
+            "hi": 9007199254741184,
+            "multiple_of": 2,
+            "fail_at": 9007199254740931,
+            "fail_through": 9007199254740992,
+            "suppress_filter": true
+          },
+          "seed": 6110732925445253055,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740925,
+            "hi": 9007199254741180,
+            "multiple_of": 7,
+            "fail_at": 9007199254740931,
+            "fail_through": 9007199254740992,
+            "suppress_filter": true
+          },
+          "seed": 6110732925445253055,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4611686018427388143,
+            "hi": -4611686018427387886,
+            "multiple_of": 16,
+            "fail_at": -4611686018427388123,
+            "fail_through": -4611686018427387894,
+            "suppress_filter": true
+          },
+          "seed": 6110722306173182322,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4611686018427388139,
+            "hi": -4611686018427387882,
+            "multiple_of": 11,
+            "fail_at": -4611686018427388123,
+            "fail_through": -4611686018427387894,
+            "suppress_filter": true
+          },
+          "seed": 6110722306173182322,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36842,
+            "hi": -32747,
+            "multiple_of": 3,
+            "fail_at": -34148,
+            "fail_through": -32760,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013417,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36844,
+            "hi": -32749,
+            "multiple_of": 2,
+            "fail_at": -34148,
+            "fail_through": -32760,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013417,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32874,
+            "hi": -32747,
+            "multiple_of": 3,
+            "fail_at": -32767,
+            "fail_through": -32760,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013417,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36844,
+            "hi": -32749,
+            "multiple_of": 16,
+            "fail_at": -34148,
+            "fail_through": -32760,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013417,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 32591,
+            "hi": 32846,
+            "multiple_of": 3,
+            "fail_at": 32632,
+            "fail_through": 32829,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165014470,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 4503599627370320,
+            "hi": 4503599627370575,
+            "multiple_of": 3,
+            "fail_at": 4503599627370321,
+            "fail_through": 4503599627370496,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165014470,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 2147483471,
+            "hi": 2147483726,
+            "multiple_of": 3,
+            "fail_at": 2147483472,
+            "fail_through": 2147483647,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165014470,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -9007199254741104,
+            "hi": -9007199254740977,
+            "multiple_of": 11,
+            "fail_at": -9007199254741034,
+            "fail_through": -9007199254740980,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013178,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018964078,
+            "hi": -36028797018963951,
+            "multiple_of": 11,
+            "fail_at": -36028797018963959,
+            "fail_through": -36028797018963952,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013178,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36028797018964078,
+            "hi": -36028797018963951,
+            "multiple_of": 11,
+            "fail_at": -36028797018963959,
+            "fail_through": -36028797018963952,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013178,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 4503599627370377,
+            "hi": 4503599627370633,
+            "multiple_of": 5,
+            "fail_at": 4503599627370483,
+            "fail_through": 4503599627370611,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165012867,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 9007199254740923,
+            "hi": 9007199254741050,
+            "multiple_of": 3,
+            "fail_at": 9007199254740952,
+            "fail_through": 9007199254741010,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165012924,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627370528,
+            "hi": -4503599627370401,
+            "multiple_of": 16,
+            "fail_at": -4503599627370508,
+            "fail_through": -4503599627370470,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165008322,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4503599627374496,
+            "hi": -4503599627370401,
+            "multiple_of": 16,
+            "fail_at": -4503599627370508,
+            "fail_through": -4503599627370470,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165008322,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 36028797018963947,
+            "hi": 36028797018964074,
+            "multiple_of": 11,
+            "fail_at": 36028797018963955,
+            "fail_through": 36028797018964000,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013309,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": 36028797018963947,
+            "hi": 36028797018964204,
+            "multiple_of": 11,
+            "fail_at": 36028797018963955,
+            "fail_through": 36028797018964000,
+            "suppress_filter": true
+          },
+          "seed": 6110722306165013309,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32768,
+            "hi": -32737,
+            "multiple_of": 11,
+            "fail_at": -32759,
+            "fail_through": -32752,
+            "suppress_filter": true
+          },
+          "seed": 6110722305963815203,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32778,
+            "hi": -32747,
+            "multiple_of": 2,
+            "fail_at": -32769,
+            "fail_through": -32752,
+            "suppress_filter": true
+          },
+          "seed": 6110722305963815203,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32778,
+            "hi": -32747,
+            "multiple_of": 2,
+            "fail_at": -32769,
+            "fail_through": -32752,
+            "suppress_filter": true
+          },
+          "seed": 6110722305963815203,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "divisible-window",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -10,
+            "hi": 10,
+            "multiple_of": 2,
+            "fail_at": 1,
+            "fail_through": 1,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848825,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -220,
+            "hi": 220,
+            "multiple_of": 11,
+            "fail_at": 181,
+            "fail_through": 205,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848809,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -56,
+            "hi": 56,
+            "multiple_of": 8,
+            "fail_at": 23,
+            "fail_through": 45,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848889,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -88,
+            "hi": 88,
+            "multiple_of": 4,
+            "fail_at": 62,
+            "fail_through": 70,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076849080,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -120,
+            "hi": 120,
+            "multiple_of": 5,
+            "fail_at": 60,
+            "fail_through": 82,
+            "suppress_filter": true
+          },
+          "seed": 5868043995836298548,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -200,
+            "hi": 200,
+            "multiple_of": 8,
+            "fail_at": 7,
+            "fail_through": 178,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076861660,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -170,
+            "hi": 170,
+            "multiple_of": 5,
+            "fail_at": 4,
+            "fail_through": 31,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076902095,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -128,
+            "hi": 128,
+            "multiple_of": 4,
+            "fail_at": 64,
+            "fail_through": 123,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848710,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -22,
+            "hi": 22,
+            "multiple_of": 2,
+            "fail_at": 15,
+            "fail_through": 18,
+            "suppress_filter": true
+          },
+          "seed": 5868043988067762553,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -95,
+            "hi": 95,
+            "multiple_of": 5,
+            "fail_at": 3,
+            "fail_through": 43,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848666,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": 32,
+            "multiple_of": 2,
+            "fail_at": 3,
+            "fail_through": 15,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076849337,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -81,
+            "hi": 81,
+            "multiple_of": 3,
+            "fail_at": 63,
+            "fail_through": 78,
+            "suppress_filter": true
+          },
+          "seed": 5867997579833695893,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36,
+            "hi": 36,
+            "multiple_of": 4,
+            "fail_at": 8,
+            "fail_through": 28,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848966,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -35,
+            "hi": 35,
+            "multiple_of": 7,
+            "fail_at": 11,
+            "fail_through": 26,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076849337,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -155,
+            "hi": 155,
+            "multiple_of": 5,
+            "fail_at": 137,
+            "fail_through": 141,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848826,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -208,
+            "hi": 208,
+            "multiple_of": 8,
+            "fail_at": 10,
+            "fail_through": 62,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076850171,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -70,
+            "hi": 70,
+            "multiple_of": 7,
+            "fail_at": 29,
+            "fail_through": 69,
+            "suppress_filter": true
+          },
+          "seed": 5868043997077379657,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -192,
+            "hi": 192,
+            "multiple_of": 6,
+            "fail_at": 15,
+            "fail_through": 115,
+            "suppress_filter": true
+          },
+          "seed": 5868044004384799181,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -68,
+            "hi": 68,
+            "multiple_of": 2,
+            "fail_at": 12,
+            "fail_through": 28,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848763,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -192,
+            "hi": 192,
+            "multiple_of": 12,
+            "fail_at": 126,
+            "fail_through": 168,
+            "suppress_filter": true
+          },
+          "seed": 5869907903722930809,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -84,
+            "hi": 84,
+            "multiple_of": 12,
+            "fail_at": 47,
+            "fail_through": 58,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848822,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -88,
+            "hi": 88,
+            "multiple_of": 4,
+            "fail_at": 13,
+            "fail_through": 54,
+            "suppress_filter": true
+          },
+          "seed": 5868043997078905222,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -108,
+            "hi": 108,
+            "multiple_of": 12,
+            "fail_at": 32,
+            "fail_through": 36,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076848828,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -174,
+            "hi": 174,
+            "multiple_of": 6,
+            "fail_at": 121,
+            "fail_through": 131,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076856646,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -168,
+            "hi": 168,
+            "multiple_of": 8,
+            "fail_at": 7,
+            "fail_through": 112,
+            "suppress_filter": true
+          },
+          "seed": 5868043997077489799,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -324,
+            "hi": 324,
+            "multiple_of": 12,
+            "fail_at": 280,
+            "fail_through": 317,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076849525,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -336,
+            "hi": 336,
+            "multiple_of": 12,
+            "fail_at": 181,
+            "fail_through": 198,
+            "suppress_filter": true
+          },
+          "seed": 5868043997078870652,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -114,
+            "hi": 114,
+            "multiple_of": 6,
+            "fail_at": 79,
+            "fail_through": 94,
+            "suppress_filter": true
+          },
+          "seed": 5868043997076852310,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -62,
+            "hi": 62,
+            "multiple_of": 2,
+            "fail_at": 5,
+            "fail_through": 49,
+            "suppress_filter": true
+          },
+          "seed": 6867286991258275769,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -192,
+            "hi": 192,
+            "multiple_of": 8,
+            "fail_at": 127,
+            "fail_through": 185,
+            "suppress_filter": true
+          },
+          "seed": 5868044007000670513,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -280,
+            "hi": 280,
+            "multiple_of": 8,
+            "fail_at": 112,
+            "fail_through": 204,
+            "suppress_filter": true
+          },
+          "seed": 5868023368822410577,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -110,
+            "hi": 110,
+            "multiple_of": 10,
+            "fail_at": 2,
+            "fail_through": 41,
+            "suppress_filter": true
+          },
+          "seed": 5868043997152415764,
+          "budget": 8
+        }
+      ]
+    },
+    {
+      "family": "mapped-window",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -4,
+            "hi": 4,
+            "scale": -10,
+            "offset": 10,
+            "multiple_of": 2,
+            "suppress_filter": true,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 5475382244639846002,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -63,
+            "hi": 63,
+            "scale": 1,
+            "offset": 13,
+            "multiple_of": 7,
+            "suppress_filter": true,
+            "fail_at": 31,
+            "fail_through": 83
+          },
+          "seed": 5475382245488926952,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -54,
+            "hi": 54,
+            "scale": 7,
+            "offset": -3,
+            "multiple_of": 6,
+            "suppress_filter": true,
+            "fail_at": -14,
+            "fail_through": 61
+          },
+          "seed": 5475382245610763319,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -36,
+            "hi": 36,
+            "scale": 1,
+            "offset": -55,
+            "multiple_of": 4,
+            "suppress_filter": true,
+            "fail_at": -61,
+            "fail_through": -16
+          },
+          "seed": 5475382244639846010,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -65,
+            "hi": 65,
+            "scale": -2,
+            "offset": 70,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": 4,
+            "fail_through": 29
+          },
+          "seed": 5475382244639846370,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -29,
+            "hi": 29,
+            "scale": 2,
+            "offset": -30,
+            "multiple_of": 2,
+            "suppress_filter": true,
+            "fail_at": 9,
+            "fail_through": 26
+          },
+          "seed": 5475382244639845677,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -27,
+            "hi": 27,
+            "scale": -7,
+            "offset": 13,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -49,
+            "fail_through": -32
+          },
+          "seed": 5475382345927438570,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -20,
+            "hi": 20,
+            "scale": 2,
+            "offset": -72,
+            "multiple_of": 6,
+            "suppress_filter": true,
+            "fail_at": -55,
+            "fail_through": -28
+          },
+          "seed": 5475382244639803929,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -78,
+            "hi": 78,
+            "scale": -2,
+            "offset": 102,
+            "multiple_of": 8,
+            "suppress_filter": true,
+            "fail_at": 9,
+            "fail_through": 92
+          },
+          "seed": 5475382244639843968,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -44,
+            "hi": 44,
+            "scale": -2,
+            "offset": 103,
+            "multiple_of": 7,
+            "suppress_filter": true,
+            "fail_at": 38,
+            "fail_through": 63
+          },
+          "seed": 5475382244639845965,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -33,
+            "hi": 33,
+            "scale": 1,
+            "offset": -64,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -62,
+            "fail_through": -35
+          },
+          "seed": 5475382244637289723,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -90,
+            "hi": 90,
+            "scale": 2,
+            "offset": -148,
+            "multiple_of": 2,
+            "suppress_filter": true,
+            "fail_at": -66,
+            "fail_through": 60
+          },
+          "seed": 5475382246076058871,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -88,
+            "hi": 88,
+            "scale": 7,
+            "offset": -435,
+            "multiple_of": 6,
+            "suppress_filter": true,
+            "fail_at": -106,
+            "fail_through": -28
+          },
+          "seed": 7398520031998818930,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -26,
+            "hi": 26,
+            "scale": -10,
+            "offset": -7,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -40,
+            "fail_through": -24
+          },
+          "seed": 5475382244639845901,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -10,
+            "hi": 10,
+            "scale": -2,
+            "offset": -20,
+            "multiple_of": 6,
+            "suppress_filter": true,
+            "fail_at": -33,
+            "fail_through": -29
+          },
+          "seed": 5475382244639805485,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -62,
+            "hi": 62,
+            "scale": 7,
+            "offset": -375,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -59,
+            "fail_through": 22
+          },
+          "seed": 5475382244640014830,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -14,
+            "hi": 14,
+            "scale": 2,
+            "offset": -4,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -1,
+            "fail_through": 5
+          },
+          "seed": 5475382244639842701,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -23,
+            "hi": 23,
+            "scale": 7,
+            "offset": -7,
+            "multiple_of": 7,
+            "suppress_filter": true,
+            "fail_at": 17,
+            "fail_through": 37
+          },
+          "seed": 5475382244639822221,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -73,
+            "hi": 73,
+            "scale": -10,
+            "offset": 74,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": 22,
+            "fail_through": 31
+          },
+          "seed": 5475382244639843954,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -53,
+            "hi": 53,
+            "scale": 10,
+            "offset": -75,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": -32,
+            "fail_through": -12
+          },
+          "seed": 5475382244639844566,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -71,
+            "hi": 71,
+            "scale": -2,
+            "offset": 44,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": -43,
+            "fail_through": 71
+          },
+          "seed": 5475382244639845836,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -76,
+            "hi": 76,
+            "scale": 2,
+            "offset": -19,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -28,
+            "fail_through": 63
+          },
+          "seed": 5475382244639837299,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -87,
+            "hi": 87,
+            "scale": -7,
+            "offset": 181,
+            "multiple_of": 8,
+            "suppress_filter": true,
+            "fail_at": -18,
+            "fail_through": 83
+          },
+          "seed": 5475382244639845986,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -7,
+            "hi": 7,
+            "scale": 2,
+            "offset": -20,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": -24,
+            "fail_through": -13
+          },
+          "seed": 5476246149218357645,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -90,
+            "hi": 90,
+            "scale": 1,
+            "offset": -75,
+            "multiple_of": 9,
+            "suppress_filter": true,
+            "fail_at": -64,
+            "fail_through": 3
+          },
+          "seed": 5475382244639845541,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -35,
+            "hi": 35,
+            "scale": 7,
+            "offset": -174,
+            "multiple_of": 4,
+            "suppress_filter": true,
+            "fail_at": 0,
+            "fail_through": 24
+          },
+          "seed": 5475382244639846003,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -18,
+            "hi": 18,
+            "scale": -10,
+            "offset": 134,
+            "multiple_of": 4,
+            "suppress_filter": true,
+            "fail_at": -34,
+            "fail_through": -8
+          },
+          "seed": 5475382244639115993,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -18,
+            "hi": 18,
+            "scale": -10,
+            "offset": 134,
+            "multiple_of": 4,
+            "suppress_filter": true,
+            "fail_at": -34,
+            "fail_through": 2
+          },
+          "seed": 5475382244639115993,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -18,
+            "hi": 18,
+            "scale": -10,
+            "offset": 134,
+            "multiple_of": 4,
+            "suppress_filter": true,
+            "fail_at": -24,
+            "fail_through": -8
+          },
+          "seed": 5475382244639115993,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -7,
+            "hi": 7,
+            "scale": 10,
+            "offset": -96,
+            "multiple_of": 6,
+            "suppress_filter": true,
+            "fail_at": -37,
+            "fail_through": -34
+          },
+          "seed": 5475382244639846013,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -34,
+            "hi": 34,
+            "scale": -1,
+            "offset": 7,
+            "multiple_of": 2,
+            "suppress_filter": true,
+            "fail_at": -19,
+            "fail_through": 8
+          },
+          "seed": 5475382244637829288,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "affine",
+            "lo": -19,
+            "hi": 19,
+            "scale": 7,
+            "offset": -42,
+            "multiple_of": 3,
+            "suppress_filter": true,
+            "fail_at": -16,
+            "fail_through": 5
+          },
+          "seed": 5475382244638203106,
+          "budget": 33
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

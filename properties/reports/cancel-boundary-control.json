@@ -1,0 +1,329 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1
+    }
+  ],
+  "sha256": "7f34b10bd877c6185a736a9acea31bfb5a27eae0733ba7b6e411da328d4bc262",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "wrap": {
+      "negative_small": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_small_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_small_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_divisor_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_divisor_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_cancel_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_cancel_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_carry": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_carry_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_carry_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_image": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_image_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_image_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_limb": {
+        "counts": {
+          "generate:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "reject",
+            "rust_draws": [
+              [
+                "integer",
+                "-94156526030800211457536841348114996241535331666960517693410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001384388056974620085196932863598762211433264740871113394430546622711188356448046319433231896551086"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "integer",
+                "-94156526030800211457536841348114996241535331666960517693410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001384388056974620085196932863598762211433264740871113394430546622711188356448046319433231896551086"
+              ]
+            ]
+          }
+        }
+      },
+      "negative_limb_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "did not reproduce"
+          }
+        }
+      },
+      "negative_limb_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "did not reproduce"
+          }
+        }
+      },
+      "negative_scale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_scale_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_scale_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_offset": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_offset_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "negative_offset_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_small": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_small_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_small_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_divisor_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_divisor_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_cancel": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_cancel_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_cancel_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_carry": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_carry_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_carry_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_image": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_image_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_image_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_limb": {
+        "counts": {
+          "generate:.verdict": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "reject",
+            "rust_draws": [
+              [
+                "integer",
+                "94156526030800211457536841348114996241535331666960517693410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001384388056974620085196932863598762211433264740871113394430546622711188356448046319433231896551086"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "integer",
+                "94156526030800211457536841348114996241535331666960517693410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001384388056974620085196932863598762211433264740871113394430546622711188356448046319433231896551086"
+              ]
+            ]
+          }
+        }
+      },
+      "positive_limb_replay": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "did not reproduce"
+          }
+        }
+      },
+      "positive_limb_repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "did not reproduce"
+          }
+        }
+      },
+      "positive_scale": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_scale_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_scale_repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_offset": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_offset_replay": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "positive_offset_repair": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "94e8bbc3b618bb619ed0060fd0545441a3b8c22a"
+}

@@ -5,6 +5,7 @@ import os
 import unittest
 
 from affine_history import measure
+from cancel_boundary import campaign as boundary
 from cancel_filter import campaign
 from filtered_precision_public import run
 from recheck import cases, restore_seed
@@ -45,6 +46,13 @@ class Cancellation(unittest.TestCase):
                         self.assertEqual(score['counts'], expected, (key, step))
                         if expected != {'exact':12}:
                             self.assertIn(score['first']['difference']['category'], set(expected)-{'exact'})
+            update = report('wide-cancel-filter'+tag)
+            self.assertEqual((update['seed'], update['sha256'], update['examples']), (seed, digest, rows))
+            self.assertEqual(set(update['workers']), {'c','cpp'})
+            for key, groups in update['workers'].items():
+                self.assertEqual(groups, {name:dict(counts=dict(exact=12)) for name in names})
+                if command := os.getenv('CANCEL_'+key.upper()):
+                    self.assertEqual(measure(command, histories), groups)
             if os.getenv('ADA_WORKER'):
                 self.assertEqual(measure(os.environ['ADA_WORKER'], histories),
                                  report('cancel-filter'+tag)['workers']['ada'])
@@ -83,3 +91,60 @@ class Cancellation(unittest.TestCase):
         self.assertEqual(replay['workers'], {'ada':dict(changed=91, replays=91, skipped=37)})
         name = 'ada-scalar-fresh.json'
         self.assertEqual(replay['sources'], {name:hashlib.sha256((DIRECTORY/name).read_bytes()).hexdigest()})
+
+    def test_scalar_boundary(self):
+        rows, histories, digest = boundary(0)
+        names = {name for name, *_ in histories[0]}
+        self.assertEqual(len(names), 48)
+        self.assertEqual(len({json.dumps(q, sort_keys=True) for _, q, _ in histories[0]}), 48)
+        public = run(0, boundary=True)
+        self.assertEqual(public, report('cancel-boundary-public'))
+        self.assertEqual(public['subsets'], {name:dict(exact=1, total=1) for name in names})
+        for tag in ['-before', '', '-control']:
+            batch = report('cancel-boundary'+tag)
+            self.assertEqual((batch['seed'], batch['sha256'], batch['examples']), (0, digest, rows))
+            workers = batch['workers']
+            self.assertEqual(set(workers), {'wrap'} if tag == '-control' else
+                             {'ada','pascal','fortran','c','python','python-frontend','cpp','cpp-adapted'})
+            limits = {'pascal':{'small'}, 'fortran':{'small','divisor'}}
+            if tag == '-before':
+                limits.update(c={'small','divisor'}, cpp={'small'})
+            for key, groups in workers.items():
+                self.assertEqual(set(groups), names)
+                for name, score in groups.items():
+                    _, case, *op = name.split('_')
+                    expected = 'exact'
+                    if key in limits and case not in limits[key]:
+                        expected = 'replay:error' if op else 'worker'
+                    if key == 'wrap' and case == 'limb':
+                        expected = 'replay:error' if op else 'generate:.verdict'
+                    self.assertEqual(score['counts'], {expected:1}, (key,name))
+                    if expected != 'exact':
+                        self.assertEqual(score['first']['difference']['category'], expected)
+                command = os.getenv('CANCEL_'+key.upper().replace('-', '_'))
+                if command and tag != '-before':
+                    self.assertEqual(measure(command, histories), groups)
+
+    def test_wide_archives(self):
+        for slug, counts in [('history',(1123,1108)), ('comparison',(128,126))]:
+            data = report('c-wide-'+slug)
+            inputs = []
+            for filename, source in data['sources'].items():
+                payload = (DIRECTORY/filename).read_bytes()
+                self.assertEqual(source['sha256'], hashlib.sha256(payload).hexdigest())
+                rows = [json.dumps(restore_seed(q), sort_keys=True) for _,q in cases(json.loads(payload), None)]
+                inputs.extend(rows)
+                self.assertEqual(source['count'], len(rows))
+                for key in ('c','cpp'):
+                    self.assertEqual(data['workers'][key][filename], dict(errors=0,differences=0,matched=len(rows)))
+            self.assertEqual((len(inputs),len(set(inputs))), counts)
+        fresh = report('c-wide-fresh')
+        self.assertEqual(fresh['seed'], 1504163)
+        for batch in fresh['batches']:
+            self.assertEqual((batch['failures'], len(batch['inputs'])), (0,32))
+            self.assertGreater(len({q['budget'] for q in batch['inputs']}), 1)
+        replay = report('c-wide-replay')
+        self.assertTrue(replay['exact_blob'])
+        self.assertEqual(replay['workers'], dict.fromkeys(['c','cpp'],dict(changed=93,replays=93,skipped=35)))
+        self.assertEqual(replay['sources']['c-wide-fresh.json'],
+                         data['sources']['c-wide-fresh.json']['sha256'])

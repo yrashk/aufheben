@@ -6165,3 +6165,20 @@ matched 91 failures with exact blobs and 91 changed predicates. The
 covers wide intermediate products in scalar windows. The raw sampler
 remains signed 128-bit. The new reducer is specific to scalar worker
 programs. F328 covers unprojected replay beyond GNAT's arithmetic limit.
+
+### C scalar arithmetic and C++ validation
+
+The [boundary subsets](properties/README.md#scalar-cancellation-boundaries)
+exposed a fixed-width product in the C worker and a narrowing conversion
+in the standalone C++ validator. At 94e8bbc3 both matched 48 boundary
+requests and 96 generated cancellation requests. Both retained their
+[matrix](properties/reports/matrix.json) scores, C at 364 and C++ at
+1,020. The matrix omits these particular interactions.
+
+Both workers matched [1,123 archived rows](properties/reports/c-wide-history.json)
+covering 1,108 distinct requests. The [varied budgets](properties/reports/c-wide-fresh.json)
+produced [128 rows with 126 distinct requests](properties/reports/c-wide-comparison.json).
+All 93 failure rows matched [exact replay and changed predicates](properties/reports/c-wide-replay.json).
+The other 35 rows had no failure tape. These comparisons reuse input
+families and are scored separately. C still has fixed-width raw choices
+and divisors. Tuple coefficients have a separate limit.

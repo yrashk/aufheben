@@ -1205,6 +1205,13 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
+    if slug == 'cancel-filter':
+        for batch, suffix in [(current, ''), (fresh, '-fresh')]:
+            update = json.loads(
+                (ROOT / f'properties/reports/wide-cancel-filter{suffix}.json').read_text())
+            require(all(batch[k] == update[k] for k in ('sha256','seed','hegeltest','libhegel'))
+                    and set(update['workers']) == {'c','cpp'}, 'Different cancellation inputs')
+            batch['workers'].update(update['workers'])
     if slug == 'signed-pair-relax':
         current, fresh = map(report, ('-observed', '-observed-fresh'))
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
@@ -2101,6 +2108,21 @@ def cancel_filter_law(data):
     steps = ['mapped_short', 'mapped', 'replay', 'repair']
     matched, rows, code = history_results(data, slug, 12, steps)
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    labels, profiles = worker_labels(data), profile_links(data)
+    limits = json.loads((ROOT / 'properties/reports/cancel-boundary.json').read_text())
+    cases = 'small divisor cancel carry image scale offset limb'.split()
+    boundary_headers = ''.join(f'<th>{case.title()}</th>' for case in cases)
+    boundary_rows = []
+    for key, groups in sorted(limits['workers'].items(), key=lambda item: labels[item[0]]):
+        cells = []
+        for case in cases:
+            names = [f'{sign}_{case}{op}' for sign in ('negative', 'positive')
+                     for op in ('', '_replay', '_repair')]
+            require(all(sum(groups[name]['counts'].values()) == 1 for name in names),
+                    f'Incomplete cancellation boundary for {key}')
+            score = sum(groups[name]['counts'].get('exact', 0) for name in names)
+            cells.append(f'<td>{score}</td>')
+        boundary_rows.append(f'<tr><th>{worker_link(labels[key], key, profiles)}</th>{"".join(cells)}</tr>')
     return f'''<details class="prose" id="cancel-filter">
     <summary>Can a small failure hide an overflowing product?</summary>
     <p>Choose an offset that cancels a product wider than 128 bits at the
@@ -2109,17 +2131,37 @@ def cancel_filter_law(data):
     then move the failure window beyond the recorded result.</p>
     <p>{matched} of {len(rows)} paths matched all four steps on both seeds.
     Each cell counts matches out of 24. Pascal and Fortran refused every
-    request. C handled only the smallest scale group. Ada previously handled
+    request. C previously handled only the smallest scale group. Ada previously handled
     only replay. The C++ frontends share an engine, as do the Python paths.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p>{history_links(slug, 'Native scores')} ·
+    <p>{history_links(slug, 'Earlier native scores')} ·
+    <a href="{BLOB}/properties/reports/wide-cancel-filter.json">C and C++ rerun</a> ·
+    <a href="{BLOB}/properties/reports/wide-cancel-filter-fresh.json">Second seed</a> ·
     <a href="{BLOB}/properties/reports/cancel-filter-control.json">Ada mutations</a> ·
     <a href="findings.html#F328">Long replay regression</a></p>
     <p>Original and native Python callbacks and outcomes agree on the same
     inputs. Each cell counts matches out of twelve.</p>
     <table><thead><tr><th>Public calls by seed</th>{headers}</tr></thead>
     <tbody>{public_product_rows(slug, steps, 12)}</tbody></table>
+    <h3 id="cancel-boundary">Which operation runs out of digits?</h3>
+    <p>Each cell counts six requests for one shape. Generate, replay and move
+    the window for both signs. Start with small numbers, widen only the
+    divisor, then cancel two 512-digit terms. Carry brings a 513-digit product
+    back to 512 digits. Image retains all 513 digits. Scale and offset each
+    widen one coefficient. Limb uses a divisor of 2¹⁹¹ − 1.</p>
+    <table><thead><tr><th>Native path</th>{boundary_headers}</tr></thead>
+    <tbody>{''.join(boundary_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/cancel_boundary.py">Boundary law</a> ·
+    <a href="{BLOB}/properties/reports/cancel-boundary-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/cancel-boundary.json">Current</a> ·
+    <a href="{BLOB}/properties/reports/cancel-boundary-public.json">48 Python callbacks and outcomes</a> ·
+    <a href="{BLOB}/properties/reports/cancel-boundary-control.json">Wrapping remainder</a> ·
+    <a href="findings.html#F329">C++ divisor regression</a></p>
+    <p>C and C++ matched <a href="{BLOB}/properties/reports/c-wide-history.json">1,108
+    distinct archived requests</a> and <a href="{BLOB}/properties/reports/c-wide-comparison.json">126
+    distinct fresh requests</a>. The <a href="{BLOB}/properties/reports/c-wide-replay.json">93 failure rows</a>
+    also matched after changing the predicate.</p>
     <p>Ada also matched <a href="{BLOB}/properties/reports/ada-scalar-history.json">980
     distinct archived requests</a> and <a href="{BLOB}/properties/reports/ada-scalar-fresh.json">128
     fresh programs</a>. All 91 failures matched on <a href="{BLOB}/properties/reports/ada-scalar-replay.json">replay
