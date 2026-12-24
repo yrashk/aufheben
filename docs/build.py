@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'partitions': ('F470','F471','F472'),
     'wire': ('F467','F468','F469'),
     'profiles': ('F464','F465','F466'),
     'layout': ('F461','F462','F463'),
@@ -1844,6 +1845,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('partitions','What remains after splitting replay failures?',
+         'Suppress a failure after replay, then fix it before replay. Compare '
+         'the resulting group with a bare error. Partition nested groups and '
+         'check the identity and notes of duplicate failures on both Python paths.'),
         ('wire','Can a discarded shrink attempt still reproduce the failure?',
          'Compare callback metadata with the saved JSON lines. Replay both the '
          'accepted minimum and a larger failing probe under a stricter predicate. '

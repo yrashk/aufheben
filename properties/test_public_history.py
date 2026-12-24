@@ -1627,3 +1627,44 @@ class Histories(unittest.TestCase):
             self.assertEqual((miss['calls'],hit['calls']),([1]*4,[2]))
             self.assertEqual(hit['failures'],[['ValueError',[2]]])
             self.assertEqual(miss['failures'],[['DidNotReproduce',[]]])
+
+    def test_partition_histories(self):
+        depths = set()
+        for seed,suffix in [(1573101,''),(1573262,'-fresh')]:
+            actual = law.run(law.partitions,seed)
+            self.assertEqual(actual,report('public-partitions'+suffix))
+            self.assertEqual(len(actual['subsets']),14)
+            for name,result in actual['subsets'].items():
+                self.assertEqual((result['exact'],result['total']),(4,4),name)
+            for row in actual['examples']:
+                depths.add(next(law.partitions(**row))[1]['depth'])
+        self.assertEqual(depths,{0,1,2})
+
+    def test_partition_mutations(self):
+        steps = list(law.partitions(2,0,1))
+        inputs = {n:p for n,p,_ in steps}
+        for flag in ('-I','-S'):
+            (source,), = law.execute([[next(law.profiles(2,0,1))]],flag)
+            a,b = [errors[0][2][-1].split('"')[1] for errors in (source['initial'][2],source['failures'])]
+            self.assertEqual([a,b],inputs['alarm']['tapes'])
+            replay = [('actual',dict(inputs[n],tapes=t),None) for n,t in
+                      [('duplicate',[b,a,b]),('duplicate-only',[b,a,b]),('alarm',[a,b]),
+                       ('fix-alarm',[a,b]),('alarm',[b,a]),('mixed',[a,b]),('only-control',[a,b])]]
+            (dup,fixed,pair,single,swap,mixed,rejected), = law.execute([replay],flag)
+            yes,no = dup['split']
+            self.assertTrue(yes[1])
+            self.assertFalse(no[1])
+            first,inner,last = yes[4]
+            self.assertEqual([first[-1],inner[4][0][-1],last[-1]],[0,2,3])
+            self.assertEqual(inner[3],no[4][0][3])
+            self.assertEqual(inner[3],['x_1 = 7'])
+            self.assertEqual(fixed['calls'],[5,7,7,7,7,5])
+            self.assertIsNone(fixed['remaining'])
+            kept, = pair['remaining'][4]
+            bare, = single['failures']
+            self.assertEqual(kept[:-1],bare[:-1])
+            self.assertEqual((kept[-1],bare[-1]),(1,0))
+            self.assertEqual(pair['remaining'][3],['outer'])
+            self.assertEqual(swap['calls'],[5,7])
+            self.assertEqual(mixed['calls'],[7,5])
+            self.assertEqual(rejected['calls'],single['calls'])

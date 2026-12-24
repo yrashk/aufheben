@@ -3773,6 +3773,27 @@
       "title": "A discarded failing probe has its own usable recording",
       "case": "Shrink three to one, then keep the recording for the unsuccessful attempt to shorten via two. Change the failure predicate to require at least two.",
       "body": "Both Python paths replay the minimum four times without failure and reproduce the discarded probe once. The original emits only statistics during replay. Native Python omits them. The [separate scores](properties/reports/public-wire.json) show the matching executions alongside the full observation differences."
+    },
+    {
+      "id": "F470",
+      "category": "Reports",
+      "title": "Suppressing one failure leaves a group around the other",
+      "case": "Replay seven and five. Raise a direct BaseException subclass at seven and ValueError at five. Suppress the first error, then rerun with seven fixed.",
+      "body": "Suppression leaves a one-member group catchable as Exception. It keeps the original two-failure message and the outer note. Fixing seven first produces four attempts at seven followed by a bare ValueError at five. Both Python paths agree in the [primary checks](properties/reports/public-partitions.json)."
+    },
+    {
+      "id": "F471",
+      "category": "Reports",
+      "title": "Duplicate recordings preserve distinct exceptions through a split",
+      "case": "Replay five, seven, five. At seven raise a nested group containing an alarm and a value error. Split on ValueError and compare both sides with the original error tree.",
+      "body": "The matching leaves keep their original order and identities. The two errors at five are distinct. Both nested fragments keep the draw note for seven. The [fresh checks](properties/reports/public-partitions-fresh.json) vary nesting, seeds and budgets."
+    },
+    {
+      "id": "F472",
+      "category": "Reports",
+      "title": "A nested rejection changes meaning beside a user error",
+      "case": "Catch a real rejection at seven and rethrow it inside a group with a ValueError. Then remove the ValueError while retaining the rejection. Replay five after seven.",
+      "body": "With both members the group counts as a failure on the first attempt. With only the rejection, replay retries seven four times before reaching five. The [control cases](properties/reports/public-partitions.json) also remove the failure at five and check DidNotReproduce."
     }
   ]
 }

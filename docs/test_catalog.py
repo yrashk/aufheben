@@ -1962,3 +1962,14 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.ObservationMetadata.to_json' in calls,generating)
                     self.assertEqual('hegel.reproduce_failure' in calls,not generating)
                     self.assertIn('hegel.TestCase.assume',calls)
+
+    def test_replay_group_partition_entries(self):
+        law = self.data['laws']['partitions']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    self.assertEqual('hegel.MultipleFailures.derive' in calls,
+                                     step not in ('fix-alarm','fix-value','fix-both'))
+                    self.assertEqual('hegel.TestCase.reject' in calls,
+                                     step in ('mixed','only-control','control-miss'))

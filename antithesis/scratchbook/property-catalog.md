@@ -295,3 +295,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   failed settings updates and printer effects under quiet replay.
 * [F467–469 observation metadata](properties/wire.md) compare ordered
   callback and file records, observation phases and discarded probe replay.
+* [F470–472 replay partitions](properties/partitions.md) compare
+  suppression with predicate repair, duplicate leaf identities and
+  nested groups containing real rejection signals.

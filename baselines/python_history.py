@@ -626,6 +626,8 @@ def clock(tc,p,calls):
 
 
 def run(p, db):
+    if 'partitions' in p:
+        return partitions(p)
     if 'wire' in p:
         return wire(p,db)
     if 'profiles' in p:
@@ -1743,6 +1745,69 @@ def wire(p,db):
         titles = [row['title'] for row in lines('info')]
     return dict(calls=calls,failures=failures,events=events,info=info,
                 files=[len(stored),stored==raw,len(titles),titles==info])
+
+
+def partitions(p):
+    from contextlib import suppress
+    class Alarm(BaseException):
+        pass
+    calls,failures = [],[]
+    def body(tc):
+        x = tc.draw(g.integers(0,9),name='x')
+        calls.append(x)
+        if x not in p['fail']:
+            return
+        if x!=p['special']:
+            raise ValueError(x)
+        mode = p['mode']
+        if mode=='alarm':
+            raise Alarm(x)
+        if mode=='plain':
+            raise LookupError(x)
+        if mode in ('reject','mixed'):
+            try:
+                tc.reject()
+            except h.AssumeFailed as signal:
+                leaves = [signal]
+                if mode=='mixed':
+                    leaves.append(ValueError(x))
+        else:
+            leaves = [Alarm(x),ValueError(x)]
+        group = h.MultipleFailures('inner',leaves)
+        for i in range(p['depth']):
+            group = h.MultipleFailures(str(i),[group])
+        raise group
+
+    leaves_seen = []
+    def describe(e):
+        if e is None:
+            return None
+        notes = getattr(e,'__notes__',[])
+        if isinstance(e,BaseExceptionGroup):
+            return [type(e).__name__,isinstance(e,Exception),e.message,list(notes),
+                    [describe(c) for c in e.exceptions]]
+        if not any(e is leaf for leaf in leaves_seen):
+            leaves_seen.append(e)
+        index = next(i for i,leaf in enumerate(leaves_seen) if leaf is e)
+        return [type(e).__name__,isinstance(e,Exception),list(e.args),list(notes),index]
+
+    split = subgroup = remaining = None
+    try:
+        h.run(body,seed=p['seed'],test_cases=p['budget'],database=False,
+              reproduce_blob=p['tapes'],report_multiple_failures=p['multiple'])
+    except (h.MultipleFailures,Alarm,ValueError,LookupError,h.DidNotReproduce) as error:
+        failures.append(describe(error))
+        if isinstance(error,h.MultipleFailures):
+            error.add_note('outer')
+            select = dict(alarm=Alarm,value=ValueError,reject=h.AssumeFailed)[p['select']]
+            split = [describe(part) for part in error.split(select)]
+            subgroup = describe(error.subgroup(select))
+            try:
+                with suppress(select):
+                    raise error
+            except h.MultipleFailures as residue:
+                remaining = describe(residue)
+    return dict(calls=calls,failures=failures,split=split,subgroup=subgroup,remaining=remaining)
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

@@ -7037,3 +7037,10 @@ in these cases. The native unknown-profile diagnostic differs.
 [F467–F469](properties/README.md#observation-metadata-f467f469)
 separate matching callback execution and replay from missing native
 Python file output, statistics, choice spans and shrink details.
+
+### Multiple failure partitions
+
+[F470–F472](properties/README.md#multiple-failure-partitions-f470f472)
+extend the supplied-recording checks with group derivation, suppression,
+leaf identity and control-only groups. Both Python paths matched 56/56
+steps per batch. Keep the F278 reproducer regression separate.

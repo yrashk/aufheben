@@ -1,0 +1,87 @@
+{
+  "law": "partitions",
+  "seed": 1573101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 3076,
+      "seed": 921,
+      "budget": 1
+    },
+    {
+      "k": 128,
+      "seed": 13499,
+      "budget": 8
+    },
+    {
+      "k": 1096,
+      "seed": 20490870,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "164d25fe8358dd22b28f86d08052e3fe48b549025c677bd3e043898946e925c0",
+  "subsets": {
+    "alarm": {
+      "exact": 4,
+      "total": 4
+    },
+    "ordinary": {
+      "exact": 4,
+      "total": 4
+    },
+    "reverse": {
+      "exact": 4,
+      "total": 4
+    },
+    "fix-alarm": {
+      "exact": 4,
+      "total": 4
+    },
+    "fix-value": {
+      "exact": 4,
+      "total": 4
+    },
+    "fix-both": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested": {
+      "exact": 4,
+      "total": 4
+    },
+    "nested-only": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate": {
+      "exact": 4,
+      "total": 4
+    },
+    "duplicate-only": {
+      "exact": 4,
+      "total": 4
+    },
+    "missing-type": {
+      "exact": 4,
+      "total": 4
+    },
+    "mixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "only-control": {
+      "exact": 4,
+      "total": 4
+    },
+    "control-miss": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

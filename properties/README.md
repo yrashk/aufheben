@@ -11709,3 +11709,37 @@ files and choice spans, and only supplies acceptance in shrink records.
 Exploratory seeds 0 through 9 reproduced both ratios. Primary histories
 reach 129/147 original and 121/147 native Python bodies. All 7,632 earlier
 per-path entry sets through ddadd856 were retained.
+
+### Multiple failure partitions (F470–F472)
+
+Run from this directory with the pinned CPython 3.12 environment.
+
+    python public_history.py partitions
+    python public_history.py partitions --seed 1573262
+    python public_history.py partitions --subset duplicate
+    python -m unittest test_public_history.Histories.test_partition_mutations
+
+The [driver](../baselines/python_history.py#L1750-L1810) partitions
+actual replay exceptions with split, subgroup and contextlib.suppress.
+The [model](public_history.py#L3671-L3736) builds the expected tree from
+the recording order. A leaf index denotes its position in the original
+exception traversal. Repeated references in derived groups must retain
+that index. Indices restart on each new run. The mutation test takes
+recordings from two real settings-profile runs on each path.
+
+* F470 covers alarm, ordinary, reverse, fix-alarm, fix-value and fix-both.
+  Compare a one-member residue with the bare failure obtained after
+  changing the predicate. Check the group message and added outer note.
+* F471 covers nested, nested-only, duplicate, duplicate-only and
+  missing-type. Check order and identity across up to two extra layers
+  of groups. Duplicate inputs must still create distinct errors.
+* F472 covers mixed, only-control and control-miss. The same rejection
+  inside a group counts as a failure when joined by a value error.
+  Alone it consumes four attempts on that recording.
+
+Both [primary](reports/public-partitions.json) and
+[fresh](reports/public-partitions-fresh.json) score 56/56. Exploratory
+seeds 0 through 9 also matched. These results concern supplied recordings
+and do not establish discovery or shrinking of multiple failures.
+The primary entry index reaches 130/147 original and 122/147 native
+bodies. All 7,720 earlier per-path entry sets through 99e72391 remain.

@@ -257,3 +257,9 @@ Existing histories project choice nodes, status and phase in callbacks.
 test_generators_combinators.py checks empty predicates on filtered draws.
 The profile law counts printer effects but never calls metadata.to_json.
 Check real serialized fields and separate process identity from semantics.
+
+### Splitting failures returned by replay
+
+test_explicit_and_errors.py checks split and suppress on hand-constructed
+pairs. Command and wrapper histories check replay order and duplication
+but do not partition groups returned from a sequence of real replays.

@@ -3668,7 +3668,76 @@ def wire(k,seed,budget):
         yield name,p,result(p,[x]*(1 if hit else 4),[],error)
 
 
+def partitions(k,seed,budget):
+    inner,x,_,y = [(0,7,1,5),(3,4,4,8),(5,3,6,1),(1,5,0,7)][seed%4]
+    depth = (k-2+seed)%3
+    def group(message,children,notes):
+        ordinary = all(c[1] for c in children)
+        return ['_MultipleExceptions' if ordinary else 'MultipleFailures',ordinary,message,notes,children]
+    def keep(tree,selected,match):
+        if isinstance(tree[2],list):
+            return tree if (tree[0]==selected)==match else None
+        members = [part for c in tree[4] if (part:=keep(c,selected,match)) is not None]
+        return group(tree[2],members,tree[3]) if members else None
+    def step(name,mode='alarm',select='alarm',digits=(x,y),fail=(x,y),multiple=False):
+        p = dict(partitions=True,seed=inner,budget=budget,special=x,depth=depth,mode=mode,
+                 select=select,multiple=multiple,tapes=[canonical((d,)) for d in digits],fail=list(fail))
+        calls,errors = [],[]
+        def leaf(kind,d,notes):
+            return [kind,kind in ('LookupError','ValueError'),[] if kind=='AssumeFailed' else [d],
+                    notes,next(indices)]
+        indices = iter(range(len(digits)*2))
+        for d in digits:
+            if d not in fail or (d==x and mode=='reject'):
+                calls.extend([d]*4)
+                continue
+            calls.append(d)
+            note = [f'x_1 = {d}']
+            if d==y:
+                errors.append(leaf('ValueError',d,note))
+            elif mode in ('plain','alarm'):
+                errors.append(leaf('LookupError' if mode=='plain' else 'Alarm',d,note))
+            else:
+                kind = 'AssumeFailed' if mode=='mixed' else 'Alarm'
+                tree = group('inner',[leaf(kind,d,[]),leaf('ValueError',d,[])],[])
+                for i in range(depth):
+                    tree = group(str(i),[tree],[])
+                tree[3] = note
+                errors.append(tree)
+        if not errors:
+            message = (f'reproduce_failure: none of the {len(digits)} supplied failure blobs reproduced a failure. '
+                       'The failures may have been fixed, or, for nondeterministic blobs, they may not have recurred '
+                       'within the replay budget. Re-run to retry, or remove the decorators once the failures are fixed.')
+            tree = ['DidNotReproduce',True,[message],[],0]
+        elif len(errors)==1:
+            tree = errors[0]
+        else:
+            tree = group(f'Property-based test failed with {len(errors)} distinct failures.',errors,[])
+        result = dict(calls=calls,failures=[tree],split=None,subgroup=None,remaining=None)
+        if isinstance(tree[2],str):
+            selected = dict(alarm='Alarm',value='ValueError',reject='AssumeFailed')[select]
+            noted = group(tree[2],tree[4],tree[3]+['outer'])
+            yes,no = (keep(noted,selected,m) for m in (True,False))
+            result.update(split=[yes,no],subgroup=yes,remaining=no)
+        return name,p,result
+    yield step('alarm')
+    yield step('ordinary','plain','value')
+    yield step('reverse',digits=(y,x),multiple=True)
+    yield step('fix-alarm',fail=(y,))
+    yield step('fix-value',fail=(x,))
+    yield step('fix-both',fail=())
+    yield step('nested','nested','value')
+    yield step('nested-only','nested','alarm',fail=(x,))
+    yield step('duplicate','nested','value',digits=(y,x,y))
+    yield step('duplicate-only','nested','value',digits=(y,x,y),fail=(y,))
+    yield step('missing-type','nested','reject')
+    yield step('mixed','mixed','reject')
+    yield step('only-control','reject','reject')
+    yield step('control-miss','reject','reject',fail=(x,))
+
+
 seeds = {
+    1573101:(partitions,),
     1572101:(wire,),
     1571101:(profiles,),
     1570101:(layout,),

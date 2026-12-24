@@ -320,3 +320,10 @@ ObservationMetadata.to_json still has no primary entry after profiles.
 Pinned observability.py lines 38–65 rename process fields, convert
 predicate counters, omit absent shrink records and keep nullable choices.
 Explore callback and file equivalence through rejection, shrink and replay.
+
+### Splitting failures returned by replay
+
+MultipleFailures.derive remains outside primary histories through wire.
+The Python replay loop collects each reproduced error. Inspect partition
+order, note retention, nested failures and catchability as Exception
+after changing which saved failures reproduce.
