@@ -63,31 +63,31 @@ compare-product.
             move -1 to bound-order exit paragraph
           when draw-plan(step-at:1) = 'A' or 'I' or 'X'
             add 1 to item-at
-            move current-value(item-at) to ah-projected
             if draw-plan(step-at:1) = 'A'
                 add 1 to step-at
-                move current-value(item-at) to ah-value
-                move leaf-scale(item-at) to ah-map-scale
-                move leaf-offset(item-at) to ah-map-offset
-                perform ah-project
+                perform project-tuple
+                move replay-number to rec-a
+            else
+                move current-value(item-at) to output-number
+                move function trim(output-number) to rec-a
             end-if
-            move space to bound-token
+            move bound-at to token-start
             unstring compact-line delimited by ',' or ']'
                 into bound-token with pointer bound-at
             end-unstring
             subtract 1 from bound-at
+            if bound-at - token-start > length of bound-token
+                move 1 to parse-error exit paragraph
+            end-if
             evaluate bound-token
-              when 'true' move 1 to bound-value
-              when 'false' move 0 to bound-value
-              when other
-                if function test-numval(bound-token) not = 0
-                    or function length(function trim(bound-token)) > 37
-                    move 1 to parse-error exit paragraph
-                end-if
-                compute bound-value = function numval(bound-token)
+              when 'true' move '1' to rec-b
+              when 'false' move '0' to rec-b
+              when other move function trim(bound-token) to rec-b
             end-evaluate
-            if ah-projected < bound-value move -1 to bound-order exit paragraph end-if
-            if ah-projected > bound-value move 1 to bound-order exit paragraph end-if
+            perform rec-compare
+            if rec-ok = 0 move 1 to parse-error exit paragraph end-if
+            move rec-order to bound-order
+            if bound-order not = 0 exit paragraph end-if
           when other move 1 to parse-error exit paragraph
         end-evaluate
     end-perform.

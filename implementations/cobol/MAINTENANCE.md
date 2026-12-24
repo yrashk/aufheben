@@ -282,3 +282,16 @@ Seed 1498001 matched 60 requests. The earlier 48-request version missed
 a change to proper prefix ordering. The longer subset caught it in all
 12 programs. The first forced-product batch matched 80 requests and
 mapped_replay.py matched 232 historical steps.
+
+## Projection edges
+
+With GnuCOBOL 3.2.0 run `make -B test`. Addition and Change passed.
+property-check.sh detected the two manual defects at (0, −1) and one
+cent. AAEAAAAACgEAAAAB reproduced the faulty change and missed the
+repair. The runtime warned about libxml 209 versus build version 212.
+From properties run `python -m unittest check_cobol_products` and
+`python projection_edges.py --worker cobol ../implementations/cobol/build/worker --out /tmp/cob.json`.
+The three historical tests passed. Seed 1500011 moved from 0 to 72
+matches. Changing display-integer to rec-order > 0 lost all 24 events
+at signed tag equality. The worker still limits raw tuple leaves to
+−32768 through 65535 and does not widen public packed decimal maps.

@@ -68,16 +68,30 @@ copy "scalar-data.cpy".
 01 bound-at binary-long.
 01 bound-level binary-long.
 01 bound-order binary-char.
-01 bound-token pic x(40).
-01 bound-value pic s9(37) packed-decimal.
+01 bound-token pic x(530).
+01 factor-text pic x(513).
+01 bias-text pic x(513).
+01 image-text pic x(520).
+01 token-start usage binary-long.
+01 factor-sign usage binary-long.
+01 bias-sign usage binary-long.
+01 factor-size usage binary-long.
+01 bias-size usage binary-long.
+01 factor-at usage binary-long.
+01 bias-at usage binary-long.
+01 image-start usage binary-long.
+01 image-at usage binary-long.
+01 column-sum usage binary-long.
+01 column-digit usage binary-long.
+01 column-carry usage binary-long.
 01 tuple-shape.
     02 frame occurs 32 times.
         03 frame-kind pic x(12).
         03 frame-p pic x(48).
         03 frame-low pic x(64).
         03 frame-high pic x(64).
-        03 frame-scale pic x(64).
-        03 frame-offset pic x(64).
+        03 frame-scale pic x(515).
+        03 frame-offset pic x(515).
         03 has-parts usage binary-char.
         03 child-count usage binary-long.
         03 frame-span usage binary-long.
@@ -86,8 +100,8 @@ copy "scalar-data.cpy".
         03 leaf-kind pic x.
         03 leaf-low usage binary-long.
         03 leaf-high usage binary-long.
-        03 leaf-scale pic s9(18) packed-decimal.
-        03 leaf-offset pic s9(18) packed-decimal.
+        03 leaf-scale pic x(513).
+        03 leaf-offset pic x(513).
         03 flag-probability pic 9v9(37) packed-decimal.
         03 flag-p-text pic x(48).
         03 flag-forced pic x(5).
@@ -380,15 +394,23 @@ parse-tuple.
             subtract 1 from pos-in-program
           when compact-line(pos-in-program:8) = '"scale":'
             add 8 to pos-in-program
+            move pos-in-program to token-start
             unstring compact-line delimited by ',' or '}'
                 into frame-scale(depth-now) with pointer pos-in-program
             end-unstring
+            if pos-in-program - token-start > 516
+                move 1 to parse-error exit paragraph
+            end-if
             subtract 1 from pos-in-program
           when compact-line(pos-in-program:9) = '"offset":'
             add 9 to pos-in-program
+            move pos-in-program to token-start
             unstring compact-line delimited by ',' or '}'
                 into frame-offset(depth-now) with pointer pos-in-program
             end-unstring
+            if pos-in-program - token-start > 516
+                move 1 to parse-error exit paragraph
+            end-if
             subtract 1 from pos-in-program
           when compact-line(pos-in-program:4) = '"p":'
             add 4 to pos-in-program
@@ -457,15 +479,17 @@ finish-part.
     move forced-text to flag-forced(item-count).
 
 compile-affine.
-    if span-count >= 2048
-       or function length(function trim(frame-scale(depth-now))) > 18
-       or function length(function trim(frame-offset(depth-now))) > 18
-       or function test-numval(frame-scale(depth-now)) not = 0
-       or function test-numval(frame-offset(depth-now)) not = 0
+    move function trim(frame-scale(depth-now)) to rec-a
+    move function trim(frame-offset(depth-now)) to rec-b
+    move 1 to rec-ok
+    perform rec-compare
+    if span-count >= 2048 or rec-ok = 0
+       or (rec-a(513:1) not = space and rec-a(1:1) not = '-') or rec-a(514:1) not = space
+       or (rec-b(513:1) not = space and rec-b(1:1) not = '-') or rec-b(514:1) not = space
         move 1 to parse-error exit paragraph
     end-if
-    compute leaf-scale(item-count) = function numval(frame-scale(depth-now))
-    compute leaf-offset(item-count) = function numval(frame-offset(depth-now))
+    move rec-a to leaf-scale(item-count)
+    move rec-b to leaf-offset(item-count)
     *> Keep the mapped node first, then register its underlying integer.
     *> Both refer to a single raw choice in the tape.
     move 'A' to draw-plan(plan-size:1)
@@ -519,12 +543,7 @@ emit-product.
             add 1 to item-at step-at
             move current-value(item-at) to output-number
             move function trim(output-number) to leaf-value(item-at)
-            move current-value(item-at) to ah-value
-            move leaf-scale(item-at) to ah-map-scale
-            move leaf-offset(item-at) to ah-map-offset
-            perform ah-project
-            move ah-projected to replay-text
-            move function trim(replay-text) to replay-number
+            perform project-tuple
             perform display-integer
           when 'I'
             add 1 to item-at
@@ -553,6 +572,7 @@ emit-product.
     end-perform
     display ']}' with no advancing.
 
+copy "projection.cpy".
 copy "tuple-replay.cpy".
 
 extract-field.

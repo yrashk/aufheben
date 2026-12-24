@@ -101,3 +101,8 @@ a prefix tie. The [engine](hegel.c) handles forced probabilities before
 reading a saved value, following the pinned
 [Boolean path](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3420-L3445).
 The recorder emits only the resulting choices in draw order.
+
+Tuple maps use [signed decimal arithmetic](projection.inc) in the C
+worker. Each coefficient can have up to 512 decimal digits plus a sign.
+The raw sampler still uses the compiler's 128 or 192 bit path. Scalar
+maps and public callbacks retain their existing limits.

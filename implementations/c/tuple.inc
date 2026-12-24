@@ -1,8 +1,10 @@
+#include "projection.inc"
 /* Compile nested products once. Keep projections separate from the
    primitive tape used by the engine for proposal selection. */
 typedef struct {
     ah_product plan;
     program leaf[64];
+    projection maps[64];
     bool first, replay, invalid;
     json *low, *high;
 } tuple_context;
@@ -40,15 +42,16 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
         bool mapped = !strcmp(name,"affine");
         if (mapped || !strcmp(name,"integer")) {
             v->integer = true;
-            v->scale = 1;
             if (fields != (mapped ? 5 : 3) ||
                 !number(json_object_object_get(obj,"lo"),&v->lo) ||
                 !number(json_object_object_get(obj,"hi"),&v->hi) || v->lo > v->hi)
                 return false;
             if (mapped) {
-                if (p->count == AH_MAX_SPANS ||
-                    !number(json_object_object_get(obj,"scale"),&v->scale) ||
-                    !number(json_object_object_get(obj,"offset"),&v->offset) || !fits_map(v))
+                projection *map = &t->maps[p->leaves];
+                map->scale = decimal(json_object_object_get(obj,"scale"));
+                map->offset = decimal(json_object_object_get(obj,"offset"));
+                if (p->count == AH_MAX_SPANS || !valid_decimal(map->scale,COEFF_DIGITS) ||
+                    !valid_decimal(map->offset,COEFF_DIGITS))
                     return false;
                 span->kind = 'A';
                 p->count++;
@@ -77,6 +80,15 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
    lengths. Do not compare the flattened raw tape or encoded JSON text. */
 static int compare_bound(tuple_context *t, unsigned index, json *bound) {
     const ah_span *s = &t->plan.spans[index];
+    if (s->kind == 'A') {
+        const char *limit = json_object_is_type(bound,json_type_boolean)
+            ? (json_object_get_boolean(bound) ? "1" : "0") : decimal(bound);
+        if (!valid_decimal(limit,IMAGE_DIGITS)) {
+            t->invalid = true;
+            return 0;
+        }
+        return decimal_order(t->maps[s->first].image,limit);
+    }
     if (s->kind != 'T') {
         wide limit, value = t->leaf[s->first].value;
         if (json_object_is_type(bound,json_type_boolean)) limit = json_object_get_boolean(bound);
@@ -105,7 +117,8 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
         program *v = &t->leaf[i];
         if (v->integer) {
             v->raw = sample(tc,v->lo,v->hi);
-            v->value = v->raw*v->scale + v->offset;
+            if (t->maps[i].scale) project(&t->maps[i],v->raw);
+            else v->value = v->raw;
         } else v->value = ah_bool(tc,v->p);
     }
     if (!t->replay) return true;
@@ -123,6 +136,7 @@ static void tuple_values(const tuple_context *t, unsigned index) {
         }
         putchar(']');
     } else if (s->kind == 'B') printf("%s", flag(t->leaf[s->first].value));
+    else if (s->kind == 'A') print_image(t->maps[s->first].image);
     else integer(t->leaf[s->first].value);
 }
 

@@ -323,3 +323,19 @@ The generation limits on depth, spans and leaf count still apply.
 Tuple failure search remains unsupported. Forced Boolean draws replace
 their positions even if the tape has ended. They cannot supply a
 subsequent ordinary draw.
+
+## Projection edges
+
+With GCC 14, run `make -B test build/worker build/verify` and
+`build/verify ../../fixtures/fixtures.json ../../fixtures/extra.json`.
+All 348 generation traces and 174 replays matched. Both manual tasks
+passed. Rebuilding copies of mirror with 8 - i and pages with rows / 10
+returned 1 at column zero and one row. Replaying AAEAAAAACgEAAAAB
+returned 1 with the faulty pages and 0 after restoration.
+
+From properties run
+`python projection_edges.py --worker c ../implementations/c/build/worker --out /tmp/c.json`.
+Seed 1500011 moved from 0 to 72 matches. With address and undefined
+behavior sanitizers the same worker also matched 60 wide_flag_runs,
+60 flag_runs and 80 forced_product probes. Changing carry to sum/10
+lost 54 exact events. These checks cover tuple images only.

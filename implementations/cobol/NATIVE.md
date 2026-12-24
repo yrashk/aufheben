@@ -309,3 +309,8 @@ levels, with raw integer bounds −32768 through 65535. It compares
 projected values lexicographically at inclusive tuple bounds. A proper
 prefix sorts first. The supported bounds use matching integer and
 Boolean fields or end at a tuple boundary. See [maintenance](MAINTENANCE.md#tuple-replay-and-adjacent-flags).
+
+The tuple worker evaluates affine leaves in [projection.cpy](projection.cpy).
+It uses decimal columns with a signed carry and compares the canonical
+result through rec-compare. Coefficients allow 512 digits plus a sign.
+This leaves the public packed decimal map and raw draw range unchanged.
