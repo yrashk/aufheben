@@ -6941,3 +6941,11 @@ compare Unicode, Latin-1 byte patterns and singleton character domains.
 Native Python lacks StringGenerator.regex and omits repeated callbacks
 and the final observation on the tested character failures. Its matching
 text and character replay controls carry no credit for regex support.
+
+### Signed time counts
+
+[F431–F433](properties/README.md#signed-temporal-grids-f431f433)
+compare UTC instant origin clamping, signed durations and offset
+granularity under changed replay. The native Python adaptation lacks
+validate_timestamp, validate_duration and validate_offset. Keep those
+errors separate from the matching raw integer transport checks.

@@ -1130,3 +1130,41 @@ class Histories(unittest.TestCase):
         self.assertEqual(rows['byte-hit']['calls'],[['bytes','e9',1]])
         self.assertEqual(rows['literal-ascii']['calls'],[['str','éA',7]])
         self.assertEqual(rows['flip']['calls'],rows['search']['calls']*4)
+
+    def test_temporal_ticks(self):
+        for seed,tail in [(1560101,''),(1560259,'-fresh')]:
+            batch = law.run(law.ticks,seed)
+            self.assertEqual(batch,report('public-ticks'+tail))
+            self.assertEqual(len(batch['subsets']),26)
+            for name,r in batch['subsets'].items():
+                if name in ('signed-count','relative-count','wide-count'):
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                self.assertIn('validate_',error[1][0])
+
+    def test_temporal_tick_mutations(self):
+        steps = list(law.ticks(2,0,1))
+        inputs = {name:q for name,q,_ in steps}
+        self.assertEqual(inputs['instant-cross']['blob'],'AAIAAAAACgEAAAD/AAoBAAAABA==')
+        tick = -(2**56+1)
+        self.assertEqual(inputs['wide-hit']['blob'],'AXicY2IAAi4OIPEfAv4xcDECeSwAXYwIGw==')
+        # A float conversion loses a microsecond but still fits the window.
+        steps.append(('round',dict(inputs['wide-hit'],blob=law.canonical((int(float(tick)),4))),None))
+        # Move the upper bound by one microsecond across an exact millisecond.
+        steps.append(('boundary',dict(inputs['instant-shift'],bounds=[-1999999,0]),None))
+        results, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        self.assertEqual(rows['duration']['calls'],rows['instant']['calls'])
+        self.assertNotEqual(rows['duration']['hints'],rows['instant']['hints'])
+        self.assertEqual(rows['duration']['hints'],rows['offset']['hints'])
+        self.assertEqual(rows['instant-cross']['calls'],[[]]*4)
+        self.assertEqual(rows['instant-shift']['calls'],[[-2000,4]])
+        self.assertEqual(rows['boundary']['calls'],[[-1000,4]]*4)
+        self.assertEqual(rows['empty-grid']['failures'][0][0],'InvalidArgument')
+        self.assertEqual(rows['miss-grid']['calls'],[[]]*4)
+        self.assertEqual(rows['quarter_hours']['calls'],[[-900000000,4]])
+        self.assertEqual(rows['wide-hit']['calls'],[[tick,4]])
+        self.assertEqual(rows['round']['calls'],[[tick+1,4]]*4)

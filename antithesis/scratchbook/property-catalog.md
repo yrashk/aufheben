@@ -269,3 +269,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   rule and invariant slots, reported names and retry after invalid settings.
 * [F428–430 pattern replay](properties/patterns.md) check Latin-1
   conversion, word classes, case-insensitive search and character draws.
+* [F431–433 signed temporal grids](properties/ticks.md) compare
+  duration and instant origins, offset recovery and exact wide ticks.

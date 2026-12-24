@@ -2554,7 +2554,103 @@ def patterns(k,seed,budget):
     yield replay('prefix-ascii','pair','regex',r'\w'+lower,re.I|re.ASCII)
 
 
+def ticks(k,seed,budget):
+    import datetime as dt
+    second = 10**6
+    hour = 3600*second
+    millis = 1000
+    epoch = dt.datetime(1970,1,1,tzinfo=dt.UTC)
+    origin = (dt.datetime(2000,1,1,tzinfo=dt.UTC)-epoch).days*86400*second
+    units = dict(microseconds=1,milliseconds=millis,seconds=second,minutes=60*second,
+                 quarter_hours=900*second,hours=hour)
+    inner = seed%6
+    tail = [4,1,1,4,7,8][inner]
+    base = dict(seed=inner,budget=budget,phases=['generate'])
+
+    def grid(mode,bounds,unit):
+        width = units[unit]
+        low,high = -(-bounds[0]//width),bounds[1]//width
+        anchor = min(high,max(low,origin//width)) if mode=='instant' else 0
+        return low-anchor,high-anchor,anchor,width
+
+    def source(name,mode,bounds,unit):
+        low,high,anchor,width = grid(mode,bounds,unit)
+        if low!=high:
+            raise ValueError('expected exactly one representable reading')
+        x = (low+anchor)*width
+        delta = dt.timedelta(microseconds=x)
+        if mode=='instant':
+            item = epoch+delta
+        elif mode=='offset':
+            item = dt.timezone(delta)
+        else:
+            item = delta
+        q = dict(base,ticks=mode,bounds=bounds,unit=unit,goal=[x,tail])
+        def node(v,a,b):
+            limits = dict(min_value=a,max_value=b,weights=None,shrink_towards=0)
+            return dict(type='integer',value=v,was_forced=False,constraints=limits)
+        def event(phase,t):
+            return [phase,'failed' if t==tail else 'passed',dict(reading_1=repr(item),tail_1=t),
+                    [node(low,low,high),node(t,0,9)]]
+        events = ([event('generate',0)] if budget>1 else [])+[event('generate',tail),event(None,tail)]
+        calls = ([[x,0]] if budget>1 else [])+[[x,tail]]*6
+        return name,q,dict(calls=calls,events=events,hints=[canonical((low,tail))],
+                           failures=[['ValueError',[str(tail)]]])
+
+    def replay(name,src,mode,bounds,unit,goal):
+        _,q,r = src
+        low,high,anchor,width = grid(mode,bounds,unit)
+        tick = r['events'][-1][3][0]['value']
+        row = [(tick+anchor)*width,tail] if low<=tick<=high else []
+        hit = bool(row) and row[0]==goal
+        error = ['ValueError',[str(tail)]] if hit else ['DidNotReproduce',[]]
+        p = dict(q,ticks=mode,bounds=bounds,unit=unit,goal=[goal,tail],blob=r['hints'][0])
+        return name,p,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    slack = 1+(k-2)%999
+    negative = [-2*second+slack,-slack]
+    duration = source('duration','duration',negative,'seconds')
+    instant = source('instant','instant',negative,'seconds')
+    offset = source('offset','offset',[-hour,-hour],'hours')
+    yield duration
+    yield instant
+    yield offset
+    yield replay('signed-count',duration,'integer',[-1,-1],'microseconds',-1)
+    yield replay('relative-count',instant,'integer',[0,0],'microseconds',0)
+    yield replay('instant-same',instant,'instant',negative,'seconds',-second)
+    yield replay('instant-cross',duration,'instant',negative,'seconds',-second)
+    yield replay('duration-cross',instant,'duration',negative,'seconds',-second)
+    for mode,value in [('duration',-millis),('instant',-2*millis)]:
+        yield replay(mode+'-finer',duration,mode,negative,'milliseconds',-second)
+        yield replay(mode+'-shift',duration,mode,negative,'milliseconds',value)
+    # Slide the interval across 2000. An instant count of zero selects
+    # the nearest permitted grid point, even if both bounds move.
+    for name,d,target in [('before',-k,1-k),('across',0,0),('after',k,k-1)]:
+        window = [origin+(d-1)*second,origin+(d+1)*second]
+        yield replay(name,instant,'instant',window,'seconds',origin+target*second)
+    gap = [-hour+second,-second]
+    invalid = dict(offset[1],bounds=gap,blob=offset[2]['hints'][0])
+    reason = 'generate_offset: no offset at granularity hours lies in [-3599, -1]'
+    yield 'empty-grid',invalid,dict(calls=[[]],events=[],hints=[],failures=[['InvalidArgument',[reason]]])
+    yield replay('miss-grid',offset,'offset',[gap[0],0],'hours',-hour)
+    yield replay('quarter-miss',offset,'offset',gap,'quarter_hours',-hour)
+    for unit in ('quarter_hours','minutes','seconds'):
+        yield replay(unit,offset,'offset',gap,unit,-units[unit])
+
+    # Odd ticks beyond the exact range of a binary64 integer.
+    tick = (2**56+2*(k-2)+1)*(1 if seed%2 else -1)
+    large = tick*millis
+    bounds = [large-slack,large+slack]
+    wide = source('wide','duration',bounds,'milliseconds')
+    yield wide
+    yield replay('wide-count',wide,'integer',[tick-1,tick+1],'microseconds',tick)
+    yield replay('wide-fixed',wide,'duration',bounds,'microseconds',large)
+    yield replay('wide-rescale',wide,'duration',[tick-1,tick+1],'microseconds',large)
+    yield replay('wide-hit',wide,'duration',[tick-1,tick+1],'microseconds',tick)
+
+
 seeds = {
+    1560101:(ticks,),
     1559101:(patterns,),
     1558101:(dispatch,),
     1557101:(wrappers,),

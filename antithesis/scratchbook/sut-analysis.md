@@ -218,3 +218,12 @@ through Latin-1. Check actual representation, template boundaries and
 changed acceptance for identical or distinct outputs. Focus on integrity,
 recovery, protocol, replay and input size. Fixed Unicode scalars only,
 no host database comparisons, concurrency or unbounded inputs.
+
+### Signed temporal grids
+
+Python generators/temporal.py:231–263,1551–1758 converts time,
+instant, duration and offset bounds across precision grids. Check
+the meaning of recorded integers on either side of zero and when
+precision changes. Focus integrity, protocol, recovery and resource
+boundaries on replay. No system clock, tz database, parallel clients
+or version changes.

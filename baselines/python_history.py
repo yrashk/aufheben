@@ -638,6 +638,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'ticks' in p:
+            return ticks(tc,p,calls)
         if 'patterns' in p:
             return patterns(tc,p,calls)
         if 'representatives' in p:
@@ -1132,6 +1134,33 @@ def patterns(tc,p,calls):
     row.append(tail)
     if row==p['goal']:
         raise ValueError(tail)
+
+
+def ticks(tc,p,calls):
+    import datetime as dt
+    row = []
+    calls.append(row)
+    mode = p['ticks']
+    epoch = dt.datetime(1970,1,1,tzinfo=dt.UTC)
+    unit = dt.timedelta(microseconds=1)
+    low,high = [n*unit for n in p['bounds']]
+    if mode=='duration':
+        gen = g.temporal.durations(low,high,precision=p['unit'])
+    elif mode=='instant':
+        gen = g.temporal.instants(epoch+low,epoch+high,precision=p['unit'])
+    elif mode=='offset':
+        gen = g.temporal.offsets(low,high,granularity=p['unit'])
+    else:
+        gen = g.integers(*p['bounds'])
+    x = tc.draw(gen,name='reading')
+    if mode=='instant':
+        x -= epoch
+    if mode=='offset':
+        x = x.utcoffset(None)
+    row.append(x if mode=='integer' else x//unit)
+    row.append(tc.draw(g.integers(0,9),name='tail'))
+    if row==p['goal']:
+        raise ValueError(row[-1])
 
 
 entries = trace_entries() if '--entries' in sys.argv else None

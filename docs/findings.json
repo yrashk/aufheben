@@ -3500,6 +3500,27 @@
       "title": "A character and a literal pattern leave different next integers",
       "case": "At seed zero and budget one, draw é from a singleton character alphabet or a literal pattern, then an integer from zero through nine.",
       "body": "Original Python gives one after the character and seven after the pattern. Replaying the pattern recording through the character generator preserves seven. Native character generation saves the expected recording but makes one callback instead of six. The [character and text controls](properties/reports/public-patterns.json) also check a supplementary scalar outside Latin-1."
+    },
+    {
+      "id": "F431",
+      "category": "Replay",
+      "title": "Equal time readings can save different signed counts",
+      "case": "Allow −1,999,999 through −1 microseconds relative to zero duration or the Unix epoch. Require whole seconds and draw an integer from zero through nine. Use seed zero and budget one.",
+      "body": "Original Python returns minus one second and suffix four in both cases. The duration saves minus one. The instant saves zero relative to the closest allowed instant to January 2000. Replaying minus one at millisecond precision now yields minus one millisecond as a duration and minus two as an instant. See [the signed counts](properties/reports/public-ticks.json)."
+    },
+    {
+      "id": "F432",
+      "category": "Replay",
+      "title": "An empty offset range and an incompatible recording fail differently",
+      "case": "Save a fixed offset of minus one hour. Replay it over −3599 through −1 seconds at hourly precision, then extend the upper bound to zero.",
+      "body": "The first range admits no whole hour. The original raises InvalidArgument once. The second admits zero but rejects the recorded minus one four times. Switching to quarter hours returns minus fifteen minutes with the same suffix. The [replay predicates](properties/reports/public-ticks-fresh.json) distinguish a returned value from an interrupted draw."
+    },
+    {
+      "id": "F433",
+      "category": "Replay",
+      "title": "A one-microsecond error survives the bounds check on a large duration",
+      "case": "Generate a duration of −72,057,594,037,927,937 milliseconds. Replay the signed count in microseconds with one microsecond of slack on either side.",
+      "body": "The original returns the exact integer count in the new unit. Rounding the count through binary64 adds one microsecond and still fits the interval, changing one failure to four misses. Native Python matches [the integer control](properties/reports/public-ticks.json) but lacks duration validation."
     }
   ]
 }

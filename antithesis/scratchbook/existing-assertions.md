@@ -163,3 +163,9 @@ F360 compared plain text categories and alphabets, and F404–406 cover
 grammar templates. test_generators_strings.py:167–212 checks compiled
 patterns and flags. Probe changed patterns, flags, bytes and character
 versus text replay, including interruption before the suffix.
+
+Through F430 temporal histories cover wall time gaps and folds in
+datetimes. No public entries for instants, durations, offsets or
+times. test_generators_temporal.py covers precision, bounds and
+duration minima individually. Probe identical tapes with revised
+signed grids, suffix positions and exact microsecond observations.

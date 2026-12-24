@@ -11358,3 +11358,24 @@ and four examples including a common boundary example. Of 100 comparisons,
 28 character and text replays match, eight character generation traces
 differ and 64 regex cases error on the native frontend. Matching recordings
 do not erase missing callbacks. No worker ranking changes.
+
+### Signed temporal grids (F431–F433)
+
+Run here with the pinned Python environment.
+
+```sh
+python public_history.py ticks --subset instant-shift
+python public_history.py ticks --subset quarter_hours
+python public_history.py ticks --seed 1560259 --subset wide-hit
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2557-L2649) uses integer ceiling and floor
+division for inclusive bounds. Compare exact signed counts with integer
+microseconds, changing the unit, instant origin, interval, predicate,
+seed and budget. The [primary](reports/public-ticks.json) and
+[fresh](reports/public-ticks-fresh.json) batches each contain four
+examples over 26 subsets, sharing the smallest input. Three integer
+replay controls match (12/104 comparisons). All 92 temporal comparisons
+error in native Python before a value returns. No worker rank changes.
