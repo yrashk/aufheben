@@ -638,6 +638,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'calendar' in p:
+            return calendar(tc,p,calls)
         if 'ticks' in p:
             return ticks(tc,p,calls)
         if 'patterns' in p:
@@ -1158,6 +1160,28 @@ def ticks(tc,p,calls):
     if mode=='offset':
         x = x.utcoffset(None)
     row.append(x if mode=='integer' else x//unit)
+    row.append(tc.draw(g.integers(0,9),name='tail'))
+    if row==p['goal']:
+        raise ValueError(row[-1])
+
+
+def calendar(tc,p,calls):
+    import datetime as dt
+    row = []
+    calls.append(row)
+    mode = p['calendar']
+    if mode=='date':
+        a,b = map(dt.date.fromisoformat,p['window'])
+        gen = g.temporal.dates(a,b,weekdays=p.get('weekdays'),months=p.get('months'))
+    else:
+        a,b = map(dt.time.fromisoformat,p['window'])
+        zone = dt.timezone(dt.timedelta(minutes=p['minutes']))
+        zones = {'fixed':lambda:g.just(zone),
+                 'offset':lambda:g.temporal.offsets(zone.utcoffset(None),zone.utcoffset(None),granularity='hours'),
+                 'invalid':lambda:g.just(7)}
+        gen = g.temporal.times(a,b,precision=p['unit'],zones=zones.get(p.get('zone'),lambda:None)())
+    x = tc.draw(gen,name='item')
+    row.append(x.isoformat())
     row.append(tc.draw(g.integers(0,9),name='tail'))
     if row==p['goal']:
         raise ValueError(row[-1])

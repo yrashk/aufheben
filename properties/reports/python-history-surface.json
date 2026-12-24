@@ -1611,6 +1611,406 @@
     }
   },
   "laws": {
+    "calendar": {
+      "seed": 1561101,
+      "sha256": "a14a327a04fd57cea6d2cd36b0f4f12a3fa5be159a60e1383576ec8a5d6bdd89",
+      "profiles": [
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.pretty_repr",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.dates",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.draw_silent",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.temporal.offsets",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.pretty_repr",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.draw_silent",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.temporal.offsets",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.draw_silent",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.draw_silent",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.temporal.offsets",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.draw_silent",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.add_observability_callback",
+            "hegel.generators.just",
+            "hegel.generators.temporal.times",
+            "hegel.observe",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "past": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "past-same": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "past-tie": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "past-hit": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "past-month-2": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "past-month-3": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "future": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "future-same": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "future-tie": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "future-hit": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "future-month-2": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "future-month-3": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "invalid-day": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "zoned": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "zoned-same": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "cap": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "minutes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "minutes-hit": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "fixed": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "fixed-hit": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "naive": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "day-time": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "day-zone": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "time-day": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bad-zone": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "cap-first": [
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
     "ticks": {
       "seed": 1560101,
       "sha256": "addfc3f59ca0fd6b55b32c2dceba8e4b8fcfd26e5b2b690bdfaccde73cb58886",

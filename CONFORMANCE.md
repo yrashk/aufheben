@@ -6949,3 +6949,11 @@ compare UTC instant origin clamping, signed durations and offset
 granularity under changed replay. The native Python adaptation lacks
 validate_timestamp, validate_duration and validate_offset. Keep those
 errors separate from the matching raw integer transport checks.
+
+### Calendar and time replay
+
+[F434–F436](properties/README.md#calendar-adjustment-and-silent-zones-f434f436)
+compare leap-day adjustment, silent zones and local time precision.
+Native Python matches weekday range validation. DateOptions, validate_date,
+validate_time and validate_offset remain missing. The offset capability
+gap also affects F432. No cross-suite total counts it twice.

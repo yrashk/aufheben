@@ -271,3 +271,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   conversion, word classes, case-insensitive search and character draws.
 * [F431–433 signed temporal grids](properties/ticks.md) compare
   duration and instant origins, offset recovery and exact wide ticks.
+* [F434–436 calendar replay](properties/calendar.md) check nearest-date
+  ties, silent offset consumption and when zone validation runs.

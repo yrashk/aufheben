@@ -1168,3 +1168,42 @@ class Histories(unittest.TestCase):
         self.assertEqual(rows['quarter_hours']['calls'],[[-900000000,4]])
         self.assertEqual(rows['wide-hit']['calls'],[[tick,4]])
         self.assertEqual(rows['round']['calls'],[[tick+1,4]]*4)
+
+    def test_calendar_histories(self):
+        for seed,tail in [(1561101,''),(1561259,'-fresh')]:
+            batch = law.run(law.calendar,seed)
+            self.assertEqual(batch,report('public-calendar'+tail))
+            self.assertEqual(len(batch['subsets']),26)
+            missing = set()
+            for name,r in batch['subsets'].items():
+                if name=='invalid-day':
+                    self.assertEqual(r,dict(exact=4,total=4))
+                    continue
+                self.assertEqual((r['exact'],r['total'],r['errors']),(0,4,4))
+                error, = r['first']['native']['failures']
+                self.assertEqual(error[0],'AttributeError')
+                missing.add(error[1][0].split("'")[-2])
+            self.assertEqual(missing,{'validate_date','DateOptions','validate_time','validate_offset'})
+
+    def test_calendar_mutations(self):
+        steps = list(law.calendar(2,0,1))
+        p = {name:q for name,q,_ in steps}
+        self.assertEqual(p['past-same']['blob'],'AAIAAAAACgEAAAD/AAoBAAAABw==')
+        self.assertEqual(p['future-same']['blob'],'AAIAAAAACgEAAAABAAoBAAAABw==')
+        self.assertEqual(p['zoned-same']['blob'],'AXicY2YAAi5GIMEIoZggFAcAAjUAMA==')
+        for side in ('past','future'):
+            q = p[side+'-tie']
+            steps.append((side+'-reverse',dict(q,weekdays=q['weekdays'][::-1]),None))
+        # A valid offset with no following integer still delivers the time.
+        steps.append(('short',dict(p['zoned-same'],blob=law.canonical((1,2))),None))
+        actual, = law.execute([steps],'-I')
+        rows = {name:r for (name,_,_),r in zip(steps,actual,strict=True)}
+        for side,day in [('past','1996-03-01'),('future','2000-02-28')]:
+            self.assertEqual(rows[side+'-tie']['calls'],[[day,7]]*4)
+            self.assertEqual(rows[side+'-reverse'],rows[side+'-tie'])
+        self.assertEqual(rows['cap-first']['calls'],[[]]*4)
+        self.assertEqual(rows['bad-zone']['failures'][0][0],'InvalidArgument')
+        self.assertEqual(rows['short']['calls'],[['02:00:00+02:00']]*4)
+        self.assertEqual(rows['fixed-hit']['calls'],[['02:00:00+02:00',2]])
+        self.assertEqual(rows['minutes-hit']['calls'],[['00:02:00+02:00',8]])
+        self.assertEqual(rows['time-day']['calls'],[['2000-02-29',2]])

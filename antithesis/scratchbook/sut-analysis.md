@@ -227,3 +227,12 @@ the meaning of recorded integers on either side of zero and when
 precision changes. Focus integrity, protocol, recovery and resource
 boundaries on replay. No system clock, tz database, parallel clients
 or version changes.
+
+### Calendar adjustment and silent zones
+
+Python generators/temporal.py:149–311 delegates date adjustment to
+the engine and draws time zones silently after local time. Test
+weekdays across month boundaries and local time with removable
+zone draws. Focus integrity, lifecycle, replay, resource limits and
+validation before generation. Fixed dates and offsets, no host zone
+database or concurrency.

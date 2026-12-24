@@ -2649,7 +2649,91 @@ def ticks(k,seed,budget):
     yield replay('wide-hit',wide,'duration',[tick-1,tick+1],'microseconds',tick)
 
 
+def calendar(k,seed,budget):
+    import datetime as dt
+    inner,tail = [(0,7),(3,6),(6,5)][seed%3]
+    base = dict(seed=inner,budget=budget,phases=['generate'])
+
+    def source(name,p,first,last,limits):
+        def event(phase,reading,choices):
+            nodes = [dict(type='integer',value=x,was_forced=False,
+                          constraints=dict(min_value=a,max_value=b,weights=None,shrink_towards=0))
+                     for x,(a,b) in zip(choices,limits,strict=True)]
+            args = dict(item_1=repr(reading),tail_1=choices[-1])
+            return [phase,'passed' if choices[-1]==0 else 'failed',args,nodes]
+        value,choices = last
+        goal = [value.isoformat(),choices[-1]]
+        events = [event('generate',*last),event(None,*last)]
+        calls = [goal]*6
+        if budget>1:
+            events.insert(0,event('generate',*first))
+            calls.insert(0,[first[0].isoformat(),0])
+        return name,dict(p,goal=goal),dict(calls=calls,events=events,hints=[canonical(tuple(choices))],
+                                           failures=[['ValueError',[str(choices[-1])]]])
+
+    def replay(name,q,row,hit):
+        error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    years = 4*((k-2)%20)
+    day = dt.timedelta(days=1)
+    for side,year,direction in [('past',1996-years,-1),('future',2000+years,1)]:
+        leap = dt.date(year,2,29)
+        left,right = leap-day,leap+day
+        origin = min(max(dt.date(2000,1,1),left),right)
+        p = dict(base,calendar='date',window=[left.isoformat(),right.isoformat()])
+        step = source(side,p,(origin,[0,0]),(leap,[direction,tail]),
+                      [((left-origin).days,(right-origin).days),(0,9)])
+        yield step
+        p = dict(step[1],blob=step[2]['hints'][0])
+        if side=='future':
+            future = p
+        yield replay(side+'-same',p,p['goal'],True)
+        q = dict(p,weekdays=[right.weekday(),left.weekday()])
+        # Enumerate permitted days. Minimize first the displacement, then
+        # distance to the shrink origin, independent of weekday list order.
+        nearest = min([left,right],key=lambda d:(abs(d-leap),abs(d-origin)))
+        row = [nearest.isoformat(),tail]
+        yield replay(side+'-tie',q,row,False)
+        yield replay(side+'-hit',dict(q,goal=row),row,True)
+        for month,target in [(2,left),(3,right)]:
+            row = [target.isoformat(),tail]
+            yield replay(side+'-month-'+str(month),dict(q,months=[month],goal=row),row,True)
+    reason = 'weekdays=[7] must contain ints from 0 to 6, not 7'
+    yield 'invalid-day',dict(future,weekdays=[7]),dict(calls=[[]],events=[],hints=[],
+                                                  failures=[['InvalidArgument',[reason]]])
+
+    offset = 2-(k%2)
+    zone = dt.timezone(dt.timedelta(hours=offset))
+    late = dt.time(2,tzinfo=zone)
+    time = dict(base,calendar='time',window=['00:00:01','02:00:00'],unit='hours',minutes=60*offset,
+                zone='offset',seed=4)
+    step = source('zoned',time,(dt.time(1,tzinfo=zone),[0,offset,0]),(late,[1,offset,8]),
+                  [(0,1),(offset,offset),(0,9)])
+    yield step
+    t = dict(step[1],blob=step[2]['hints'][0])
+    yield replay('zoned-same',t,t['goal'],True)
+    yield replay('cap',dict(t,window=['00:00:01','01:00:00']),[],False)
+    minute = [dt.time(0,2,tzinfo=zone).isoformat(),8]
+    yield replay('minutes',dict(t,unit='minutes'),minute,False)
+    yield replay('minutes-hit',dict(t,unit='minutes',goal=minute),minute,True)
+    fixed = dict(t,zone='fixed')
+    shifted = [late.isoformat(),offset]
+    yield replay('fixed',fixed,shifted,False)
+    yield replay('fixed-hit',dict(fixed,goal=shifted),shifted,True)
+    yield replay('naive',dict(t,zone=None),['02:00:00',offset],False)
+    # The first choice in the future date recording also picks hour two.
+    yield replay('day-time',dict(fixed,blob=future['blob'],goal=[late.isoformat(),tail]),[late.isoformat(),tail],True)
+    yield replay('day-zone',dict(t,blob=future['blob']),[],False)
+    transferred = [future['goal'][0],offset]
+    yield replay('time-day',dict(future,blob=t['blob'],goal=transferred),transferred,True)
+    yield 'bad-zone',dict(t,zone='invalid'),dict(calls=[[]],events=[],hints=[],
+        failures=[['InvalidArgument',['zones must generate tzinfo objects, got 7']]])
+    yield replay('cap-first',dict(t,window=['00:00:01','01:00:00'],zone='invalid'),[],False)
+
+
 seeds = {
+    1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
     1558101:(dispatch,),

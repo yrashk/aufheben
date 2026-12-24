@@ -3521,6 +3521,27 @@
       "title": "A one-microsecond error survives the bounds check on a large duration",
       "case": "Generate a duration of −72,057,594,037,927,937 milliseconds. Replay the signed count in microseconds with one microsecond of slack on either side.",
       "body": "The original returns the exact integer count in the new unit. Rounding the count through binary64 adds one microsecond and still fits the interval, changing one failure to four misses. Native Python matches [the integer control](properties/reports/public-ticks.json) but lacks duration validation."
+    },
+    {
+      "id": "F434",
+      "category": "Replay",
+      "title": "Leap-day ties resolve toward January 2000",
+      "case": "Record February 29 between February 28 and March 1, first in 1996 and then in 2000. Allow only the weekdays of its two neighbors on replay.",
+      "body": "Original Python selects March 1 in 1996 and February 28 in 2000. Reversing the weekday list preserves the result. Restricting the month forces either neighbor without consuming another choice. See [the calendar histories](properties/reports/public-calendar.json)."
+    },
+    {
+      "id": "F435",
+      "category": "Replay",
+      "title": "A constant zone preserves the local time and moves the next integer",
+      "case": "Use seed four and budget one. Allow whole hours between 00:00:01 and 02:00:00. Draw a fixed positive two-hour offset with the offset generator, then an integer from zero through nine.",
+      "body": "The original saves 1, 2, 8. A constant zone gives the same 02:00 at UTC+02:00 but leaves two as the suffix. Switching to minutes with the original zone draw returns 00:02 and preserves eight. The [changed predicates](properties/reports/public-calendar-fresh.json) distinguish these cases."
+    },
+    {
+      "id": "F436",
+      "category": "Replay",
+      "title": "Local time can stop before zone validation",
+      "case": "Replay the two-hour reading with a zone generator returning integer seven. Lower the maximum local time to one hour, then restore it.",
+      "body": "The tighter bound interrupts four attempts before zone validation. The restored bound reaches the invalid zone and raises InvalidArgument once. A truncated recording with a valid offset instead returns the local time before the missing suffix interrupts replay. Native Python lacks the required [time and offset validators](properties/reports/public-calendar.json)."
     }
   ]
 }

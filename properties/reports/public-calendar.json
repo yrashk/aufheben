@@ -1,0 +1,1469 @@
+{
+  "law": "calendar",
+  "seed": 1561101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 7,
+      "seed": 412,
+      "budget": 6
+    },
+    {
+      "k": 501,
+      "seed": 8191,
+      "budget": 9
+    },
+    {
+      "k": 213,
+      "seed": 9,
+      "budget": 12
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "a14a327a04fd57cea6d2cd36b0f4f12a3fa5be159a60e1383576ec8a5d6bdd89",
+  "subsets": {
+    "past": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-02-29",
+              7
+            ],
+            [
+              "1996-02-29",
+              7
+            ],
+            [
+              "1996-02-29",
+              7
+            ],
+            [
+              "1996-02-29",
+              7
+            ],
+            [
+              "1996-02-29",
+              7
+            ],
+            [
+              "1996-02-29",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "datetime.date(1996, 2, 29)",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "datetime.date(1996, 2, 29)",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": -2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAD/AAoBAAAABw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_date'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "past-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-02-29",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_date'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "past-tie": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-03-01",
+              7
+            ],
+            [
+              "1996-03-01",
+              7
+            ],
+            [
+              "1996-03-01",
+              7
+            ],
+            [
+              "1996-03-01",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "past-hit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-03-01",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "past-month-2": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-02-28",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "past-month-3": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "1996-03-01",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-29",
+              7
+            ],
+            [
+              "2000-02-29",
+              7
+            ],
+            [
+              "2000-02-29",
+              7
+            ],
+            [
+              "2000-02-29",
+              7
+            ],
+            [
+              "2000-02-29",
+              7
+            ],
+            [
+              "2000-02-29",
+              7
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "datetime.date(2000, 2, 29)",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "datetime.date(2000, 2, 29)",
+                "tail_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAIAAAAACgEAAAABAAoBAAAABw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_date'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-29",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_date'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future-tie": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-28",
+              7
+            ],
+            [
+              "2000-02-28",
+              7
+            ],
+            [
+              "2000-02-28",
+              7
+            ],
+            [
+              "2000-02-28",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future-hit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-28",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future-month-2": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-28",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "future-month-3": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-03-01",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'DateOptions'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "invalid-day": {
+      "exact": 4,
+      "total": 4
+    },
+    "zoned": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00+02:00",
+              8
+            ],
+            [
+              "02:00:00+02:00",
+              8
+            ],
+            [
+              "02:00:00+02:00",
+              8
+            ],
+            [
+              "02:00:00+02:00",
+              8
+            ],
+            [
+              "02:00:00+02:00",
+              8
+            ],
+            [
+              "02:00:00+02:00",
+              8
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": "datetime.time(2, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200)))",
+                "tail_1": 8
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 8,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": "datetime.time(2, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200)))",
+                "tail_1": 8
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 8,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2YAAi5GIMEIoZggFAcAAjUAMA=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "8"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "zoned-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00+02:00",
+              8
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "8"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "cap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "minutes": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "00:02:00+02:00",
+              8
+            ],
+            [
+              "00:02:00+02:00",
+              8
+            ],
+            [
+              "00:02:00+02:00",
+              8
+            ],
+            [
+              "00:02:00+02:00",
+              8
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "minutes-hit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "00:02:00+02:00",
+              8
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "8"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fixed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00+02:00",
+              2
+            ],
+            [
+              "02:00:00+02:00",
+              2
+            ],
+            [
+              "02:00:00+02:00",
+              2
+            ],
+            [
+              "02:00:00+02:00",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fixed-hit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00+02:00",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "naive": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00",
+              2
+            ],
+            [
+              "02:00:00",
+              2
+            ],
+            [
+              "02:00:00",
+              2
+            ],
+            [
+              "02:00:00",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "day-time": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "02:00:00+02:00",
+              7
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "day-zone": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_offset'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "time-day": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "2000-02-29",
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_date'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "bad-zone": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".failures[0][0]",
+        "original": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "InvalidArgument",
+              [
+                "zones must generate tzinfo objects, got 7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "cap-first": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'validate_time'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

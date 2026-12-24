@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'calendar': ('F434','F435','F436'),
     'ticks': ('F431','F432','F433'),
     'patterns': ('F428','F429','F430'),
     'dispatch': ('F425','F426','F427'),
@@ -1831,6 +1832,10 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('calendar','Which side of leap day wins a tie?',
+         'Exclude February 29, change the month mask and replay dates before and after the '
+         'shrink origin. Then vary a silent zone draw and the precision of a local time. '
+         'Native Python matches the weekday validation control only.'),
         ('ticks','Which time does a recorded integer denote?',
          'Replay signed unit counts as durations, UTC instants and offsets. Change precision, '
          'slide bounds across January 2000 and compare exact microseconds beyond binary64 precision. '

@@ -11379,3 +11379,26 @@ seed and budget. The [primary](reports/public-ticks.json) and
 examples over 26 subsets, sharing the smallest input. Three integer
 replay controls match (12/104 comparisons). All 92 temporal comparisons
 error in native Python before a value returns. No worker rank changes.
+
+### Calendar adjustment and silent zones (F434–F436)
+
+Run here in the pinned Python environment.
+
+```sh
+python public_history.py calendar --subset past-tie
+python public_history.py calendar --subset minutes-hit
+python public_history.py calendar --seed 1561259 --subset cap-first
+python -m unittest test_public_history
+python history_surface.py
+```
+
+The [law](public_history.py#L2652-L2732) selects leap years on both
+sides of January 2000, enumerates the nearest allowed day and checks
+the unadjusted position against the recording. It transfers date
+choices into local time and varies whether a zone consumes a choice.
+The [primary](reports/public-calendar.json) and
+[fresh](reports/public-calendar-fresh.json) batches each cover 26
+subsets across four examples with the same smallest example.
+The invalid-weekday control matches on native Python (4/104).
+All other comparisons error at a missing validator or DateOptions.
+These results are outside the worker ranking.

@@ -169,3 +169,9 @@ datetimes. No public entries for instants, durations, offsets or
 times. test_generators_temporal.py covers precision, bounds and
 duration minima individually. Probe identical tapes with revised
 signed grids, suffix positions and exact microsecond observations.
+
+Through F433 the entry matrix lacks dates and times. Pinned
+test_generators_temporal.py:489–542 checks allowed days, impossible
+filters and time precision. F407–409 test datetime transitions and
+F431–433 compare signed grids. Probe day projection ties, original
+candidate choices and silent zone removal on identical recordings.
