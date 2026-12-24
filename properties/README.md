@@ -8716,3 +8716,41 @@ and [stalled individual search](https://github.com/hegeldev/hegel/blob/d5c3c7388
 Use the pair sweep command above with 32 cases and seeds 1491187 and
 1491397. Replay [the saved reduction](reports/lua-signed-1491187.json)
 as well as the generated inputs with `report_matrix.py`.
+
+### Signed pair pass order
+
+[signed-pair-passes](signed_pair_passes.py#L10-L85) uses two seed and
+bound pools from small filtered searches. Hegel samples domains without
+replacement in each pool and draws budgets and both window edges. For
+divisor d the only eligible failing sums are d and 2d. Each accepted
+move and its successor are checked against the realized search history.
+A final failure alone cannot establish which passes ran.
+
+| Subset | Required path | Pinned source |
+| --- | --- | --- |
+| sign | An accepted flip from [−x, y] to [x, y] immediately precedes acceptance of [x−1, y−1]. | [sign flip](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L142-L165), [offset](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L91-L101) |
+| inspect | After bisection, reject [x+1, y] for negative x before accepting [x+1, y−1]. | [individual search](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L211) |
+| replay | The inspection search records [0, d]. Require its actual blob to fail at exactly d. | [replay construction](pair_filter_history.py#L105-L112) |
+| repair | Keep the same choices and move the exact target to 2d. Require a pass. | [changed predicate](pair_filter_history.py#L105-L112) |
+
+Run from this directory. Omit the subset flag for all four steps.
+Use seeds 1492001 and 1492127 for the law and 1492187 and 1492397 for
+the two scalar-parent streams wrapped in fixed pairs.
+
+```sh
+python signed_pair_passes.py --seed 1492001 --subset sign --out sign.json \
+  --worker python 'python -S ../implementations/python/worker.py'
+python list_shrink_public.py passes --seed 1492127
+python differential.py --seed 1492187 --vary-budget --cases 32 \
+  --family pair-crossing-window --family pair-divisible-window \
+  --out sweep.json --worker python -S ../implementations/python/worker.py
+python -m unittest test_signed_pair_history
+```
+
+In separate copies of the Python reducer, delay offset lowering until
+the scheduled pass or omit the individual inspection pass. These
+[controls](reports/signed-pair-passes-control.json) changed one sign
+trace and six inspection traces respectively. The other five sign
+histories had the same observable traces with the delayed offset.
+[Recheck sources](reports/signed-pair-pass-recheck.json) include the
+original discoveries, category reductions and single-pass experiment.

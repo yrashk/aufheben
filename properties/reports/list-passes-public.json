@@ -1,0 +1,25 @@
+{
+  "law": "list-passes-public",
+  "seed": 1492001,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "fa0b735c128199bbccf97b913dfdb5827960f6d4db3a653dcef04c73d9200bfa",
+  "subsets": {
+    "sign": {
+      "exact": 6,
+      "total": 6
+    },
+    "inspect": {
+      "exact": 6,
+      "total": 6
+    },
+    "replay": {
+      "exact": 6,
+      "total": 6
+    },
+    "repair": {
+      "exact": 6,
+      "total": 6
+    }
+  }
+}

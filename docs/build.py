@@ -1205,6 +1205,12 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
+    if slug == 'signed-pair-relax':
+        current, fresh = map(report, ('-observed', '-observed-fresh'))
+        for batch, suffix in [(current, ''), (fresh, '-fresh')]:
+            previous = report(suffix)
+            require(batch['sha256'] == previous['sha256'] and
+                    batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
     extras = {'signed-pair-history': ['lua'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
@@ -1371,6 +1377,12 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('passes', ['sign','inspect','replay','repair'], 34,
+         'Which coordinate changes first?',
+         'A successful sign flip from [−1, 3] to [1, 3] can immediately reduce both '
+         'coordinates to [0, 2]. A stalled search at [−5, 8] instead inspects [−4, 8] '
+         'before adopting [−4, 7]. Delaying the offset changes one sign trace. '
+         'Skipping inspection changes all six inspection traces in the first batch.'),
         ('relax', ['relax','replay','refilter','repair'], 72,
          'Can the same pair fail, be rejected and pass?',
          'Drop the even-sum requirement while failing from −7 through −5. The search '
@@ -1425,14 +1437,16 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = {'relax': 10, 'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
+        count = {'passes': 6, 'relax': 10, 'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
         executions = sum(count) if isinstance(count, tuple) else 2*count
-        slug = {'relax': 'signed-pair-relax', 'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
+        slug = {'passes': 'signed-pair-passes', 'relax': 'signed-pair-relax', 'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
                 'health': 'pair-health-history', 'singleton': 'singleton-history',
                 'stalled': 'singleton-stalled'}.get(
             name, f'list-{name}-history')
-        earlier = ('Only Lua returns the rejected event on request. The other workers report '
-                   'errors. Public Python reports nonreproduction for both rejection and repair.'
+        earlier = ('C returns errors on both searches. Five other paths previously missed '
+                   'the correct order in seven searches.' if name == 'passes'
+                   else 'Six workers now expose rejected callbacks on request. C returns errors. '
+                   'Public Python reports nonreproduction for both rejection and repair.'
                    if name == 'relax' else 'C still returns errors for all four searches. '
                    'Lua now matches all six steps.' if name == 'signed'
                    else 'C, Java and Kotlin rejected singleton searches. Racket stopped early and '
@@ -1444,6 +1458,12 @@ def list_shrink_laws(data):
         rerun = '' if name not in ('cap', 'transfer', 'signed') else (
             f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
             f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
+        if name == 'passes':
+            rerun = (f' · <a href="{BLOB}/properties/reports/list-passes-public-before.json">Earlier Python calls</a>'
+                     f' · <a href="{BLOB}/properties/reports/signed-pair-pass-recheck.json">Sweep replay</a>')
+        if name == 'relax':
+            rerun = (f' · <a href="{BLOB}/properties/reports/{slug}-observed.json">Rejection rerun</a>'
+                     f' · <a href="{BLOB}/properties/reports/{slug}-observed-fresh.json">Rejection fresh</a>')
         if name == 'health':
             rerun = f"""</p><p>Signed windows in C and Java · each path moved from
             <a href="{BLOB}/properties/reports/pair-filter-edges-before.json">0/16</a> to

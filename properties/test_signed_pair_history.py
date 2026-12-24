@@ -3,10 +3,14 @@ import hashlib
 import json
 import shlex
 import sys
+import subprocess
 import unittest
 
 import list_shrink_public
 from affine_history import measure
+from conformance import request
+from recheck import cases
+import signed_pair_passes
 from differential import SALT_ORDER, SIGNED_PAIRS, draw, h
 from pair_filter_history import validate
 from signed_pair_history import campaign
@@ -100,10 +104,11 @@ class SignedPair(unittest.TestCase):
                                       for k,v in sources.items()})
 
     def test_parent_streams(self):
-        for seed in (1490187,1490397,1491187,1491397):
-            lua = seed >= 1491000
-            count = 32 if lua else 24
-            data = report(f'lua-signed-{seed}' if lua else f'signed-pair-sweep-{seed}')
+        for seed in (1490187,1490397,1491187,1491397,1492187,1492397):
+            count = 32 if seed >= 1491000 else 24
+            prefix = ('pass-sweep' if seed >= 1492000 else
+                      'lua-signed' if seed >= 1491000 else 'signed-pair-sweep')
+            data = report(f'{prefix}-{seed}')
             self.assertEqual(data['seed'], seed)
             self.assertEqual({b['family'] for b in data['batches']}, set(SIGNED_PAIRS))
             for batch in data['batches']:
@@ -211,3 +216,97 @@ class SignedPair(unittest.TestCase):
             row = groups[file]
             expected = {'lua': (65,0,0), 'c': (3,62,0)}.get(worker, (63,0,2))
             self.assertEqual((row['matched'],row['errors'],row['differences']), expected)
+
+
+class SignedPassOrder(unittest.TestCase):
+    def test_passes(self):
+        seen = set()
+        steps = {'sign','inspect','replay','repair'}
+        for seed, suffix in [(1492001, ''), (1492127, '-fresh')]:
+            rows, histories, digest = signed_pair_passes.campaign(seed)
+            for history in histories:
+                seen.update(json.dumps(req, sort_keys=True) for _, req, _ in history)
+            for tag in ([suffix] if suffix else ['', '-before', '-control']):
+                data = report('signed-pair-passes'+tag)
+                self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, rows, digest))
+                workers = ({'late-offset','omit-inspection'} if tag == '-control'
+                           else MATCHED | {'c','lua'})
+                self.assertEqual(set(data['workers']), workers)
+                for worker, groups in data['workers'].items():
+                    self.assertEqual(set(groups), steps)
+                    prior = worker in MATCHED and tag == '-before'
+                    for step, group in groups.items():
+                        expected = {'exact': 6}
+                        if step == 'sign' and (prior or worker == 'late-offset'):
+                            expected = {'exact': 5, 'shrink:.accepted': 1}
+                        if step == 'inspect' and (prior or worker == 'omit-inspection'):
+                            expected = {'shrink:.accepted': 6}
+                        if worker == 'c' and step in ('sign','inspect'):
+                            expected = {'worker': 6}
+                        self.assertEqual(group['counts'], expected)
+            current = report('signed-pair-passes'+suffix)['workers']
+            for worker, script in [('python','worker.py'), ('python-frontend','frontend_worker.py')]:
+                path = DIRECTORY.parents[1] / 'implementations' / 'python' / script
+                command = shlex.join([sys.executable, '-S', str(path)])
+                self.assertEqual(measure(command, histories), current[worker])
+            before = report('list-passes-public-before'+suffix)
+            self.assertEqual(before['seed'], seed)
+            self.assertEqual({k:g['exact'] for k,g in before['subsets'].items()},
+                             dict(sign=5, inspect=0, replay=6, repair=6))
+            public = list_shrink_public.run('passes', seed)
+            self.assertEqual(public, report('list-passes-public'+suffix))
+            self.assertEqual(public['subsets'], {s: dict(exact=6, total=6) for s in steps})
+        self.assertEqual(len(seen), 34)
+
+    def test_pass_recheck(self):
+        data = report('signed-pair-pass-recheck')
+        prior = report('signed-pair-inspection')['sources']
+        start = 274
+        for name, size in [('lua-signed-single-pass',65), ('pass-sweep-1492187',64),
+                           ('pass-sweep-1492397',64)]:
+            file = name+'.json'
+            prior[file] = dict(start=start, count=size,
+                               sha256=hashlib.sha256((DIRECTORY/file).read_bytes()).hexdigest())
+            start += size
+        self.assertEqual(data['sources'], prior)
+        seen = set()
+        for file, source in prior.items():
+            rows = list(cases(json.loads((DIRECTORY/file).read_bytes()), None))
+            self.assertEqual(len(rows), source['count'])
+            seen.update(json.dumps(req,sort_keys=True) for _, req in rows)
+        self.assertEqual(len(seen), 355)
+        self.assertEqual(set(data['workers']), MATCHED | {'c','lua'})
+        for worker, groups in data['workers'].items():
+            self.assertEqual(groups.keys(), prior.keys())
+            for file, row in groups.items():
+                n = prior[file]['count']
+                matched = (3 if n > 50 else 2) if worker == 'c' else n
+                self.assertEqual((row['matched'],row['errors'],row['differences']),
+                                 (matched, n-matched, 0))
+
+    def test_rejection_observation(self):
+        import signed_pair_relax
+        for suffix in ('','-fresh'):
+            earlier = report('signed-pair-relax'+suffix)
+            observed = report('signed-pair-relax-observed'+suffix)
+            for key in ('seed', 'examples', 'sha256', 'hegeltest', 'libhegel'):
+                self.assertEqual(observed[key], earlier[key])
+            self.assertEqual(set(observed['workers']), MATCHED | {'c','lua'})
+            for worker, groups in observed['workers'].items():
+                self.assertEqual(groups, earlier['workers']['c' if worker == 'c' else 'lua'])
+        packets = dict((name, req) for name, req, _ in signed_pair_relax.probes(
+            lo=-9, hi=9, seed=0, budget=7, divisor=2))
+        packet = packets['refilter']
+        ordinary = dict(packet)
+        del ordinary['observe_rejection']
+        for script in ('worker.py','frontend_worker.py'):
+            path = DIRECTORY.parents[1] / 'implementations' / 'python' / script
+            with subprocess.Popen([sys.executable, '-S', str(path)], text=True,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+                self.assertIn('error', request(worker, ordinary))
+                self.assertIn('error', request(worker, dict(packet, blob='')))
+                observed = request(worker, packet)
+                self.assertEqual(observed['event']['verdict'], 'reject')
+                self.assertEqual(observed['blob'], packet['blob'])
+                worker.stdin.close()
+                self.assertEqual(worker.wait(), 0)

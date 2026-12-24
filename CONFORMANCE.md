@@ -5701,3 +5701,31 @@ bisection until stable restored the missing probes. The
 covers the same 64 inputs plus this distinct reduction. Lua matched 65,
 C matched three and the other five paths matched 63 each. Only the
 reduction adds a request to the preceding evidence.
+
+### Signed pair inspection and sign changes
+
+[F313](docs/findings.json) led to a separate [pass-order law](properties/README.md#signed-pair-pass-order).
+The [first batch](properties/reports/signed-pair-passes-before.json)
+matched 17/24 for Java, Kotlin, Racket and both Python paths. After the
+repair, these five paths and Lua matched 24/24 on [the same inputs](properties/reports/signed-pair-passes.json)
+and [a fresh batch](properties/reports/signed-pair-passes-fresh.json).
+C matched the 12 replay checks in each batch and returned errors on 12
+searches. The 48 executions cover 34 distinct requests. Public native
+Python callbacks against original Python improved from 17/24
+([first](properties/reports/list-passes-public-before.json), [fresh](properties/reports/list-passes-public-before-fresh.json))
+to 24/24 ([first](properties/reports/list-passes-public.json),
+[fresh](properties/reports/list-passes-public-fresh.json)). The two
+native Python paths share one engine.
+
+The [combined replay](properties/reports/signed-pair-pass-recheck.json)
+covers 355 distinct requests over 467 comparisons per path, including
+128 fresh varied-budget programs ([first](properties/reports/pass-sweep-1492187.json),
+[second](properties/reports/pass-sweep-1492397.json)). All six paths
+matched 467. C matched 21 with 446 worker errors. The earlier signed
+pair and filter removal laws retain their own results and denominators.
+With explicit rejection observation, the six paths matched 40/40 on
+[both](properties/reports/signed-pair-relax-observed.json)
+[batches](properties/reports/signed-pair-relax-observed-fresh.json).
+C remains at 20/40. A missing flag, a false flag and an empty blob each
+produced errors on the rejection witness across all six paths.
+These experiments are supplemental. The 170-family ranking is unchanged.

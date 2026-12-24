@@ -1,0 +1,371 @@
+{
+  "seed": 1492001,
+  "examples": [
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -5,
+          "hi": 5,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 4
+        },
+        "seed": 10,
+        "budget": 3
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -15,
+          "hi": 15,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 3,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 6
+        },
+        "seed": 9,
+        "budget": 3
+      }
+    },
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -9,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 2,
+          "fail_through": 5
+        },
+        "seed": 88,
+        "budget": 11
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -25,
+          "hi": 25,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 5,
+          "suppress_filter": true,
+          "fail_at": 2,
+          "fail_through": 12
+        },
+        "seed": 102,
+        "budget": 7
+      }
+    },
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -19,
+          "hi": 19,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 5
+        },
+        "seed": 358,
+        "budget": 9
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -17,
+          "hi": 17,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 3,
+          "suppress_filter": true,
+          "fail_at": 3,
+          "fail_through": 7
+        },
+        "seed": 9,
+        "budget": 3
+      }
+    },
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -15,
+          "hi": 15,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 4
+        },
+        "seed": 43,
+        "budget": 4
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -35,
+          "hi": 35,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 7,
+          "suppress_filter": true,
+          "fail_at": 6,
+          "fail_through": 16
+        },
+        "seed": 136,
+        "budget": 9
+      }
+    },
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -7,
+          "hi": 7,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 4
+        },
+        "seed": 142,
+        "budget": 12
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -20,
+          "hi": 20,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 4,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 8
+        },
+        "seed": 18,
+        "budget": 8
+      }
+    },
+    {
+      "sign": {
+        "program": {
+          "kind": "list",
+          "lo": -10,
+          "hi": 10,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 2,
+          "suppress_filter": true,
+          "fail_at": 1,
+          "fail_through": 5
+        },
+        "seed": 100,
+        "budget": 3
+      },
+      "inspect": {
+        "program": {
+          "kind": "list",
+          "lo": -31,
+          "hi": 31,
+          "minimum": 2,
+          "maximum": 2,
+          "multiple_of": 5,
+          "suppress_filter": true,
+          "fail_at": 4,
+          "fail_through": 12
+        },
+        "seed": 147,
+        "budget": 11
+      }
+    }
+  ],
+  "sha256": "d7c97e86971a46389722545ec7fb1f2dfa71fc6bb703ae2724cf2c41f0a7b18a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "java": {
+      "sign": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "inspect": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "sign": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "inspect": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "7930a5bad2ccb9ff2246b135ffefc9b3fb4d8b44"
+}
