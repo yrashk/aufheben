@@ -80,6 +80,22 @@ fun main() {
     check(replay(small.blob) { list(1,4) { integer(1,8) }.sum() < 2 } == null)
     check(Trial(null, proposal=listOf(0L)).boolean())
     check(runCatching { replay(Recording.encode(listOf(0L))) { boolean() } }.isFailure)
+    // A negative start must be allowed to cross zero even on a tie.
+    val start = Trial(null, listOf(-36L))
+    start.integer(-50,60)
+    val probes = mutableListOf<Long>()
+    val minimum = IntegerSearch(start.choices.single()) { x, _ ->
+        probes.add(x)
+        (x+4)%8 == 0L
+    }.run()
+    check(minimum == 4L && probes.take(2) == listOf(0L,36L))
+    check(-4L in probes && probes.distinct() == probes)
+    val tie = checkNotNull(forAll(3u, cases=10) { (integer(-50,60)+4)%8 != 0L })
+    check(tie.draws == listOf(4L))
+    check(replay(tie.blob) { integer(-50,60) > 0 } == null)
+    val edge = Trial(null, listOf(Long.MIN_VALUE))
+    edge.integer(Long.MIN_VALUE, Long.MAX_VALUE)
+    check(IntegerSearch(edge.choices.single()) { x, _ -> x % 2 == 0L }.run() == 0L)
     var emptyCalls = 0
     check(forAll(0u, cases=10) {
         emptyCalls++

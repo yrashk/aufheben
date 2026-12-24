@@ -96,3 +96,20 @@ elements still require Long. The worker computes list sums with BigInteger.
 Public element blocks are grouped by their JVM class for copy selection.
 The worker has explicit structural labels. Arbitrary callback groupings
 and exact public shrink order remain open.
+
+## Single integer search
+
+Reran the edition 2 tasks with Kotlin/JVM 2.1.21, JDK 21.0.13 and Gson
+2.11.0. Both passed. The suggested mistakes failed with [10] and [5].
+The delivery recording AAEAAAAACgEAAAAF failed before repair and passed
+afterward. Tests.kt also checks sign reversal, cached probes and a start
+at Long.MIN_VALUE. The verifier now matches 464 full traces including 116
+scalar failures, plus 174 final replays and their controls. It still
+skips 58 list shrink schedules.
+
+The exact worker search covers one integer or affine draw in Long range.
+The public runner uses the same search for a single integer choice with
+a Boolean callback. It does not expose worker observation metadata or
+the same confirmation schedule. Multiple choices still use local reduction.
+See the [tie probes](../../properties/signed_tie_history.py) for asymmetric
+bounds, rejection, both signs of a scale and a changed failure window.

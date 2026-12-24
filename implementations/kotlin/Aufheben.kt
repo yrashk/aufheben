@@ -393,8 +393,178 @@ fun replay(blob: String, property: Trial.() -> Boolean): Failure? {
     return if (trial.property()) null else trial.failure()
 }
 
+// Scalar integer passes translated from this repository's Java IntegerShrink.
+// Keep distances and ranks exact across the entire signed Long domain.
+internal class IntegerSearch(initial: Choice, private val evaluate: (Long, Boolean) -> Boolean) {
+    private val zero = BigInteger.ZERO
+    private val one = BigInteger.ONE
+    private val two = BigInteger.TWO
+    private val minimum = (initial.constraints["min_value"] as Long).toBigInteger()
+    private val maximum = (initial.constraints["max_value"] as Long).toBigInteger()
+    private val origin = zero.coerceIn(minimum, maximum)
+    private val reflected = maximum < zero
+    private val lo = if (reflected) zero else minimum - origin
+    private val hi = if (reflected) origin - minimum else maximum - origin
+    private val start = (initial.value as Long).toBigInteger()
+    private var best = if (reflected) origin - start else start - origin
+    private val seen = mutableMapOf(best to true)
+
+    private fun raw(x: BigInteger) = (if (reflected) origin - x else origin + x).longValueExact()
+    private fun rank(x: BigInteger) = x.abs()*two - if (x > zero) one else zero
+    private enum class Mode { REDUCE, PROBE, INSPECT }
+
+    private fun replace(x: BigInteger, mode: Mode = Mode.REDUCE): Boolean {
+        if (x == best) return true
+        if (x !in lo..hi) return false
+        val better = rank(x) < rank(best)
+        if (!better && mode == Mode.REDUCE) return false
+        val eligible = better && mode != Mode.INSPECT
+        // A coarse zero probe may be reused later without another callback.
+        val coarse = minimum == zero && start <= BigInteger.TEN && x == zero
+        val fails = seen.getOrPut(x) { evaluate(raw(x), eligible && !coarse) }
+        if (!eligible || !fails) return false
+        best = x
+        return true
+    }
+
+    private fun neighbor(delta: Int, anchor: BigInteger) {
+        val paired = minOf(-lo, hi)
+        val index = (if (anchor.abs() <= paired) rank(anchor) else anchor.abs()+paired) + delta.toBigInteger()
+        if (index !in zero..(hi-lo)) return
+        val x = when {
+            index > paired*two -> if (hi > -lo) index-paired else paired-index
+            index.testBit(0) -> (index+one)/two
+            else -> -index/two
+        }
+        replace(x, Mode.PROBE)
+    }
+
+    private fun search(attempt: (BigInteger) -> Boolean) {
+        var k = one
+        while (attempt(k)) k = if (k < 5.toBigInteger()) k+one else k*two
+        if (k <= 5.toBigInteger()) return
+        var a = k/two
+        while (k-a > one) {
+            val mid = (a+k)/two
+            if (attempt(mid)) a = mid else k = mid
+        }
+    }
+
+    private fun minimize() {
+        fun lower(x: BigInteger) = replace(x) || (x > zero && replace(-x))
+        lower(zero)
+        lower(one)
+        val base = best.abs()
+        val size = base.bitLength()
+        search { k -> k < size.toBigInteger() && lower(base.mod(one.shiftLeft(size-k.toInt()))) }
+        val top = best.abs()
+        if (top.bitLength() > 8) {
+            lower(top.shiftRight(top.bitLength()-8))
+            lower(top.and(255.toBigInteger()))
+        }
+        while (best != zero) {
+            val before = best.abs()
+            search { lower(before.shiftRight(it.toInt())) }
+            for (d in listOf(3,5,7,10).map { it.toBigInteger() }) {
+                if (best.abs() >= d) lower(best.abs()/d)
+            }
+            var n = best.abs()
+            for (i in 2..1000) {
+                val d = i.toBigInteger()
+                if (d*d > n) break
+                if (n%d != zero) continue
+                if (i > 7) lower(best.abs()/d)
+                do { n /= d } while (n%d == zero)
+            }
+            if (n > 7.toBigInteger()) lower(best.abs()/n)
+            for (radix in listOf(BigInteger.TEN, two)) {
+                n = best.abs()
+                var power = radix
+                while (power < n && n%power == zero) {
+                    val next = power*radix
+                    if (n%next != zero) {
+                        lower(power)
+                        break
+                    }
+                    power = next
+                }
+            }
+            for (step in listOf(two, one)) {
+                val distance = best.abs()
+                search { step*it <= distance && lower(distance-step*it) }
+            }
+            if (before == best.abs()) break
+        }
+        val bits = best.abs().bitLength()
+        var keep = 2
+        var step = 1
+        while (bits > 8 && keep < bits) {
+            val prefix = best.abs().shiftRight(bits-keep)
+            if (replace(if (best < zero) -prefix else prefix)) break
+            if (keep >= 8 && keep.countOneBits() == 1) step = keep/2
+            keep += step
+        }
+    }
+
+    private fun bisect() {
+        var a = zero
+        var b = if (reflected) zero else best
+        while (b-a > one) {
+            val mid = (a+b)/two
+            if (replace(mid)) b = mid else a = mid
+        }
+    }
+
+    fun run(): Long {
+        val mutate: () -> Unit = {
+            val anchor = best
+            for (d in 1..5) {
+                neighbor(d, anchor)
+                neighbor(-d, anchor)
+            }
+        }
+        var passes = listOf<() -> Unit>(
+            { replace(zero) },
+            { if (best < zero) replace(-best) },
+            ::minimize, ::bisect,
+            {
+                val previous = best
+                bisect()
+                if (best == previous) replace(best-best.signum().toBigInteger(), Mode.INSPECT)
+            },
+            {
+                neighbor(1, best)
+                replace(if (-lo >= hi) lo else hi, Mode.PROBE)
+            },
+            mutate
+        )
+        while (true) {
+            val (improved, idle) = passes.partition { pass ->
+                val before = best
+                do {
+                    val old = best
+                    pass()
+                } while (pass !== mutate && old != best)
+                before != best
+            }
+            if (improved.isEmpty()) return raw(best)
+            passes = improved + idle
+        }
+    }
+}
+
 // A smaller count can shorten a dependent suffix. Always rerun the real callback.
 private fun reduce(start: Trial, property: Trial.() -> Boolean): Failure {
+    val single = start.choices.singleOrNull()
+    if (single?.value is Long) {
+        val minimum = IntegerSearch(single) { value, _ ->
+            val trial = Trial(null, listOf(value))
+            try { !trial.property() } catch (_: InvalidChoice) { false }
+        }.run()
+        return checkNotNull(replay(Recording.encode(listOf(minimum)), property)) {
+            "failure did not reproduce"
+        }
+    }
     var best = start
     fun tryValue(i: Int, value: Any): Boolean {
         val xs = best.choices.map { it.value }.toMutableList()

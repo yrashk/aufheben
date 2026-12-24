@@ -33,6 +33,14 @@ fun main(args: Array<String>) {
             val kind = p["kind"].asString
             val result = item["result"].asJsonObject
             val request = JsonObject().apply { add("program", p) }
+            if (kind == "integer" && p.has("fail_at")) {
+                request.add("seed", item["seed"])
+                request.add("budget", corpus["settings"].asJsonObject["test_cases"])
+                val actual = run(request)
+                check(exact(item["trace"], actual["trace"])) { "Shrink mismatch for $request" }
+                check(exact(result, actual["result"]))
+                generated++
+            }
             if (kind in setOf("integer", "list") && p.has("fail_at") && result["status"].asString == "fail") {
                 request.addProperty("op", "replay")
                 request.add("blob", result["blob"])
@@ -56,7 +64,7 @@ fun main(args: Array<String>) {
                 check(exact(item["trace"], actual["trace"])) { "Trace mismatch for $request" }
                 check(exact(result, actual["result"]))
                 generated++
-            } else skipped++
+            } else if (kind != "integer") skipped++
         }
     }
     check(generated > 0 && replayed > 0)

@@ -103,6 +103,30 @@ def divergence(p):
     return dict(calls=calls, lines=lines, status=status)
 
 
+def affine(request):
+    p = request["program"]
+    calls = []
+    gen = g.integers(p["lo"], p["hi"]).map(lambda x: p["scale"] * x + p["offset"])
+
+    def prop(tc):
+        y = tc.draw(gen)
+        calls.append([y])
+        tc.assume(y % p["multiple_of"] == 0)
+        if p["fail_at"] <= y <= p["fail_through"]:
+            raise KeyError(y)
+
+    try:
+        h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
+              reproduce_blob=request.get("blob"), phases=[h.Phase.generate, h.Phase.shrink])
+    except h.DidNotReproduce:
+        status = "miss"
+    except KeyError as error:
+        status = list(error.args)
+    else:
+        status = "returned"
+    return dict(calls=calls, status=status)
+
+
 def dependent(request):
     p = request["program"]
     calls = []
@@ -140,4 +164,6 @@ if __name__ == "__main__":
         check = divergence if "actions" in program else replay
         if program.get("program", {}).get("kind") == "dependent":
             check = dependent
+        elif program.get("program", {}).get("kind") == "affine":
+            check = affine
         print(json.dumps(check(program)), flush=True)

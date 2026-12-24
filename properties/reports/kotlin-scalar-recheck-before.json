@@ -1,0 +1,67 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "df0b4376c675694bdb54d03a58748fd828b1e397",
+  "sources": {
+    "crossing-window-before.json": {
+      "count": 66,
+      "sha256": "eef22e07fab2fe5f02f1c8dfd0e25af60ff90a9e6289b608c54ee1ff2e69e28b",
+      "start": 480
+    },
+    "java-mapped-window.json": {
+      "count": 160,
+      "sha256": "ed5f44b0fb39bd2c474ed8f468c8d17a8f5504cb9e436895adb1bbe339c84336",
+      "start": 611
+    },
+    "java-scalar.json": {
+      "count": 480,
+      "sha256": "05dcfe77b244278f36031b09db2e9f8771b4b7528652a464c558b7224de13810",
+      "start": 0
+    },
+    "negative-window-before.json": {
+      "count": 65,
+      "sha256": "24c65d752ada7cf6d21e2f1cb54b23a36b3cb8dd643a4d27854e1ff859702ce2",
+      "start": 546
+    }
+  },
+  "workers": {
+    "kotlin": {
+      "crossing-window-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 480,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 49,
+        "matched": 17
+      },
+      "java-mapped-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 612,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 112,
+        "matched": 48
+      },
+      "java-scalar.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 297,
+        "matched": 183
+      },
+      "negative-window-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 546,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 50,
+        "matched": 15
+      }
+    }
+  }
+}

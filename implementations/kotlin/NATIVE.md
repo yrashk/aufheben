@@ -28,3 +28,10 @@ for optional continuation. Required elements and the maximum length
 force decisions without sampling. As in the [Lua model](../lua/hegel.lua),
 fixed lengths omit those decisions entirely. The public combinator and
 the worker share the Kotlin sequence loop and choice tape.
+
+The Kotlin scalar search translates this repository's
+[Java integer passes](../java/src/main/java/dev/hegel/IntegerShrink.java)
+for a single raw Long choice. It uses BigInteger for distance, rank and
+intermediate arithmetic. Both the public runner and worker call this
+Kotlin code. See the pinned [distance passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L300).
+The worker additionally tracks acceptance, filtering and confirmation calls.

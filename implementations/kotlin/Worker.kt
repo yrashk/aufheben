@@ -122,6 +122,26 @@ internal fun respond(request: JsonObject): Any {
                 }
             }
             else -> {
+                if (p.kind() in setOf("integer", "affine") && (!p.has("shrink") || p.flag("shrink"))) {
+                    val original = Recording.encode(trial.choices.map { it.value })
+                    repeat(5) {
+                        val checkEvent = Trial(null, Recording.decode(original)).execute(p, true)
+                        check(checkEvent["verdict"] == "fail")
+                        trace += checkEvent + mapOf("phase" to "unreported", "choice_nodes" to null)
+                    }
+                    val minimum = IntegerSearch(trial.choices.single()) { value, eligible ->
+                        val probe = Trial(null, listOf(value)).execute(p, false)
+                        val failed = probe["verdict"] == "fail"
+                        trace += probe + mapOf("phase" to "shrink", "accepted" to (eligible && failed))
+                        failed
+                    }.run()
+                    val blob = Recording.encode(listOf(minimum))
+                    val last = Trial(null, Recording.decode(blob)).execute(p, true)
+                    check(last["verdict"] == "fail")
+                    trace += last
+                    return mapOf("trace" to trace, "result" to mapOf("status" to "fail",
+                        "draws" to last.getValue("draws"), "blob" to blob))
+                }
                 require(p.kind() == "counted-sum" && p.has("shrink") && !p.flag("shrink")) {
                     "worker shrink schedule unsupported"
                 }
