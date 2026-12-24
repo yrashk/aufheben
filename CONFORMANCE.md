@@ -5729,3 +5729,36 @@ With explicit rejection observation, the six paths matched 40/40 on
 C remains at 20/40. A missing flag, a false flag and an empty blob each
 produced errors on the rejection witness across all six paths.
 These experiments are supplemental. The 170-family ranking is unchanged.
+
+### Signed cancellation above binary64 precision
+
+At seed 20, draw twice from −2⁵⁹ through 2⁵⁸+1 and fail at 1−2⁵⁸.
+The sixth pair is [288230376151711745, −576460752303423488].
+The fourth valid draw with a divisibility-by-three filter reaches the
+same pair. Both searches take 179 callbacks and record
+`AXicY2IAAi5GBjDFASQgTIY/AAMMAR0=` for [0, −288230376151711743].
+That recording passes when the target is rounded to −2⁵⁸.
+
+The [precision law](properties/README.md#signed-pair-precision) uses
+hegeltest 0.6.1 and libhegel 0.53.8. C matched [18/36 before](properties/reports/signed-pair-precision-before.json).
+All seven workers matched 36/36 on the [same inputs](properties/reports/signed-pair-precision.json)
+and [fresh batch](properties/reports/signed-pair-precision-fresh.json).
+There are 66 distinct requests across 72 executions. Native and original
+Python public calls matched on [both batches](properties/reports/list-precision-public.json)
+including the [second seed](properties/reports/list-precision-public-fresh.json).
+[F314](docs/findings.json) records how an intentionally rounded transfer
+changed the searches.
+
+| C rerun | Same inputs | Fresh seed |
+| --- | ---: | ---: |
+| Signed transfers | [60/60](properties/reports/c-signed-pair-history.json) | [60/60](properties/reports/c-signed-pair-history-fresh.json) |
+| Filter removal | [40/40](properties/reports/c-signed-pair-relax.json) | [40/40](properties/reports/c-signed-pair-relax-fresh.json) |
+| Pass order | [24/24](properties/reports/c-signed-pair-passes.json) | [24/24](properties/reports/c-signed-pair-passes-fresh.json) |
+
+The [expanded replay](properties/reports/signed-pair-precision-recheck.json)
+retains all 467 earlier comparisons and adds two varied-budget batches
+of 80 programs ([first](properties/reports/c-pair-sweep-1493187.json),
+[second](properties/reports/c-pair-sweep-1493397.json)). All seven paths
+matched 627 comparisons covering 515 distinct requests. C remains at
+351/1020 on the separate ranked matrix. This evidence covers fixed pairs
+with common bounds spanning zero. Variable signed lengths remain open.

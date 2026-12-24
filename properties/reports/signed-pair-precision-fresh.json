@@ -1,0 +1,277 @@
+{
+  "seed": 1493127,
+  "examples": [
+    {
+      "lo": -576460752303423488,
+      "hi": 288230376151711745,
+      "seed": 20,
+      "budget": 6,
+      "divisor": 3
+    },
+    {
+      "lo": -144115188075855872,
+      "hi": 576460752303423489,
+      "seed": 64,
+      "budget": 6,
+      "divisor": 7
+    },
+    {
+      "lo": -288230376151711744,
+      "hi": 576460752303423489,
+      "seed": 4047,
+      "budget": 5,
+      "divisor": 5
+    },
+    {
+      "lo": -36028797018963968,
+      "hi": 36028797018963969,
+      "seed": 2126797,
+      "budget": 8,
+      "divisor": 5
+    },
+    {
+      "lo": -1152921504606846976,
+      "hi": 576460752303423489,
+      "seed": 7,
+      "budget": 6,
+      "divisor": 3
+    },
+    {
+      "lo": -288230376151711744,
+      "hi": 288230376151711745,
+      "seed": 78,
+      "budget": 8,
+      "divisor": 2
+    }
+  ],
+  "sha256": "85ab13def9d8bf0be117d7b9d58a8ac71f503c684b6411dcb0380cc4fde4ff70",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "java": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "raw": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "rounded": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "282f8fbde0c79dfdd721c311ddc1f21a96e11168"
+}

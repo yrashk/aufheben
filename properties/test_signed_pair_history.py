@@ -104,9 +104,9 @@ class SignedPair(unittest.TestCase):
                                       for k,v in sources.items()})
 
     def test_parent_streams(self):
-        for seed in (1490187,1490397,1491187,1491397,1492187,1492397):
-            count = 32 if seed >= 1491000 else 24
-            prefix = ('pass-sweep' if seed >= 1492000 else
+        for seed in (1490187,1490397,1491187,1491397,1492187,1492397,1493187,1493397):
+            count = 40 if seed >= 1493000 else 32 if seed >= 1491000 else 24
+            prefix = ('c-pair-sweep' if seed >= 1493000 else 'pass-sweep' if seed >= 1492000 else
                       'lua-signed' if seed >= 1491000 else 'signed-pair-sweep')
             data = report(f'{prefix}-{seed}')
             self.assertEqual(data['seed'], seed)
@@ -310,3 +310,70 @@ class SignedPassOrder(unittest.TestCase):
                 self.assertEqual(observed['blob'], packet['blob'])
                 worker.stdin.close()
                 self.assertEqual(worker.wait(), 0)
+
+
+class SignedPrecision(unittest.TestCase):
+    def test_c_rechecks(self):
+        for suffix in ('', '-fresh'):
+            for law in ('history', 'passes', 'relax'):
+                slug = 'signed-pair-'+law
+                previous = report(slug+suffix)
+                after = report('c-'+slug+suffix)
+                for key in ('seed', 'examples', 'sha256', 'hegeltest', 'libhegel'):
+                    self.assertEqual(previous[key], after[key])
+                self.assertEqual(after['workers'], {'c': previous['workers']['python']
+                                 if law != 'relax' else previous['workers']['lua']})
+
+    def test_precision_law(self):
+        import signed_pair_precision
+        steps = {'raw','rounded','short','filtered','replay','repair'}
+        seen = set()
+        for seed, suffix in [(1493001,''), (1493127,'-fresh')]:
+            rows, histories, digest = signed_pair_precision.campaign(seed)
+            self.assertEqual(len(rows), 6)
+            for history in histories:
+                seen.update(json.dumps(req, sort_keys=True) for _,req,_ in history)
+                raw, rounded, short, filtered, replay, repair = history
+                _, total = raw[2]['result']['draws'][0]
+                self.assertGreater(abs(total), 2**53)
+                self.assertNotEqual(total, int(float(total)))
+                self.assertEqual(rounded[1]['program']['fail_at'], int(float(total)))
+                self.assertEqual(rounded[1]['blob'], replay[1]['blob'])
+                self.assertEqual([p[2]['trace'][0]['verdict'] for p in (rounded,replay,repair)],
+                                 ['pass','fail','pass'])
+                self.assertEqual(filtered[1]['budget'], short[1]['budget']+1)
+            self.assertEqual(histories[0][0][2]['result']['draws'], [[0,1-2**58]])
+            for tag in ([suffix] if suffix else ['', '-before', '-control']):
+                data = report('signed-pair-precision'+tag)
+                self.assertEqual((data['seed'],data['examples'],data['sha256']), (seed,rows,digest))
+                expected = {'c-round-sum'} if tag == '-control' else MATCHED | {'c','lua'}
+                self.assertEqual(set(data['workers']), expected)
+                for worker, groups in data['workers'].items():
+                    self.assertEqual(set(groups), steps)
+                    for step, group in groups.items():
+                        counts = {'exact': 6}
+                        if tag == '-before' and worker == 'c' and step in ('raw','filtered','short'):
+                            counts = {'worker': 6}
+                        if tag == '-control' and step in ('raw','filtered'):
+                            counts = {'shrink:.accepted': 4, 'shrink:.choice_nodes': 2}
+                        self.assertEqual(group['counts'], counts)
+            public = list_shrink_public.run('precision', seed)
+            self.assertEqual(public, report('list-precision-public'+suffix))
+            self.assertEqual(public['subsets'], {k: dict(exact=6,total=6) for k in steps})
+        self.assertEqual(len(seen), 66)
+
+    def test_precision_recheck(self):
+        data = report('signed-pair-precision-recheck')
+        sources = report('signed-pair-pass-recheck')['sources']
+        for seed, start in [(1493187,467), (1493397,547)]:
+            file = f'c-pair-sweep-{seed}.json'
+            sources[file] = dict(start=start, count=80,
+                                 sha256=hashlib.sha256((DIRECTORY/file).read_bytes()).hexdigest())
+        self.assertEqual(data['sources'], sources)
+        seen = {json.dumps(req, sort_keys=True) for file in sources
+                for _,req in cases(json.loads((DIRECTORY/file).read_bytes()), None)}
+        self.assertEqual(len(seen), 515)
+        self.assertEqual(set(data['workers']), MATCHED | {'c','lua'})
+        for groups in data['workers'].values():
+            self.assertEqual(groups, {k: dict(matched=v['count'],errors=0,differences=0)
+                                      for k,v in sources.items()})

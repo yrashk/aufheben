@@ -1,0 +1,423 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "282f8fbde0c79dfdd721c311ddc1f21a96e11168",
+  "sources": {
+    "c-pair-sweep-1493187.json": {
+      "count": 80,
+      "sha256": "ee56efff6dfb395541b09af40296b6fdfcc7dec3cb68b4eaa0c03b599f697670",
+      "start": 467
+    },
+    "c-pair-sweep-1493397.json": {
+      "count": 80,
+      "sha256": "d1ba5968abbf0bf9d179ec5e77f6371893b292e1d7c8ab34d50cc74bef92aa54",
+      "start": 547
+    },
+    "lua-signed-1491187.json": {
+      "count": 65,
+      "sha256": "7097b4bda8a7deca31e31f954cf656819599db293ad137c3c66aab42383ced00",
+      "start": 145
+    },
+    "lua-signed-1491397.json": {
+      "count": 64,
+      "sha256": "9b5ca8260afbd707bc31b831503b730ece9ed96c0233b9c3709c2504bbb07c24",
+      "start": 210
+    },
+    "lua-signed-single-pass.json": {
+      "count": 65,
+      "sha256": "fb710472576f492d0a89994c1e6b6a3cdccfa5fafe5487423f57f116d7eabee2",
+      "start": 274
+    },
+    "pass-sweep-1492187.json": {
+      "count": 64,
+      "sha256": "1349c1fa51aee7f598244e309101bbbbce249de0c07941ae5943e2e575ae7dbb",
+      "start": 339
+    },
+    "pass-sweep-1492397.json": {
+      "count": 64,
+      "sha256": "c41a0eb368485760820511914298924d50cddb9c749563d6473e1c6fc5c2234e",
+      "start": 403
+    },
+    "signed-pair-intermediate.json": {
+      "count": 49,
+      "sha256": "a9af69671b3511813e1620fb35d8f124a70fff5901677156e9a34de89ee9758f",
+      "start": 96
+    },
+    "signed-pair-sweep-1490187.json": {
+      "count": 48,
+      "sha256": "57d9bb0e94766777fa13f633c972679aea81c8b01c4ca00af97a664e615c0399",
+      "start": 0
+    },
+    "signed-pair-sweep-1490397.json": {
+      "count": 48,
+      "sha256": "3ab994408f03f4381de9ee7dc347da4e64c09826984ee4c66e9244be3a5c1f51",
+      "start": 48
+    }
+  },
+  "workers": {
+    "c": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "java": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "kotlin": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "lua": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python-frontend": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "racket": {
+      "c-pair-sweep-1493187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "c-pair-sweep-1493397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 80
+      },
+      "lua-signed-1491187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lua-signed-1491397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "lua-signed-single-pass.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "pass-sweep-1492187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "pass-sweep-1492397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "signed-pair-intermediate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "signed-pair-sweep-1490187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-pair-sweep-1490397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    }
+  }
+}

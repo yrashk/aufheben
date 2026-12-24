@@ -8754,3 +8754,41 @@ trace and six inspection traces respectively. The other five sign
 histories had the same observable traces with the delayed offset.
 [Recheck sources](reports/signed-pair-pass-recheck.json) include the
 original discoveries, category reductions and single-pass experiment.
+
+### Signed pair precision
+
+[signed-pair-precision](signed_pair_precision.py#L9-L66) specializes
+[pair-filter-history](pair_filter_history.py#L39-L112) to opposite signs
+and a novel total t that changes when converted to binary64. Hegel varies
+the two bounds, seed, generation limit, stopping point and divisor. The
+pinned [redistribution pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L363-L400)
+works in integers. Since the original values have opposite signs, the
+sum fits in one slot. Check the minimum [0, t] and decode the tape.
+
+| Subset | Observable requirement |
+| --- | --- |
+| raw | The first failure is the selected pair and transfer preserves the exact total. |
+| rounded | Replay against the nearest binary64 integer target and require a pass with unchanged choices. |
+| short | With divisibility enabled, stop one valid draw before failure. |
+| filtered | Restore the last valid draw. Keep all attempts, including rejections and interruptions. |
+| replay | Replay the actual blob against the exact target and require failure. |
+| repair | Move the target by one divisor and require a pass. |
+
+From this directory, omit `--subset` for all six steps. Use seeds
+1493001 and 1493127 for the two batches. The separate pair sweeps use
+1493187 and 1493397.
+
+```sh
+python signed_pair_precision.py --seed 1493001 --subset rounded \
+  --worker c ../implementations/c/build/worker --out rounded.json
+python list_shrink_public.py precision --seed 1493127
+python differential.py --seed 1493187 --vary-budget --cases 40 \
+  --family pair-crossing-window --family pair-divisible-window \
+  --out sweep.json --worker ../implementations/c/build/worker
+python -m unittest test_signed_pair_history.SignedPrecision
+```
+
+[Control](reports/signed-pair-precision-control.json) in a separate C
+build, cast the sum in `pair_balance` to `double` and back to `distance`.
+Each full search subset lost four acceptance flags and two choice-node
+matches. Short searches and all replay subsets still matched.

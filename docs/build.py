@@ -1211,7 +1211,8 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'signed-pair-history': ['lua'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
+    extras = {'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
+              'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
               'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
@@ -1377,6 +1378,12 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('precision', ['raw','rounded','short','filtered','replay','repair'], 66,
+         'Can rounding a signed sum change the failure?',
+         'Add 288230376151711745 and −576460752303423488. Their sum is one above '
+         '−2⁵⁸. Transfer the total to the second coordinate. The recording still fails '
+         'at the exact sum, but passes when the target is rounded down to −2⁵⁸. '
+         'Rounding inside the reducer changed all twelve full searches on the first seed.'),
         ('passes', ['sign','inspect','replay','repair'], 34,
          'Which coordinate changes first?',
          'A successful sign flip from [−1, 3] to [1, 3] can immediately reduce both '
@@ -1437,18 +1444,18 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        count = {'passes': 6, 'relax': 10, 'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
+        count = {'precision': 6, 'passes': 6, 'relax': 10, 'signed': 10, 'pair': 10, 'health': 6, 'singleton': 10, 'stalled': (3, 4)}.get(name, 8)
         executions = sum(count) if isinstance(count, tuple) else 2*count
-        slug = {'passes': 'signed-pair-passes', 'relax': 'signed-pair-relax', 'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
+        slug = {'precision': 'signed-pair-precision', 'passes': 'signed-pair-passes', 'relax': 'signed-pair-relax', 'signed': 'signed-pair-history', 'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history',
                 'health': 'pair-health-history', 'singleton': 'singleton-history',
                 'stalled': 'singleton-stalled'}.get(
             name, f'list-{name}-history')
-        earlier = ('C returns errors on both searches. Five other paths previously missed '
-                   'the correct order in seven searches.' if name == 'passes'
-                   else 'Six workers now expose rejected callbacks on request. C returns errors. '
+        earlier = ('C previously returned errors on all three search steps.' if name == 'precision'
+                   else 'C previously rejected both searches. Five other paths diverged on '
+                   'seven searches.' if name == 'passes'
+                   else 'All seven workers expose rejected callbacks on request. '
                    'Public Python reports nonreproduction for both rejection and repair.'
-                   if name == 'relax' else 'C still returns errors for all four searches. '
-                   'Lua now matches all six steps.' if name == 'signed'
+                   if name == 'relax' else 'C and Lua now match all six steps.' if name == 'signed'
                    else 'C, Java and Kotlin rejected singleton searches. Racket stopped early and '
                    'Python added list flags to shrink attempts.' if name in ('singleton', 'stalled')
                    else 'C and Java previously returned errors on empty and blocked runs.' if name == 'health'
@@ -1464,6 +1471,11 @@ def list_shrink_laws(data):
         if name == 'relax':
             rerun = (f' · <a href="{BLOB}/properties/reports/{slug}-observed.json">Rejection rerun</a>'
                      f' · <a href="{BLOB}/properties/reports/{slug}-observed-fresh.json">Rejection fresh</a>')
+        if name in ('passes', 'relax', 'signed'):
+            rerun += (f' · <a href="{BLOB}/properties/reports/c-{slug}.json">C rerun</a>'
+                      f' · <a href="{BLOB}/properties/reports/c-{slug}-fresh.json">C fresh</a>')
+        if name == 'precision':
+            rerun = f' · <a href="{BLOB}/properties/reports/signed-pair-precision-recheck.json">Sweep replay</a>'
         if name == 'health':
             rerun = f"""</p><p>Signed windows in C and Java · each path moved from
             <a href="{BLOB}/properties/reports/pair-filter-edges-before.json">0/16</a> to
