@@ -55,6 +55,15 @@ def verdict(p, draws):
         return "reject"
     if "multiple_of" in p and value % p["multiple_of"]:
         return "reject"
+    if "fail_transform" in p:
+        if p["kind"] != "float" or "fail_at" not in p:
+            raise ValueError("expected a scalar float failure window")
+        if p["fail_transform"] == "abs":
+            value = abs(value)
+        elif p["fail_transform"] == "negate":
+            value = -value
+        else:
+            raise ValueError("unknown float transform")
     if "fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value):
         return "fail"
     return "pass"

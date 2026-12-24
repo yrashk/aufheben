@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT.parents[1] / "properties"))
 import oracle
-from hegel.engine import matches, tuple_thresholds
+from hegel.engine import matches, tuple_thresholds, verdict
 from hegel.wire import blob, choices, decode, encode, node_values
 
 if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
@@ -36,7 +36,6 @@ def replay_failure(p, encoded, observe_rejection=False):
         gen = oracle.generator(p)
     elif p["kind"] == "tuple":
         gen = product(p)
-        p = tuple_thresholds(p)
     elif p["kind"] in ("integer", "affine"):
         gen = oracle.ref.compile_generator(p)
     elif not multi:
@@ -62,7 +61,7 @@ def replay_failure(p, encoded, observe_rejection=False):
             return
         value = tc.draw(gen)
         if p["kind"] in ("tuple", "float") and "fail_at" in p:
-            if not p["fail_at"] <= value <= p.get("fail_through", value):
+            if verdict(p, [value]) == "pass":
                 completed = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
                                choice_nodes=tc._handle.nodes.copy())
                 return

@@ -1,0 +1,147 @@
+{
+  "seed": 1595259,
+  "examples": [
+    {
+      "width": 32,
+      "seed": 203,
+      "budget": 1,
+      "offset": 0
+    },
+    {
+      "width": 64,
+      "seed": 782,
+      "budget": 1,
+      "offset": 255
+    },
+    {
+      "width": 64,
+      "seed": 352,
+      "budget": 7,
+      "offset": 1319
+    },
+    {
+      "width": 32,
+      "seed": 608,
+      "budget": 1,
+      "offset": 187
+    },
+    {
+      "width": 32,
+      "seed": 224,
+      "budget": 2,
+      "offset": 512
+    },
+    {
+      "width": 32,
+      "seed": 631,
+      "budget": 2,
+      "offset": 212
+    },
+    {
+      "width": 32,
+      "seed": 203,
+      "budget": 2,
+      "offset": 348
+    },
+    {
+      "width": 64,
+      "seed": 203,
+      "budget": 16,
+      "offset": 3679
+    },
+    {
+      "width": 32,
+      "seed": 853,
+      "budget": 16,
+      "offset": 8
+    },
+    {
+      "width": 32,
+      "seed": 608,
+      "budget": 1,
+      "offset": 320
+    },
+    {
+      "width": 64,
+      "seed": 697,
+      "budget": 2,
+      "offset": 470
+    },
+    {
+      "width": 64,
+      "seed": 631,
+      "budget": 2,
+      "offset": 339
+    }
+  ],
+  "sha256": "eb3c879158569eac78b6f8d50c4577a19de99949839b4b9442ea0a7deb313385",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "either": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fold": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "either": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "reverse": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fold": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "821cb430954634bd0697ae5352285e69bd3e4fbf"
+}

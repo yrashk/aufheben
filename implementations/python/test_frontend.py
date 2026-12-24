@@ -6,6 +6,33 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_negative_infinity_recording(self):
+        import math
+        floor = float.fromhex("0x1.fffffep127")
+        transform = abs
+
+        def prop(tc):
+            x = tc.draw(g.floats(width=32))
+            if transform(x) >= floor:
+                raise ValueError(x)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, database=None, seed=203, test_cases=1)
+        recording = "AAEAAAAC/P//+///D0g="
+        self.assertIn(recording, failure.exception.__notes__[-1])
+        self.assertEqual(failure.exception.args, (floor,))
+        transform = lambda x: -x
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=recording)
+        with self.assertRaises(ValueError) as negative:
+            hegel.run(prop, database=None, seed=203, test_cases=1)
+        self.assertEqual(negative.exception.args, (-math.inf,))
+        self.assertIn(blob([-math.inf]), negative.exception.__notes__[-1])
+        transform = abs
+        with self.assertRaises(ValueError) as folded:
+            hegel.run(prop, database=None, reproduce_blob=blob([-math.inf]))
+        self.assertEqual(folded.exception.args, (-math.inf,))
+
     def test_infinity_recording(self):
         import math
         width = 32

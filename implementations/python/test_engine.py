@@ -20,6 +20,29 @@ class Conformance(unittest.TestCase):
         self.assertEqual([e["accepted"] for e in trace[-3:-1]], [False, False])
         self.assertEqual(replay(p, blob([1.]))["verdict"], "pass")
 
+    def test_float_sign_window(self):
+        import math
+        p = dict(kind="float", width=32, fail_transform="negate",
+                 fail_at=float.fromhex("0x1.fffffep127"))
+        trace, result = run_program(p, 203, 1)
+        self.assertEqual(result["blob"], blob([-math.inf]))
+        self.assertEqual(trace[9]["choice_nodes"][0]["value"], -sys.float_info.max)
+        self.assertEqual(trace[9]["draws"], [["f64", "47efffffe0000000"]])
+        self.assertEqual(trace[9]["verdict"], "pass")
+        p["fail_transform"] = "abs"
+        self.assertEqual(replay(p, result["blob"])["verdict"], "fail")
+        trace, result = run_program(p, 203, 1)
+        self.assertTrue(trace[8]["accepted"])
+        self.assertEqual(trace[9]["choice_nodes"][0]["value"], sys.float_info.max)
+        self.assertTrue(trace[9]["accepted"])
+        p["fail_transform"] = "negate"
+        self.assertEqual(replay(p, result["blob"])["verdict"], "pass")
+        p["fail_through"] = p["fail_at"]
+        self.assertEqual(replay(p, blob([-math.inf]))["verdict"], "pass")
+        p["fail_transform"] = "unknown"
+        with self.assertRaises(ValueError):
+            run_program(p, 203, 1)
+
     def test_infinity_shrink(self):
         import math
         edge = float.fromhex("0x1.fffffep127")

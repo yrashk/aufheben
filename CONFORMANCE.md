@@ -7229,3 +7229,8 @@ failures and negative infinity are outside these results.
 extends scalar float windows to absolute and negated public draws.
 It checks the sign of the raw finite probe after accepting or rejecting
 positive infinity and the effect of both zero ceilings.
+
+[Python F522 reruns](properties/README.md#python-negative-infinity-reruns)
+match all six subsets through both paths. Thirteen paths still miss the
+transformed predicates. The native API regression checks the changed
+predicate independently of the recorder.

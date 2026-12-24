@@ -60,8 +60,7 @@ def main():
                 raise ValueError((slug, suffix, 'changed inputs'))
             histories.extend([step for step in case if step[1].get('op') == 'replay'] for case in cases)
     signed = []
-    infinity = []
-    signs = []
+    searches = []
     copies = []
     for suffix in ('','-fresh'):
         saved = json.loads(Path(f'reports/float-copy{suffix}.json').read_text())
@@ -77,28 +76,21 @@ def main():
         if any(current[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
             raise ValueError('Kotlin signed ceiling cohort drift',suffix)
         signed.append((cases,dict(saved['workers'],kotlin=current['workers']['kotlin'])))
-        saved = json.loads(Path(f'reports/float-infinity{suffix}.json').read_text())
-        rows,cases,digest = float_infinity.campaign(saved['seed'])
-        if (rows,digest) != (saved['examples'],saved['sha256']):
-            raise ValueError('infinity cohort drift')
-        update = json.loads(Path(f'reports/python-float-infinity{suffix}.json').read_text())
-        if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
-            raise ValueError('Python infinity cohort drift')
-        infinity.append((cases,saved['workers'] | update['workers']))
-        saved = json.loads(Path(f'reports/float-sign{suffix}.json').read_text())
-        rows,cases,digest = float_sign.campaign(saved['seed'])
-        if (rows,digest) != (saved['examples'],saved['sha256']):
-            raise ValueError('infinity sign cohort drift')
-        signs.append((cases,saved['workers']))
+        for law in (float_infinity,float_sign):
+            slug = law.__name__.replace('_','-')
+            saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(saved['seed'])
+            if (rows,digest) != (saved['examples'],saved['sha256']):
+                raise ValueError(slug,'cohort drift')
+            update = json.loads(Path(f'reports/python-{slug}{suffix}.json').read_text())
+            if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
+                raise ValueError(slug,'Python cohort drift')
+            searches.append((slug,cases,saved['workers'] | update['workers']))
     for name, command in args.worker:
-        for cases,workers in signs:
+        for slug,cases,workers in searches:
             actual = measure(command,cases)
             if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:
-                raise ValueError('infinity sign drift',name,actual)
-        for cases,workers in infinity:
-            actual = measure(command,cases)
-            if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:
-                raise ValueError('infinity drift',name,actual)
+                raise ValueError(slug,'search drift',name,actual)
         for cases,workers in signed:
             actual = measure(command,cases)
             if {k:g['counts'] for k,g in actual.items()} != {k:g['counts'] for k,g in workers[name].items()}:

@@ -1577,9 +1577,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
-    if slug == 'float-infinity':
+    if slug in ('float-infinity','float-sign'):
         for batch, suffix in [(current,''),(fresh,'-fresh')]:
-            update = json.loads((ROOT / f'properties/reports/python-float-infinity{suffix}.json').read_text())
+            update = json.loads((ROOT / f'properties/reports/python-{slug}{suffix}.json').read_text())
             require(all(batch[k] == update[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
                     and set(update['workers']) == {'python','python-frontend'}, 'Different infinity inputs')
             batch['workers'].update(update['workers'])
@@ -3051,11 +3051,14 @@ def float_sign_law(data):
     Compare the <a href="findings.html#F522">raw finite probes</a>, change the sign of a zero
     ceiling and replay both winners with the opposite predicate.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
-    Only the Python frontend matched the four searches. No path matched both replays.
+    Both Python paths matched the searches and replays. The other thirteen missed every subset.
     These trials do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p><a href="{BLOB}/properties/reports/float-sign.json">Seed 1595101</a> ·
+    <p>Python reruns · <a href="{BLOB}/properties/reports/python-float-sign.json">First</a> ·
+    <a href="{BLOB}/properties/reports/python-float-sign-fresh.json">Fresh</a> ·
+    <a href="{BLOB}/properties/reports/python-float-sign-extra.json">Additional seed outside scores</a></p>
+    <p>Original measurements · <a href="{BLOB}/properties/reports/float-sign.json">Seed 1595101</a> ·
     <a href="{BLOB}/properties/reports/float-sign-fresh.json">Seed 1595259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
     <details><summary>Read the property</summary>{code}</details></details>"""

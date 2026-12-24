@@ -148,7 +148,8 @@ at its requested width. See [LICENSE.hegel](LICENSE.hegel) and the
 Both paths now reduce an unforced scalar through infinity and large
 magnitudes, including the 64-bit search growth limit and the truncated
 128-bit numerator. The [F521 reruns](../../properties/README.md#python-infinity-reruns)
-exercise positive infinity. Negative infinity, initially failing NaNs and
+exercise positive infinity. The [F522 reruns](../../properties/README.md#python-negative-infinity-reruns)
+cover negative infinity and signed ceilings. Initially failing NaNs and
 mixed draw histories still lack equivalent evidence.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean

@@ -248,6 +248,18 @@ class InfinitySign(unittest.TestCase):
                     matched = path == 'python-frontend' and k in law.STEPS[:4]
                     self.assertEqual(g['counts'].get('exact',0),12 if matched else 0)
 
+    def test_python_sign(self):
+        import float_sign as law
+        for suffix,seed in [('',1595101),('-fresh',1595259),('-extra',1595407)]:
+            report = json.loads(Path(f'reports/python-float-sign{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            expected = {k:{'counts':{'exact':12}} for k in law.STEPS}
+            self.assertEqual(report['workers'],{'python':expected,'python-frontend':expected})
+            if suffix == '-extra':
+                for script in ('worker','frontend_worker'):
+                    self.assertEqual(measure(f'python -S ../implementations/python/{script}.py',cases),expected)
+
     def test_stale_sign(self):
         import float_sign as law
         for width in (32,64):

@@ -377,3 +377,21 @@ binary32 search retained infinity. All three in-memory mutations failed
 the engine regressions. See pinned native/shrinker/search.rs 95–110,
 floats.rs 23–48 and 176–239, index_passes.rs 218–249 and
 native/core/choices.rs 799–913.
+
+## F522 negative infinity and predicate transforms
+
+CPython 3.12.14, manual edition 2. Both README tasks passed under
+`python -S`. The strict picker failed at (0,0,0). Adding a dollar failed
+at zero cents. AAEAAAAACgEAAAAA reproduced the defect and missed after
+repair. Both paths share the direct verdict for replay. The adapted
+frontend uses the shared recorder during search. The public regression
+in test_frontend.py uses the local runner with an ordinary callback.
+
+Run `python -S -m unittest -q test_engine test_frontend` (81 tests)
+and the six upstream files above (108 tests). Each worker matched 739
+frozen runs and 496 float product checks. [Reruns](../../properties/README.md#python-negative-infinity-reruns)
+cover both widths. An in-memory mutation retaining the original sign
+after accepting positive infinity failed test_float_sign_window on
+callback 10. It supplied negative binary64 maximum despite projecting to
+the same positive public draw. Initially failing NaNs, forced choices
+and mixed-choice shrinking remain open.

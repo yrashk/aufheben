@@ -12601,3 +12601,22 @@ The initial Python frontend matched the searches through the shared
 recorder. All 15 paths missed both replays. A wrong generation verdict
 can reflect an ignored predicate. Worker errors and replay errors remain
 separate in the JSON. Subset scores stay outside the family ranking.
+
+### Python negative infinity reruns
+
+The [first](reports/python-float-sign.json) and
+[fresh](reports/python-float-sign-fresh.json) Python reruns supersede
+the two earlier rows on identical inputs. Both paths now match all
+four searches and both replays. The direct worker evaluates the window
+in the engine. The adapted frontend uses the shared recorder for search
+and the native verdict for replay. A standalone public property checks
+both outcomes without the recorder. The other 13 paths still miss all
+six subsets. Including [1595407](reports/python-float-sign-extra.json)
+gives 216 trials across 200 distinct requests per path. Only the first
+two cohorts enter the table. Run from this directory.
+
+```sh
+python -m unittest test_float_shrink.InfinitySign
+python check_float_verdict.py --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+```
