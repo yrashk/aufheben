@@ -395,3 +395,21 @@ after accepting positive infinity failed test_float_sign_window on
 callback 10. It supplied negative binary64 maximum despite projecting to
 the same positive public draw. Initially failing NaNs, forced choices
 and mixed-choice shrinking remain open.
+
+## F523 tied NaN replacement
+
+CPython 3.12.14. Both edition 2 README examples passed under `python -S`.
+Strict picker bounds failed on (0,0,0) and the extra dollar failed at
+zero cents. AAEAAAAACgEAAAAA reproduced the latter and missed after repair.
+Run `python -S -m unittest -q test_engine test_frontend` (83 tests).
+The six upstream files passed 108 tests. Both paths matched 739 frozen
+runs, 496 float product checks and the [NaN cohorts](../../properties/README.md#python-nan-tie-reruns).
+
+The reducer separates sort order from mutation rank following pinned
+native/core/choices.rs 788–796 and 837–913. For a single failing NaN
+the canonical probe can change the tape without an improvement
+(native/shrinker/floats.rs 122–159). Two in-memory mutations failed
+test_nan_tie. Skipping tied replacement kept AAEAAAACFpFhVODo9/8= at
+seed 324 instead of AAEAAAACAAAAAAAA+H8=. Counting the tie as accepted
+failed the decision assertion. A changed predicate that shortens the
+consumed suffix, forced choices and mixed-choice reduction remain open.

@@ -523,7 +523,7 @@ class Run:
                 if options["phases"] & PHASE_SHRINK and len(tape) == 1:
                     if case.nodes[0]["type"] == "float":
                         value = real(tape[0][1]) if isinstance(tape[0], list) else tape[0]
-                        if not math.isnan(value) and not case.nodes[0]["was_forced"]:
+                        if not case.nodes[0]["was_forced"]:
                             return self.shrink_choices(callback, case, outcome, rng)
                         if not math.isnan(value):
                             return self.reduce_magnitude(callback, case, outcome, value)

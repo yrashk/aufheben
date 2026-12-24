@@ -20,6 +20,26 @@ class Conformance(unittest.TestCase):
         self.assertEqual([e["accepted"] for e in trace[-3:-1]], [False, False])
         self.assertEqual(replay(p, blob([1.]))["verdict"], "pass")
 
+    def test_nan_tie(self):
+        start = 0xfff7e8e054619116
+        canonical = 0x7ff8000000000000
+        p = dict(kind="float", width=32, fail_transform="magnitude_bits", fail_at=0x7ff0000000000001)
+        trace, winner = run_program(p, 324, 1)
+        self.assertEqual(trace[0]["choice_nodes"][0]["value"], ["float", start])
+        self.assertEqual(trace[10]["choice_nodes"][0]["value"], ["float", canonical])
+        self.assertFalse(any(event.get("accepted") for event in trace))
+        self.assertEqual(winner["blob"], "AAEAAAACAAAAAAAA+H8=")
+        exact = dict(p, fail_at=start % 2**63, fail_through=start % 2**63)
+        self.assertEqual(replay(exact, winner["blob"])["verdict"], "pass")
+        trace, retained = run_program(exact, 324, 1)
+        self.assertEqual(trace[10]["verdict"], "pass")
+        self.assertFalse(any(event.get("accepted") for event in trace))
+        self.assertEqual(retained["blob"], "AAEAAAACFpFhVODo9/8=")
+        self.assertEqual(replay(p, retained["blob"])["verdict"], "fail")
+        trace, _ = run_program(dict(p, fail_at=p["fail_at"]-1), 324, 1)
+        self.assertEqual([e["draws"] for e in trace if e.get("accepted")],
+                         [[["f64", "7ff0000000000000"]]])
+
     def test_float_sign_window(self):
         import math
         p = dict(kind="float", width=32, fail_transform="negate",

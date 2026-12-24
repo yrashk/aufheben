@@ -5,7 +5,7 @@ import struct
 
 from .constants import STRINGS
 from .characters import intervals, ScalarOrder
-from .floats import draw_float
+from .floats import bits, draw_float
 from .randomness import Stream
 from .wire import choices, node_values
 
@@ -58,7 +58,9 @@ def verdict(p, draws):
     if "fail_transform" in p:
         if p["kind"] != "float" or "fail_at" not in p:
             raise ValueError("expected a scalar float failure window")
-        if p["fail_transform"] == "abs":
+        if p["fail_transform"] == "magnitude_bits":
+            value = bits(value) & ((1 << 63) - 1)
+        elif p["fail_transform"] == "abs":
             value = abs(value)
         elif p["fail_transform"] == "negate":
             value = -value

@@ -300,11 +300,40 @@ class NaNTie(unittest.TestCase):
         import float_nan_tie as law
         saved = json.loads(Path('reports/float-nan-payloads.json').read_text())
         self.assertEqual(float_nan.generate(saved['stop']),saved)
+        cases = []
         for row in saved['examples']:
             case = row['case']
             width = case['program']['width']
             run = law.oracle.record(law.window(width),case['seed'],1)
-            self.assertEqual(law.verify(run,width,False),int(row['bits'],16))
+            original = int(row['bits'],16)
+            self.assertEqual(law.verify(run,width,False),original)
+            strict = law.window(width,original)
+            keep = law.oracle.record(strict,case['seed'],1)
+            # The payload predicate ignores sign. A negative canonical
+            # NaN therefore still reproduces when the sign is cleared.
+            winner = law.CANON if original == (law.SIGN | law.CANON) else original
+            self.assertEqual(law.pattern(keep['trace'][-1]),winner)
+            self.assertFalse(any(e.get('accepted') for e in keep['trace']))
+            infinity = dict(law.window(width),fail_at=law.INF)
+            improve = law.oracle.record(infinity,case['seed'],1)
+            self.assertEqual([law.pattern(e) for e in improve['trace'] if e.get('accepted')],[law.INF])
+            cases.append([(name,dict(case,program=p),law.ref.encode(result)) for name,p,result in
+                          [('any',law.window(width),run),('payload',strict,keep),('infinity',infinity,improve)]])
+        for script in ('worker','frontend_worker'):
+            groups = measure(f'python -S ../implementations/python/{script}.py',cases)
+            self.assertEqual(groups,{k:{'counts':{'exact':78}} for k in ('any','payload','infinity')})
+
+    def test_python_nan_ties(self):
+        import float_nan_tie as law
+        for suffix,seed in [('',1595601),('-fresh',1595759),('-extra',1595907)]:
+            report = json.loads(Path(f'reports/python-float-nan-tie{suffix}.json').read_text())
+            rows,cases,digest = law.campaign(seed)
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            expected = {k:{'counts':{'exact':12}} for k in law.STEPS}
+            self.assertEqual(report['workers'],{'python':expected,'python-frontend':expected})
+            if suffix == '-extra':
+                for script in ('worker','frontend_worker'):
+                    self.assertEqual(measure(f'python -S ../implementations/python/{script}.py',cases),expected)
 
     def test_tied_winner(self):
         import float_nan_tie as law

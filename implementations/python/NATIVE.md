@@ -149,8 +149,9 @@ Both paths now reduce an unforced scalar through infinity and large
 magnitudes, including the 64-bit search growth limit and the truncated
 128-bit numerator. The [F521 reruns](../../properties/README.md#python-infinity-reruns)
 exercise positive infinity. The [F522 reruns](../../properties/README.md#python-negative-infinity-reruns)
-cover negative infinity and signed ceilings. Initially failing NaNs and
-mixed draw histories still lack equivalent evidence.
+cover negative infinity and signed ceilings. The [F523 reruns](../../properties/README.md#python-nan-tie-reruns)
+cover single-choice NaN payload ties and strict improvements to infinity.
+Mixed draw histories still lack equivalent evidence.
 
 The [float tuple replay checks](../../properties/README.md#float-tuple-replay-repairs) exercise numeric and Boolean
 leaves, including reached and skipped NaNs. The adapted worker now constructs nested product generators recursively. Both workers share the Python engine.

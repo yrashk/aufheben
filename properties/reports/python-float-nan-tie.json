@@ -1,0 +1,147 @@
+{
+  "seed": 1595601,
+  "examples": [
+    {
+      "width": 32,
+      "seed": 84,
+      "budget": 1,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 913,
+      "budget": 16,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 636,
+      "budget": 32,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 368,
+      "budget": 7,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 84,
+      "budget": 16,
+      "flip": true
+    },
+    {
+      "width": 64,
+      "seed": 324,
+      "budget": 7,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 636,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 913,
+      "budget": 32,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 368,
+      "budget": 16,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 324,
+      "budget": 16,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 84,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 64,
+      "seed": 84,
+      "budget": 2,
+      "flip": true
+    }
+  ],
+  "sha256": "eb1aab7baa68649d90f7053af3c0016f9f1ed4586b2d8f1b7fe80afe7bec3d39",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "any": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "payload": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "minus": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "canonical": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "any": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "payload": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "minus": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "canonical": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "e2dcb36b621a911084f9a2c6f403973a6f529851"
+}

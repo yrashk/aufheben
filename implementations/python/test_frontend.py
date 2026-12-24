@@ -6,6 +6,38 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_nan_payload_recording(self):
+        import math
+        import struct
+        calls = []
+        width, exact = 32, False
+
+        def prop(tc):
+            x = tc.draw(g.floats(width=width))
+            pattern = struct.pack(">d", x).hex()
+            calls.append(pattern)
+            if math.isnan(x) and (not exact or pattern == "fff7e8e054619116"):
+                raise ValueError(pattern)
+
+        with self.assertRaises(ValueError) as loose:
+            hegel.run(prop, database=None, seed=324, test_cases=1)
+        canonical = "AAEAAAACAAAAAAAA+H8="
+        self.assertIn(canonical, loose.exception.__notes__[-1])
+        self.assertEqual(loose.exception.args, ("7ff8000000000000",))
+        width, exact = 64, True
+        calls.clear()
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=canonical)
+        self.assertEqual(calls, ["7ff8000000000000"] * 4)
+        with self.assertRaises(ValueError) as strict:
+            hegel.run(prop, database=None, seed=324, test_cases=1)
+        original = "AAEAAAACFpFhVODo9/8="
+        self.assertIn(original, strict.exception.__notes__[-1])
+        width, exact = 32, False
+        with self.assertRaises(ValueError) as repeated:
+            hegel.run(prop, database=None, reproduce_blob=original)
+        self.assertEqual(repeated.exception.args, ("fff7e8e054619116",))
+
     def test_negative_infinity_recording(self):
         import math
         floor = float.fromhex("0x1.fffffep127")

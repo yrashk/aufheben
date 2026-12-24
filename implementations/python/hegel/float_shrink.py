@@ -1,4 +1,4 @@
-"""Reduce a single ordered raw choice before callback precision conversion."""
+"""Reduce a single raw choice before callback precision conversion."""
 import math
 
 from .engine import Case
@@ -36,6 +36,8 @@ def decode(i):
 
 
 def order(x):
+    if math.isnan(x):
+        return 2 * ((1 << 64) - 1)
     return 2*index(abs(x)) + (bits(x) >> 63)
 
 
@@ -43,6 +45,14 @@ def order(x):
 # the quiet bit so the canonical quiet NaN is first in the payload range.
 INFINITY_RANK = 2 * index(math.inf)
 MAX_RANK = INFINITY_RANK + 1 + (1 << 53)
+
+
+def mutation_rank(x):
+    # NaN payloads tie in the shrink order but have distinct neighbors.
+    if not math.isnan(x):
+        return order(x)
+    payload = (bits(x) & MASK) ^ (1 << 51)
+    return INFINITY_RANK + 2 + 2 * payload + (bits(x) >> 63)
 
 
 def from_rank(rank):
@@ -73,8 +83,8 @@ def bisect(high, probe):
 def shrink_float(program, trace, evaluate, report):
     node, = trace[-1]["choice_nodes"]
     best, = node_values([node])
-    if math.isnan(best) or node["was_forced"]:
-        raise ValueError("unsupported NaN or forced float shrink")
+    if node["was_forced"]:
+        raise ValueError("unsupported forced float shrink")
     c = node["constraints"]
     low, high = (real(v[1]) if isinstance(v, list) else v for v in (c["min_value"], c["max_value"]))
     snm = c["smallest_nonzero_magnitude"]
@@ -92,14 +102,14 @@ def shrink_float(program, trace, evaluate, report):
     for _ in range(5):
         trace.append(dict(event(best, "unreported"), choice_nodes=None))
 
-    def attempt(x, mutation=False):
+    def attempt(x, mutation=False, canonical=False):
         nonlocal best
         if not valid(x):
             return False
         if bits(x) == bits(best):
             return True
         lower = order(x) < order(best)
-        if (not lower and not mutation) or bits(x) in seen:
+        if (not lower and not mutation and not canonical) or bits(x) in seen:
             return False
         seen.add(bits(x))
         trial = event(x, "shrink")
@@ -107,7 +117,9 @@ def shrink_float(program, trace, evaluate, report):
         trace.append(dict(trial, accepted=accepted))
         if report:
             report(accepted)
-        if accepted:
+        # A reproducing canonical NaN replaces a tied scalar tape
+        # without incrementing the improvement count.
+        if accepted or (canonical and trial["verdict"] == "fail"):
             best = x
         return accepted
 
@@ -115,6 +127,10 @@ def shrink_float(program, trace, evaluate, report):
         attempt(simplest)
         if best:
             attempt(min(nonzero, key=order))
+        if math.isnan(best):
+            if not attempt(MAX64) and not attempt(math.inf):
+                attempt(math.nan, canonical=True)
+                return
         if best == -math.inf:
             attempt(math.inf)
         if math.isinf(best):
@@ -173,7 +189,7 @@ def shrink_float(program, trace, evaluate, report):
         if bits(best) != before:
             continue
         # Higher adjacent ranks can fail without improving the current tape.
-        base = order(best)
+        base = mutation_rank(best)
         # The increment pass tries the successor and the maximum index
         # before local mutations. An invalid successor stops that pass.
         start = order(simplest)

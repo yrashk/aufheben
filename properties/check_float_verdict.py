@@ -83,9 +83,6 @@ def main():
             rows,cases,digest = law.campaign(saved['seed'])
             if (rows,digest) != (saved['examples'],saved['sha256']):
                 raise ValueError(slug,'cohort drift')
-            if law is float_nan_tie:
-                searches.append((slug,cases,saved['workers']))
-                continue
             update = json.loads(Path(f'reports/python-{slug}{suffix}.json').read_text())
             if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
                 raise ValueError(slug,'Python cohort drift')

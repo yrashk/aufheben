@@ -7239,3 +7239,7 @@ predicate independently of the recorder.
 equal-rank replacement of a single NaN and changed-predicate replay.
 Shortening a suffix can change the acceptance decision and is outside
 this scalar law.
+
+[Python F523 reruns](properties/README.md#python-nan-tie-reruns)
+distinguish tied scalar NaN replacement from strict improvement to
+infinity. Thirteen paths still miss the complete law.

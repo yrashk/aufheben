@@ -1577,11 +1577,11 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
-    if slug in ('float-infinity','float-sign'):
+    if slug in ('float-infinity','float-sign','float-nan-tie'):
         for batch, suffix in [(current,''),(fresh,'-fresh')]:
             update = json.loads((ROOT / f'properties/reports/python-{slug}{suffix}.json').read_text())
             require(all(batch[k] == update[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
-                    and set(update['workers']) == {'python','python-frontend'}, 'Different infinity inputs')
+                    and set(update['workers']) == {'python','python-frontend'}, f'Different {slug} inputs')
             batch['workers'].update(update['workers'])
     if slug == 'cancel-filter':
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
@@ -3051,11 +3051,16 @@ def float_nan_tie_law(data):
     <a href="findings.html#F523">tied candidate survives</a> and replay each winner
     under the other predicate. Start from both signs of the canonical payload as controls.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes in 24 trials.
-    Seven matched only the passing replay. Ignoring the predicate can give the same outcome.
+    Both Python paths matched all six subsets. Seven other paths matched only the passing replay.
+    Ignoring the predicate can give the same outcome.
     These trials do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p><a href="{BLOB}/properties/reports/float-nan-tie.json">Seed 1595601</a> ·
+    <p>Python reruns · <a href="{BLOB}/properties/reports/python-float-nan-tie.json">First</a> ·
+    <a href="{BLOB}/properties/reports/python-float-nan-tie-fresh.json">Fresh</a> ·
+    <a href="{BLOB}/properties/reports/python-float-nan-tie-extra.json">Additional seed outside scores</a>.
+    The three runs contain 216 trials and 106 distinct requests per path.</p>
+    <p>Original measurements · <a href="{BLOB}/properties/reports/float-nan-tie.json">Seed 1595601</a> ·
     <a href="{BLOB}/properties/reports/float-nan-tie-fresh.json">Seed 1595759</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
     <details><summary>Read the property</summary>{code}</details></details>"""

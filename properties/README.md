@@ -12644,3 +12644,25 @@ The separate [historical scan](float_nan.py) retains all 39 NaN seeds
 below 2048. The regression checks each starting pattern at both widths
 against the [original inputs](reports/float-nan-payloads.json). Repeated
 trials and historical controls add no rank credit.
+
+### Python NaN tie reruns
+
+The [first](reports/python-float-nan-tie.json) and
+[fresh](reports/python-float-nan-tie-fresh.json) Python reports replace
+the two earlier rows on identical requests. Both paths match all six
+subsets. Seven other paths match only the passing replay. Six match none.
+Including the [additional seed](reports/python-float-nan-tie-extra.json)
+gives 216 trials and 106 distinct requests per path. The additional seed
+and the historical checks stay outside the scores.
+
+```sh
+python -m unittest test_float_shrink.NaNTie
+python check_float_verdict.py --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
+```
+
+Each worker also matched all 78 historical inputs under three predicates.
+Allow any NaN, require the original payload, then include both infinities.
+Only the last window reports a strict improvement to positive infinity.
+The [public API regression](../implementations/python/test_frontend.py)
+switches widths and checks the original signaling bits on replay.
