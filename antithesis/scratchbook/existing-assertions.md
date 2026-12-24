@@ -26,3 +26,9 @@ against existing reports and pinned tests, independent of live port support.
 The health boundary pass stops at ordinary generation. A distinct stream
 of final failure observations can differ in order from callback execution.
 Existing stacked replay starts from recordings and cannot exercise this.
+
+The scalar laws check signed and wide intervals and filters. The tree
+campaign fixes binary structure. The list and search checks leave
+recursive failure replay, weighted distributions, text normalization
+and exceptional floating boundaries open. Check existing probes before
+selecting each new interaction.

@@ -1748,6 +1748,12 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('pool','When does a rejected step consume a pool item?',
+         'Reject in a consuming predicate, just after the draw, or after all candidates fail. '
+         'Compare the retry drain and intermediate pool sizes. The native handle lacks new_pool.'),
+        ('search','Can a rejected score lead the target search?',
+         'Disallow the warm-up winner or the first improvement. Check the winner, search direction, '
+         'observed scores and budget. Native Python raises an error on the target call.'),
         ('database','Can a displaced counterexample come back?',
          'Save a failure, change the bounds and then let the new primary pass. The original '
          'recovers the displaced value. Native reuse made no calls. Silence cannot establish '
@@ -1774,9 +1780,12 @@ def public_history_laws():
                 label = f'{r["exact"]}/{r["total"]}'
                 if r.get('unreached'):
                     label += f' ({r["unreached"]} unreached)'
+                if r.get('errors'):
+                    label += f' ({r["errors"]} errors)'
                 cells.append(f'<td>{label}</td>')
             rows.append(f'<tr><th>{esc(step)}</th>{"".join(cells)}</tr>')
-        code = excerpt(source.splitlines(keepends=True),blocks[name],name,'public_history.py')
+        code = ''.join(excerpt(source.splitlines(keepends=True),blocks[key],key,'public_history.py')
+                       for key in (name,'verify_'+name) if key in blocks)
         sections.append(f'''<details class="prose" id="public-{name}"><summary>{title} · {len(rows)} subsets</summary>
         <p>{detail}</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
         The seeds share a boundary example.</p>

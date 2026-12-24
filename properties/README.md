@@ -10752,3 +10752,27 @@ python -m unittest test_public_history
   can discover an additional origin. Compare [report ordering](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1079-L1086)
   separately from callbacks. Budget one and continued generation avoid
   the time cutoff in stop-on-first multiple mode.
+
+### Stateful pool retries and target search
+
+The same [public history runner](public_history.py) drives the
+[stateful witness](../antithesis/scratchbook/properties/stateful-boundary.md)
+and [target witness](../antithesis/scratchbook/properties/target-search.md).
+Each recorded batch uses four generated parameter sets. Exact comparisons
+include observation nodes, including forced choices. Time and source
+locations are excluded. These checks cover a single rule and a single
+target label. No concurrency or time limit is involved.
+
+| ID | Subsets | Independent condition |
+|---|---|---|
+| F356, pool | inside, after, exhaust | [Consuming filters](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/stateful.py#L1029-L1081) try up to three distinct candidates. After rejection a second invocation drains the survivors. Require two invocations for one step, four size observations and conservation across returned and drained values. |
+| F357, search | plain, climb, displace, reverse, delay, ceiling | [Target warm-up](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/targeting.rs#L159-L202) counts valid cases. Reject a recorded maximum or its first improvement. Check the best remaining score, upward and downward probes, phases and remaining generation budget. |
+
+```sh
+python public_history.py pool --seed 1531101 --subset after
+python public_history.py search --seed 1531259 --subset reverse
+python -m unittest test_public_history
+```
+
+The reusable pool mutation loses distinctness and conservation. A target
+control promotes the rejected winner and violates the valid budget.

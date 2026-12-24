@@ -6660,3 +6660,15 @@ These [independent models](properties/README.md#public-history-laws)
 check the original before native scoring. Each pair of batches shares
 one boundary history. These are public observations outside the matrix.
 Explicit replay, persistence and failure discovery have distinct scores.
+
+### Stateful retry and target search (F356–F357)
+
+The [public API probes](properties/README.md#stateful-pool-retries-and-target-search)
+pass the independent assertions on original Python 0.6.1 with core 0.53.8.
+Native Python raises AttributeError at new_pool or target. These are
+errors and remain outside the ranked matrix.
+
+| Law | Native errors at 1531101 | Native errors at 1531259 | Distinct requests |
+|---|---|---|---|
+| Pool retry | [12/12](properties/reports/public-pool.json) | [12/12](properties/reports/public-pool-fresh.json) | 21 |
+| Target search | [24/24](properties/reports/public-search.json) | [24/24](properties/reports/public-search-fresh.json) | 42 |

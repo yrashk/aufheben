@@ -1,9 +1,11 @@
 ---
-commit: 6f6392368bf8de857c411a7fdd7a78b855a51a7c
+commit: 31a1b3b9
 updated: 2026-12-24
 ---
 
-# Wide list replay
+# Property discovery catalog
+
+## Wide list replay
 
 Targeted pass using [Antithesis Property Discovery](../../.agents/skills/aufheben-property-discovery/SKILL.md).
 Three independent reviews yielded three safety obligations under one
@@ -110,3 +112,17 @@ a second exception during shrinking. Require ordered reports and saved
 choices from both sites. Merging sites eliminates the second origin.
 [Evidence](properties/generated-origins.md) and [F355 reports](../../properties/reports/public-origins.json)
 show why checking calls alone can miss a reporting difference.
+
+### stateful-boundary — Consumption survives rejection only after return
+
+High priority, safety. Require conservation when rejection crosses the
+draw boundary. Switching from consuming to reusable draws duplicates
+a candidate and leaves the pool too large. [Evidence](properties/stateful-boundary.md).
+Native execution is blocked by missing new_pool support.
+
+### target-search — Ignore rejected maxima
+
+High priority, safety and reachability. Check score registration before
+rejection, the valid warm-up budget and the next probe's direction.
+Promoting a rejected candidate changes the budget. [Evidence](properties/target-search.md).
+Native execution is blocked by missing target support.

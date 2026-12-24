@@ -2975,6 +2975,20 @@
       "title": "A second exception can first appear during shrinking",
       "case": "Draw zero or one with seed 3 and budget one. Raise ValueError for zero and IndexError for one. Enable shrinking, multiple reports and continued generation after failure.",
       "body": "The [original Python run](properties/reports/public-origins.json) starts at zero, visits one in shrink and reports IndexError then ValueError. Native Python visits one but reports only ValueError. Collapsing the two sites to one ValueError removes the difference. With [negative bounds](properties/reports/public-origins-fresh.json), final observation order can differ from the order of the last callbacks."
+    },
+    {
+      "id": "F356",
+      "category": "Generation",
+      "title": "A rejected rule can consume an item",
+      "case": "Put 0 and 1 in a pool. Reject the first filter candidate. On the second, reject inside the predicate or immediately after the consuming draw returns.",
+      "body": "With one permitted step and seed zero, the original retries the rule in both cases. The [invariant sees](properties/reports/public-pool.json) two survivors for an interrupted predicate and one survivor after a completed draw. The native Python handle lacks new_pool. Switching to reusable draws also breaks the conservation check."
+    },
+    {
+      "id": "F357",
+      "category": "Generation",
+      "title": "The highest recorded score may be ineligible for search",
+      "case": "At seed zero and budget 13, target an integer from 0 through one million before applying an assumption. Reject the warm-up maximum 220065 or its first improvement 220066.",
+      "body": "The [original Python target trace](properties/reports/public-search.json) still records the rejected score. Rejecting the maximum makes 129978 the winner. Rejecting the first improvement sends the next probe down to 220064. The native Python handle raises AttributeError at target before any search."
     }
   ]
 }

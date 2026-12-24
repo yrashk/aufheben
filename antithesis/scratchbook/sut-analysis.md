@@ -40,3 +40,10 @@ The original Python API exposes callbacks, observation phases, ordered
 exceptions and reproducer blobs. Probe integer histories across adjacent
 signed domains and reuse keys. Next inspect stateful generation, target
 search and observation reach with time-dependent metrics excluded.
+
+## Further generator boundaries at 31a1b3b9
+
+Look beyond integers and list schedules at numeric distributions, Unicode
+and recursive draws. Study replay or rejection interactions involving
+multiple settings. Compare pinned API tests with the open matrix, avoiding
+time-dependent outcomes and duplicate claims. No implementation edits.

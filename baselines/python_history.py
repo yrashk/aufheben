@@ -23,13 +23,52 @@ elif (h.__version__, h._native.version()) != ("0.6.1", "0.53.8"):
     raise RuntimeError("wrong original package")
 
 
+def machine(tc,p):
+    pool = h.Pool(tc)
+    for item in p['items']:
+        pool.add(item)
+    machine = h.Machine(tc).steps(1)
+    candidates, taken, sizes, drain = [], [], [], []
+    attempts = 0
+
+    def predicate(item):
+        candidates.append(item)
+        if len(candidates)<p['decision']:
+            return False
+        if p['mode']=='inside':
+            tc.reject()
+        return p['mode']!='exhaust'
+
+    @machine.rule('take')
+    def take(tc):
+        nonlocal attempts
+        attempts += 1
+        if attempts==1:
+            source = pool.values_reusable() if p['mode']=='reuse' else pool.values_consumed()
+            taken.append(tc.draw(source.filter(predicate)))
+            tc.reject()
+        while len(pool):
+            drain.append(tc.draw(pool.values_consumed()))
+
+    machine.invariant('size',lambda tc:sizes.append(len(pool)),always_run=True)
+    machine.run()
+    return dict(candidates=candidates,taken=taken,sizes=sizes,drain=drain,attempts=attempts)
+
+
 def run(p, db):
     calls, events, hints, failures = [], [], [], []
 
     def prop(tc):
+        if 'items' in p:
+            calls.append(machine(tc,p))
+            return
         x = tc.draw(g.integers(p['lo'],p['hi']),name='x')
         calls.append(x)
-        if 'threshold' in p:
+        if 'score' in p:
+            score = p['score']*x
+            tc.target(score,'reading')
+            tc.assume(x!=p.get('ban'))
+        elif 'threshold' in p:
             if x >= p['threshold']:
                 raise AssertionError(x)
         elif p.get('collapse') or x==p['lo']:
@@ -39,7 +78,12 @@ def run(p, db):
 
     def observe(o):
         if isinstance(o,h.TestCaseObservation):
-            events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
+            if 'items' in p:
+                events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
+            else:
+                events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
+                if 'score' in p:
+                    events[-1].append(o.features)
 
     def hint(blob):
         hints.append(blob)

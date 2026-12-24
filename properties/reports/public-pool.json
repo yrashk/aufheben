@@ -1,0 +1,687 @@
+{
+  "law": "pool",
+  "seed": 1531101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 4,
+      "seed": 4096,
+      "budget": 6
+    },
+    {
+      "k": 5,
+      "seed": 816,
+      "budget": 1
+    },
+    {
+      "k": 969,
+      "seed": 9348,
+      "budget": 4
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "ce35b2e24b8be6ef12c373d7d3f420da6dda7c0a64c9953e1debb28c0f6d0f19",
+  "subsets": {
+    "inside": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            {
+              "candidates": [
+                0,
+                1
+              ],
+              "taken": [],
+              "sizes": [
+                2,
+                2,
+                0,
+                0
+              ],
+              "drain": [
+                1,
+                0
+              ],
+              "attempts": 2
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 200,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [],
+          "events": [
+            [
+              "generate",
+              "failed",
+              []
+            ],
+            [
+              null,
+              "failed",
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "after": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            {
+              "candidates": [
+                0,
+                1
+              ],
+              "taken": [
+                1
+              ],
+              "sizes": [
+                2,
+                1,
+                0,
+                0
+              ],
+              "drain": [
+                0
+              ],
+              "attempts": 2
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 200,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [],
+          "events": [
+            [
+              "generate",
+              "failed",
+              []
+            ],
+            [
+              null,
+              "failed",
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "exhaust": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            {
+              "candidates": [
+                0,
+                1
+              ],
+              "taken": [],
+              "sizes": [
+                2,
+                2,
+                0,
+                0
+              ],
+              "drain": [
+                1,
+                0
+              ],
+              "attempts": 2
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "passed",
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 200,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.7843137254901961
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": []
+        },
+        "native": {
+          "calls": [],
+          "events": [
+            [
+              "generate",
+              "failed",
+              []
+            ],
+            [
+              null,
+              "failed",
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
