@@ -12,6 +12,7 @@ import float_shrink
 import float_product
 import float_shape
 import float_overflow
+import float_thirds
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -82,3 +83,9 @@ if __name__ == '__main__':
     check(float_overflow, overflow, 'negative64-above', 'protocol.lua',
           'a = {"integer", string.format("%.0f", a)}', 'b = tonumber(b[2])',
           'replay:event', '.verdict')
+    thirds = dict(exponent=128, reverse=False, depth=0, suffix=False, tail=False)
+    check(float_thirds, thirds, 'two-zero', 'floats.lua',
+          '(M.bits(raw) & mask) / mask', '(M.bits(raw) & mask) / (mask+1)',
+          'replay:event', '.draws[0][1]')
+    check(float_thirds, thirds, 'one-alias', 'floats.lua',
+          'if p.lo_open then', 'if false then', 'replay:event', '.choice_nodes[0].constraints.min_value')

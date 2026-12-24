@@ -432,3 +432,7 @@ entire scalar predicate as if it were part of the generator.
 F517 follows finite overflow through draws.rs 169–193 and state.rs
 1326–1338. The absolute fraction determines the remapped endpoint.
 The replay blob retains the signed input even when both callbacks agree.
+
+F518 follows overflow into an asymmetric finite interval. At one third
+and two thirds the rounded product cancels the floor. Rounding happens
+before addition, so reflecting the domain need not reflect the residual.

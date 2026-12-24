@@ -353,3 +353,7 @@ a nonrepresentable argument and an exact large integer threshold.
 F516 moved both bounds together for positive maxima. Float transfer
 tested zero fraction with a fixed suffix. Neither rules out saturation
 by sign under a one-sided predicate on a negative overflowing choice.
+
+F517 tests endpoint fractions. The collision and plateau laws exercise
+halves and near-full fractions. None retarget a zero reached by opening
+a finite bound while keeping an overflowing choice valid.

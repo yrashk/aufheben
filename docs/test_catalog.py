@@ -1568,6 +1568,9 @@ class CatalogTest(unittest.TestCase):
                     self.assertIn(f'properties/reports/float-shape-before/float-{slug}{suffix}.json',guide)
             for suffix in ('','-fresh'):
                 self.assertIn(f'properties/reports/float-overflow{suffix}.json',guide)
+                self.assertIn(f'properties/reports/float-thirds{suffix}.json',guide)
+            self.assertIn('findings.html#F518"',guide)
+            self.assertIn('properties.html#float-thirds"',pages['findings.html'].split('id="F518"')[1].split('</details>')[0])
             self.assertIn('findings.html#F517"',guide)
             self.assertIn('properties.html#float-overflow"',pages['findings.html'].split('id="F517"')[1].split('</details>')[0])
             for key in ('F515','F516'):

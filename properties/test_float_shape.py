@@ -105,3 +105,43 @@ class SignedOverflow(unittest.TestCase):
                                   for s in ('below','equal','above')]
                     self.assertEqual(thresholds,list(range(thresholds[0],thresholds[0]+3)))
                     self.assertEqual(len(set(map(float,thresholds))),1)
+
+
+class InteriorOverflow(unittest.TestCase):
+    def test_reports(self):
+        import float_thirds as law
+        steps = {f'{side}-{name}' for side in ('one','two')
+                 for name in 'left zero alias miss right exact next inward outward'.split()}
+        for suffix,seed in [('',1592101),('-fresh',1592259)]:
+            rows,cases,digest = law.campaign(seed)
+            report = json.loads(Path(f'reports/float-thirds{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual(len(rows),12)
+            self.assertEqual({r['depth'] for r in rows},{0,1,2,3})
+            self.assertEqual(set(report['workers']),SUPPORTED | ERRORS)
+            for worker,groups in report['workers'].items():
+                category = 'exact' if worker in SUPPORTED else 'replay:error'
+                self.assertEqual({k:g['counts'] for k,g in groups.items()},
+                                 {k:{category:12} for k in steps})
+            for row,history in zip(rows,cases,strict=True):
+                batch = {k:(r,e) for k,r,e in history}
+                self.assertEqual(set(batch),steps)
+                self.assertEqual(len({r['blob'] for _,r,_ in history}),6)
+                for side in ('one-','two-'):
+                    req,exp = batch[side+'zero']
+                    alias,other = batch[side+'alias']
+                    self.assertNotEqual(req['program'],alias['program'])
+                    self.assertEqual(exp,other)
+                    self.assertEqual(req['blob'] != exp['result']['blob'],row['suffix'])
+                    for name in ('alias','miss','inward','outward'):
+                        self.assertEqual(batch[side+name][0]['blob'],req['blob'])
+
+    def test_asymmetric_steps(self):
+        import float_thirds as law
+        checks = {n:e['trace'][0] for n,_,e in law.probes(128,False,0,False,False)}
+        for side,bits,verdict in [('one-','44b4000000000000','fail'),('two-','44b0000000000000','pass')]:
+            self.assertEqual(checks[side+'right']['draws'],[['f64',bits]])
+            self.assertEqual(checks[side+'right']['verdict'],verdict)
+            self.assertEqual(checks[side+'zero']['draws'],[['f64','0000000000000000']])
+            self.assertEqual(checks[side+'left']['draws'],[['f64','c4b8000000000000']])
+            self.assertEqual(checks[side+'next']['verdict'],'pass')

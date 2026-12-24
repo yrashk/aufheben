@@ -345,3 +345,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   and a changed exact threshold.
 * [F517 signed overflow](properties/float-overflow.md) (high priority)
   pairs opposite raw signs with exact lower-only predicate edits.
+* [F518 interior cancellation](properties/float-thirds.md) (high priority)
+  compares adjacent fractions after opposite edits to a finite endpoint.

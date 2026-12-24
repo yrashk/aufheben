@@ -4109,6 +4109,13 @@
       "title": "A negative finite choice can become the largest positive binary32 value",
       "case": "Replay AAEAAAAC////////7/8= with no generator bounds. Width 64 returns the most negative finite binary64 value. Width 32 returns M = 2¹²⁸ − 2¹⁰⁴.",
       "body": "On finite overflow, Hegel maps the fraction bits into the permitted range. All ones select the high endpoint for either sign. Zero selects the low endpoint. A lower-only failure threshold at the projected integer reproduces once. Raising it by one yields four passing callbacks in the pinned oracle. See the [signed witnesses](properties/test_float_shape.py) and [replay law](properties/float_overflow.py)."
+    },
+    {
+      "id": "F518",
+      "category": "Reports",
+      "title": "Mirrored float intervals leave unequal steps around zero",
+      "case": "Let M be the largest finite binary32 value. Replay AAEAAAACVVVVVVVV9Uc= above a floor of −M/2, then AAEAAAACqqqqqqqq+sc= below a ceiling of M/2.",
+      "body": "Both choices project to positive zero. Increment each fraction by one. The positive raw choice now gives 5 × 2⁷⁴ and the negative one gives 4 × 2⁷⁴. A threshold halfway between them separates the verdicts. See the [generated histories](properties/float_thirds.py) and [exact bit checks](properties/test_float_shape.py)."
     }
   ]
 }

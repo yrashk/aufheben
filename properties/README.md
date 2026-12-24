@@ -12392,3 +12392,22 @@ reports use the workers at 76f8a46b and hegeltest 0.6.1 with libhegel
 paths in the preceding live check matched all 288 steps per path.
 Ada, C, COBOL, Fortran, Kotlin and Pascal returned replay errors.
 No matrix credit or generation results follow from these checks.
+
+### Interior overflow cancellation
+
+[F518](../antithesis/scratchbook/properties/float-thirds.md) checks
+adjacent words and edited endpoints at one and two thirds. Select one
+of left, zero, alias, miss, right, exact, next, inward or outward with
+the prefix one- or two-. Omit the selector to run all 18 subsets.
+
+```sh
+python float_thirds.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --seed 1592101 --subset two-zero --out /tmp/thirds.json
+python -m unittest test_float_shape
+python check_lua_floats.py
+```
+
+[Seed 1592101](reports/float-thirds.json) and [seed 1592259](reports/float-thirds-fresh.json)
+use the 15 workers at a2d984bd, hegeltest 0.6.1 and libhegel 0.53.8.
+Nine matched all 432 steps per path. Six returned errors throughout.
+The live scalar check above includes these replays without ranking credit.

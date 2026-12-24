@@ -1,0 +1,2231 @@
+{
+  "seed": 1592259,
+  "examples": [
+    {
+      "exponent": 128,
+      "reverse": false,
+      "depth": 0,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 771,
+      "reverse": true,
+      "depth": 1,
+      "suffix": false,
+      "tail": true
+    },
+    {
+      "exponent": 1006,
+      "reverse": false,
+      "depth": 0,
+      "suffix": true,
+      "tail": false
+    },
+    {
+      "exponent": 582,
+      "reverse": true,
+      "depth": 3,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 510,
+      "reverse": false,
+      "depth": 2,
+      "suffix": false,
+      "tail": true
+    },
+    {
+      "exponent": 512,
+      "reverse": true,
+      "depth": 0,
+      "suffix": true,
+      "tail": true
+    },
+    {
+      "exponent": 442,
+      "reverse": true,
+      "depth": 3,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 281,
+      "reverse": true,
+      "depth": 1,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 128,
+      "reverse": true,
+      "depth": 0,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 256,
+      "reverse": false,
+      "depth": 2,
+      "suffix": false,
+      "tail": true
+    },
+    {
+      "exponent": 256,
+      "reverse": false,
+      "depth": 2,
+      "suffix": false,
+      "tail": false
+    },
+    {
+      "exponent": 367,
+      "reverse": false,
+      "depth": 0,
+      "suffix": false,
+      "tail": true
+    }
+  ],
+  "sha256": "3a2b4ec521d26fd305d79ce19baa96d276d22caeb4fff91295fc271956714bc3",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported generator"
+          }
+        }
+      }
+    },
+    "racket": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "one-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-left": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-right": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-next": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ada": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "one-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "one-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-left": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-zero": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-alias": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-miss": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-right": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-exact": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-next": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-inward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "two-outward": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      }
+    }
+  },
+  "revision": "a2d984bd435ac540ca02892edfa9254bffb16918"
+}

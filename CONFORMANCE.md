@@ -7182,3 +7182,7 @@ before projection, then compare projected callbacks to exact thresholds.
 shape law to signed overflow. Check both raw signs, both public widths
 and the exact integer frontier with no upper threshold. Nine of 15
 paths matched. Six returned errors on every supplied tape.
+
+[F518](antithesis/scratchbook/properties/float-thirds.md) requires
+separate rounding of the scaled range before adding the floor. Compare
+the asymmetric residuals and both equivalent endpoint spellings.

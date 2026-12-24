@@ -2996,6 +2996,29 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_thirds_law(data):
+    steps = [f'{side}-{step}' for side in ('one','two')
+             for step in 'left zero alias miss right exact next inward outward'.split()]
+    matched, rows, code = history_results(data, 'float-thirds', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    return f"""<details class="prose" id="float-thirds">
+    <summary>F518 · Do mirrored float intervals give equal steps around zero?</summary>
+    <p>Set a floor at half the negative binary32 extreme (one) or a ceiling at
+    half the positive extreme (two). Replay three adjacent overflowing choices
+    around one third or two thirds of the fraction range. The steps are
+    <a href="findings.html#F518">−6, 0, 5 and −6, 0, 4</a> in units of 2⁷⁴.</p>
+    <p>Compare the right steps at 4.5 units, at equality and one integer above.
+    Open the next bound to reproduce zero, change the predicate to miss it,
+    then move the bound in and out. {matched} of {len(rows)} paths matched all
+    24 trials per column. Six returned errors throughout. Replay only.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-thirds.json">Seed 1592101</a> ·
+    <a href="{BLOB}/properties/reports/float-thirds-fresh.json">Seed 1592259</a> ·
+    <a href="{BLOB}/properties/test_float_shape.py">Regression checks</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_overflow_law(data):
     steps = [f'{sign}{width}-{step}' for sign in ('negative','positive')
              for width in (32,64) for step in ('below','equal','above')]
@@ -5986,6 +6009,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_thirds_law(data)}
     {float_overflow_law(data)}
     {float_shape_law(data)}
     {float_product_law(data)}
@@ -6473,6 +6497,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] == 'F518':
+            extra += '<p><a href="properties.html#float-thirds">See the cancellation law and subset scores</a></p>'
         if e['id'] == 'F517':
             extra += '<p><a href="properties.html#float-overflow">See the signed overflow law and subset scores</a></p>'
         if e['id'] in ('F515', 'F516'):
