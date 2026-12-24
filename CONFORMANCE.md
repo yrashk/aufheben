@@ -5901,3 +5901,42 @@ for seed in 1496187 1496397; do
   done
 done
 ```
+
+### Replaying forced flags after a transfer
+
+[Forced product](properties/README.md#forced-positions-in-transferred-products)
+covers 160 distinct requests across seeds 1497001 and 1497133 with
+hegeltest 0.6.1 and libhegel 0.53.8. At 8b6dc19a six paths matched only
+the untouched tapes. C and COBOL returned errors throughout. After
+d2ee9594 and 2b85492c C, Java, Kotlin, Lua, Racket and both Python workers
+matched all eight subsets on [both](properties/reports/forced-product.json)
+[seeds](properties/reports/forced-product-fresh.json). COBOL returned
+160 replay errors. See F318 and the [mutation report](properties/reports/forced-product-control.json).
+The same seven paths matched all 232 [historical steps](properties/reports/forced-product-mapped.json)
+each. COBOL matched none. The 1,020-program matrix rerun preserved all
+seven paths' existing counts, including Racket's 1,020 matches.
+
+The isolated original Python binding and native adaptation agreed on all
+[80 public calls](properties/reports/forced-product-public.json) and
+[80 fresh requests](properties/reports/forced-product-public-fresh.json).
+A reproduced failure took one callback. A passing predicate took four
+before the replay miss. This measures the same inputs separately from
+worker encoding. No ranking totals change. Other original bindings,
+general mixed-type ordering and arbitrary edit schedules remain open.
+
+All eight workers matched the [separate generation rerun](properties/reports/forced-side.json)
+on 128 distinct requests with budgets 1 through 64. Generate the
+[first](properties/reports/forced-1497187.json) and
+[second](properties/reports/forced-1497397.json) inputs from properties
+with the Python worker. Supply additional worker pairs to report_matrix.py
+as in the previous section.
+
+```sh
+for seed in 1497187 1497397; do
+  python differential.py --seed "$seed" --cases 32 --vary-budget \
+    --family tuple-copies --family affine-copies --out "/tmp/forced-$seed.json" \
+    --worker python -S ../implementations/python/worker.py
+done
+python report_matrix.py /tmp/forced-1497187.json /tmp/forced-1497397.json \
+  --worker cobol ../implementations/cobol/build/worker --out /tmp/side.json
+```

@@ -2709,6 +2709,13 @@
       "title": "A copied zero becomes two in a one-through-two interval",
       "case": "Seed 1, budget 11. Draw two pairs. Each first entry ranges from 0 through 1. Fix the next entry of the first pair at 0 and draw the last entry of the second from 1 through 2.",
       "body": "Kotlin returned [[0, 0], [0, 1]] at callback eleven. The pinned oracle returned [[0, 0], [0, 2]]. The [reduced input](properties/reports/product-copy-minimum.json) retains the changed fourth choice. A copied value outside the new interval takes the first neighbor of the clamped target. [Rechecking](properties/reports/product-copy-minimum-recheck.json) confirmed the fix in Kotlin and the new C scheduler. The [original histories](properties/reports/diffuse-copy-before.json) show seven such Kotlin misses in each nested transfer subset. [Two mutations](properties/reports/diffuse-copy-control.json) independently change the receiving flag and integer. The [rerun](properties/reports/diffuse-copy.json) and [fresh inputs](properties/reports/diffuse-copy-fresh.json) matched on all eight workers."
+    },
+    {
+      "id": "F318",
+      "category": "Replay",
+      "title": "A forced Boolean replaces one slot even when the recording contains an integer",
+      "case": "Seed 0. Replay AAEAAAABAA==, a single false, with probability one. The callback sees true. The canonical encoding is AAEAAAABAQ==.",
+      "body": "Replay AAIAAAAACgEAAAAFAAoBAAAABg==, the integers 5 and 6, with probability one followed by an integer from 1 through 9. The callback sees [true, 6]. With AAEAAAAACgEAAAAF, only 5, the ordinary draw fails at position one. Reversing the order and forcing false last yields [5, false]. The [original comparison](properties/reports/forced-product-before.json) shows errors across all eight workers when flags change. Seven paths match the [rerun](properties/reports/forced-product.json) and [fresh inputs](properties/reports/forced-product-fresh.json). COBOL still lacks tuple replay. [Two mutations](properties/reports/forced-product-control.json) distinguish a missing forced tail from a wrong verdict at a proper prefix."
     }
   ]
 }

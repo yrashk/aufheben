@@ -1693,6 +1693,45 @@ def anchored_history_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def forced_product_law(data):
+    steps = 'original swap retype cut extend exact repair longer'.split()
+    matched, rows, code = history_results(data, 'forced-product', 10, steps)
+    headers = ''.join(f'<th>{step.title()}</th>' for step in steps)
+    calls = []
+    for suffix in ('', '-fresh'):
+        name = f'forced-product-public{suffix}.json'
+        batch = json.loads((ROOT / 'properties/reports' / name).read_text())
+        groups = batch['subsets']
+        require(set(groups) == set(steps) and all(g['total'] == 10 for g in groups.values()),
+                'Incomplete forced replay callbacks')
+        cells = ''.join(f'<td>{groups[step]["exact"]}</td>' for step in steps)
+        calls.append(f'<tr><th><a href="{BLOB}/properties/reports/{name}">{batch["seed"]}</a></th>{cells}</tr>')
+    return f'''<details class="prose" id="forced-product">
+    <summary>Can a forced flag replace a saved integer? · {matched} of {len(rows)} paths matched</summary>
+    <p>Replay [5, 6] as a guaranteed true followed by an integer from 1 through 9.
+    The second draw must still return 6. With only [5] the second draw fails.
+    An absent forced tail, by contrast, can be reconstructed.</p>
+    <p>Start with the eleventh tape from a <a href="#diffuse-copy">block transfer</a>.
+    Swap reverses both probabilities. Retype puts integers in those slots.
+    Cut drops a suffix and Extend supplies a shorter tape for the same projection.
+    Exact checks equal bounds. Repair lowers the upper endpoint by one.
+    Longer extends the lower bound by an empty tuple.</p>
+    <p>Each cell counts exact worker events and canonical bytes out of twenty.
+    Originally six workers matched Original alone. C and COBOL returned errors
+    throughout. COBOL still reports errors in every column.
+    These 160 requests add no ranking points.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('forced-product', 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/forced-product-control.json">Two C mutations</a> ·
+    <a href="{BLOB}/properties/reports/forced-product-mapped.json">29 historical programs</a> ·
+    <a href="{BLOB}/properties/reports/forced-side.json">128 generation requests matched on all eight paths</a></p>
+    <h3>Original and native Python public replay</h3>
+    <p>Each cell counts callback sequences and outcomes out of ten on those same inputs.
+    The pinned writer supplies the expected recording separately.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead><tbody>{''.join(calls)}</tbody></table>
+    <details><summary>Read the replay law</summary>{code}</details></details>'''
+
+
 def diffuse_copy_law(data):
     steps = ['cut', 'copy', 'constant', 'flat']
     matched, rows, code = history_results(data, 'diffuse-copy', 10, steps)
@@ -3722,6 +3761,7 @@ def guide(items, branches, source, data):
     {filtered_precision_law(data)}
     {diffuse_law(data)}
     {diffuse_copy_law(data)}
+    {forced_product_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.

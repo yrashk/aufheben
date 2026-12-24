@@ -8961,3 +8961,54 @@ steps and omit the assignment for a forced probability. Run the
 first seed with both binaries. Each control changes all ten transfers
 in each nested full-budget subset. The first difference is at a
 different choice index. Both controls preserve cut and flat.
+
+## Forced positions in transferred products
+
+[forced-product](forced_product.py#L45-L84) replays case eleven from
+[diffuse-copy](#whole-block-transfers-with-forced-flags). The pinned
+[Boolean branch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3422-L3445)
+records a forced node without resolving the stored value. The same
+position can contain an integer, an opposite Boolean or no record.
+The following ordinary choice still needs a record at its own index.
+See F318 for the one-slot witness and
+[executable controls](test_forced_product.py#L13-L25).
+
+| Stable subset of forced-product | Constraint and observation |
+| --- | --- |
+| original | Replay both transferred blocks with their original affine maps and flags |
+| swap | Reverse probabilities zero and one, retaining the four raw integers |
+| retype | Put −129 and 32768 in those forced positions, require the same result as swap |
+| cut | Drop the final generator, keep all six source records, emit five |
+| extend | Use only four records with the cut program, require identical output to cut |
+| exact | Fail on the singleton interval at the updated nested value |
+| repair | Start at the empty tuple, lower the last upper coordinate by one, require pass |
+| longer | Append an empty tuple to the lower bound, require pass on the proper prefix |
+
+The [writer check](forced_product.py#L13-L42) uses singleton draws
+and verifies each decoded record independently. The pinned public
+replay reports callback values without a new failure blob. Worker
+expectations include the reconstructed nodes and canonical envelope.
+The [before](reports/forced-product-before.json), [rerun](reports/forced-product.json)
+and [fresh](reports/forced-product-fresh.json) reports index the generated
+rows from zero. The [public comparison](reports/forced-product-public.json)
+and [fresh comparison](reports/forced-product-public-fresh.json) use those
+same requests. Keep the [mapped recheck](reports/forced-product-mapped.json)
+separate. It preserves all 29 histories and compares decoded recordings
+including compressed input. Short tape credit requires successful full replay.
+
+From properties with the workers built run
+
+```sh
+python forced_product.py --worker c ../implementations/c/build/worker --out /tmp/forced.json
+python forced_product.py --seed 1497133 --subset extend --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/extend.json
+python diffuse_copy_public.py --forced --seed 1497133 --subset repair
+python mapped_replay.py --worker java 'sh ../implementations/java/worker.sh' --out /tmp/mapped.json
+python -m unittest test_forced_product
+```
+
+For the [C controls](reports/forced-product-control.json) compile two
+independent workers. In hegel.c remove the forced exception from the
+replay limit check for short. In tuple.inc return zero when the left
+tuple ends before the right for prefix. At seed 1497001 short errors
+only on extend and prefix changes only the longer verdict. Each mutation
+misses ten requests.
