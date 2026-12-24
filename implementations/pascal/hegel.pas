@@ -1,6 +1,6 @@
 unit Hegel;
 
-{$mode objfpc}{$H+}{$modeswitch advancedrecords}
+{$mode objfpc}{$H+}{$modeswitch advancedrecords}{$modeswitch nestedprocvars}
 { Generator words intentionally wrap modulo 2^64. }
 {$Q-}{$R-}
 
@@ -19,6 +19,7 @@ type
     Mode: (cmGenerate, cmRecord, cmReplay);
     Tape: TCallbackTape;
     Cursor: Integer;
+    ReplaceForced: Boolean;
     function Choose(IsBoolean: Boolean; Value, Lo, Hi: TWide): TWide;
     function SampleWide(Lo, Hi: TWide): TWide;
     function SampleBoolean(P: Double): Boolean;
@@ -72,6 +73,7 @@ type
   end;
 
   TProperty = function(var TC: TCase): Boolean;
+  TReplayProperty = function(var TC: TCase): Boolean is nested;
   TFailure = record
     CaseNumber: LongWord;
     Blob: AnsiString;
@@ -82,6 +84,11 @@ type
                  out Failure: TFailure; Shrink: Boolean = True): Boolean; overload;
   { Return the callback verdict. An incompatible tape raises ECallbackReplay. }
   function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
+
+  { Reproduce the callback with forced slots rewritten. Return the recording
+    of the consumed prefix, including any newly forced tail. }
+  function ReplayPrefix(const Blob: AnsiString; Prop: TReplayProperty;
+                        out Consumed: AnsiString): Boolean;
 
 implementation
 
@@ -207,7 +214,12 @@ end;
 function TCase.Choose(IsBoolean: Boolean; Value, Lo, Hi: TWide): TWide;
 begin
   if Mode = cmGenerate then Exit(Value);
-  if Mode = cmReplay then begin
+  if ReplaceForced and IsBoolean and (Lo = Hi) then begin
+    Value := Lo;
+    if Cursor = Length(Tape) then SetLength(Tape,Cursor+1);
+    Tape[Cursor].IsBoolean := True;
+    Tape[Cursor].Value := Value;
+  end else if Mode = cmReplay then begin
     if Cursor >= Length(Tape) then raise ECallbackReplay.Create('missing draw');
     if Tape[Cursor].IsBoolean <> IsBoolean then raise ECallbackReplay.Create('draw type changed');
     Value := Tape[Cursor].Value;
@@ -999,15 +1011,33 @@ begin
   end;
 end;
 
-function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
-var Tape: TCallbackTape;
+function ReadCallback(const Blob: AnsiString): TCallbackTape;
 begin
   try
-    Tape := DecodeCallback(Blob);
+    Result := DecodeCallback(Blob);
   except
     on E: Exception do raise ECallbackReplay.Create('invalid callback tape: ' + E.Message);
   end;
+end;
+
+function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
+var Tape: TCallbackTape;
+begin
+  Tape := ReadCallback(Blob);
   Result := Evaluate(Tape,Prop,-1);
+end;
+
+function ReplayPrefix(const Blob: AnsiString; Prop: TReplayProperty;
+                      out Consumed: AnsiString): Boolean;
+var TC: TCase;
+begin
+  TC := Default(TCase);
+  TC.Mode := cmReplay;
+  TC.ReplaceForced := True;
+  TC.Tape := ReadCallback(Blob);
+  Result := Prop(TC);
+  SetLength(TC.Tape,TC.Cursor);
+  Consumed := EncodeCallback(TC.Tape);
 end;
 
 { Retain a failing tape at every step. Bisect from the closest permitted

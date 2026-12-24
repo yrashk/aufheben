@@ -25,6 +25,30 @@ begin
   Result := Value;
 end;
 
+function TupleOrder(A,B: TJSONData; Depth: Integer = 0): Integer;
+var I: Integer;
+  function IsTuple(X: TJSONData): Boolean;
+  begin
+    Result := (X.JSONType = jtArray) and
+      ((X.Count = 0) or (X.Items[0].JSONType <> jtString));
+  end;
+  function Numeric(X: TJSONData): String;
+  begin
+    if X.JSONType = jtBoolean then Exit(IntToStr(Ord(X.AsBoolean)));
+    Result := Digits(X);
+  end;
+begin
+  if (Depth > 32) or (IsTuple(A) <> IsTuple(B)) then
+    raise EUnsupported.Create('incompatible tuple bound');
+  if not IsTuple(A) then Exit(CompareInteger(Numeric(A),Numeric(B)));
+  for I := 0 to A.Count-1 do begin
+    if I >= B.Count then Exit(1);
+    Result := TupleOrder(A.Items[I],B.Items[I],Depth+1);
+    if Result <> 0 then Exit;
+  end;
+  Result := A.Count - B.Count;
+end;
+
 function ReplayVerdict(P: TJSONObject; const Value: String): String;
 begin
   Result := 'pass';
@@ -395,14 +419,15 @@ var
     EmitTriple(T, True);
   end;
 
-  procedure ProductHistory;
+  function ProductHistory(Replaying: Boolean): String;
   var
     Layout: String;
-    Sites: array of TSite;
+    Sites: array of TWideSite;
     Maps: array of record
-      Scale, Offset: Int64;
+      Lower, Upper, Scale, Offset: String;
     end;
-    Constraints: array of String;
+    Constraints, Raw: array of String;
+    Draws, Nodes, Consumed: String;
     procedure CompilePart(Part: TJSONObject; Depth: Integer);
     var
       Name, Forced, PText: String;
@@ -425,17 +450,19 @@ var
       I := Length(Sites);
       SetLength(Sites,I+1);
       SetLength(Constraints,I+1);
+      SetLength(Maps,I+1);
       if (Name = 'integer') or (Name = 'affine') then begin
         if Name = 'affine' then begin
           Layout := Layout + '@';
-          SetLength(Maps,I+1);
-          Maps[I].Scale := StrToInt64(Digits(Part.Elements['scale']));
-          Maps[I].Offset := StrToInt64(Digits(Part.Elements['offset']));
+          Maps[I].Scale := Digits(Part.Elements['scale']);
+          Maps[I].Offset := Digits(Part.Elements['offset']);
         end else Layout := Layout + '#';
-        Sites[I].Lo := StrToInt64(Digits(Part.Elements['lo']));
-        Sites[I].Hi := StrToInt64(Digits(Part.Elements['hi']));
+        Maps[I].Lower := Digits(Part.Elements['lo']);
+        Maps[I].Upper := Digits(Part.Elements['hi']);
+        Sites[I].Lo := TWide.Parse(Maps[I].Lower);
+        Sites[I].Hi := TWide.Parse(Maps[I].Upper);
         Constraints[I] := '{"type":"integer","constraints":{"min_value":' +
-          Tagged(IntToStr(Sites[I].Lo)) + ',"max_value":' + Tagged(IntToStr(Sites[I].Hi)) +
+          Tagged(Maps[I].Lower) + ',"max_value":' + Tagged(Maps[I].Upper) +
           ',"shrink_towards":0,"weights":null},"was_forced":false,"value":';
       end else if (Name = 'boolean') or (Name = 'weighted') then begin
         Probability := 0.5;
@@ -453,10 +480,9 @@ var
       end else raise EUnsupported.Create('tuple leaf');
     end;
 
-    {$push}{$Q+}
-    procedure Project(const Values: TChoices);
+    procedure Render;
     var
-      Draws, Nodes, ValueText: String;
+      ValueText: String;
       I, Slot: Integer;
     begin
       Draws := '';
@@ -464,23 +490,56 @@ var
       Slot := 0;
       for I := 1 to Length(Layout) do begin
         if Layout[I] in ['?', '#', '@'] then begin
-          if Layout[I] <> '?' then ValueText := Tagged(IntToStr(Values[Slot]))
-          else if Values[Slot] = 1 then ValueText := 'true' else ValueText := 'false';
+          if Layout[I] <> '?' then ValueText := Tagged(Raw[Slot])
+          else if Raw[Slot] = '1' then ValueText := 'true' else ValueText := 'false';
           if Layout[I] = '@' then
-            Draws := Draws + Tagged(IntToStr(Values[Slot]*Maps[Slot].Scale + Maps[Slot].Offset))
+            Draws := Draws + Tagged(MappedDecimal(Raw[Slot],Maps[Slot].Scale,Maps[Slot].Offset))
           else Draws := Draws + ValueText;
           if Slot > 0 then Nodes := Nodes + ',';
           Nodes := Nodes + Constraints[Slot] + ValueText + '}';
           Inc(Slot);
         end else Draws := Draws + Layout[I];
       end;
+    end;
+
+    procedure Project(const Values: TWideChoices);
+    var I: Integer;
+    begin
+      for I := 0 to High(Values) do Raw[I] := Values[I].Decimal;
+      Render;
       Emit(Draws,Nodes,False);
     end;
-    {$pop}
+
+    function Visit(var CaseData: TCase): Boolean;
+    var I: Integer;
+        Value: TJSONData;
+    begin
+      for I := 0 to High(Sites) do
+        if Sites[I].IsFlag then Raw[I] := IntToStr(Ord(CaseData.DrawBoolean(Sites[I].Probability)))
+        else Raw[I] := CaseData.DrawWide(Sites[I].Lo,Sites[I].Hi).Decimal;
+      Render;
+      Value := GetJSON(Draws);
+      try
+        Result := (P.Find('fail_at') <> nil) and
+          ((TupleOrder(Value,P.Elements['fail_at']) < 0) or
+           ((P.Find('fail_through') <> nil) and (TupleOrder(Value,P.Elements['fail_through']) > 0)));
+      finally
+        Value.Free;
+      end;
+    end;
+  var Verdict: String;
   begin
     Layout := '';
     CompilePart(P,0);
-    GenerateProduct(R,Layout,Sites,Budget,@Project);
+    SetLength(Raw,Length(Sites));
+    if not Replaying then begin
+      GenerateWideProduct(R,Layout,Sites,Budget,@Project);
+      Exit('');
+    end;
+    if ReplayPrefix(Input.Strings['blob'],@Visit,Consumed) then Verdict := 'pass'
+    else Verdict := 'fail';
+    Result := '{"blob":"' + Consumed + '","event":{"phase":"final","verdict":"' + Verdict
+      + '","draws":[' + Draws + '],"choice_nodes":[' + Nodes + ']}}';
   end;
 
 var
@@ -492,6 +551,7 @@ begin
   Kind := P.Strings['kind'];
   if Input.Get('op','') = 'replay' then begin
     if (Kind = 'counted') or (Kind = 'counted-sum') then Exit(CountedEvent(P, Input.Strings['blob']));
+    if Kind = 'tuple' then Exit(ProductHistory(True));
     if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
     Exit(Replay(P, Input.Strings['blob']));
   end;
@@ -565,7 +625,7 @@ begin
     Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus,UseTotal);
   end;
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
-    ProductHistory
+    ProductHistory(False)
   else if (Kind = 'integer') and not Window and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar
   else while Valid < Budget do begin

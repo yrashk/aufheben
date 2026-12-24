@@ -285,3 +285,21 @@ The scalar worker now handles decimal coefficients and divisors beyond
 128 bits. The raw failure search still requires a signed or unsigned
 64-bit interval. The tuple and counted workers have separate arithmetic
 limits. The public callback scheduler is unchanged.
+
+## Product bounds and changed Boolean probabilities
+
+Free Pascal 3.2.2 passed `sh build.sh`, `build/tests`, `build/balance`
+and `build/boxes`. For edition 2, removing the second negation and
+dropping the packing bias each exited 1. The packing mutant reported
+one egg and reproduced it from AAEAAAAACgEAAAAB. Restoring the bias
+printed Saved case passed for that recording.
+
+CheckPrefix exercises the public ReplayPrefix callback with a forced
+overwrite, a missing forced tail, an ordinary missing draw, an unused
+suffix and a changed predicate. CheckWideProduct checks calls ten and
+eleven at seed 42 above 2⁶⁴. From properties run
+`python flag_release.py --worker pascal ../implementations/pascal/build/worker --out /tmp/flags.json`
+and `sh check_flag_release.sh`. The strict Replay entry point retains
+its earlier unused-choice checks. Prefix replay still decodes the full
+input first. Raw callback draws use signed 128-bit words and flat
+Boolean or integer records. Arbitrary-width raw choices remain open.

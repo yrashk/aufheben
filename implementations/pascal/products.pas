@@ -2,7 +2,7 @@ unit Products;
 {$mode objfpc}{$H+}{$modeswitch nestedprocvars}
 interface
 
-uses Hegel;
+uses Hegel, WideInts;
 type
   TSite = record
     IsFlag: Boolean;
@@ -11,6 +11,13 @@ type
   end;
   TChoices = array of Int64;
   TProductVisit = procedure(const Values: TChoices) is nested;
+  TWideSite = record
+    IsFlag: Boolean;
+    Probability: Double;
+    Lo, Hi: TWide;
+  end;
+  TWideChoices = array of TWide;
+  TWideProductVisit = procedure(const Values: TWideChoices) is nested;
   TFlags = array of Boolean;
   TVisit = procedure(const Values: TFlags) is nested;
 
@@ -18,6 +25,9 @@ type
   Emit gets raw choices. Apply each map in the callback. }
 procedure GenerateProduct(var R: TRunner; const Layout: String; const Spec: array of TSite;
                           Budget: Integer; Emit: TProductVisit);
+
+procedure GenerateWideProduct(var R: TRunner; const Layout: String; const Spec: array of TWideSite;
+                          Budget: Integer; Emit: TWideProductVisit);
 
 { Layout uses brackets for tuples, commas and '?' for Boolean leaves.
   Emit receives the leaves in left-to-right order. }
@@ -36,7 +46,7 @@ type
   end;
   TGroups = array of TGroup;
 
-function Compile(const Layout: String; const Fields: array of TSite): TGroups;
+function Compile(const Layout: String; const Fields: array of TWideSite): TGroups;
 var
   Labels: TGroups;
   Cursor, Slot, K: Integer;
@@ -116,16 +126,16 @@ begin
     end;
 end;
 
-procedure GenerateProduct(var R: TRunner; const Layout: String; const Spec: array of TSite;
-                          Budget: Integer; Emit: TProductVisit);
+procedure GenerateWideProduct(var R: TRunner; const Layout: String; const Spec: array of TWideSite;
+                          Budget: Integer; Emit: TWideProductVisit);
 var
   Groups: TGroups;
-  Seen: array of TChoices;
-  Source: TChoices;
+  Seen: array of TWideChoices;
+  Source: TWideChoices;
   TC: TCase;
   N, K: Integer;
 
-  procedure Visit(const Values: TChoices);
+  procedure Visit(const Values: TWideChoices);
   begin
     Seen[N] := Copy(Values);
     Inc(N);
@@ -135,7 +145,7 @@ var
   procedure Propose;
   var
     G, I, J, T, A, B, L: Integer;
-    Trial: TChoices;
+    Trial: TWideChoices;
   begin
     G := R.IndexOf(Length(Groups));
     L := Length(Groups[G].Spans);
@@ -149,27 +159,27 @@ var
     if L = 0 then Exit;
     if Spec[A].IsFlag then begin
       if Spec[A].Probability <> Spec[B].Probability then Exit;
-    end else if (Spec[A].Lo <> Spec[B].Lo) or (Spec[A].Hi <> Spec[B].Hi) then Exit;
+    end else if (not (Spec[A].Lo = Spec[B].Lo)) or (not (Spec[A].Hi = Spec[B].Hi)) then Exit;
     if not R.CopyLeft then begin T := A; A := B; B := T; end;
     Trial := Copy(Source);
     for T := 0 to L-1 do Trial[B+T] := Source[A+T];
     { Compare the raw proposal first. On executing it, copied slots
       must obey the destination constraints. }
     for T := 0 to N-1 do
-      if CompareMem(@Trial[0],@Seen[T][0],Length(Trial)*SizeOf(Int64)) then Exit;
+      if CompareMem(@Trial[0],@Seen[T][0],Length(Trial)*SizeOf(TWide)) then Exit;
     TC := R.NextCase;
     for T := 0 to High(Spec) do
       with Spec[T] do
         if IsFlag then begin
           if (Probability = 0.0) or (Probability = 1.0) then
-            Trial[T] := Ord(Probability = 1.0);
-        end else if (Trial[T] < Lo) or (Trial[T] > Hi) then begin
+            Trial[T] := Wide(Ord(Probability = 1.0));
+        end else if (Trial[T] < Lo) or (Hi < Trial[T]) then begin
           { First non-simple choice around the clamped shrink target. }
-          Trial[T] := 0;
+          Trial[T] := Wide(0);
           if Trial[T] < Lo then Trial[T] := Lo;
-          if Trial[T] > Hi then Trial[T] := Hi;
-          if Trial[T] < Hi then Inc(Trial[T])
-          else if Trial[T] > Lo then Dec(Trial[T]);
+          if Hi < Trial[T] then Trial[T] := Hi;
+          if Trial[T] < Hi then Trial[T] := Trial[T]+Wide(1)
+          else if Lo < Trial[T] then Trial[T] := Trial[T]-Wide(1);
         end;
     Visit(Trial);
   end;
@@ -183,8 +193,8 @@ begin
   while N < Budget do begin
     TC := R.NextCase;
     for K := 0 to High(Spec) do
-      if Spec[K].IsFlag then Source[K] := Ord(TC.DrawBoolean(Spec[K].Probability))
-      else Source[K] := TC.DrawInteger(Spec[K].Lo,Spec[K].Hi);
+      if Spec[K].IsFlag then Source[K] := Wide(Ord(TC.DrawBoolean(Spec[K].Probability)))
+      else Source[K] := TC.DrawWide(Spec[K].Lo,Spec[K].Hi);
     Visit(Source);
     if Length(Spec) = 0 then Break;
     if (N >= 10) and (Length(Groups) > 0) then
@@ -193,6 +203,32 @@ begin
         Propose;
       end;
   end;
+end;
+
+procedure GenerateProduct(var R: TRunner; const Layout: String; const Spec: array of TSite;
+                          Budget: Integer; Emit: TProductVisit);
+var
+  Fields: array of TWideSite;
+  K: Integer;
+  procedure Narrow(const Values: TWideChoices);
+  var I: Integer;
+      Raw: TChoices;
+  begin
+    SetLength(Raw,Length(Values));
+    for I := 0 to High(Raw) do Raw[I] := Int64(Values[I].Lo);
+    Emit(Raw);
+  end;
+begin
+  SetLength(Fields,Length(Spec));
+  for K := 0 to High(Spec) do begin
+    Fields[K].IsFlag := Spec[K].IsFlag;
+    if Spec[K].IsFlag then Fields[K].Probability := Spec[K].Probability
+    else begin
+      Fields[K].Lo := Wide(Spec[K].Lo);
+      Fields[K].Hi := Wide(Spec[K].Hi);
+    end;
+  end;
+  GenerateWideProduct(R,Layout,Fields,Budget,@Narrow);
 end;
 
 procedure Generate(var R: TRunner; const Layout: String; const P: array of Double;

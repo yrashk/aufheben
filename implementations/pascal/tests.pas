@@ -546,6 +546,67 @@ begin
   Result := False;
 end;
 
+procedure CheckWideProduct;
+var
+  Runner: TRunner;
+  Fields: array[0..2] of TWideSite;
+  Origin: TWide;
+  Calls: Integer;
+  procedure Inspect(const Values: TWideChoices);
+  var K: Integer;
+  begin
+    Inc(Calls);
+    for K := 0 to High(Values) do
+      Assert(not (Values[K] < Origin) and not (Fields[K].Hi < Values[K]));
+    if Calls >= 10 then begin
+      Assert(Values[0] = Origin + Wide(21));
+      Assert(Values[1] = Origin + Wide(46));
+      if Calls = 10 then Assert(Values[2] = Origin + Wide(231))
+      else Assert(Values[2] = Values[1]);
+    end;
+  end;
+var I: Integer;
+begin
+  Origin := TWide.Parse('18446744073709551616');
+  for I := 0 to High(Fields) do begin
+    Fields[I].IsFlag := False;
+    Fields[I].Lo := Origin;
+    Fields[I].Hi := Origin + Wide(255);
+  end;
+  Calls := 0;
+  Runner.Init(42,11);
+  GenerateWideProduct(Runner,'[#,#,#]',Fields,11,@Inspect);
+  Assert(Calls=11);
+end;
+
+procedure CheckPrefix;
+var
+  Saved, Rewritten: AnsiString;
+  function Forced(var TC: TCase): Boolean;
+  var Old: Boolean;
+  begin
+    Old := TC.DrawBoolean(0);
+    LastWeight := TC.DrawInteger(0,9);
+    Result := not Old and (LastWeight=7) and TC.DrawBoolean(1);
+  end;
+  function Released(var TC: TCase): Boolean;
+  begin
+    Result := TC.DrawBoolean or (TC.DrawInteger(0,9) <> 7) or not TC.DrawBoolean;
+  end;
+begin
+  Assert(ReplayPrefix(RecordSmallIntegers([5,7]),@Forced,Saved));
+  Assert(not ReplayPrefix(Saved,@Released,Rewritten));
+  Assert(Saved=Rewritten);
+  Assert(ReplayPrefix(RecordSmallIntegers([5,7,0,1]),@Forced,Rewritten));
+  Assert(Saved=Rewritten);
+  try
+    ReplayPrefix(RecordSmallIntegers([5]),@Forced,Rewritten);
+    Assert(False);
+  except
+    on ECallbackReplay do ;
+  end;
+end;
+
 procedure CheckCallbacks;
 var
   F: TFailure;
@@ -635,6 +696,8 @@ var
   Bits: QWord;
   I: Integer;
 begin
+  CheckWideProduct;
+  CheckPrefix;
   CheckCallbacks;
   CheckDecimalMaps;
   CheckScalarWindow;

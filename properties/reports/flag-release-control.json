@@ -1,0 +1,239 @@
+{
+  "seed": 1510101,
+  "examples": [
+    {
+      "offset": 1510101,
+      "size": 2,
+      "x": 0,
+      "width": 1,
+      "p": 0.25,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 7,
+      "x": 2632,
+      "width": 191,
+      "p": 0.5,
+      "scale": 3,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 4,
+      "x": 146,
+      "width": 139,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1510101,
+      "size": 6,
+      "x": 2,
+      "width": 227,
+      "p": 0.25,
+      "scale": 3,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 3,
+      "x": 512,
+      "width": 133,
+      "p": 0.75,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 7,
+      "x": -235,
+      "width": 36,
+      "p": 0.5,
+      "scale": 0,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1510101,
+      "size": 3,
+      "x": -636,
+      "width": 128,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": true
+    },
+    {
+      "offset": 1510101,
+      "size": 4,
+      "x": 32766,
+      "width": 31,
+      "p": 0.5,
+      "scale": 3,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 8,
+      "x": 1838,
+      "width": 122,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 8,
+      "x": 11968,
+      "width": 4,
+      "p": 0.75,
+      "scale": -7,
+      "flag": true,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 8,
+      "x": 11968,
+      "width": 4,
+      "p": 0.75,
+      "scale": -7,
+      "flag": false,
+      "nested": false
+    },
+    {
+      "offset": 1510101,
+      "size": 8,
+      "x": 11968,
+      "width": 4,
+      "p": 0.75,
+      "scale": 3,
+      "flag": true,
+      "nested": false
+    }
+  ],
+  "sha256": "075b21ea33bf8c1eb53f48f5fd1280a3bb9ccd49759ee48c9d0e8759a985b00f",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "echo": {
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "force": {
+        "counts": {
+          "replay:tape": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:tape",
+            "candidate": "AAYAAAABAAEBAQAACgEAAAD/AQEBAA=="
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "replay:tape": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:tape",
+            "candidate": "AAUAAAABAAEBAQAACgEAAAD/AQE="
+          }
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "upper": {
+      "generate": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "original": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "force": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "release": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "stale": {
+        "counts": {
+          "exact": 6,
+          "replay:event": 6
+        },
+        "first": {
+          "index": 2,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:event": 6,
+          "exact": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "fail"
+          }
+        }
+      }
+    }
+  },
+  "revision": "824523e126b3e1634a96f931368c421e6c7e0149"
+}

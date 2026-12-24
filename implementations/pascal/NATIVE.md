@@ -13,8 +13,10 @@ involved at runtime.
 [WideInts](wideints.pas) represents signed 128-bit scalar values in two
 words. The sampler uses four 32-bit limbs per operand for the uniform
 fallback when floating-point endpoints coincide. The worker preserves
-large integers as tagged decimal strings. Filters, dependent triples and
-tuple leaves retain their 64-bit interfaces.
+large integers as tagged decimal strings. The original 64-bit product API calls
+the signed 128-bit scheduler through a narrowing adapter. The worker
+uses GenerateWideProduct directly. Decimal maps retain the raw integer
+even when the projected value exceeds that width.
 
 [IntegerTapes](integertapes.pas) uses FCL Base and paszlib for raw and
 compressed recordings. It validates every declared choice, including
@@ -233,3 +235,14 @@ positive divisor and projected result can exceed the raw draw width.
 [WideInts](wideints.pas) remains the two-limb sampler for wide draws.
 Weighted integer choices, other shrink targets and arbitrary-precision
 raw scalar shrinking remain open.
+
+## Replaying a changed tuple
+
+[ReplayPrefix](hegel.pas) uses the callback codec to read the original
+flat recording and return the consumed one. Forced Boolean slots can
+overwrite another type or extend a short recording. Ordinary positions
+still require the correct type and range. The existing Replay checks the
+entire unchanged layout strictly. The worker uses ReplayPrefix and compares
+nested Boolean and decimal fields in tuple order. The [release law](../../properties/flag_release.py)
+checks that changing a probability back to an ordinary weight reads the
+new recording. General tuple failure search remains open.

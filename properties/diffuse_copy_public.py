@@ -63,8 +63,12 @@ if __name__ == '__main__':
     group.add_argument('--wide-flags', action='store_true')
     group.add_argument('--giant-copy', action='store_true')
     group.add_argument('--inner-prefix', action='store_true')
+    group.add_argument('--flag-release', action='store_true')
     args = parser.parse_args()
-    if args.inner_prefix:
+    if args.flag_release:
+        from flag_release import campaign as toggled
+        data = compare_products(toggled, 'flag-release-public', args.seed, args.subset)
+    elif args.inner_prefix:
         from inner_prefix import campaign as inner
         data = compare_products(inner, 'inner-prefix-public', args.seed, args.subset)
     elif args.giant_copy:

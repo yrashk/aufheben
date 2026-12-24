@@ -119,6 +119,8 @@ With the bug still in place, run `build/boxes AAEAAAAACgEAAAAB`. The program pri
 
 The four-argument `Check` records the first failing case, tries simpler choices and saves the reduced example in `Failure.Blob`. Pass `False` as a fifth argument to keep the original instead. `Replay` returns the current verdict for those choices. A missing, unused or incompatible draw raises `ECallbackReplay`.
 
+If the property now draws fewer values, use `ReplayPrefix(Token, @Fits, Consumed)` with two separate `AnsiString` variables for the input and output. It returns the current verdict and writes the choices actually used to `Consumed`. A Boolean with probability zero or one replaces the old choice at that position, even at the end of the recording. Ordinary draws still need compatible saved values.
+
 Keep `BoxesNeeded(1) = 1` as a regression and run `build/boxes` without arguments to check more orders.
 
 For an order with several items, draw a count from 0 to 10 and then that many quantities from the same range. Try the deliberately false claim that every order is empty. With seed 275 and one trial, `Check` reduces `[3,7,3,3]` to `[1,0]`, one item with quantity zero. A smaller count lets it drop unused trailing draws. It skips proposals that need extra draws or violate a new bound. It cannot delete an arbitrary middle item or guarantee the smallest possible failure.
