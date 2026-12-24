@@ -9704,3 +9704,64 @@ sh check_projected_mutations.sh
 python differential.py --seed 1504529 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/decimal.json --worker "$PROJECTED_PASCAL"
 python recheck.py reports/pascal-decimal-fresh.json --worker "$PROJECTED_PASCAL" --replay-only --check-fixed --exact-blob --record /tmp/decimal-replay.json --ids pascal
 ```
+
+### Removing a scalar failure predicate
+
+[projected-release](projected_release.py#L8-L53) reuses the programs and
+459-choice streams from [projected-health](projected_health.py#L8-L78).
+It checks the pinned [health check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L652-L671)
+and [invalid budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1328-L1340)
+when there is no failure predicate. Let x be the current raw choice,
+a the first choice and d the original positive odd divisor.
+
+| Subset | Required trace |
+| --- | --- |
+| odd_strict, residue_strict | Removing the unreachable window preserves all 50 rejections and the health check. |
+| odd_empty, residue_empty | Suppression preserves all 459 rejections and exhaustion. |
+| generate | Remove the reachable window and admit each choice up to the valid budget. |
+| parity | Change the multiplier by d. Shift the image so exactly the opposite parity to a passes. |
+| divisor | Multiply by 2d, shift by 2d times (1 − a mod 3) and test divisibility by 3d. |
+
+For the final three subsets predict each verdict independently by
+testing whether x − a + 1 is divisible by 1, 2 or 3 respectively.
+Compare the entire raw prefix through the last valid callback. Both
+selective paths require a rejection. The parent law still exercises
+failure reduction and replay on the same starting programs.
+
+[Before repair](reports/projected-release-before.json) Fortran refused
+all 28 requests. C refused one divisor at index 2. [Seed 1504301](reports/projected-release.json)
+and [seed 1504417](reports/projected-release-fresh.json) now match on
+all eight tested native paths. [Python public calls](reports/projected-release-public.json)
+and [second seed](reports/projected-release-public-fresh.json) reuse those
+56 requests. The [Fortran controls](reports/projected-release-control.json)
+omit parity or divisibility across the shared generation path. Each loses
+12 requests. The [failure-only mutations](reports/joint-filter-control.json)
+retain their original scores and first differences.
+
+[divisor-edge](divisor_edge.py#L8-L43) isolates F331 at seed zero and
+budget one. Join zero, negative or positive with 127 or 191 and inside
+or outside using underscores. Inside uses 2^bits − 1 and outside uses
+2^bits. The zero case holds the map fixed. Both signs multiply ±1 by
+the divisor. Append _replay to reproduce, _repair to move both failure
+endpoints by one or _strict to move the projection too and require
+50 rejections. [Earlier workers](reports/divisor-edge-before.json)
+matched 4 of 48 in Fortran and 36 in C. [Current workers](reports/divisor-edge.json)
+match all 48. [Public Python](reports/divisor-edge-public.json) checks
+the same calls and outcomes. The [CI job](../.github/workflows/fortran.yml)
+reruns the live workers and both sets of mutations.
+
+From properties with hegeltest 0.6.1 and libhegel 0.53.8, omit --subset
+to run each complete law.
+
+```sh
+export RELEASE_FORTRAN=../implementations/fortran/build/worker
+export RELEASE_C=../implementations/c/build/worker
+python projected_release.py --seed 1504301 --subset divisor --worker fortran "$RELEASE_FORTRAN" --worker c "$RELEASE_C" --out /tmp/divisor.json
+python divisor_edge.py --subset zero_191_outside_repair --worker c "$RELEASE_C" --out /tmp/edge.json
+python filtered_precision_public.py --release --seed 1504417
+python filtered_precision_public.py --edge --seed 0
+python -m unittest test_projected_release
+sh check_joint_mutations.sh
+python differential.py --seed 1504699 --vary-budget --cases 32 --family shifted-window --family shifted-divisible --family divisible-window --family mapped-window --out /tmp/release.json --worker "$RELEASE_FORTRAN"
+python recheck.py reports/release-fresh.json --worker "$RELEASE_FORTRAN" --worker "$RELEASE_C" --replay-only --check-fixed --exact-blob --record /tmp/replay.json --ids fortran c
+```

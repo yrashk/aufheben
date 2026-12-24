@@ -4,11 +4,13 @@ on:
     branches: [master]
     paths:
       - implementations/fortran/**
+      - implementations/c/**
       - properties/**
       - .github/workflows/fortran.yml
   pull_request:
     paths:
       - implementations/fortran/**
+      - implementations/c/**
       - properties/**
       - .github/workflows/fortran.yml
   workflow_dispatch:
@@ -27,9 +29,10 @@ jobs:
       - name: Compile the worker and check the Fortran modules
         run: |
           sudo apt-get update
-          sudo apt-get install -y gfortran zlib1g-dev
+          sudo apt-get install -y gfortran zlib1g-dev libjson-c-dev
           gfortran --version
           make -B -C implementations/fortran test
+          make -C implementations/c test build/worker
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -37,5 +40,7 @@ jobs:
         working-directory: properties
         run: |
           python -m pip install -r requirements.txt
-          FORTRAN_WORKER=../implementations/fortran/build/worker python -m unittest test_joint_filter
+          export FORTRAN_WORKER=../implementations/fortran/build/worker
+          export RELEASE_FORTRAN="$FORTRAN_WORKER" RELEASE_C=../implementations/c/build/worker
+          python -m unittest test_joint_filter test_projected_release
           sh check_joint_mutations.sh

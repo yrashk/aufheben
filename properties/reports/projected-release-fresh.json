@@ -1,0 +1,367 @@
+{
+  "seed": 1504417,
+  "examples": [
+    {
+      "seed": 991,
+      "budget": 9,
+      "program": {
+        "kind": "affine",
+        "lo": -272,
+        "hi": -10,
+        "scale": -3705346855594118253529163113336466328249296351607667383603250780863413008465886,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 147573952589676412927,
+        "fail_at": 40758815411535300788820794246701129610742259867684341219635758589497543093124746,
+        "fail_through": 1007854344721600164959932366827518841283808607637285528340084212394848338302720992
+      }
+    },
+    {
+      "seed": 288403480,
+      "budget": 4,
+      "program": {
+        "kind": "affine",
+        "lo": 17,
+        "hi": 344,
+        "scale": 78804012392788958424558080200287227610159478540930893335902863910226830223758257012251740176185933637057720015126518,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 3138550867693340381917894711603833208051177722232017256447,
+        "fail_at": 1418472223070201251642045443605170096982870613736756080046251550384082944027648626220531323171346805467038960272277324,
+        "fail_through": 27108580263119401698047979588898806297894860618080227307550585185118029596972840412214598620607961171147855685203522192
+      }
+    },
+    {
+      "seed": 736,
+      "budget": 9,
+      "program": {
+        "kind": "affine",
+        "lo": -40,
+        "hi": -9,
+        "scale": -78804012392788958424558080200287227610159478540930893335902863910226830223758257012251740176185933637057720015126518,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 3138550867693340381917894711603833208051177722232017256447,
+        "fail_at": 788040123927889584245580802002872276101594785409308933359028639102268302237582570122517401761859336370577200151265180,
+        "fail_through": 3152160495711558336982323208011489104406379141637235733436114556409073208950330280490069607047437345482308800605060720
+      }
+    },
+    {
+      "seed": 74,
+      "budget": 10,
+      "program": {
+        "kind": "affine",
+        "lo": 32,
+        "hi": 87,
+        "scale": 78804012392788958424558080200287227610159478540930893335915418113697603585285928591098155509018138347946648084152306,
+        "offset": 0,
+        "even_only": true,
+        "multiple_of": 3138550867693340381917894711603833208051177722232017256447,
+        "fail_at": 2600532408962035628010416646609478511135262791850719480085208797752020918314435643506239131797598565482239386777026098,
+        "fail_through": 6855949078172639382936552977424988802083874633060987720224641375891691511919875787425539529284578036271358383321250622
+      }
+    }
+  ],
+  "sha256": "39eef6748f7d1a9d93a4bb0563e2d967e6b4f7ef061aafeed5a2337638c53c33",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "pascal": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "fortran": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "python-frontend": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "c": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    },
+    "cpp-adapted": {
+      "odd_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "odd_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_empty": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "residue_strict": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "generate": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "3229b691997ce7ebe2428c5dd9b7b1fbe40fa158"
+}

@@ -2800,6 +2800,13 @@
       "title": "Pascal refused a large divisor even when the projection was zero",
       "case": "Seed zero, budget one. Draw −3, add 3, require parity and divisibility, and fail only at zero. Change the divisor from 3 to 2^127−1. Replay the same raw choice with the window moved to 1.",
       "body": "The [negative_divisor subset](properties/reports/cancel-boundary.json) exposed the signed 64-bit conversion in the Pascal worker. Its [decimal implementation](properties/reports/pascal-cancel-boundary.json) now tests projected values digit by digit. Separate [wide rejection histories](properties/reports/projected-health.json) check that the worker actually rejects nonmultiples, even when a shifted result would otherwise fail. Raw scalar search still uses 64-bit keys."
+    },
+    {
+      "id": "F331",
+      "category": "Integers",
+      "title": "Zero failed to reach the callback with a wide divisor",
+      "case": "Seed 0, budget one. Draw zero, map it to itself and fail exactly at zero. Change only the positive divisor from 2^127−1 to 2^127 for Fortran, or from 2^191−1 to 2^191 for the 192-bit C build. Then replay with a failure window of [1,1].",
+      "body": "The [old workers](properties/reports/divisor-edge-before.json) refused the larger divisor before checking that zero is divisible by it. The C witness came from [generation without a failure predicate](properties/reports/projected-release-before.json), seed 1504301, index 2. The [reduced controls](properties/reports/divisor-edge.json) also use both signs and add one to the projection to require rejection. Both workers now use decimal remainders beyond the sampler width."
     }
   ]
 }

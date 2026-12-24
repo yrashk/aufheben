@@ -6198,3 +6198,24 @@ matched. [Exact blob replay and changed predicates](properties/reports/pascal-de
 matched for 93 failures. The remaining 35 had no failure recording.
 These views overlap. The wider arithmetic applies to scalar projections
 and filters. Raw failure search remains limited to 64-bit keys.
+
+### Fortran projected generation and C divisor widths
+
+At 3229b691 Fortran and C matched 56 [predicate removal requests](properties/README.md#removing-a-scalar-failure-predicate)
+and 48 [divisor boundary requests](properties/reports/divisor-edge.json).
+Fortran now also matches the two previously refused health campaigns
+[1504301](properties/reports/fortran-projected-health.json) and
+[1504417](properties/reports/fortran-projected-health-fresh.json),
+the two cancellation campaigns
+[1503601](properties/reports/fortran-cancel-filter.json) and
+[1503757](properties/reports/fortran-cancel-filter-fresh.json) and all
+[48 cancellation boundaries](properties/reports/fortran-cancel-boundary.json).
+The matrix remains at 393 of 1,020 for Fortran and 364 for C.
+
+Both matched [1,379 archived rows](properties/reports/release-history.json)
+covering 1,362 distinct requests. The [varied-budget campaign](properties/reports/release-fresh.json)
+produced [128 matching rows](properties/reports/release-same.json) with
+126 distinct requests. [Exact blob replay and changed predicates](properties/reports/release-replay.json)
+matched on all 96 failure rows. The 32 nonfailures had no failure tape.
+These sets overlap. The raw sampler limits and Fortran's signed 64-bit
+failure bounds remain. Tuple and list projections use separate paths.

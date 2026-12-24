@@ -1218,7 +1218,8 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'cancel-filter': ['pascal'], 'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
+    extras = {'cancel-filter': ['pascal','fortran'], 'projected-health': ['fortran'],
+              'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
               'shifted-filter': ['fortran', 'pascal'], 'joint-filter': ['pascal'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
@@ -2103,6 +2104,58 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def projected_release_law(data):
+    slug = 'projected-release'
+    steps = 'generate parity divisor odd_strict odd_empty residue_strict residue_empty'.split()
+    matched, rows, code = history_results(data, slug, 4, steps)
+    headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
+    edge = json.loads((ROOT / 'properties/reports/divisor-edge.json').read_text())
+    labels, profiles = worker_labels(data), profile_links(data)
+    edge_rows = []
+    for key, groups in sorted(edge['workers'].items(), key=lambda item: labels[item[0]]):
+        cells = []
+        for width in (127, 191):
+            for side in ('inside', 'outside'):
+                names = [f'{sign}_{width}_{side}{op}' for sign in ('zero','negative','positive')
+                         for op in ('', '_replay', '_repair', '_strict')]
+                require(all(sum(groups[n]['counts'].values()) == 1 for n in names),
+                        f'Incomplete divisor boundary for {key}')
+                score = sum(groups[n]['counts'].get('exact',0) for n in names)
+                cells.append(f'<td>{score}</td>')
+        edge_rows.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{"".join(cells)}</tr>')
+    return f'''<details class="prose" id="projected-release">
+    <summary>Does removing an unreachable failure change the draws?</summary>
+    <p>Remove both failure endpoints from the <a href="#projected-health">blocked
+    streams</a>. Every rejection and the stopping point must stay the same.
+    Then admit all choices, one parity or one residue modulo three.
+    Predict the last callback by counting admissible raw choices in the original stream.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts
+    matches out of eight. Fortran originally refused 28 requests on the first
+    seed. C refused one when tripling the divisor exceeded its integer width.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links(slug, 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/projected-release-control.json">Filter omissions</a></p>
+    <p>The Python rows compare four original and native calls per subset on each seed.</p>
+    <table><thead><tr><th>Public calls by seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows(slug, steps, 4)}</tbody></table>
+    <h3 id="divisor-edge">Can zero be a multiple of a divisor wider than the sampler?</h3>
+    <p>Each cell covers twelve requests. For zero and both signs, generate,
+    replay, move the predicate and add one to force rejection. The zero case
+    changes only the divisor across each boundary.</p>
+    <table><thead><tr><th>Native path</th><th>2¹²⁷ − 1</th><th>2¹²⁷</th>
+    <th>2¹⁹¹ − 1</th><th>2¹⁹¹</th></tr></thead><tbody>{''.join(edge_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/divisor_edge.py">Boundary law</a> ·
+    <a href="{BLOB}/properties/reports/divisor-edge-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/divisor-edge.json">Current</a> ·
+    <a href="{BLOB}/properties/reports/divisor-edge-public.json">Python calls</a> ·
+    <a href="findings.html#F331">Divisor regression</a></p>
+    <p>Fortran and C matched <a href="{BLOB}/properties/reports/release-history.json">1,362 distinct
+    archived requests</a> and <a href="{BLOB}/properties/reports/release-same.json">126 distinct
+    fresh requests</a>. The <a href="{BLOB}/properties/reports/release-replay.json">96 failure rows</a>
+    also matched on replay and predicate change.</p>{code}</details>'''
+
+
 def projected_health_law(data):
     slug = 'projected-health'
     steps = 'open replay repair odd_strict odd_empty residue_strict residue_empty'.split()
@@ -2118,10 +2171,12 @@ def projected_health_law(data):
     <p>Strict runs stop at 50 rejections. Suppressed runs exhaust the
     budget at 459 with the same first 50 raw choices. {matched} of {len(rows)}
     native paths matched every step. Each cell counts matches out of eight.
-    Fortran refused all 56 requests. Pascal previously refused the first 28.</p>
+    Fortran previously refused all 56 requests. Pascal previously refused the first 28.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p>{history_links(slug, 'Native reports')} ·
+    <a href="{BLOB}/properties/reports/fortran-projected-health.json">Fortran rerun</a> ·
+    <a href="{BLOB}/properties/reports/fortran-projected-health-fresh.json">Second seed</a> ·
     <a href="{BLOB}/properties/reports/projected-health-control.json">Pascal mutations</a> ·
     <a href="findings.html#F330">Divisor regression</a></p>
     <p>Each cell below compares four original and native Python callback
@@ -2141,10 +2196,11 @@ def cancel_filter_law(data):
     headers = ''.join(f'<th>{s.replace("_", " ").title()}</th>' for s in steps)
     labels, profiles = worker_labels(data), profile_links(data)
     limits = json.loads((ROOT / 'properties/reports/cancel-boundary.json').read_text())
-    update = json.loads((ROOT / 'properties/reports/pascal-cancel-boundary.json').read_text())
-    require(all(limits[k] == update[k] for k in ('sha256','seed','hegeltest','libhegel'))
-            and set(update['workers']) == {'pascal'}, 'Different Pascal boundary inputs')
-    limits['workers'].update(update['workers'])
+    for worker in ('pascal','fortran'):
+        update = json.loads((ROOT / f'properties/reports/{worker}-cancel-boundary.json').read_text())
+        require(all(limits[k] == update[k] for k in ('sha256','seed','hegeltest','libhegel'))
+                and set(update['workers']) == {worker}, f'Different {worker} boundary inputs')
+        limits['workers'].update(update['workers'])
     cases = 'small divisor cancel carry image scale offset limb'.split()
     boundary_headers = ''.join(f'<th>{case.title()}</th>' for case in cases)
     boundary_rows = []
@@ -2165,8 +2221,8 @@ def cancel_filter_law(data):
     Stop one valid case early, run the whole search, replay the raw choice,
     then move the failure window beyond the recorded result.</p>
     <p>{matched} of {len(rows)} paths matched all four steps on both seeds.
-    Each cell counts matches out of 24. Fortran refused every request.
-    Pascal now matches all four steps. C previously handled only the smallest scale group. Ada previously handled
+    Each cell counts matches out of 24. Fortran and Pascal originally refused every request.
+    C previously handled only the smallest scale group. Ada previously handled
     only replay. The C++ frontends share an engine, as do the Python paths.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
@@ -2175,6 +2231,8 @@ def cancel_filter_law(data):
     <a href="{BLOB}/properties/reports/wide-cancel-filter-fresh.json">Second seed</a> ·
     <a href="{BLOB}/properties/reports/pascal-cancel-filter.json">Pascal rerun</a> ·
     <a href="{BLOB}/properties/reports/pascal-cancel-filter-fresh.json">Second seed</a> ·
+    <a href="{BLOB}/properties/reports/fortran-cancel-filter.json">Fortran rerun</a> ·
+    <a href="{BLOB}/properties/reports/fortran-cancel-filter-fresh.json">Second seed</a> ·
     <a href="{BLOB}/properties/reports/cancel-filter-control.json">Ada mutations</a> ·
     <a href="findings.html#F328">Long replay regression</a></p>
     <p>Original and native Python callbacks and outcomes agree on the same
@@ -2193,6 +2251,7 @@ def cancel_filter_law(data):
     <a href="{BLOB}/properties/reports/cancel-boundary-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary.json">C and C++ rerun</a> ·
     <a href="{BLOB}/properties/reports/pascal-cancel-boundary.json">Pascal rerun</a> ·
+    <a href="{BLOB}/properties/reports/fortran-cancel-boundary.json">Fortran rerun</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary-public.json">48 Python callbacks and outcomes</a> ·
     <a href="{BLOB}/properties/reports/cancel-boundary-control.json">Wrapping remainder</a> ·
     <a href="findings.html#F329">C++ divisor regression</a></p>
@@ -4261,6 +4320,7 @@ def guide(items, branches, source, data):
     {shifted_tail_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {projected_release_law(data)}
     {projected_health_law(data)}
     {cancel_filter_law(data)}
     {residue_laws(data)}
