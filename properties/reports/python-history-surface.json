@@ -2363,6 +2363,220 @@
     }
   },
   "laws": {
+    "floors": {
+      "seed": 1580101,
+      "sha256": "0f1fb0cde55bb313b7c9a2d75b5724842114b69c4c60a71e56d535f350ff2182",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.generators.floats"
+          ],
+          "native": [
+            "hegel.generators.floats"
+          ]
+        }
+      ],
+      "subsets": {
+        "disabled": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "finite-only": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "retry": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "opposite": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "enabled": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "direct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "inside": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "across": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "minus-zero": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "infinite": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "no-infinity": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "closed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "neighbor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "clipped": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "excluded": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "only-infinity": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "empty": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "widen": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wide-power": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wide-infinity": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
     "ceilings": {
       "seed": 1579101,
       "sha256": "19830f83303758694c1f09e2a05c15c06e72ebebdcdb10f3968ce85de995ae27",

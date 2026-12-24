@@ -375,3 +375,9 @@ and exponent erasure in callbacks against raw node and packet retention.
 Pinned draws.rs:112–176 adjusts exclusive bounds before narrowing.
 Compare a closed ceiling to its open successor at subnormal and
 normal transitions after cancellation in state.rs:1326–1338.
+
+### Lower bounds and infinity policy
+
+draws.rs:124–150 clips width-32 domains only when infinities are
+disabled. Check raw finite overflow, actual infinity, subnormal
+rerouting and the lower bound after exclusion on the same generator.

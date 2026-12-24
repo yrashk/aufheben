@@ -1,0 +1,289 @@
+{
+  "seed": 1580101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 31,
+      "seed": 127,
+      "budget": 4
+    },
+    {
+      "k": 2778,
+      "seed": 9771,
+      "budget": 10
+    },
+    {
+      "k": 64,
+      "seed": 63,
+      "budget": 3
+    }
+  ],
+  "sha256": "08d810392595b84884eba3f063a91074ff098656311f83a75744edb7f1c32a63",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "python": {
+      "disabled": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "3810000000000000",
+            "candidate": "36a0000000000000"
+          }
+        }
+      },
+      "finite-only": {
+        "counts": {
+          "accepted-stale": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "accepted-stale",
+            "response": {
+              "event": {
+                "phase": "final",
+                "draws": [
+                  [
+                    [
+                      "f64",
+                      "36a0000000000000"
+                    ],
+                    true
+                  ]
+                ],
+                "verdict": "fail",
+                "choice_nodes": [
+                  {
+                    "type": "float",
+                    "value": 3.402823669209385e+38,
+                    "constraints": {
+                      "min_value": 1.401298464324817e-45,
+                      "max_value": [
+                        "float",
+                        9218868437227405312
+                      ],
+                      "allow_nan": false,
+                      "allow_infinity": false,
+                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                    },
+                    "was_forced": false
+                  },
+                  {
+                    "type": "boolean",
+                    "value": true,
+                    "was_forced": false,
+                    "constraints": {
+                      "p": 0.5
+                    }
+                  }
+                ]
+              },
+              "blob": "AAIAAAACAAAAAAAA8EcBAQ=="
+            }
+          }
+        }
+      },
+      "enabled": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "direct": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 3.4028234663852886e+38,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "inside": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "3810000000000000",
+            "candidate": "36b8000000000000"
+          }
+        }
+      },
+      "across": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "3810000000000000",
+            "candidate": "b80fffffc0000000"
+          }
+        }
+      },
+      "signed": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "minus-zero": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".draws[0][0][1]",
+            "rust": "8000000000000000",
+            "candidate": "0000000000000000"
+          }
+        }
+      },
+      "infinite": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "no-infinity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "closed": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "neighbor": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "clipped": {
+        "counts": {
+          "accepted-stale": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "accepted-stale",
+            "response": {
+              "event": {
+                "phase": "final",
+                "draws": [
+                  [
+                    [
+                      "f64",
+                      "47efffffe0000000"
+                    ],
+                    true
+                  ]
+                ],
+                "verdict": "fail",
+                "choice_nodes": [
+                  {
+                    "type": "float",
+                    "value": 3.402823466385289e+38,
+                    "constraints": {
+                      "min_value": 3.4028234663852886e+38,
+                      "max_value": [
+                        "float",
+                        9218868437227405312
+                      ],
+                      "allow_nan": false,
+                      "allow_infinity": false,
+                      "smallest_nonzero_magnitude": 1.1754943508222875e-38
+                    },
+                    "was_forced": false
+                  },
+                  {
+                    "type": "boolean",
+                    "value": true,
+                    "was_forced": false,
+                    "constraints": {
+                      "p": 0.5
+                    }
+                  }
+                ]
+              },
+              "blob": "AAIAAAACAQAA4P//70cBAQ=="
+            }
+          }
+        }
+      },
+      "excluded": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "only-infinity": {
+        "counts": {
+          "exact": 4
+        }
+      },
+      "widen": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 1.7976931348623157e+308,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "wide-power": {
+        "counts": {
+          "replay:event": 4
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value",
+            "rust": 1.7976931348623157e+308,
+            "candidate": [
+              "float",
+              9218868437227405312
+            ]
+          }
+        }
+      },
+      "wide-infinity": {
+        "counts": {
+          "exact": 4
+        }
+      }
+    }
+  },
+  "revision": "ff98d43b9abb6b398cbde10626ec2a9ede01c615"
+}

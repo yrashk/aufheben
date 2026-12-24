@@ -2060,7 +2060,7 @@ def gates(p):
     return result
 
 
-def ceilings(p):
+def float_replay(p):
     import contextlib
     import io
     import struct
@@ -2074,15 +2074,18 @@ def ceilings(p):
         calls.append(row)
         value, bit = tc.draw(gen)
         row.extend([struct.pack('>d', value).hex(), bit])
-        if (value < 0) == p['negative']:
+        if (value < p.get('threshold',0)) == p['negative']:
             raise Matched()
 
     with contextlib.redirect_stderr(io.StringIO()):
         try:
-            gen = g.tuples(g.floats(width=32, allow_subnormal=p['subnormal'],
-                                    **p['ceilings']), g.booleans())
+            bounds = p['ceilings'] if 'ceilings' in p else p['floors']
+            gen = g.tuples(g.floats(width=p.get('width',32), allow_subnormal=p['subnormal'],
+                                    **bounds), g.booleans())
             h.run(body, database=None, seed=p['seed'], test_cases=p['budget'],
                   reproduce_blob=p['blob'])
+        except h.InvalidArgument as error:
+            return dict(calls=calls, failures=[['InvalidArgument',str(error)]])
         except (Matched, h.DidNotReproduce) as error:
             return dict(calls=calls, failures=[[type(error).__name__]])
     raise ValueError('missing reproduction outcome')
@@ -2110,7 +2113,7 @@ for line in sys.stdin:
                     outputs.append(dict(unreached='missing recording'))
                     continue
                 p = dict(p,blob=hints[0])
-            outputs.append(ceilings(p) if 'ceilings' in p else run(p,db))
+            outputs.append(float_replay(p) if 'ceilings' in p or 'floors' in p else run(p,db))
             if entries is not None:
                 visits[-1] = sorted(entries)
         print(json.dumps(outputs if entries is None else [outputs,visits]),flush=True)

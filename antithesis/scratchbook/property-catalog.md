@@ -316,3 +316,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F491–493 public float ceilings](properties/ceilings.md) (high
   priority) distinguish an upstream subnormal inconsistency from a
   lost native ceiling. Other bindings and host float modes remain open.
+* [F494–496 float floors](properties/floors.md) (high priority)
+  separate raw admission, subnormal rerouting and constructor errors.
+  Both native Python paths need repairs. Other languages remain open.

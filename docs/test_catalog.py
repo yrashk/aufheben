@@ -2047,3 +2047,23 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertIn('hegel.TestCase.start_span',calls)
                     self.assertEqual('hegel.TestCase.stop_span' in calls,
                                      step not in ('projected','excluded','stale'))
+
+    def test_floor_construction_and_replay(self):
+        import build
+        law = self.data['laws']['floors']
+        stale = {'finite-only','no-infinity','clipped','excluded','wide-infinity'}
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.generators.floats',calls)
+                    if step=='empty':
+                        self.assertEqual(calls,['hegel.generators.floats'])
+                        continue
+                    for name in ('hegel.run','hegel.generators.tuples','hegel.TestCase.draw',
+                                 'hegel.TestCase.start_span'):
+                        self.assertIn(name,calls)
+                    self.assertEqual('hegel.TestCase.stop_span' in calls,step not in stale)
+        table = build.direct_floor_results()
+        self.assertIn('accepted-stale',table)
+        self.assertIn('direct-floors-fresh.json',table)

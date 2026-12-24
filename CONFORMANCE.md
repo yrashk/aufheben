@@ -7092,3 +7092,10 @@ show an upstream inconsistency between raw admission and the final
 projected value with subnormals disabled. Native Python returns +0
 outside the open domain. Eight of 16 public subsets match on both seeds.
 The implementation repair and cross-binding comparison remain open.
+
+[Float floors F494–496](antithesis/scratchbook/properties/floors.md)
+expose a missing minimum-magnitude adjustment and loss of negative
+zero on both Python paths. Direct replay also accepts finite overflow
+with infinity disabled and reports an infinite upper bound even when
+the callback matches. The adapted frontend clips correctly. These
+discrepancies remain open and add no ranking points.

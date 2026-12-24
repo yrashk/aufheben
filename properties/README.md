@@ -11975,3 +11975,23 @@ Direct recordings reject disabled subnormals before returning a tuple.
 The overflow tape instead returns a subnormal upstream and positive zero
 locally. Compare callback bits, suffix, attempts and exception class.
 These histories use supplied recordings and add no worker ranking points.
+
+### Float floors and infinity admission (F494–496)
+
+From this directory using Python 3.12, hegeltest 0.6.1 and libhegel 0.53.8
+
+    python public_history.py floors
+    python public_history.py floors --seed 1580259 --subset empty
+    python direct_floors.py --worker python 'python -S ../implementations/python/worker.py' --out /tmp/floors.json
+    python direct_floors.py --seed 1580259 --subset clipped --worker python 'python -S ../implementations/python/worker.py' --out /tmp/clipped.json
+    python -m unittest test_public_history.Histories.test_floor_reports test_public_history.Histories.test_floor_controls
+
+[Subset map and witnesses](../antithesis/scratchbook/properties/floors.md).
+The [primary](reports/public-floors.json) and [fresh](reports/public-floors-fresh.json)
+public runs each compare four rows with one shared boundary. Adapted
+Python matches 15 of 21 steps per seed. Retry repeats disabled after
+finite-only. The [direct](reports/direct-floors.json) and
+[fresh direct](reports/direct-floors-fresh.json) comparisons match nine
+of 18 steps. They omit construction failure, repeated call and predicate
+inversion. They include raw nodes and exact packet bytes. These paths
+share an engine and overlap in inputs. Keep the columns separate.

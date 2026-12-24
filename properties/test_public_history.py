@@ -1847,3 +1847,56 @@ class Histories(unittest.TestCase):
             self.assertEqual(actual['retry']['calls'],[['b810000000000000',True]])
             self.assertEqual(len(actual['opposite']['calls']),4 if flag=='-I' else 1)
             self.assertEqual(len(actual['open-zero']['calls']),1 if flag=='-I' else 4)
+
+    def test_floor_reports(self):
+        import direct_floors as direct
+        from affine_history import measure
+        different = {'disabled','retry','opposite','inside','across','minus-zero'}
+        for seed,suffix in [(1580101,''),(1580259,'-fresh')]:
+            result = law.run(law.floors,seed)
+            self.assertEqual(result,report('public-floors'+suffix))
+            self.assertEqual(len(result['subsets']),21)
+            for name,group in result['subsets'].items():
+                self.assertEqual(group['exact'],0 if name in different else 4,name)
+                self.assertEqual(group['total'],4)
+            rows,cases,digest = direct.campaign(seed)
+            data = report('direct-floors'+suffix)
+            self.assertEqual((rows,digest,seed),(data['examples'],data['sha256'],data['seed']))
+            self.assertEqual(rows,result['examples'])
+            groups = measure('python -S ../implementations/python/worker.py',cases)
+            self.assertEqual({'python':groups},data['workers'])
+            self.assertEqual(set(groups),set(result['subsets'])-{'empty','retry','opposite'})
+            for name,g in groups.items():
+                category = 'exact'
+                if name in ('finite-only','clipped'):
+                    category = 'accepted-stale'
+                elif name in ('direct','widen','wide-power'):
+                    category = 'replay:event'
+                    self.assertEqual(g['first']['difference']['field'],
+                                     '.choice_nodes[0].constraints.max_value')
+                elif name in different:
+                    category = 'replay:event'
+                    self.assertEqual(g['first']['difference']['field'],'.draws[0][0][1]')
+                self.assertEqual(g['counts'],{category:4},name)
+
+    def test_floor_controls(self):
+        steps = list(law.floors(2,0,1))
+        inputs = {name:p for name,p,_ in steps}
+        self.assertEqual(inputs['disabled']['blob'],'AAIAAAACAAAAAAAA8EcBAQ==')
+        self.assertEqual(inputs['neighbor']['blob'],'AAIAAAACAQAA4P//70cBAQ==')
+        self.assertEqual(inputs['only-infinity']['blob'],'AAIAAAACAAAAAAAA8H8BAQ==')
+        self.assertEqual(dict(inputs['disabled'],negative=True),inputs['opposite'])
+        self.assertEqual(inputs['retry'],inputs['disabled'])
+        for flag in ('-I','-S'):
+            outputs, = law.execute([steps],flag)
+            results = {name:r for (name,_,_),r in zip(steps,outputs,strict=True)}
+            self.assertEqual(results['disabled'],results['retry'])
+            self.assertEqual(results['empty']['calls'],[])
+            self.assertEqual(results['empty']['failures'][0][0],'InvalidArgument')
+            for name in ('finite-only','no-infinity','clipped','excluded','wide-infinity'):
+                self.assertEqual(results[name]['calls'],[[]]*4)
+            self.assertEqual(results['only-infinity']['calls'],[['7ff0000000000000',True]])
+            self.assertEqual(results['neighbor']['calls'],[['47efffffe0000000',True]])
+            self.assertEqual(results['widen']['calls'],[['47efffffe0000001',True]])
+            self.assertEqual(len(results['opposite']['calls']),4 if flag=='-I' else 1)
+            self.assertEqual(len(results['disabled']['calls']),1 if flag=='-I' else 4)

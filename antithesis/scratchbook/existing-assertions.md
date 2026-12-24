@@ -306,3 +306,7 @@ mantissas nor contrasts sign reversal with asymmetric clipping.
 F489 and F490 use closed endpoints. float_open_replay.py stays near
 the endpoint. Neither crosses overflow cancellation with a one-sided
 open ceiling or validates the equivalent surface through public calls.
+
+Public ceilings F491–493 cover upper bounds only. F487 tests positive
+overflow with a closed floor of one. Neither toggles infinity admission
+around finite overflow nor checks the positive exclusion band.

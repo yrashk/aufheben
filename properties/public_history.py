@@ -4041,7 +4041,57 @@ def ceilings(k,seed,budget):
     yield step('retry',-normal+tiny,-normal,source=word(-normal),sub=None)
 
 
+def floors(k,seed,budget):
+    import base64
+    import math
+    import struct
+
+    bit = k%2 == 0
+    normal, tiny = 2.0**-126, 2.0**-149
+    largest = float.fromhex('0x1.fffffep127')
+    neighbor = math.nextafter(largest,math.inf)
+    huge = 2.0**(128+(k-2)%896)
+
+    def step(name, floor, result, *, raw=huge, width=32, infinity=True, sub=False,
+             opened=True, below=False, threshold=normal, invalid=False):
+        key = 'min_value_exclusive' if opened else 'min_value'
+        blob = base64.b64encode(struct.pack('<BIBdBB',0,2,2,raw,1,bit)).decode()
+        p = dict(floors={key:floor,'allow_infinity':infinity}, subnormal=sub,
+                 width=width, blob=blob, seed=seed, budget=budget, negative=below,
+                 threshold=threshold)
+        if invalid:
+            message = f'{key}={floor!r} leaves only inf, but allow_infinity=False excludes it'
+            return name,p,dict(calls=[],failures=[['InvalidArgument',message]])
+        match = result is not None and (result < threshold) == below
+        draw = [] if result is None else [struct.pack('>d',result).hex(),bit]
+        return name,p,dict(calls=[draw]*(1 if match else 4),
+                           failures=[['Matched' if match else 'DidNotReproduce']])
+
+    yield step('disabled',0.,normal)
+    yield step('finite-only',0.,None,infinity=False)
+    yield step('retry',0.,normal)
+    yield step('opposite',0.,normal,below=True)
+    yield step('enabled',0.,tiny,sub=True,below=True)
+    yield step('direct',0.,normal,raw=normal,infinity=False)
+    yield step('inside',k*tiny,normal)
+    yield step('across',-normal,normal)
+    yield step('signed',-normal,-normal+tiny,sub=None,below=True)
+    yield step('minus-zero',-tiny,-0.,below=True)
+    yield step('infinite',0.,math.inf,raw=math.inf)
+    yield step('no-infinity',0.,None,raw=math.inf,infinity=False)
+    yield step('closed',largest,largest,opened=False)
+    yield step('neighbor',largest,largest,raw=neighbor,opened=False)
+    yield step('clipped',largest,None,raw=neighbor,opened=False,infinity=False)
+    yield step('excluded',largest,None,raw=neighbor)
+    yield step('only-infinity',largest,math.inf,raw=math.inf)
+    yield step('empty',largest,None,infinity=False,invalid=True)
+    yield step('widen',largest,neighbor,raw=neighbor,width=64,infinity=False)
+    yield step('wide-power',largest,huge,width=64,infinity=False)
+    yield step('wide-infinity',largest,None,raw=math.inf,width=64,infinity=False)
+
+
 seeds = {
+    1580101:(floors,),
     1579101:(ceilings,),
     1577101:(gates,),
     1576101:(sequences,),

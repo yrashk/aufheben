@@ -3941,6 +3941,27 @@
       "title": "Opening one endpoint crosses into normal floats",
       "case": "Place a closed upper bound at the last negative subnormal before the negative normal range. Open it, then compare with a closed bound at −2⁻¹²⁶.",
       "body": "Both adjusted ceilings give −2⁻¹²⁶ on pinned overflow replay. Native Python loses both ceilings. Direct recordings still reject the excluded value and accept its neighbor on both paths. See the [second seed](properties/reports/public-ceilings-fresh.json)."
+    },
+    {
+      "id": "F494",
+      "category": "Reports",
+      "title": "A negative floor can send overflow to the smallest positive normal",
+      "case": "Exclude −2⁻¹²⁶, disable subnormals and replay AAIAAAACAAAAAAAA8EcBAQ==.",
+      "body": "The mantissa selects the first value above the floor. Pinned Python reroutes it from the excluded band to +2⁻¹²⁶. Native Python keeps a negative subnormal. An open floor of zero and a changed predicate expose the difference in callback counts in the [public histories](properties/reports/public-floors.json)."
+    },
+    {
+      "id": "F495",
+      "category": "Reports",
+      "title": "Disabling infinity also excludes finite overflow",
+      "case": "Replay 2¹²⁸ and the binary64 successor of the largest finite binary32 value. Toggle infinity admission at width 32.",
+      "body": "Both finite tapes become stale in pinned and adapted Python. The [direct worker](properties/reports/direct-floors.json) accepts both and even reports an infinite ceiling on an ordinary normal replay. A recording of actual infinity is rejected on all three paths."
+    },
+    {
+      "id": "F496",
+      "category": "Reports",
+      "title": "An open floor can leave only infinity",
+      "case": "Exclude the largest finite binary32 value, then forbid infinity. Repeat at width 64.",
+      "body": "At width 32 the generator accepts infinity alone. Forbidding it raises InvalidArgument before the tuple is built. Widening to 64 bits permits both finite recordings and rejects infinity. The [adapted frontend](properties/reports/public-floors-fresh.json) agrees. The [direct worker](properties/reports/direct-floors-fresh.json) gives the right widened draws but reports the wrong upper bound."
     }
   ]
 }
