@@ -9,7 +9,7 @@ sh-reduce.
         if sh-verdict not = 'fail' exit paragraph end-if
     end-perform
     move spaces to sh-cache
-    move 'F' to sh-cache(ah-value + 32769:1)
+    move 'F' to sh-cache(ah-value - ah-min + 1:1)
     if ah-min = 0 and ah-value <= 10 move 1 to sh-coarse end-if
     if ah-max < 0
         move -1 to sh-direction
@@ -66,7 +66,7 @@ sh-try.
     if sh-best > 0 subtract 1 from sh-best-rank end-if
     if sh-mode = 'R' and sh-rank >= sh-best-rank exit paragraph end-if
     compute ah-value = sh-origin + sh-direction * sh-v
-    compute sh-slot = ah-value + 32769
+    compute sh-slot = ah-value - ah-min + 1
     if sh-cache(sh-slot:1) = space
         perform sh-evaluate
         if sh-verdict = 'fail' move 'F' to sh-cache(sh-slot:1)

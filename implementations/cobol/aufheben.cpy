@@ -139,7 +139,7 @@ ah-project.
     compute ah-projected = ah-value * ah-map-scale + ah-map-offset.
 
 ah-draw-integer.
-    if ah-min < -32768 or ah-max > 65535 or ah-min > ah-max
+    if ah-min > ah-max or ah-max - ah-min >= 98304
         display "Invalid integer interval" upon stderr
         stop run returning 1
     end-if
@@ -175,27 +175,32 @@ ah-draw-integer.
                 exit paragraph
             end-if
         end-if
-        *> The diffuse pool begins at 2**16 - 1. Even a singleton
-        *> consumes an index draw, observable by the next tuple leaf.
-        if ah-max = 65535 and ah-u < ah-weight(1) + ah-weight(2) + ah-weight(3)
-            move 1 to ah-size
-            perform ah-random-index
-            move 65535 to ah-value
-            exit paragraph
+        if ah-u < ah-weight(1) + ah-weight(2) + ah-weight(3)
+            move 0 to ah-size
+            perform ah-diffuse
+            if ah-size > 0
+                perform ah-random-index
+                move ah-element(ah-k + 1) to ah-value
+                exit paragraph
+            end-if
         end-if
     end-if
-    perform ah-unit
     if ah-min >= -255 and ah-max <= 255
+        perform ah-unit
         compute ah-k = ah-uniform * (ah-max - ah-min + 1)
         compute ah-value = ah-min + ah-k
     else
         perform ah-invert-interval
     end-if.
 
-*> Offer candidates in sorted order, folding duplicate endpoints.
+*> Narrow ranges merge both pools with their endpoints.
 ah-landmarks.
     move 0 to ah-size
     if ah-max - ah-min < 256 move ah-min to ah-j perform ah-offer end-if
+    move ah-lowest to ah-j perform ah-offer
+    move -2147483648 to ah-j perform ah-offer
+    move 2147483647 to ah-j perform ah-offer
+    move 9223372036854775807 to ah-j perform ah-offer
     move -32768 to ah-j perform ah-offer
     move 8192 to ah-power
     perform until ah-power < 16
@@ -213,13 +218,82 @@ ah-landmarks.
         multiply 2 by ah-power
     end-perform
     move 32767 to ah-j perform ah-offer
-    if ah-max - ah-min < 256 move ah-max to ah-j perform ah-offer end-if.
+    if ah-max - ah-min < 256
+        move ah-max to ah-j perform ah-offer
+        perform ah-diffuse
+    end-if.
+
+ah-diffuse.
+    if ah-min > -65535 and ah-max < 65535 exit paragraph end-if
+    move ah-lowest to ah-j perform ah-offer
+    move 65536 to ah-power
+    perform 48 times
+        perform ah-neighbors
+        multiply 2 by ah-power
+    end-perform
+    move 100000 to ah-power
+    perform 14 times
+        perform ah-neighbors
+        multiply 10 by ah-power
+    end-perform
+    move 40320 to ah-power
+    perform varying ah-i from 9 by 1 until ah-i > 20
+        multiply ah-i by ah-power
+        perform ah-neighbors
+    end-perform
+    move 510510 to ah-power perform ah-neighbors
+    move 6469693230 to ah-power perform ah-neighbors
+    move 304250263527210 to ah-power perform ah-neighbors.
+
+ah-neighbors.
+    if ah-power + 1 < ah-min or 0 - ah-power - 1 > ah-max
+        or (ah-power - 1 > ah-max and 1 - ah-power < ah-min)
+        exit paragraph
+    end-if
+    perform varying ah-offset-index from -1 by 1 until ah-offset-index > 1
+        if ah-power + ah-offset-index <= 9223372036854775807
+            compute ah-j = ah-power + ah-offset-index perform ah-offer
+            compute ah-j = 0 - ah-j perform ah-offer
+        end-if
+    end-perform.
 
 ah-offer.
     if ah-j < ah-min or ah-j > ah-max exit paragraph end-if
-    if ah-size > 0 and ah-element(ah-size) = ah-j exit paragraph end-if
+    move ah-size to ah-insert
+    perform until ah-insert = 0
+        if ah-element(ah-insert) = ah-j exit paragraph end-if
+        if ah-element(ah-insert) < ah-j exit perform end-if
+        subtract 1 from ah-insert
+    end-perform
+    perform varying ah-k from ah-size by -1 until ah-k <= ah-insert
+        move ah-element(ah-k) to ah-element(ah-k + 1)
+    end-perform
     add 1 to ah-size
-    move ah-j to ah-element(ah-size).
+    move ah-j to ah-element(ah-insert + 1).
+
+*> Multiply a low-word-first 128-bit draw by the interval cardinality.
+*> Only a remainder within one cardinality of wrap needs a second draw.
+ah-uniform-product.
+    perform ah-step
+    compute ah-product-part = ah-mixed * ah-cardinality
+    compute ah-product-low = function mod(ah-product-part, ah-base)
+    perform ah-step
+    compute ah-product-part = ah-mixed * ah-cardinality +
+        function integer(ah-product-part / ah-base)
+    compute ah-product-high = function mod(ah-product-part, ah-base)
+    compute ah-product-top = ah-product-part / ah-base.
+
+ah-uniform-interval.
+    compute ah-cardinality = ah-max - ah-min + 1
+    perform ah-uniform-product
+    move ah-product-top to ah-increment
+    if ah-product-high = 18446744073709551615
+        and ah-product-low > ah-base - ah-cardinality
+        compute ah-product-distance = ah-base - ah-product-low
+        perform ah-uniform-product
+        if ah-product-top >= ah-product-distance add 1 to ah-increment end-if
+    end-if
+    compute ah-value = ah-min + ah-increment.
 
 ah-cdf.
     if function abs(ah-bound) <= 256
@@ -237,6 +311,12 @@ ah-invert-interval.
     move ah-position to ah-left
     compute ah-bound = ah-max + 0.5
     perform ah-cdf
+    *> The centered CDF divides out alpha = 1 / (1 - 2 * offset).
+    if ah-position - ah-left < 0.0000000000001 * (1 - 2 * ah-offset)
+        perform ah-uniform-interval
+        exit paragraph
+    end-if
+    perform ah-unit
     compute ah-position = ah-left + ah-uniform * (ah-position - ah-left)
     if function abs(ah-position) <= 256 * ah-density
         compute ah-value rounded = ah-position / ah-density

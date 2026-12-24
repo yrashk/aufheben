@@ -257,7 +257,7 @@ failed at one cent and the saved case stopped failing after repair.
 The signed recording regression also shrinks 65535 to 65499, replays
 that failure and checks the same blob under a different predicate.
 The tuple regressions exercise 32768 in isolation and 65535 followed
-by 71. Bounds above 65535 and below −32768 remain unsupported in
+by 71. Bounds above 65535 and below −32768 remain unsupported in tuple
 generation. Replay can read larger integers separately. The local
 libxml version warning on stderr persisted.
 
@@ -295,3 +295,20 @@ The three historical tests passed. Seed 1500011 moved from 0 to 72
 matches. Changing display-integer to rec-order > 0 lost all 24 events
 at signed tag equality. The worker still limits raw tuple leaves to
 −32768 through 65535 and does not widen public packed decimal maps.
+
+## Shifted single inputs
+
+GnuCOBOL 3.2.0 passed `make -B test` with the libxml 212 versus 209
+warning. The two edition 2 examples passed. property-check.sh caught
+subtraction at (0, −1) and lost change at one cent. Replaying
+AAEAAAAACgEAAAAB failed before the repair and missed after it.
+property-tests.cob now shrinks to 4611686018427387905, checks the
+exact blob, replays the failure and raises its threshold by one.
+It also round trips the signed minimum and rejects 98,305 values.
+
+From properties run
+`python shifted_filter.py --worker cobol ../implementations/cobol/build/worker --out /tmp/shift.json`.
+The first seed moved from 40 to 108 exact results. Seed 1501187 also
+matched 108. The signed 64-bit expansion applies to one raw input.
+Tuple bounds and the scalar cache capacity remain unchanged. Decimal
+interpolation can still differ near rounding and sampler boundaries.

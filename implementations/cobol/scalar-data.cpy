@@ -6,7 +6,7 @@
     02 sh-pass binary-long occurs 7.
     02 sh-productive binary-long occurs 7.
     02 sh-idle binary-long occurs 7.
-01 sh-origin binary-long.
+01 sh-origin binary-long-long.
 01 sh-direction binary-long.
 01 sh-best binary-long.
 01 sh-lo binary-long.

@@ -16,12 +16,12 @@ copy "recordings-data.cpy".
 
 *> Private search state.
 01 ah-best-inputs.
-    02 ah-best binary-long occurs 128.
+    02 ah-best binary-long-long occurs 128.
 01 ah-site binary-long.
 01 ah-target binary-long.
 01 ah-good binary-long.
 01 ah-bad binary-long.
 01 ah-progress binary-char.
-01 ah-text pic -(10)9.
+01 ah-text pic -(19)9.
 copy "inputs-data.cpy".
 copy "scalar-data.cpy".

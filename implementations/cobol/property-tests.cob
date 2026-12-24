@@ -134,6 +134,34 @@ procedure division.
     end-if
     perform ah-replay
     if not ah-failed or ah-input(128) not = 0 stop run returning 1 end-if
+    *> Shrink by rank even though the absolute origin exceeds 32 bits.
+    move 1 to ah-arity ah-shrink
+    move 0 to ah-seed
+    move 20 to ah-budget
+    move 4611686018427387827 to ah-min
+    move 4611686018427388082 to ah-max
+    move 'shifted' to law
+    perform ah-check
+    if not ah-failed or ah-input(1) not = 4611686018427387905
+        or ah-blob not = 'AAEAAAAACggAAAABAAAAAAAAQA==' or ah-probes < 6
+        display "Shifted reduction failed " ah-input(1) stop run returning 1
+    end-if
+    perform ah-replay
+    if not ah-failed or ah-cases not = 1 stop run returning 1 end-if
+    move 'raised' to law
+    perform ah-replay
+    if not ah-fixed or ah-input(1) not = 4611686018427387905 stop run returning 1 end-if
+    move 'always' to law
+    move ah-lowest to ah-min ah-max
+    perform ah-check
+    if not ah-failed or ah-blob not = 'AXicY2QAAi4OBjhoAAABhgCU'
+        display "Signed minimum failed " ah-input(1) stop run returning 1
+    end-if
+    perform ah-replay
+    if not ah-failed or ah-input(1) not = ah-lowest stop run returning 1 end-if
+    compute ah-max = ah-min + 98304
+    perform ah-check
+    if not ah-invalid stop run returning 1 end-if
     display "Paragraph checks passed"
     goback.
 invalid-tape.
@@ -150,6 +178,10 @@ ah-property.
             if ah-input(1) + ah-input(2) not = ah-input(2) + ah-input(1)
                 set ah-failed to true
             end-if
+        when 'shifted'
+            if ah-input(1) >= 4611686018427387905 set ah-failed to true end-if
+        when 'raised'
+            if ah-input(1) >= 4611686018427387906 set ah-failed to true end-if
         when 'upper'
             if ah-input(1) >= 65499 set ah-failed to true end-if
         when 'negative'

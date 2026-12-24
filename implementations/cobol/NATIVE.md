@@ -109,9 +109,8 @@ recordings can differ from the reference.
 The copybooks accept 16,384 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound
 and 100 nested clones. The JSON worker has a separate 32,767-character
-line limit. It can apply an affine map when the input and both operands
-each fit 18 decimal characters including the sign. Generation still
-uses bounds within −32,768 through 65,535.
+line limit. Scalar replay accepts an affine input of up to 20 characters,
+18 characters per coefficient including signs and a 37-digit result.
 
 ## Integer list replay
 
@@ -144,9 +143,8 @@ markers. List generation and list shrinking remain open.
 
 The public `ah-project` paragraph computes `ah-value * ah-map-scale +
 ah-map-offset` in packed decimal. It leaves the raw integer and random
-stream intact. Scalar and nested tuple generation use −32,768 through 65,535 as
-bounds and accept up to 18 decimal characters per coefficient, including
-a leading minus sign. Large projected values use tagged decimal encoding.
+stream intact. Scalar generation accepts 18 decimal characters per coefficient
+including signs. Nested tuples keep the smaller raw range described below. Large projected values use tagged decimal encoding.
 
 The worker gives each affine map a span containing one integer span.
 The layout marker `AI` distinguishes it from a plain `I` when grouping
@@ -271,7 +269,10 @@ for shrinking. Counted replay has its own larger limit.
 [C model](../c/scalar.inc) in native COBOL. The worker and the public
 paragraph API share it and the [signed recorder](save-inputs.cpy).
 Only the worker maps and filters the choice before judging it. The
-cache indexes raw values from −32,768 through 65,535, including the two endpoints.
+cache indexes a raw choice by its distance from the lower bound.
+One input allows any signed 64-bit interval containing at most 98,304
+values. Multiple inputs still share an interval inside −32,768 through
+65,535. Recompile callers after the copybook field size changes.
 The reducer interleaves equal distances with positive first, reflects
 negative-only intervals and runs productive passes first on the next
 sweep. A fresh probe can fail without replacing the current best.
@@ -283,15 +284,21 @@ coordinates, custom targets or unbounded integers.
 
 The [pinned sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1072-L1101)
 selects from a separate pool of large constants in wide intervals.
-Its first positive member is 65535. Within the supported domain this
+Its first positive member is 65535. Within the tuple domain this
 can only be the upper endpoint. Narrow intervals already include the
 endpoint once. In a wide interval, even a one-element pool consumes
 an index draw. Skipping that draw changes the second tuple field.
 
 The worker stores the current tuple and its donors in 32-bit slots,
 with 256 bytes per remembered 64-slot tape. The property recorder
-adds a zero sign byte for 32768 through 65535. The scalar cache has
-98,304 slots covering the combined signed and unsigned 16-bit domains.
+emits one through eight minimal signed bytes per input.
+
+For scalar intervals the sampler offers powers of two and ten, factorials
+and selected primorials with their neighbors. It merges duplicates only
+within the pool being sampled. For a
+[distribution window](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L366-L394)
+narrower than 1e−13 it consumes two 64-bit words, low first, and checks
+for an additional carry. The scaled CDF can still differ near the cutoff.
 
 ## Tuple replay
 

@@ -1,12 +1,12 @@
 *> Public interface for one running property.
 01 ah-seed usage binary-double unsigned.
 01 ah-budget usage binary-long.
-01 ah-min usage binary-long.
-01 ah-max usage binary-long.
-01 ah-value usage binary-long.
+01 ah-min usage binary-long-long.
+01 ah-max usage binary-long-long.
+01 ah-value usage binary-long-long.
 01 ah-map-scale pic s9(18) packed-decimal value 1.
 01 ah-map-offset pic s9(18) packed-decimal value 0.
-01 ah-projected pic s9(28) packed-decimal.
+01 ah-projected pic s9(37) packed-decimal.
 01 ah-probability pic 9v9(37) packed-decimal value 0.5.
 01 ah-boolean usage binary-char unsigned.
 
@@ -14,6 +14,7 @@
 *> can combine corresponding bits regardless of host byte order.
 78 ah-base value 18446744073709551616.
 78 ah-high value 9223372036854775808.
+01 ah-lowest pic s9(19) packed-decimal value -9223372036854775808.
 01 ah-root.
    02 ah-saved usage binary-double unsigned occurs 4.
 01 ah-stream.
@@ -26,7 +27,7 @@
 01 ah-simple usage binary-char unsigned.
 01 ah-first usage binary-char unsigned.
 01 ah-i usage binary-long.
-01 ah-j usage binary-long.
+01 ah-j usage binary-long-long.
 01 ah-k usage binary-long.
 01 ah-uniform usage comp-2.
 01 ah-a usage comp-2.
@@ -38,12 +39,21 @@
 01 ah-v usage comp-2.
 01 ah-done usage binary-char unsigned.
 01 ah-pool.
-   02 ah-element usage binary-long occurs 256.
+   02 ah-element usage binary-long-long occurs 256.
 01 ah-size usage binary-long.
 01 ah-weights.
    02 ah-weight usage comp-2 occurs 4.
 01 ah-total usage comp-2.
-01 ah-power usage binary-long.
+01 ah-power pic 9(20) packed-decimal.
+01 ah-offset-index binary-long.
+01 ah-insert binary-long.
+01 ah-cardinality binary-long.
+01 ah-product-low binary-double unsigned.
+01 ah-product-high binary-double unsigned.
+01 ah-product-top binary-long.
+01 ah-product-part pic 9(26) packed-decimal.
+01 ah-increment binary-long.
+01 ah-product-distance binary-long.
 01 ah-bound usage comp-2.
 01 ah-position usage comp-2.
 01 ah-left usage comp-2.

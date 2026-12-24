@@ -6,8 +6,8 @@ ah-reset-property.
     move spaces to ah-blob ah-initial-blob
     initialize ah-inputs
     set ah-passed to true
-    if ah-arity < 1 or ah-arity > 128 or ah-min < -32768
-        or ah-max > 65535 or ah-min > ah-max
+    if ah-arity < 1 or ah-arity > 128 or ah-max - ah-min >= 98304
+        or ah-min > ah-max or (ah-arity > 1 and (ah-min < -32768 or ah-max > 65535))
         set ah-invalid to true
     end-if.
 
@@ -44,15 +44,21 @@ ah-replay.
     move function trim(ah-text) to rec-low
     move ah-max to ah-text
     move function trim(ah-text) to rec-high
-    move ah-arity to rec-list-size
-    perform rec-replay-list
-    if rec-ok not = 1
-        set ah-invalid to true
-        exit paragraph
+    if ah-arity = 1
+        perform rec-replay
+        if rec-ok not = 1 set ah-invalid to true exit paragraph end-if
+        compute ah-input(1) = function numval(rec-value)
+    else
+        move ah-arity to rec-list-size
+        perform rec-replay-list
+        if rec-ok not = 1
+            set ah-invalid to true
+            exit paragraph
+        end-if
+        perform varying ah-index from 1 by 1 until ah-index > ah-arity
+            compute ah-input(ah-index) = function numval(rec-element(ah-index))
+        end-perform
     end-if
-    perform varying ah-index from 1 by 1 until ah-index > ah-arity
-        compute ah-input(ah-index) = function numval(rec-element(ah-index))
-    end-perform
     move rec-canonical to ah-blob
     move 1 to ah-cases
     perform ah-property

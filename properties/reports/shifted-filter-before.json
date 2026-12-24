@@ -1,0 +1,728 @@
+{
+  "seed": 1501001,
+  "examples": [
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -65599,
+        "hi": -65342,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -65599,
+        "fail_through": -65413
+      },
+      "seed": 95,
+      "budget": 3,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 65217,
+        "hi": 69312,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 66677,
+        "fail_through": 69313
+      },
+      "seed": 4294967295,
+      "budget": 5,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -2147483650,
+        "hi": -2147483393,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -2147483649,
+        "fail_through": -2147483520
+      },
+      "seed": 287189,
+      "budget": 4,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 2147483555,
+        "hi": 2147483812,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 2147483682,
+        "fail_through": 2147483812
+      },
+      "seed": 3,
+      "budget": 6,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -4503599627370540,
+        "hi": -4503599627370285,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -4503599627370539,
+        "fail_through": -4503599627370401
+      },
+      "seed": 549233,
+      "budget": 4,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 4503599627370462,
+        "hi": 4503599627370589,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 4503599627370524,
+        "fail_through": 4503599627370589
+      },
+      "seed": 1878,
+      "budget": 3,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -9007199254741002,
+        "hi": -9007199254740971,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -9007199254741001,
+        "fail_through": -9007199254740981
+      },
+      "seed": 32323611,
+      "budget": 4,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 9007199254740855,
+        "hi": 9007199254744950,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 9007199254741472,
+        "fail_through": 9007199254744951
+      },
+      "seed": 749708,
+      "budget": 6,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -36028797018964024,
+        "hi": -36028797018963767,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -36028797018964023,
+        "fail_through": -36028797018963892
+      },
+      "seed": 1691062,
+      "budget": 3,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 36028797018963945,
+        "hi": 36028797018964201,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 36028797018964067,
+        "fail_through": 36028797018964201
+      },
+      "seed": 2851984,
+      "budget": 3,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -4611686018427388003,
+        "hi": -4611686018427387747,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -4611686018427388002,
+        "fail_through": -4611686018427387855
+      },
+      "seed": 39256,
+      "budget": 4,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": 4611686018427387842,
+        "hi": 4611686018427388097,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 4611686018427387939,
+        "fail_through": 4611686018427388097
+      },
+      "seed": 82327,
+      "budget": 3,
+      "scale": 3
+    }
+  ],
+  "sha256": "339e1efc737108df7d9055d6ec5125f6b9a334688b93bc534a4210ab87dd95a1",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 10,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 10,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 10,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 10,
+          "replay:error": 2
+        },
+        "first": {
+          "index": 10,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "go": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "0152be2a5491983d971e4f07374aa3c61255cd55"
+}

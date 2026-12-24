@@ -4,6 +4,7 @@ COBC = cobc
 .PHONY: all test
 
 all: build/worker
+build/example build/change build/property-tests build/worker: inputs-data.cpy scalar-data.cpy scalar.cpy save-inputs.cpy
 build/worker: tuple-data.cpy tuple-copy.cpy tuple-replay.cpy projection.cpy
 build/worker build/tests: counted-reduce.cpy
 build/worker build/tests build/read-meter: counted.cpy counted-data.cpy

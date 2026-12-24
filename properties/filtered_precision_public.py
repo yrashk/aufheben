@@ -6,8 +6,11 @@ from filtered_precision_history import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, subset=None, *, diffuse=False):
-    if diffuse:
+def run(seed, subset=None, *, diffuse=False, shifted=False):
+    if shifted:
+        from shifted_filter import campaign as generate
+        from diffuse_copy_public import public_values
+    elif diffuse:
         from diffuse_history import campaign as generate
     else:
         generate = campaign
@@ -17,6 +20,8 @@ def run(seed, subset=None, *, diffuse=False):
         for name, request, result in history:
             if subset not in (None, name):
                 continue
+            if shifted:
+                request, result = public_values(request), public_values(result)
             calls = [event['draws'] for event in result['trace']]
             expected = dict(calls=calls, status=calls[-1])
             if name == 'absent' or name.endswith('_short'):
@@ -27,7 +32,8 @@ def run(seed, subset=None, *, diffuse=False):
             predictions[json.dumps(request, sort_keys=True)] = expected
     if not rows:
         raise ValueError('unknown subset')
-    return compare_rows('diffuse-public' if diffuse else 'filtered-precision-public', seed, rows,
+    law = 'diffuse-public' if diffuse else 'filtered-precision-public'
+    return compare_rows('shifted-filter-public' if shifted else law, seed, rows,
                         lambda p: predictions[json.dumps(p, sort_keys=True)])
 
 
@@ -35,6 +41,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1494001)
     parser.add_argument('--subset')
-    parser.add_argument('--diffuse', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--shifted', action='store_true')
+    mode.add_argument('--diffuse', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse), indent=2))
+    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted), indent=2))

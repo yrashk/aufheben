@@ -135,4 +135,4 @@ The arithmetic fixes both outputs for a given nonnegative amount, but a sample c
 
 Save the printed recording. Run `build/change AAEAAAAACgEAAAAB` to test the single cent without searching. A broken split fails again. Restore the original division and rebuild. Replay now prints `Change not reproduced`. Run `build/change` with no argument to check all 32 samples again.
 
-The paragraph API takes 1 to 128 integers sharing one interval within −32,768 through 65,535. It shrinks one input at a time and can miss smaller failures when inputs interact. Keep the bounds and input order for replay. An incompatible recording prints `invalid`. Keep the one-cent replay as a regression.
+For one input, choose up to 98,304 consecutive signed 64-bit integers. For 2 to 128 inputs, choose a shared interval within −32,768 through 65,535. It shrinks one input at a time and can miss smaller failures when inputs interact. Keep the bounds and input order for replay. An incompatible recording prints `invalid`. Keep the one-cent replay as a regression.

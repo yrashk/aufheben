@@ -49,10 +49,10 @@ copy "scalar-data.cpy".
 01 p-text pic x(48).
 01 forced-text pic x(5).
 01 verdict-text pic x(6).
-01 output-number pic -(5)9.
-01 lo-text pic -(5)9.
-01 hi-text pic -(5)9.
-01 value-text pic x(6).
+01 output-number pic -(19)9.
+01 lo-text pic -(19)9.
+01 hi-text pic -(19)9.
+01 value-text pic x(20).
 01 result-text pic x(128).
 01 parse-error usage binary-char.
 01 pos-in-program usage binary-long.
@@ -186,16 +186,24 @@ request-case.
             end-evaluate
         end-if
         move '"lo":' to field-name perform extract-field
-        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
+        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 20
+            perform unsupported exit paragraph
+        end-if
+        if function numval(field-token) < ah-lowest
+            or function numval(field-token) > 9223372036854775807
             perform unsupported exit paragraph
         end-if
         compute ah-min = function numval(field-token)
         move '"hi":' to field-name perform extract-field
-        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
+        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 20
+            perform unsupported exit paragraph
+        end-if
+        if function numval(field-token) < ah-lowest
+            or function numval(field-token) > 9223372036854775807
             perform unsupported exit paragraph
         end-if
         compute ah-max = function numval(field-token)
-        if ah-min < -32768 or ah-max > 65535 or ah-min > ah-max
+        if ah-min > ah-max or ah-max - ah-min >= 98304
             perform unsupported exit paragraph
         end-if
         if boolean-case = 3
@@ -744,6 +752,13 @@ emit-value.
         move function trim(replay-text) to replay-number
         perform display-integer
     else
+        perform emit-raw
+    end-if.
+
+emit-raw.
+    if boolean-case not = 1 and ah-value = ah-lowest
+        display '["integer","-9223372036854775808"]' with no advancing
+    else
         display function trim(value-text) with no advancing
     end-if.
 
@@ -755,14 +770,18 @@ emit-event.
         display '],"choice_nodes":null}' with no advancing
         exit paragraph
     end-if
-    display '],"choice_nodes":[{"value":' function trim(value-text) with no advancing
+    display '],"choice_nodes":[{"value":' with no advancing
+    perform emit-raw
     if boolean-case = 1
         display ',"type":"boolean","was_forced":' function trim(forced-text)
                 ',"constraints":{"p":' function trim(p-text) '}}]}' with no advancing
     else
         display ',"type":"integer","was_forced":false,"constraints":{"min_value":'
-                function trim(lo-text) ',"max_value":' function trim(hi-text)
-                ',"weights":null,"shrink_towards":0}}]' with no advancing
+                with no advancing
+        move function trim(lo-text) to replay-number perform display-integer
+        display ',"max_value":' with no advancing
+        move function trim(hi-text) to replay-number perform display-integer
+        display ',"weights":null,"shrink_towards":0}}]' with no advancing
         if sh-phase = 'shrink'
             move 'false' to forced-text
             if sh-accepted = 1 move 'true' to forced-text end-if
@@ -857,7 +876,9 @@ replay-case.
     end-evaluate
     if rec-ok = 0 perform unsupported exit paragraph end-if
     if replay-affine = 1
-        if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
+        if function length(function trim(rec-value)) > 20
+            perform unsupported exit paragraph
+        end-if
         move '"scale":' to field-name perform affine-operand
         if rec-ok = 0 perform unsupported exit paragraph end-if
         compute replay-scale = function numval(field-token)
@@ -865,6 +886,8 @@ replay-case.
         if rec-ok = 0 perform unsupported exit paragraph end-if
         compute replay-offset = function numval(field-token)
         compute replay-result = function numval(rec-value) * replay-scale + replay-offset
+            on size error perform unsupported exit paragraph
+        end-compute
         move replay-result to replay-text
         move function trim(replay-text) to replay-draw
     end-if
@@ -880,7 +903,7 @@ replay-case.
         move '"even_only":' to field-name perform extract-field
         if rec-multiple > 1 or field-token = 'true'
             if replay-affine = 0
-                if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
+                if function length(function trim(rec-value)) > 20 perform unsupported exit paragraph end-if
                 compute replay-result = function numval(rec-value)
             end-if
             if function mod(replay-result, rec-multiple) not = 0
