@@ -86,18 +86,12 @@ bool supported(const json& p) {
     } catch (const std::exception&) { return false; }
 }
 
-Wide draw_integer(hegel::TestCase& tc, const json& p) {
+Big draw_integer(hegel::TestCase& tc, const json& p) {
+    if (needs_big(p)) return tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
     Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
     if (p.at("kind") == "affine") {
         if (hi > INT64_MAX) throw std::invalid_argument("expected signed affine bounds");
-        auto ints = gs::integers<int64_t>({int64_t(lo),int64_t(hi)});
-        auto scale = bound(p.at("scale")), offset = bound(p.at("offset"));
-        return tc.draw(ints.map([=](int64_t raw) {
-            Wide x;
-            if (__builtin_mul_overflow(scale,Wide(raw),&x) || __builtin_add_overflow(x,offset,&x) ||
-                x < INT64_MIN || x > INT64_MAX) throw std::overflow_error("affine output outside int64");
-            return x;
-        }));
+        return tc.draw(affine(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}), p));
     }
     if (hi > INT64_MAX) return tc.draw(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}));
     return tc.draw(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}));
@@ -141,11 +135,6 @@ json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
     return {{"trace",trace}, {"result",{{"status","pass"}}}};
 }
 
-Big scalar_value(hegel::TestCase& tc, const json& p) {
-    if (needs_big(p)) return tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
-    return hegel::detail::big(draw_integer(tc,p));
-}
-
 json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     struct Failure { Big x; };
@@ -153,7 +142,7 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     Big x;
     hegel::detail::Tape tape;
     auto body = [&](hegel::TestCase& tc) {
-        x = scalar_value(tc,p);
+        x = draw_integer(tc,p);
         if (p.value("even_only",false)) tc.assume(x%2 == 0);
         if (p.contains("multiple_of")) tc.assume(x%big_bound(p.at("multiple_of")) == 0);
         if (p.contains("fail_at") && x >= big_bound(p.at("fail_at")) &&
@@ -249,9 +238,9 @@ hegel::Labeled<json> compile(const json& p) {
         if (p.contains("alphabet")) params.alphabet = p.at("alphabet").get<std::string>();
         return {k,[gen=gs::text(params)](auto& tc){return json(tc.draw(gen));}};
     }
-    if (k=="integer") return {k,[p](auto& tc){ return encode(draw_integer(tc,p)); }};
+    if (k=="integer") return {k,[p](auto& tc){ return encode_big(draw_integer(tc,p)); }};
     if (k=="affine") return {k,[p](auto& tc){
-        return tc.span("integer",[&]{ return encode(draw_integer(tc,p)); });
+        return tc.span("integer",[&]{ return encode_big(draw_integer(tc,p)); });
     }};
     if (p.at("kind")=="tree") {
         auto leaf = compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
@@ -411,7 +400,7 @@ void replay_integer(const json& p, const json& result) {
     struct Failure { Big x; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
-            Big x = scalar_value(tc,p);
+            Big x = draw_integer(tc,p);
             if (p.value("even_only",false) && x%2 != 0) return;
             if (p.contains("multiple_of") && x%big_bound(p.at("multiple_of")) != 0) return;
             if (x >= big_bound(p.at("fail_at")) &&

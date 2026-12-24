@@ -48,6 +48,15 @@ json encode_big(const Big& x) {
     return x.get_si();
 }
 
+// Materialize the GMP expression before the raw draw goes out of scope.
+// Only that underlying draw belongs in the choice tape.
+template<class G> auto affine(G gen, const json& p) {
+    auto scale = big_bound(p.at("scale")), offset = big_bound(p.at("offset"));
+    return gen.map([=](auto raw) -> Big {
+        return engine::detail::big(Wide(raw))*scale + offset;
+    });
+}
+
 bool needs_big(const json& p) {
     if (p.at("kind")!="integer" && p.at("kind")!="dependent") return false;
     Big lo=big_bound(p.at("lo")), hi=big_bound(p.at("hi"));

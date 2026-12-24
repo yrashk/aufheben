@@ -249,10 +249,23 @@ documented defects failed. This check covers generation only.
 
 ## Changing an integer formula during replay
 
-Scalar replay uses checked Int64 arithmetic for the mapped value and
+Scalar replay uses signed 128-bit arithmetic for the mapped value and
 divisibility test. The choice retains the integer before mapping.
 
 From properties, run projection_replay.py with this worker and
 `--subset rejected` to compare an accepted multiple with the same
 choice mapped one unit higher. Both manual exercises and their
 documented mutations were checked alongside the worker.
+
+## Projected failures
+
+Free Pascal 3.2.2 with FCL and Base passed `sh build.sh`, `build/tests`,
+`build/balance` and `build/boxes`. Replacing double negation by single
+negation exited 1. Removing the rounding term failed at one egg and
+`build/boxes AAEAAAAACgEAAAAB` reproduced it. The restored example passed
+on the same input. CheckScalarWindow tests the reflected reduction,
+a repaired predicate and the signed 64-bit multiplication boundary.
+From properties run
+`python residue_wide.py --worker pascal ../implementations/pascal/build/worker --out /tmp/wide.json`.
+The worker handles wider results than its signed affine operands.
+Its scalar schedule does not generalize to arbitrary callback programs.

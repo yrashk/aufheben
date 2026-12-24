@@ -36,3 +36,4 @@ sh test_list_replay.sh build/check
 sh test_tree_replay.sh build/check
 sh test_address_replay.sh build/check
 sh test_float_open.sh build/check
+sh test_affine_width.sh build/check

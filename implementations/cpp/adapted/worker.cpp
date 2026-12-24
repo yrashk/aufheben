@@ -29,17 +29,6 @@ json encode_drawn_float(const hegel::TestCase& tc, double x) {
     return json::array({"f64",bits.str()});
 }
 
-template<class G> auto affine(G gen, const json& p) {
-    auto scale=bound(p.at("scale")), offset=bound(p.at("offset"));
-    return gen.map([=](auto raw) {
-        Wide x;
-        if (__builtin_mul_overflow(Wide(raw),scale,&x) ||
-            __builtin_add_overflow(x,offset,&x) || x<INT64_MIN || x>INT64_MAX)
-            throw std::overflow_error("unsupported affine range");
-        return int64_t(x);
-    });
-}
-
 template<class T> void integral(const hegel::TestCase& tc, const json& p, json& draws) {
     auto ints = gs::integers<T>({T(bound(p.at("lo"))), T(bound(p.at("hi")))});
     if (p.at("kind") == "dependent") {
@@ -48,19 +37,19 @@ template<class T> void integral(const hegel::TestCase& tc, const json& p, json& 
         draws = json::array({encode(a),encode(b),encode(c)});
         return;
     }
-    Wide value;
+    Big value;
     if (p.at("kind") == "affine") {
         value = tc.draw(affine(ints,p));
     } else value = tc.draw(ints);
-    draws = json::array({encode(value)});
+    draws = json::array({encode_big(value)});
     if (p.value("even_only",false)) tc.assume(value % 2 == 0);
     if (p.contains("multiple_of")) {
-        auto divisor = bound(p.at("multiple_of"));
+        auto divisor = big_bound(p.at("multiple_of"));
         if (!divisor) throw std::invalid_argument("invalid divisor");
         tc.assume(value % divisor == 0);
     }
-    if (p.contains("fail_at") && value >= bound(p.at("fail_at")) &&
-        (!p.contains("fail_through") || value <= bound(p.at("fail_through")))) throw Failure{};
+    if (p.contains("fail_at") && value >= big_bound(p.at("fail_at")) &&
+        (!p.contains("fail_through") || value <= big_bound(p.at("fail_through")))) throw Failure{};
 }
 
 bool unsigned_bounds(const json& p) {

@@ -1,7 +1,41 @@
 program Tests;
 {$mode objfpc}
 {$modeswitch nestedprocvars}
-uses Hegel, Products, WideInts, IntegerTapes;
+uses Hegel, Products, WideInts, IntegerTapes, ScalarWindows;
+
+procedure CheckScalarWindow;
+var
+  Trials: TScalarTrials;
+  Final: QWord;
+  Tape: TCallbackTape;
+  First: Int64;
+  function Test(Key: QWord): TScalarVerdict;
+  var Y: Int64;
+  begin
+    Y := (Int64(Key)-540)*5-13;
+    if Y mod 6 <> 0 then Exit(svReject);
+    if (Y >= First) and (Y <= -1228) then Exit(svFail);
+    Result := svPass;
+  end;
+begin
+  { Seed 31, budget five. The raw interval is -540 through -8. }
+  First := -2713;
+  Final := ReduceScalar(0,532,540,29,@Test,Trials);
+  Assert(Length(Trials) = 20);
+  Assert(Int64(Final)-540 = -259);
+  SetLength(Tape,1);
+  Tape[0].Value := Wide(Int64(Final)-540);
+  Assert(EncodeCallback(Tape) = 'AAEAAAAACgIAAAD9/g==');
+  Tape := DecodeCallback('AAEAAAAACgIAAAD9/g==');
+  Final := Int64(Tape[0].Value.Lo)+540;
+  Assert(Test(Final) = svFail);
+  First := -1307;
+  Assert(Test(Final) = svPass);
+  Assert(ProjectInteger(Low(Int64),-1,0).Decimal = '9223372036854775808');
+  Assert(ProjectInteger(Low(Int64),Low(Int64),1).Decimal = '85070591730234615865843651857942052865');
+  Assert(Divisible(ProjectInteger(Low(Int64),3,0),3));
+  Assert(not Divisible(ProjectInteger(Low(Int64),3,1),3));
+end;
 
 procedure CheckReplay;
 const
@@ -580,6 +614,7 @@ var
   I: Integer;
 begin
   CheckCallbacks;
+  CheckScalarWindow;
   CheckReplay;
   CheckListReplay;
   CheckCounted;

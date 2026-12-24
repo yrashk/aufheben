@@ -99,7 +99,7 @@ auto descending = hegel::generators::integers<int>({-100,100})
 
 The callback sees 31 while the choice node and reproduction blob retain
 −10. Replay runs the transform again. The verifier supports signed 64-bit
-affine maps with representable outputs. Chained transformations have
+affine inputs with GMP outputs. Chained transformations have
 native tests. Upstream generator type erasure, printing and move-only
 callables are outside the verified API. To reproduce from properties run
 
@@ -551,3 +551,14 @@ and historical inputs with
 ```sh
 python recheck.py reports/{cpp-dependent,dependent-edges,dependent-unsigned,dependent-unsigned-holdout,fsharp-dependent,go-dependent-unsigned-before,nim-dependent-unsigned-before,julia-dependent-unsigned-before}.json --family dependent --family dependent-unsigned --family dependent-edges --family dependent-span --worker ../implementations/cpp/build/check
 ```
+
+## Signed projection boundary
+
+GCC 14.2 passed `sh test.sh` including the corpus, negative controls and
+[wide replay](test_affine_width.sh). The timer and shipping examples
+compiled with the guide flags. Removing the remainder and the shipping
+rounding term separately aborted at the respective assertions. Such
+aborts cannot return replay data. The worker test uses a thrown failure
+and checks the changed predicate. Scalar affine operands use native
+integer bounds and GMP projections. Run `python residue_wide.py --worker cpp ../implementations/cpp/build/check --out /tmp/wide.json`
+from properties.

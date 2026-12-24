@@ -223,3 +223,13 @@ reading exceeds one, the reducer tries it twice as a count without
 drawing a suffix, unless it equals the initial count. It then accepts
 `[1,1]` and sweeps twice, skipping cached singletons. A leading one
 needs only one sweep. Other positive minima remain unsupported.
+
+## Wide affine results
+
+Both worker frontends use [worker_codec.h](worker_codec.h) to map native
+integer generators to GMP integers. The generator performs the draw through
+the selected API and materializes the mapped value before returning.
+The callback compares that value with the failure limits. The recording
+retains the underlying integer. The two frontends share the C++ engine.
+The scalar affine tests use signed 64-bit raw bounds. They do not establish
+support for arbitrary-width generator bounds or chained maps.

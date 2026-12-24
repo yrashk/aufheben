@@ -13,6 +13,8 @@ type
     function AsDouble: Double;
   end;
 
+function ProjectInteger(X, Scale, Offset: Int64): TWide;
+function Divisible(Value: TWide; Divisor: Int64): Boolean;
 function Wide(X: Int64): TWide;
 function UnsignedWide(X: QWord): TWide;
 function Rounded(X: Double): TWide;
@@ -74,6 +76,37 @@ begin
   M := A0 * B1 + LongWord(M);
   Result := Result + (M shr 32);
   L := (M shl 32) or LongWord(P);
+end;
+
+{ A product and sum of signed 64-bit operands fit signed 128 bits.
+  Unsigned subtraction also covers the magnitude of Low(Int64). }
+function ProjectInteger(X, Scale, Offset: Int64): TWide;
+var A, B: QWord;
+begin
+  A := QWord(X);
+  B := QWord(Scale);
+  if X < 0 then A := QWord(0)-A;
+  if Scale < 0 then B := QWord(0)-B;
+  Result.Hi := Multiply(A,B,Result.Lo);
+  if (X < 0) xor (Scale < 0) then Result := Wide(0)-Result;
+  Result := Result+Wide(Offset);
+end;
+
+function Divisible(Value: TWide; Divisor: Int64): Boolean;
+var I: Integer;
+    Rem: QWord;
+begin
+  if Divisor <= 0 then raise ERangeError.Create('nonpositive divisor');
+  if Divisor = 1 then Exit(True);
+  if Int64(Value.Hi) < 0 then Value := Wide(0)-Value;
+  if Value.Hi = 0 then Exit(Value.Lo mod QWord(Divisor) = 0);
+  Rem := Value.Hi mod QWord(Divisor);
+  { Rem is below 2^63, leaving room for the next bit. }
+  for I := 63 downto 0 do begin
+    Rem := (Rem shl 1) or ((Value.Lo shr I) and 1);
+    if Rem >= QWord(Divisor) then Dec(Rem, QWord(Divisor));
+  end;
+  Result := Rem = 0;
 end;
 
 class function TWide.Parse(const Text: String): TWide;

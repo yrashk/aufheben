@@ -214,3 +214,20 @@ reading exceeds one, the reducer tries it twice as a count without
 drawing a suffix, unless it equals the initial count. It then accepts
 `[1,1]` and sweeps twice, skipping cached singletons. A leading one
 needs only one sweep. Other positive minima remain unsupported.
+
+## One-choice failure windows
+
+[ScalarWindows](scalarwindows.pas) implements the search in Pascal,
+following the pass order in Aufheben's C scalar.inc. The worker orders
+keys by distance from zero clamped to the interval and reflects wholly
+negative intervals. It caches each trial and records the accepted raw
+choice. Confirmation, shrink and final events use the current projection.
+The public callback reducer has its own simpler schedule.
+
+Single-choice failures accept signed or unsigned 64-bit integer bounds.
+Affine input, multiplier and offset must each fit signed 64 bits.
+[WideInts](wideints.pas) multiplies unsigned magnitudes in limbs, restores
+the sign and adds the offset in 128 bits. The same projected value drives
+both filters and the failure test. The divisor must be positive and fit
+signed 64 bits. Weighted integer choices, other shrink targets and
+arbitrary-precision scalar shrinking remain open.

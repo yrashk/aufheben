@@ -120,3 +120,14 @@ uses signed 64-bit integer elements and a wider sum. The portable worker
 exercises vector and set generation, uniqueness, sum failures, filtering,
 flat maps, permutations, subsequences and finite dictionaries. Local tests cover additional
 public APIs including maps and arrays. The two C++ paths share their engine.
+
+## Signed projection boundary
+
+GCC 14.2 passed `sh test.sh` with the 18 upstream cases, corpus and
+[wide replay](../test_affine_width.sh). Both manual programs passed.
+Strict seating capacity and truncating shipping each aborted at the
+corresponding assertion. Aborts do not produce a tape. The worker
+uses a thrown failure and verifies a changed predicate. It shares the
+C++ [GMP projection](../worker_codec.h) and retains native affine input
+bounds. From properties run
+`python residue_wide.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/wide.json`.
