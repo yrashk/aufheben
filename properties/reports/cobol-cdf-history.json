@@ -1,0 +1,111 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1676f8e491237289e0c98cae5c365b9effce00ab",
+  "sources": {
+    "forced-1497187.json": {
+      "count": 64,
+      "sha256": "a584221970209f384283e73a652ff5343ff6e574e8a7a5626955e94b5d922884",
+      "start": 835
+    },
+    "forced-1497397.json": {
+      "count": 64,
+      "sha256": "1126f019d1976c21a1c0323857b1a1ca402aed127b91376b7990cb2cde45deec",
+      "start": 899
+    },
+    "landmark-pools.json": {
+      "count": 84,
+      "sha256": "39b450a30dee809f76857840b9a1635804e77f25e85f4e3f21b62a046299b268",
+      "start": 963
+    },
+    "projection-generation.json": {
+      "count": 96,
+      "sha256": "8302657f30421757643884d2403b8ede72f39e217b4f362e9f845b3029e5725f",
+      "start": 643
+    },
+    "shifted-divisible-order-before.json": {
+      "count": 258,
+      "sha256": "6e121cdf7da05f3bf6509edaa445940b90de0d7bce58ff31068b11f61de7abb6",
+      "start": 129
+    },
+    "shifted-divisible-verified.json": {
+      "count": 96,
+      "sha256": "89f600cc3e55a262bc7af877ede0d530bd23b6547e6df86190ecc1cb417907a7",
+      "start": 387
+    },
+    "shifted-divisible.json": {
+      "count": 129,
+      "sha256": "f8c38f53e781e577cfbd1d356f8f4c9c633dbb145b8e73322a287dc8a8daffa6",
+      "start": 0
+    },
+    "shifted-generation-fixed.json": {
+      "count": 96,
+      "sha256": "c6d737bcc20ab40a5e2ef9417e533eb1985a2e39d18a4b09c272291e141e931c",
+      "start": 1047
+    },
+    "shifted-window.json": {
+      "count": 160,
+      "sha256": "5d38a705dfefe89816ba890d63ea3e4c6fcc176889f57155b5c7cb07a65e8984",
+      "start": 483
+    },
+    "wide-flag-generation.json": {
+      "count": 96,
+      "sha256": "e8ebd56b9651aca4524965c366fa8fc608c4615ddb2506abe29ee2a0f08ad8ae",
+      "start": 739
+    }
+  },
+  "workers": {
+    "cobol": {
+      "forced-1497187.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "forced-1497397.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "landmark-pools.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 84
+      },
+      "projection-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible-order-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "shifted-divisible-verified.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-divisible.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "shifted-generation-fixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shifted-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 160
+      },
+      "wide-flag-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

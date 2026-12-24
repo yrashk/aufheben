@@ -41,6 +41,7 @@ jobs:
           python check_wide_flags.py --worker cobol ../implementations/cobol/build/worker
           python check_projection.py --worker ../implementations/cobol/build/worker
           python check_shifted.py --worker ../implementations/cobol/build/worker
+          sh check_cdf_mutations.sh
           python check_shifted_tail.py --worker cobol ../implementations/cobol/build/worker
           python check_shifted_tail.py --sweep --worker cobol ../implementations/cobol/build/worker
           python check_signed_conversion.py --worker ../implementations/cobol/build/worker

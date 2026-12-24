@@ -9,10 +9,11 @@ from shifted_filter import campaign
 from shifted_limits import campaign as limits
 from signed_conversion import campaign as conversion
 from cdf_window import histories as cutoff
+from cdf_boundary import boundary
 
 
 def verify(command):
-    for generate, seed in [(cutoff, 1502107), (cutoff, 1502281),
+    for generate, seed in [(boundary, 0), (cutoff, 1502107), (cutoff, 1502281),
                            (conversion, 6), (limits, 0), (campaign, 1501001), (campaign, 1501187)]:
         rows, histories, _ = generate(seed)
         expected = {name: dict(counts={'exact': len(rows)}) for name, *_ in histories[0]}

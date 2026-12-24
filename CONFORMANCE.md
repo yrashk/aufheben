@@ -6076,5 +6076,30 @@ Nine other native paths matched both sets after the Kotlin repair.
 [Both Kotlin builds](properties/reports/kotlin-tail-history.json)
 matched 1,128 distinct historical inputs. The old worker missed one
 signed tail and 18 sweep inputs. These are finite generation checks.
-The COBOL inverse distribution and wider scalar and tuple bounds
+Other inverse rounding cases and wider scalar and tuple bounds
 remain open.
+
+### Rounding and the last uniform interval
+
+[cdf-window and cdf-boundary](properties/README.md#signed-sampling-cutoff)
+add 224 distinct generated requests and six one-draw checks around the
+10⁻¹³ threshold. The earlier COBOL worker matched 70 of the first 112
+and four of six at the reduced boundary. All ten workers matched both
+seeds and the boundary after 1676f8e4. Python public calls compare
+callbacks and exceptions separately on the same 224 requests.
+
+The COBOL [paired](properties/reports/cobol-shifted-tail.json) and
+[fresh paired](properties/reports/cobol-shifted-tail-fresh.json) runs
+now match 92 of 92 distinct programs. The [first](properties/reports/cobol-tail-sweep-1501777.json)
+and [second](properties/reports/cobol-tail-sweep-1501973.json) exponent
+sweeps match 502 of 502. The previous discrepancy lists remain in F324.
+[Fresh shifted generation](properties/reports/cdf-fresh.json) at seed
+1502417 matched two batches of 48. [Strict replay](properties/reports/cdf-replay.json)
+matched 89 recordings with both predicates and skipped seven nonfailures.
+The ranked COBOL sample still has 320 matches and 700 errors.
+
+The [COBOL archive](properties/reports/cobol-cdf-history.json) matched
+1,143 rows across ten earlier reports, including the two historical
+F324 windows. These represent 1,128 distinct requests. Both C++ paths
+also matched the 224 cutoff requests and six boundary checks above.
+Their independent public interfaces share a single C++ engine.

@@ -1,0 +1,93 @@
+{
+  "seed": 1501633,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1,
+      "offset": 0
+    },
+    {
+      "seed": 106333,
+      "budget": 5,
+      "offset": 925
+    },
+    {
+      "seed": 3048755495,
+      "budget": 9,
+      "offset": 235
+    },
+    {
+      "seed": 15483723,
+      "budget": 7,
+      "offset": 511
+    },
+    {
+      "seed": 3009122,
+      "budget": 1,
+      "offset": 256
+    },
+    {
+      "seed": 77067851,
+      "budget": 9,
+      "offset": 190
+    },
+    {
+      "seed": 3466,
+      "budget": 9,
+      "offset": 172
+    },
+    {
+      "seed": 8499,
+      "budget": 10,
+      "offset": 860
+    },
+    {
+      "seed": 8009,
+      "budget": 4,
+      "offset": 413
+    },
+    {
+      "seed": 511,
+      "budget": 3,
+      "offset": 128
+    },
+    {
+      "seed": 63,
+      "budget": 4,
+      "offset": 520
+    },
+    {
+      "seed": 128,
+      "budget": 6,
+      "offset": 128
+    }
+  ],
+  "sha256": "aab232aec446791b403b5110f6a43ffc39e7dbaca70ff4436e4ea3af142b05fd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_long": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_long": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "1676f8e491237289e0c98cae5c365b9effce00ab"
+}

@@ -1,0 +1,48 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "seed": 0,
+      "budget": 1,
+      "hi": -17592186044416
+    }
+  ],
+  "sha256": "15e082c72b994ca7d41d961a64cc64a44ba04bf7bb197f3e8c541f6dc2928c0a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cpp": {
+      "below": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "below_control": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "last_uniform": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "last_uniform_control": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "first_inverse": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "first_inverse_control": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    }
+  },
+  "revision": "1676f8e491237289e0c98cae5c365b9effce00ab"
+}

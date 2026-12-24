@@ -1211,7 +1211,8 @@ def history_results(data, slug, count, steps):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
+    extras = {'cdf-window': ['cpp', 'cpp-adapted'],
+              'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
               'signed-pair-passes': ['c'], 'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin', 'cobol'],
@@ -2032,13 +2033,14 @@ def shifted_tail_law(data):
     directory = ROOT / 'properties/reports'
     steps = ['positive_short', 'negative_short', 'positive_long', 'negative_long']
 
-    def table(slug, names, size, refresh=None):
+    def table(slug, names, size, refresh=False):
         report = json.loads((directory / f'{slug}.json').read_text())
         paths = report['workers']
-        if refresh:
-            update = json.loads((directory / f'{refresh}.json').read_text())
-            require(update['sha256'] == report['sha256'] and set(update['workers']) == {'kotlin'},
-                    f'Different Kotlin schedules in {slug}')
+        reruns = ['cobol'] + (['kotlin'] if refresh else [])
+        for key in reruns:
+            update = json.loads((directory / f'{key}-{slug}.json').read_text())
+            require(all(update[k] == report[k] for k in ('sha256', 'seed', 'libhegel', 'hegeltest'))
+                    and set(update['workers']) == {key}, f'Different {key} schedules in {slug}')
             paths.update(update['workers'])
         rows = []
         for key, groups in paths.items():
@@ -2050,12 +2052,12 @@ def shifted_tail_law(data):
             rows.append(f'<tr><th>{label}</th>{cells}</tr>')
         headers = ''.join(f'<th>{name.replace("_", " ").title()}</th>' for name in names)
         links = f'<a href="{BLOB}/properties/reports/{slug}.json">Seed {report["seed"]}</a>'
-        if refresh:
-            links += f' · <a href="{BLOB}/properties/reports/{refresh}.json">Kotlin rerun</a>'
+        for key in reruns:
+            links += f' · <a href="{BLOB}/properties/reports/{key}-{slug}.json">{labels[key]} rerun</a>'
         return f'''<h4>{links}</h4><table><thead><tr><th>Path</th>{headers}</tr></thead>
         <tbody>{''.join(rows)}</tbody></table>'''
 
-    paired = ''.join(table('shifted-tail'+tag, steps, 12, 'kotlin-shifted-tail'+tag)
+    paired = ''.join(table('shifted-tail'+tag, steps, 12, refresh=True)
                      for tag in ['', '-fresh'])
     wider = ''.join(table(f'tail-sweep-{seed}', ['positive', 'negative'], 126)
                     for seed in [1501777, 1501973])
@@ -2073,7 +2075,9 @@ def shifted_tail_law(data):
     inputs, leaving 92 distinct programs.
     <a href="findings.html#F324">The reduced counterexamples</a> distinguish
     <a href="{BLOB}/properties/reports/shifted-tail-positions-before.json">earlier</a> and
-    <a href="{BLOB}/properties/reports/shifted-tail-positions.json">current differences</a>.</p>
+    <a href="{BLOB}/properties/reports/shifted-tail-positions.json">intermediate differences</a>.
+    The <a href="{BLOB}/properties/reports/shifted-tail-current.json">current checks</a>
+    include the two historical failures.</p>
     {paired}
     <h3>Original and native Python calls</h3>
     <p>Matching callback sequences out of twelve on the same inputs.</p>
@@ -2082,9 +2086,43 @@ def shifted_tail_law(data):
     <h3>Exponents 32 through 52</h3>
     <p>Exact traces out of 126 per sign. Two shared inputs leave 502 distinct
     programs. The earlier Kotlin build is a control. See
-    <a href="{BLOB}/properties/reports/tail-sweep-positions.json">all differences</a> and the
+    <a href="{BLOB}/properties/reports/tail-sweep-positions.json">earlier differences</a>,
+    <a href="{BLOB}/properties/reports/tail-sweep-current.json">current differences</a> and the
     <a href="{BLOB}/properties/reports/kotlin-tail-history.json">archived Kotlin runs</a>.</p>
     {wider}{''.join(code)}</details>'''
+
+
+def cdf_window_law(data):
+    steps = 'uniform translated control raw short mapped replay repair'.split()
+    matched, rows, code = history_results(data, 'cdf-window', 14, steps)
+    headers = ''.join(f'<th>{name.title()}</th>' for name in steps)
+    return f'''<details class="prose" id="cdf-window">
+    <summary>Which side of the cutoff produced this draw? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Move each interval to a region where sampling is uniform. Offsets
+    must agree below the cutoff and the last offset must differ above it.
+    Change the units and stop one case early, then restore the full budget,
+    shrink and replay with both predicates. Each cell counts exact matches
+    out of 28. The 224 requests are distinct.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('cdf-window', 'Native comparisons')} ·
+    <a href="{BLOB}/properties/reports/cdf-window-control.json">Three mutations</a> ·
+    <a href="{BLOB}/properties/reports/cdf-boundary.json">Six boundary checks</a></p>
+    <p>The two C++ frontends share one native engine. See
+    <a href="{BLOB}/properties/reports/cpp-cdf-window.json">C++</a>,
+    <a href="{BLOB}/properties/reports/cpp-cdf-window-fresh.json">fresh</a>,
+    <a href="{BLOB}/properties/reports/cpp-cdf-boundary.json">boundary</a> and
+    <a href="{BLOB}/properties/reports/cpp-adapted-cdf-window.json">adapted headers</a>,
+    <a href="{BLOB}/properties/reports/cpp-adapted-cdf-window-fresh.json">fresh</a>,
+    <a href="{BLOB}/properties/reports/cpp-adapted-cdf-boundary.json">boundary</a>.</p>
+    <p><a href="findings.html#F325">COBOL previously missed 42 of 112 requests</a>.
+    See the <a href="{BLOB}/properties/reports/cobol-cdf-history.json">historical rerun</a>,
+    <a href="{BLOB}/properties/reports/cdf-fresh.json">96 varied budgets</a> and
+    <a href="{BLOB}/properties/reports/cdf-replay.json">89 replay pairs</a>.</p>
+    <h3>Original and native Python public calls</h3>
+    <p>Matching callbacks and outcomes out of fourteen on the same inputs.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('cdf-window', steps, 14)}</tbody></table>
+    {code}</details>'''
 
 
 def shifted_filter_law(data):
@@ -4023,6 +4061,7 @@ def guide(items, branches, source, data):
     {filtered_history_law(data)}
     {shifted_filter_law(data)}
     {shifted_tail_law(data)}
+    {cdf_window_law(data)}
     {filtered_precision_law(data)}
     {diffuse_law(data)}
     {diffuse_copy_law(data)}

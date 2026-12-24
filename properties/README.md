@@ -9362,3 +9362,68 @@ python check_shifted_tail.py --worker cobol ../implementations/cobol/build/worke
 python check_shifted_tail.py --sweep --worker cobol ../implementations/cobol/build/worker
 python -m unittest test_shifted_filter
 ```
+
+### Signed sampling cutoff
+
+[cdf-window](cdf_window.py#L26-L73) extends
+[affine-history](affine_history.py#L44-L73) with the
+[pinned distribution switch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L345-L395).
+Each seed schedules both signs at each exponent from 44 through 50.
+Hegel varies the origin, distance from the estimated cutoff, stream,
+budget, failure width and affine coefficients together. The estimate
+only selects intervals. A translation to magnitude above 2^61 checks
+the sampler via offsets. The last inverse draw must distinguish the
+two streams and be interior. No previous value may fail.
+
+| Subset IDs within cdf-window | Required observation |
+| --- | --- |
+| uniform, translated | Identical offsets below mass 10⁻¹³, including an interior choice |
+| control, raw | Larger span, different last offset, accepted shrink to the endpoint closest to zero |
+| short, mapped | One fewer case passes, full affine run preserves raw choices and recording |
+| replay, repair | Same bytes, same mapped value, opposite verdict after moving the failure interval |
+
+[Before](reports/cdf-window-before.json) at 34464aa9 COBOL matched
+70 of 112. [Same inputs](reports/cdf-window.json) and
+[fresh seed](reports/cdf-window-fresh.json) at 1676f8e4 each matched
+112 on all ten workers. The [controls](reports/cdf-window-control.json)
+change the cutoff to 10⁻¹² (uniform), 10⁻¹⁴ (inverse) or truncate in
+[tail-round](../implementations/cobol/tail.cpy#L5-L14). They miss
+42, 14 and 42 respectively. [Python callbacks](reports/cdf-window-public.json)
+and [fresh callbacks](reports/cdf-window-public-fresh.json) compare
+the original and native public calls on these same inputs. A miss
+retries four times. Count each of the 224 requests once.
+
+F325 reduces the first negative schedule to seed zero, one case and
+no predicate. [cdf-boundary](cdf_boundary.py#L8-L19) keeps the upper
+endpoint at −2^44. The subsets below, last_uniform and first_inverse
+use 516, 517 and 518 values. Append _control for the same span at
+−2^61. [All six](reports/cdf-boundary.json) are additional requests.
+The before worker is 34464aa9. This regression measures a specific
+transition and does not assume a universal width.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8. Omit
+the subset option to run a whole law. The archive uses report_matrix.py
+with the ten sources in [start order](reports/cobol-cdf-history.json).
+
+```sh
+python cdf_window.py --seed 1502107 --subset raw --worker cobol ../implementations/cobol/build/worker --out /tmp/raw.json
+python cdf_boundary.py --subset last_uniform --worker cobol ../implementations/cobol/build/worker --out /tmp/boundary.json
+python filtered_precision_public.py --cutoff --seed 1502281 --subset repair
+python differential.py --seed 1502417 --vary-budget --cases 48 --family shifted-window --family shifted-divisible --out /tmp/fresh.json --worker ../implementations/cobol/build/worker
+python recheck.py reports/cdf-fresh.json --worker ../implementations/cobol/build/worker --replay-only --check-fixed --exact-blob --ids cobol --record /tmp/replay.json
+sh check_cdf_mutations.sh
+python -m unittest test_cdf_window
+```
+
+The [C++](reports/cpp-cdf-window.json) and [adapted C++](reports/cpp-adapted-cdf-window.json)
+reruns add two frontend paths with one shared C++ engine. Both matched
+the [second seed](reports/cpp-cdf-window-fresh.json)
+([adapted](reports/cpp-adapted-cdf-window-fresh.json)) and
+[boundary](reports/cpp-cdf-boundary.json)
+([adapted](reports/cpp-adapted-cdf-boundary.json)).
+With GCC 14.2 run `sh ../implementations/cpp/test.sh` and
+`sh ../implementations/cpp/adapted/test.sh` from properties. Each
+verified 739 corpus runs, 25,261 calls and 198 replays. The adaptation
+also ran 18 upstream cases. Use the worker arguments
+`--worker cpp ../implementations/cpp/build/check` and
+`--worker cpp-adapted ../implementations/cpp/build/adapted-worker`.
