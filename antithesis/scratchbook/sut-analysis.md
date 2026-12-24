@@ -381,3 +381,9 @@ normal transitions after cancellation in state.rs:1326–1338.
 draws.rs:124–150 clips width-32 domains only when infinities are
 disabled. Check raw finite overflow, actual infinity, subnormal
 rerouting and the lower bound after exclusion on the same generator.
+
+### Clipping with NaNs admitted
+
+Pinned draws.rs:138–148 clips binary32 inputs when infinity is
+forbidden. Compare with unbounded Python under both NaN policies
+and width 64. Verify signed zero when remapping lands on an endpoint.

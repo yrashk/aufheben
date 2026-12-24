@@ -310,3 +310,7 @@ open ceiling or validates the equivalent surface through public calls.
 Public ceilings F491–493 cover upper bounds only. F487 tests positive
 overflow with a closed floor of one. Neither toggles infinity admission
 around finite overflow nor checks the positive exclusion band.
+
+F485–496 separate open bounds and finite overflow. The floors law
+always disables NaN via the lower bound. No same-tape crossover yet
+checks unbounded NaN admission when infinity is forbidden.

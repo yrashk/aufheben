@@ -11995,3 +11995,15 @@ finite-only. The [direct](reports/direct-floors.json) and
 of 18 steps. They omit construction failure, repeated call and predicate
 inversion. They include raw nodes and exact packet bytes. These paths
 share an engine and overlap in inputs. Keep the columns separate.
+
+### Independent NaN and infinity permissions (F497–498)
+
+    python public_history.py specials
+    python public_history.py specials --seed 1581259 --subset opposite
+    python direct_specials.py --worker python 'python -S ../implementations/python/worker.py' --out /tmp/specials.json
+    python -m unittest test_public_history.Histories.test_special_reports test_public_history.Histories.test_special_mutations
+
+[Subset map and both seeds](../antithesis/scratchbook/properties/specials.md).
+Python 0.6.1 with libhegel 0.53.8 and the native adaptation agree on
+16 public subsets. The same seeds initially matched ten of 15 direct
+subsets. The direct protocol omits the changed predicate.

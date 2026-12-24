@@ -7099,3 +7099,8 @@ zero on both Python paths. Direct replay also accepts finite overflow
 with infinity disabled and reports an infinite upper bound even when
 the callback matches. The adapted frontend clips correctly. These
 discrepancies remain open and add no ranking points.
+
+[F497–498](antithesis/scratchbook/properties/specials.md) compare
+independent NaN and infinity settings. Initial direct Python replay
+admits two stale finite tapes and differs on three constraint checks.
+All 16 public subsets agree on both seeds.

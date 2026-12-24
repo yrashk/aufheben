@@ -16,15 +16,18 @@ LIMIT = float.fromhex('0x1.fffffep127')
 
 
 def translate(p, expected):
-    options = p['floors']
+    options = p.get('floors') or p['specials']
+    allow_nan = options.get('allow_nan',False)
     opened = 'min_value_exclusive' in options
-    floor = options['min_value_exclusive' if opened else 'min_value']
+    floor = options.get('min_value_exclusive' if opened else 'min_value',-math.inf)
     width = p['width']
     allow = options['allow_infinity']
     tiny, normal = (-149,-126) if width == 32 else (-1074,-1022)
     minimum = 2.0**(normal if p['subnormal'] is False or floor >= 2.0**normal else tiny)
     spec = dict(kind='float', width=width, lo=floor, lo_open=opened,
                 allow_infinity=allow, snm=minimum)
+    if 'specials' in p:
+        spec = dict(kind='float',width=width,allow_nan=allow_nan,allow_infinity=allow,snm=minimum)
     program = dict(kind='tuple', parts=[spec, dict(kind='boolean')])
     req = dict(op='replay', program=program, blob=p['blob'])
     if not expected['calls'][0]:
@@ -44,9 +47,14 @@ def translate(p, expected):
             low += 2.0**tiny
     high = math.inf if allow else (LIMIT if width == 32 else float.fromhex('0x1.fffffffffffffp1023'))
 
+    if 'specials' in p:
+        if width == 64 and allow_nan:
+            high = math.inf
+        low = -high
+
     def wire(x):
         word, = struct.unpack('<Q',struct.pack('<d',x))
-        return ['float',word] if word == 1<<63 or math.isinf(x) else x
+        return ['float',word] if word == 1<<63 or not math.isfinite(x) else x
 
     body = base64.b64decode(p['blob'])[1:]
     count, tag, raw, suffix, bit = struct.unpack('<IBdBB',body)
@@ -54,7 +62,7 @@ def translate(p, expected):
     if (count,tag,suffix,bit) != (2,2,1,int(flag)):
         raise ValueError('wrong tuple shape')
     nodes = [dict(type='float',value=wire(raw),was_forced=False,
-                  constraints=dict(min_value=wire(low),max_value=wire(high),allow_nan=False,
+                  constraints=dict(min_value=wire(low),max_value=wire(high),allow_nan=allow_nan,
                                    allow_infinity=allow,smallest_nonzero_magnitude=minimum)),
              dict(type='boolean',value=flag,was_forced=False,constraints=dict(p=0.5))]
     # Supplied replay omits nodes. Obtain constraints from a separate draw.
@@ -72,9 +80,9 @@ def translate(p, expected):
     return req, ref.encode(dict(trace=[event],result=dict(blob=blob)))
 
 
-def campaign(seed):
-    rows = public.examples(seed, public.floors)
-    programs = [list(public.floors(**row)) for row in rows]
+def campaign(seed, law=public.floors):
+    rows = public.examples(seed, law)
+    programs = [list(law(**row)) for row in rows]
     cases = []
     for history, observed in zip(programs, public.execute(programs,'-I'), strict=True):
         checks = []
@@ -88,6 +96,9 @@ def campaign(seed):
             checks.append((name,req,result))
         controls = {'finite-only':'enabled','no-infinity':'infinite','clipped':'neighbor',
                     'excluded':'neighbor','wide-infinity':'infinite'}
+        if law == public.specials:
+            controls = {'neither':'both','blocked':'infinity','outside':'rounded',
+                        'clipped':'overflow','wide-neither':'wide-payload','wide-blocked':'infinity'}
         valid = {name:(req,result) for name,req,result in checks if result}
         for name,req,result in checks:
             if result is None and valid[controls[name]][0]['blob'] != req['blob']:

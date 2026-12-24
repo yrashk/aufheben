@@ -2079,7 +2079,7 @@ def float_replay(p):
 
     with contextlib.redirect_stderr(io.StringIO()):
         try:
-            bounds = p['ceilings'] if 'ceilings' in p else p['floors']
+            bounds = next(p[key] for key in ('ceilings','floors','specials') if key in p)
             gen = g.tuples(g.floats(width=p.get('width',32), allow_subnormal=p['subnormal'],
                                     **bounds), g.booleans())
             h.run(body, database=None, seed=p['seed'], test_cases=p['budget'],
@@ -2113,7 +2113,7 @@ for line in sys.stdin:
                     outputs.append(dict(unreached='missing recording'))
                     continue
                 p = dict(p,blob=hints[0])
-            outputs.append(float_replay(p) if 'ceilings' in p or 'floors' in p else run(p,db))
+            outputs.append(float_replay(p) if p.keys() & {'ceilings','floors','specials'} else run(p,db))
             if entries is not None:
                 visits[-1] = sorted(entries)
         print(json.dumps(outputs if entries is None else [outputs,visits]),flush=True)

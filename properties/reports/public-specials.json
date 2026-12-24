@@ -1,0 +1,95 @@
+{
+  "law": "specials",
+  "seed": 1581103,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 3357,
+      "seed": 8,
+      "budget": 4
+    },
+    {
+      "k": 223,
+      "seed": 928,
+      "budget": 13
+    },
+    {
+      "k": 236,
+      "seed": 5105,
+      "budget": 18
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "941ee84ac6be48a45ab50ef6670d60b500fc1feecb255ad8565dbb0b3d73ef11",
+  "subsets": {
+    "payload": {
+      "exact": 4,
+      "total": 4
+    },
+    "opposite": {
+      "exact": 4,
+      "total": 4
+    },
+    "neither": {
+      "exact": 4,
+      "total": 4
+    },
+    "both": {
+      "exact": 4,
+      "total": 4
+    },
+    "infinity": {
+      "exact": 4,
+      "total": 4
+    },
+    "blocked": {
+      "exact": 4,
+      "total": 4
+    },
+    "edge": {
+      "exact": 4,
+      "total": 4
+    },
+    "rounded": {
+      "exact": 4,
+      "total": 4
+    },
+    "outside": {
+      "exact": 4,
+      "total": 4
+    },
+    "overflow": {
+      "exact": 4,
+      "total": 4
+    },
+    "clipped": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide": {
+      "exact": 4,
+      "total": 4
+    },
+    "finite": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-payload": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-neither": {
+      "exact": 4,
+      "total": 4
+    },
+    "wide-blocked": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

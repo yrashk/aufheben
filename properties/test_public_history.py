@@ -1900,3 +1900,46 @@ class Histories(unittest.TestCase):
             self.assertEqual(results['widen']['calls'],[['47efffffe0000001',True]])
             self.assertEqual(len(results['opposite']['calls']),4 if flag=='-I' else 1)
             self.assertEqual(len(results['disabled']['calls']),1 if flag=='-I' else 4)
+
+    def test_special_reports(self):
+        from affine_history import measure
+        import direct_specials
+        for seed,suffix in [(1581103,''),(1581259,'-fresh')]:
+            result = law.run(law.specials,seed)
+            self.assertEqual(result,report('public-specials'+suffix))
+            self.assertEqual(len(result['subsets']),16)
+            for group in result['subsets'].values():
+                self.assertEqual(group,dict(exact=4,total=4))
+            rows,cases,digest = direct_specials.campaign(seed)
+            self.assertEqual({r['k']%2 for r in rows},{0,1})
+            self.assertEqual({r['budget']%2 for r in rows},{0,1})
+            data = report('direct-specials'+suffix)
+            self.assertEqual((rows,digest,seed),(data['examples'],data['sha256'],data['seed']))
+            self.assertEqual(rows,result['examples'])
+            groups = measure('python -S ../implementations/python/worker.py',cases)
+            self.assertEqual({'python':groups},data['workers'])
+            self.assertEqual(set(groups),set(result['subsets'])-{'opposite'})
+            for name,g in groups.items():
+                category = 'exact'
+                if name in ('outside','clipped'):
+                    category = 'accepted-stale'
+                elif name in ('edge','payload','finite'):
+                    category = 'replay:event'
+                    self.assertIn('.constraints.',g['first']['difference']['field'])
+                self.assertEqual(g['counts'],{category:4},name)
+
+    def test_special_mutations(self):
+        steps = list(law.specials(2,0,1))
+        inputs = {name:p for name,p,_ in steps}
+        self.assertEqual(inputs['payload']['blob'],'AAIAAAACAQAAAAAA8H8BAQ==')
+        self.assertEqual(dict(inputs['payload'],negative=True),inputs['opposite'])
+        swap = dict(inputs['payload'],blob=inputs['blocked']['blob'])
+        for flag in ('-I','-S'):
+            outputs, = law.execute([steps+[('swap',swap,None)]],flag)
+            rows = dict(zip(inputs,outputs[:-1],strict=True))
+            self.assertEqual(outputs[-1]['calls'],[[]]*4)
+            self.assertEqual(rows['payload']['calls'],[['7ff0000000000001',True]])
+            self.assertEqual(rows['opposite']['calls'],rows['payload']['calls']*4)
+            self.assertEqual(rows['neither']['calls'],[[]]*4)
+            self.assertEqual(rows['rounded'],rows['edge'])
+            self.assertEqual(rows['outside']['calls'],[[]]*4)

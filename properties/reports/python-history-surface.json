@@ -21257,6 +21257,182 @@
           1
         ]
       }
+    },
+    "specials": {
+      "seed": 1581103,
+      "sha256": "941ee84ac6be48a45ab50ef6670d60b500fc1feecb255ad8565dbb0b3d73ef11",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "payload": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "opposite": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "neither": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "infinity": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "blocked": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "edge": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "rounded": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "outside": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "overflow": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "clipped": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wide": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "finite": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wide-payload": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wide-neither": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wide-blocked": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
     }
   }
 }

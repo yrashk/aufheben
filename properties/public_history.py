@@ -4090,7 +4090,48 @@ def floors(k,seed,budget):
     yield step('wide-infinity',largest,None,raw=math.inf,width=64,infinity=False)
 
 
+def specials(k,seed,budget):
+    import base64
+    import struct
+
+    bit = budget%2 == 1
+    sign = (k%2) << 63
+    infinity = sign | 0x7ff0000000000000
+    nan = infinity | (k-1)
+    edge = sign | 0x47efffffe0000000
+    power = sign | ((1151+(k-2)%896)<<52)
+
+    def step(name,raw,result,*,width=32,allow_nan=True,allow_inf=False,opposite=False):
+        blob = base64.b64encode(struct.pack('<BIBQBB',0,2,2,raw,1,bit)).decode()
+        negative = result is not None and bool(result>>63) and raw!=nan
+        p = dict(specials=dict(allow_nan=allow_nan,allow_infinity=allow_inf),
+                 width=width,subnormal=None,blob=blob,seed=seed,budget=budget,
+                 negative=negative ^ opposite)
+        draw = [] if result is None else [f'{result:016x}',bit]
+        match = result is not None and not opposite
+        return name,p,dict(calls=[draw]*(1 if match else 4),
+                           failures=[['Matched' if match else 'DidNotReproduce']])
+
+    yield step('payload',nan,nan)
+    yield step('opposite',nan,nan,opposite=True)
+    yield step('neither',nan,None,allow_nan=False)
+    yield step('both',nan,nan,allow_inf=True)
+    yield step('infinity',infinity,infinity,allow_inf=True,allow_nan=False)
+    yield step('blocked',infinity,None)
+    yield step('edge',edge,edge)
+    yield step('rounded',edge+1,edge,allow_inf=True)
+    yield step('outside',edge+1,None)
+    yield step('overflow',power,0xc7efffffe0000000,allow_inf=True)
+    yield step('clipped',power,None)
+    yield step('wide',power,power,width=64)
+    yield step('finite',power,power,width=64,allow_nan=False)
+    yield step('wide-payload',nan,nan,width=64)
+    yield step('wide-neither',nan,None,width=64,allow_nan=False)
+    yield step('wide-blocked',infinity,None,width=64)
+
+
 seeds = {
+    1581103:(specials,),
     1580101:(floors,),
     1579101:(ceilings,),
     1577101:(gates,),

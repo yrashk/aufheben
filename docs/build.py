@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'specials': ('F497','F498'),
     'floors': ('F494','F495','F496'),
     'ceilings': ('F491','F492','F493'),
     'gates': ('F482','F483','F484'),
@@ -1846,12 +1847,12 @@ def history_entries(data):
     <tbody>{''.join(rows)}</tbody></table></details>'''
 
 
-def direct_floor_results():
+def direct_floor_results(name='floors'):
     groups,links = [],[]
     for suffix in ('','-fresh'):
-        filename = f'direct-floors{suffix}.json'
+        filename = f'direct-{name}{suffix}.json'
         report = json.loads((ROOT/'properties/reports'/filename).read_text())
-        public = json.loads((ROOT/f'properties/reports/public-floors{suffix}.json').read_text())
+        public = json.loads((ROOT/f'properties/reports/public-{name}{suffix}.json').read_text())
         require(all(report[key]==public[key] for key in ('examples','seed','hegeltest','libhegel')),
                 'Different raw floor programs')
         groups.append(report['workers']['python'])
@@ -1869,9 +1870,8 @@ def direct_floor_results():
     return f"""<h4>Direct Python worker on the same tapes</h4>
     <p>The <a href="{BLOB}/properties/direct_floors.py">worker comparison</a> checks
     callback bits, choice metadata and recording bytes. A replay:event difference
-    can concern only the upper bound. Accepted-stale means a forbidden tape
-    replayed. The constructor, repeated call and changed predicate belong to
-    the public API above. The two tables overlap.</p>
+    can concern just one bound. Accepted-stale means a forbidden tape
+    replayed. Constructor and predicate checks belong to the public API above. The two tables overlap.</p>
     <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead><tbody>{''.join(rows)}</tbody></table>"""
 
 
@@ -1880,6 +1880,11 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('specials','Can a float admit NaN while rejecting infinity?',
+         'Exchange a signaling NaN for infinity on the same generator. At width 32 '
+         'also check the first binary64 value beyond the finite endpoint, which '
+         'rounds back to the endpoint. Widen the generator and compare the '
+         'recorded bounds with NaN admission on and off.'),
         ('floors','Can disabling infinity reject a finite recording?',
          'Open a lower bound and disable subnormals. Pinned Python can move a '
          'negative floor to the smallest positive normal during replay. The adapted '
@@ -2151,7 +2156,7 @@ def public_history_laws():
         <p>{detail} See {findings}.</p><p>Exact native Python histories against original Python 0.6.1, outside the ranking.
         The seeds share a boundary example.</p>
         <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead><tbody>{''.join(rows)}</tbody></table>
-        {direct_floor_results() if name=='floors' else ''}
+        {direct_floor_results(name) if name in ('floors','specials') else ''}
         <details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
 
