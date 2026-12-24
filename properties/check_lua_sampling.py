@@ -1,4 +1,4 @@
-"""Run every saved generation input and both float stream histories on native Lua."""
+"""Repeat the saved generation and scalar float shrink campaigns on native Lua."""
 import json
 import os
 from pathlib import Path
@@ -8,6 +8,8 @@ import tempfile
 
 from affine_history import measure
 import float_stream
+import float_shrink
+import float_windows
 
 FAMILIES = ('float32 float64 float-zero float-subnormal float-normal-seam '
             'float-adjacent float-fraction float-extremes float-bounds').split()
@@ -17,14 +19,19 @@ BATCHES = [('',1584491,12), ('-fresh',1585491,12), ('-expanded',1585683,100)]
 def main():
     lua = os.environ.get('LUA','lua')
     worker = [lua, '../implementations/lua/worker.lua']
-    for suffix in ('', '-fresh'):
-        data = json.loads(Path(f'reports/float-stream{suffix}.json').read_text())
-        rows, cases, digest = float_stream.campaign(data['seed'])
-        if rows != data['examples'] or digest != data['sha256']:
-            raise ValueError('float stream inputs changed', suffix)
-        actual = measure(' '.join(worker), cases)
-        if actual != data['workers']['lua']:
-            raise ValueError('float generation changed', suffix, actual)
+    for slug, law in [('float-stream',float_stream), ('float-shrink',float_shrink)]:
+        for suffix in ('', '-fresh'):
+            data = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
+            rows, cases, digest = law.campaign(data['seed'])
+            if rows != data['examples'] or digest != data['sha256']:
+                raise ValueError('float inputs changed', slug, suffix)
+            actual = measure(' '.join(worker), cases)
+            if actual != data['workers']['lua']:
+                raise ValueError('float history changed', slug, suffix, actual)
+    for suffix, seed, count in [('',1586501,128),('-fresh',1586699,128),('-expanded',1586981,1024)]:
+        expected = json.loads(Path(f'reports/lua-float-windows{suffix}.json').read_text())
+        if float_windows.campaign(' '.join(worker),seed,count) != expected:
+            raise ValueError('float windows changed', seed)
     with tempfile.TemporaryDirectory(dir='.') as tmp:
         out = Path(tmp) / 'sampling.json'
         for suffix, seed, count in BATCHES:

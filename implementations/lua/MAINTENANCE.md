@@ -267,3 +267,18 @@ on the one-row recording AAEAAAAACgEAAAAB.
 supersede the replay-only limitation above. Custom magnitude settings,
 general mixed tuple filters and float shrinking remain open. Leave
 shrinking off for float properties.
+
+## Scalar float reduction (F507–508)
+
+Lua 5.4.7 with dkjson 2.8. Run `lua test.lua` for opposite decisions on
+identical projected failures, negative zero, changed predicates and 64
+self-hosted width and threshold variations. Run `lua verify.lua` for
+the standalone corpus. Both guide tasks passed. Removing the increment
+failed at position one. Removing the rounding term failed at one row.
+The positive float example reduced to one, then passed on replay after
+the predicate change and reduced to one half on a new search.
+
+[Campaigns and mutation checks](../../properties/README.md#lua-float-windows)
+supersede the generation-only limitation. Multiple choices involving
+floats, nonfinite and large raw choices, shape changes and full search
+scheduling remain open.

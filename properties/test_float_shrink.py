@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 from pathlib import Path
 import unittest
 
@@ -21,10 +22,15 @@ class ScalarFloat(unittest.TestCase):
             seen.update(json.dumps(row,sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-shrink{suffix}.json').read_text())
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            before = json.loads(Path(f'reports/float-shrink-before{suffix}.json').read_text())
+            for field in ('seed','examples','sha256','hegeltest','libhegel'):
+                self.assertEqual(before[field],report[field])
+            self.assertEqual(report['workers'],dict(before['workers'],
+                             lua={step:{'counts':{'exact':12}} for step in STEPS}))
             self.assertEqual(set(report['workers']), unsupported | replay)
             passes = sum(h[5][2]['result']['status']=='pass' for h in cases)
             self.assertTrue(0 < passes < len(rows))
-            for worker, groups in report['workers'].items():
+            for worker, groups in before['workers'].items():
                 self.assertEqual(list(groups), STEPS)
                 for step, group in groups.items():
                     category = 'generate:.verdict' if worker in ignored else 'worker'
@@ -36,6 +42,24 @@ class ScalarFloat(unittest.TestCase):
                         expected = {'exact':passes,category:12-passes}
                     self.assertEqual(group['counts'], expected, (worker,step))
         self.assertEqual(len(seen),23)
+
+    def test_window_coverage(self):
+        seen = set()
+        for suffix, seed, count, fails, improved, probes, accepted in [
+                ('',1586501,128,69,41,838,305),
+                ('-fresh',1586699,128,63,40,856,269),
+                ('-expanded',1586981,1024,574,345,7015,2294)]:
+            data = json.loads(Path(f'reports/lua-float-windows{suffix}.json').read_text())
+            self.assertEqual((data['seed'],data['cases'],len(data['inputs'])),(seed,count,count))
+            self.assertEqual((data['failures'],data['findings']),(0,[]))
+            results = []
+            for case in data['inputs']:
+                seen.add(json.dumps(case,sort_keys=True))
+                run = law.oracle.record(case['program'],case['seed'],case['budget'])
+                decisions = [e['accepted'] for e in run['trace'] if 'accepted' in e]
+                results.append((run['result']['status']=='fail',any(decisions),len(decisions),sum(decisions)))
+            self.assertEqual(tuple(map(sum,zip(*results))), (fails,improved,probes,accepted))
+        self.assertEqual(len(seen),1278)
 
     def test_raw_decisions(self):
         steps = {name:run for name,_,run in law.probes(32,24,0.875,1,0,1)}
@@ -52,9 +76,24 @@ class ScalarFloat(unittest.TestCase):
         self.assertIsNotNone(compare(narrow,mutant))
         self.assertEqual(steps['interior']['result']['blob'],'AAEAAAACAAAAAAAA4D8=')
 
+    def test_oracle_rejects_changed_history(self):
+        p = dict(kind='float',width=32,lo=0.,hi=1.,fail_at=2.**-149,fail_through=1.)
+        original = law.ref.record(p,0,budget=1,generator=law.oracle.generator(p))
+        for index, edit, error in [
+                (2,dict(draws=[0.5]),'unstable float confirmation'),
+                (6,dict(accepted=True),'accepted passing candidate'),
+                (7,dict(accepted=False),'final float differs'),
+                (7,dict(verdict='pass'),'wrong float predicate')]:
+            run = copy.deepcopy(original)
+            run['trace'][index].update(edit)
+            with self.assertRaisesRegex(ValueError,error):
+                law.oracle.float_history(p,run,1)
+        original['result']['blob'] = 'AAEAAAACAAAAAAAA4D8='
+        with self.assertRaisesRegex(ValueError,'tape disagrees'):
+            law.oracle.float_history(p,original,1)
+
     def test_negative_zero(self):
         for signed, blob in [(True,'AAEAAAACAAAAAAAAAIA='),(False,'AAEAAAACAAAAAAAA8L8=')]:
-            import math
             seen = []
             def body(tc):
                 x = tc.draw(g.floats(width=32,min_value=-1.,max_value=0.))

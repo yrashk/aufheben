@@ -8,6 +8,7 @@ from affine_history import measure
 import float_plateau
 import float_slots
 import float_stream
+import float_shrink
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -43,8 +44,15 @@ if __name__ == '__main__':
     check(float_plateau, float_plateau.examples(1583101)[0], 'half', 'floats.lua',
           'if x >= b then x = b end', '', 'replay:event', '.draws[0][1]')
     stream = dict(exponent=0, ceiling=30, limit=100, seed=0, budget=3)
-    check(float_stream, stream, 'single', 'floats.lua', 'if not r then return simplest(c) end',
-          'if not r or c.min_value == c.max_value then return simplest(c) end',
+    check(float_stream, stream, 'single', 'floats.lua', 'if not r then return M.simplest(c) end',
+          'if not r or c.min_value == c.max_value then return M.simplest(c) end',
           'generate:.choice_nodes', '.choice_nodes[1].value')
     check(float_stream, stream, 'fallback', 'floats.lua', 'half and (1 << m)-1',
           'half and (1 << m)', 'generate:.choice_nodes', '.choice_nodes[0].value')
+    shrink = float_shrink.examples(1586101)[0]
+    check(float_shrink, shrink, 'collision', 'float_shrink.lua',
+          'observe(trial, "shrink", accepted)', 'observe(trial, "shrink", trial.verdict == "fail")',
+          'shrink:.accepted', '.accepted')
+    check(float_shrink, shrink, 'interior', 'float_shrink.lua',
+          'for p = 10, 0, -1 do', 'for p = 9, 0, -1 do',
+          'shrink:.choice_nodes', '.choice_nodes[0].value')

@@ -3012,6 +3012,15 @@ def float_shrink_law(data):
     without shrinking. Errors and ignored predicates score zero.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Before Lua shrinking · <a href="{BLOB}/properties/reports/float-shrink-before.json">Seed 1586101</a> ·
+    <a href="{BLOB}/properties/reports/float-shrink-before-fresh.json">Seed 1586259</a></p>
+    <p>Lua also matched 1,280 trials across 1,278 distinct inputs.
+    Of 706 searches that found a failure, 426 improved it.
+    All 8,709 shrink attempts were compared, including 2,868 accepted steps.
+    These samples cover one bounded float at a time.</p>
+    <p>Failure windows · <a href="{BLOB}/properties/reports/lua-float-windows.json">128 trials</a> ·
+    <a href="{BLOB}/properties/reports/lua-float-windows-fresh.json">128 fresh trials</a> ·
+    <a href="{BLOB}/properties/reports/lua-float-windows-expanded.json">1,024 expanded trials</a></p>
     <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>
@@ -3040,7 +3049,7 @@ def float_stream_law(data):
     <a href="{BLOB}/properties/reports/lua-float-generation.json">48 earlier errors</a>.
     A <a href="{BLOB}/properties/reports/lua-sampling-fresh.json">second 108</a> and
     <a href="{BLOB}/properties/reports/lua-sampling-expanded.json">900 more</a>
-    used new seeds. Float shrinking remains open.</p>
+    used new seeds. See the <a href="#float-shrink">separate scalar shrinking results</a>.</p>
     <p><a href="{BLOB}/properties/reports/float-stream.json">Seed 1585101</a> ·
     <a href="{BLOB}/properties/reports/float-stream-fresh.json">Seed 1585259</a> ·
     <a href="{BLOB}/properties/test_float_stream.py">Predicate, rejection and mutation tests</a></p>

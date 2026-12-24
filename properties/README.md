@@ -12170,3 +12170,25 @@ All 1,116 distinct input triples matched. No added ranking points.
 compare inclusive failure windows on callback values and exact raw
 recordings. The sign-bit predicate runs separately on pinned Python.
 These histories overlap existing float evidence and add no ranking points.
+
+### Lua float windows
+
+    python float_windows.py --seed 1586501 --cases 128 --worker 'lua ../implementations/lua/worker.lua' --out /tmp/windows.json
+    python check_lua_sampling.py
+    python check_lua_floats.py
+
+Lua 5.4.7 with dkjson 2.8 against hegeltest 0.6.1 and libhegel 0.53.8.
+[First before](reports/float-shrink-before.json) and [second before](reports/float-shrink-before-fresh.json)
+preserve worker differences. [First after](reports/float-shrink.json)
+and [second after](reports/float-shrink-fresh.json) use base bc495fca
+with local Lua edits. Only Lua matches every subset on both seeds.
+Mutants that accept every failing attempt or skip the first rounding
+precision fail at the decision and raw value respectively.
+
+[Seed 1586501](reports/lua-float-windows.json), [1586699](reports/lua-float-windows-fresh.json)
+and [1586981](reports/lua-float-windows-expanded.json) compare exact
+histories under varying bounds and windows, both widths and budgets
+1–64. The 1,280 trials include 1,278 distinct inputs. Of 706 failing
+searches, 426 improved. There were 2,868 acceptances in 8,709 attempts.
+The remaining 574 passing searches supply generation coverage only.
+The runner reduces differences by category. No ranking points.

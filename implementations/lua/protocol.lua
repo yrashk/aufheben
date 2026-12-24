@@ -101,7 +101,12 @@ local function run(request)
     assert(replay or (request.op or "run") == "run", "unsupported operation")
     local function property(tc)
         local x
-        if p.kind == "list" then
+        if p.kind == "float" then
+            x = tc:float(p)
+            tc.draws = {{"f64", string.format("%016x", floats.bits(x))}}
+            if not p.fail_at then return not replay end
+            return not (x >= p.fail_at and (not p.fail_through or x <= p.fail_through))
+        elseif p.kind == "list" then
             local values = tc:_list(p.minimum, p.maximum, function(child)
                 return child:integer(p.lo, p.hi)
             end)
@@ -129,7 +134,7 @@ local function run(request)
             x = draw(tc,p)
             tc.draws = {x}
         end
-        if replay and (p.kind == "tuple" or p.kind == "float") then
+        if replay and p.kind == "tuple" then
             if not p.fail_at then return false end
             return compare(x, p.fail_at) < 0 or
                 (p.fail_through ~= nil and compare(x, p.fail_through) > 0)
@@ -163,7 +168,7 @@ local function run(request)
             or (request.observe_rejection == true and tc.verdict == "reject"), "did not reproduce")
         return {event=event(tc), blob=tc.blob}
     end
-    local searchable = p.kind == "integer" or p.kind == "affine" or p.kind == "list"
+    local searchable = p.kind == "float" or p.kind == "integer" or p.kind == "affine" or p.kind == "list"
     local result = h.check({
         shrink=searchable and p.shrink ~= false,
         seed=parse_seed(request.seed), cases=request.budget, suppress_filter=p.suppress_filter,

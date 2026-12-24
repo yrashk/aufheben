@@ -7146,3 +7146,7 @@ shrinking and general mixed-tuple filtering remain open.
 scalar float shrinking. Initially none of fifteen workers matched the
 whole history. Seven matched the failing replay and all seven incorrectly
 kept reporting failure under the changed predicate.
+
+[Lua scalar float reduction](properties/README.md#lua-float-windows)
+matches all nine subsets. Fourteen paths remain incomplete. Mixed
+programs and large or nonfinite failing choices remain open on Lua.

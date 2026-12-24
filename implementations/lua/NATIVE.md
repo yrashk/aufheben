@@ -82,7 +82,7 @@ projection in Lua. It follows [width conversion](https://github.com/hegeldev/heg
 and [overflow redistribution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L1326-L1338).
 The recording codec reads and writes tag 2 directly. The worker preserves
 17 significant digits and uses bit tags for negative zero and nonfinite
-nodes. Shrinking and mixed text draws remain open.
+nodes. Mixed text draws remain open.
 
 ## Float generation
 
@@ -92,4 +92,13 @@ with each case. [The sampler](floats.lua) follows
 and [magnitude and fraction rules](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/state.rs#L3784-L4081).
 The implementation also follows the [Python port](../python/hegel/floats.py)
 for the endpoint pool and simplest fraction. All sampling, projection
-and encoding run in Lua. Float shrinking is still open.
+and encoding run in Lua. The scalar reducer below uses the same choice representation.
+
+## Shrinking a scalar float
+
+[The reducer](float_shrink.lua) implements the lexicographic magnitude
+rank and sign ordering of [float_index.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/float_index.rs#L5-L100).
+It follows the [finite float passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/floats.rs#L82-L329)
+and [neighbor probes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L46-L98).
+The cache uses binary64 bits even for a binary32 callback.
+Scope is a stable single draw with finite failing magnitude below 2⁵³.

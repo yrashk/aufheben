@@ -4038,7 +4038,7 @@
       "category": "Reports",
       "title": "Shrinking a tiny positive failure can increase its magnitude",
       "case": "Seed 0, budget 1, width 32, interval [0,1]. Fail on positive draws, then exclude one from the failure window.",
-      "body": "The first search ends at 1. Its blob AAEAAAACAAAAAAAA8D8= stops reproducing. The new search accepts 2⁻¹⁰ through 2⁻¹ and ends at 0.5 with AAEAAAACAAAAAAAA4D8=. The [law](properties/float_shrink.py) checks the accepted sequence and the unsuccessful attempts."
+      "body": "The first search ends at 1. Its blob AAEAAAACAAAAAAAA8D8= stops reproducing. The new search accepts 2⁻¹⁰ through 2⁻¹ and ends at 0.5 with AAEAAAACAAAAAAAA4D8=. The [law](properties/float_shrink.py) checks the accepted sequence and the unsuccessful attempts. Lua now matches both [histories](properties/reports/float-shrink.json). The seven paths that initially reproduced the original blob still fail the predicate change."
     },
     {
       "id": "F508",

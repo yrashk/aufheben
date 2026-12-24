@@ -4,6 +4,7 @@ local stream = require "stream"
 local recording = require "recording"
 local shrink = require "shrink"
 local list_shrink = require "list_shrink"
+local float_shrink = require "float_shrink"
 local overrun = {}
 local H = {}
 local Case = {}
@@ -232,7 +233,7 @@ function H.check(options, property)
     end
     local function reduce(tc)
         for _, node in ipairs(tc.nodes) do
-            assert(node.type ~= "float", "float shrinking unsupported")
+            assert(node.type ~= "float" or #tc.nodes == 1, "multiple-choice float shrinking unsupported")
         end
         local function evaluate(tape)
             return attempt(property, nil, tape, nil, true)
@@ -249,6 +250,8 @@ function H.check(options, property)
                 assert(#trial.nodes == 1 and trial.nodes[1].type == "integer", "changed draw shape")
                 return trial
             end, observe)}
+        elseif #tc.nodes == 1 and tc.nodes[1].type == "float" then
+            best = float_shrink(tc.nodes[1], evaluate, observe)
         else
             best = list_shrink(tc, parent, evaluate, observe)
         end

@@ -421,4 +421,66 @@ for _, width in ipairs{32,64} do
         return x >= -8 and x <= 8 and replay.verdict == "pass" and replay.blob == blob
     end).status == "pass")
 end
+-- F507. A positive failure can grow in magnitude as its rank falls.
+local function positive(interior)
+    return function(tc)
+        local x = tc:float{width=32,lo=0,hi=1}
+        return x == 0 or (interior and x == 1)
+    end
+end
+local unit = h.check({seed=0,cases=1,shrink=true},positive(false))
+assert(unit.blob == "AAEAAAACAAAAAAAA8D8=")
+assert(h.replay(unit.blob,positive(false)).verdict == "fail")
+assert(h.replay(unit.blob,positive(true)).verdict == "pass")
+local half = h.check({seed=0,cases=1,shrink=true},positive(true))
+assert(half.blob == "AAEAAAACAAAAAAAA4D8=")
+assert(h.replay(half.blob,positive(true)).verdict == "fail")
+
+local function negative(signed)
+    return function(tc)
+        local x = tc:float{width=32,lo=-1,hi=0}
+        return not (x < 0 or signed and 1/x < 0)
+    end
+end
+local minus = h.check({seed=0,cases=2,shrink=true},negative(true))
+assert(minus.blob == "AAEAAAACAAAAAAAAAIA=")
+assert(h.replay(minus.blob,negative(false)).verdict == "pass")
+assert(h.check({seed=0,cases=2,shrink=true},negative(false)).blob == "AAEAAAACAAAAAAAA8L8=")
+
+-- F508. The middle failing candidate has a worse rank despite equal projection.
+local trials = {}
+local edge = 2^24
+local collision = h.check({seed=0,cases=1,shrink=true,observe=function(tc)
+    if tc.phase == "shrink" then trials[#trials+1] = tc end
+end},function(tc)
+    return tc:float{width=32,lo=edge,hi=edge+2} ~= edge
+end)
+assert(#trials == 3 and collision.blob == "AAEAAAACAAAAAAAAcEE=")
+for i, trial in ipairs(trials) do
+    assert(trial.values[1] == edge+i-1 and trial.accepted == (i == 1))
+    assert(trial.verdict == (i == 3 and "pass" or "fail"))
+end
+
+-- Self-hosted variation of width and integer threshold with actual reduced tapes.
+assert(run(1586699,64,function(tc)
+    local width = tc:boolean() and 32 or 64
+    local bound = tc:integer(0,64)
+    local function at(limit)
+        return function(child)
+            return child:float{width=width,lo=bound,hi=bound+1} <= limit
+        end
+    end
+    if bound == 0 then
+        -- Seed zero draws a positive value below 1/8 on the unit interval.
+        assert(h.check({seed=0,cases=1,shrink=true},at(0.125)).status == "pass")
+    end
+    local failure = h.check({seed=0,cases=1,shrink=true},at(bound))
+    return failure.status == "fail" and failure.values[1] == bound+1
+       and h.replay(failure.blob,at(bound)).verdict == "fail"
+       and h.replay(failure.blob,at(bound+2)).verdict == "pass"
+end).status == "pass")
+local large, why = pcall(h.check,{seed=0,cases=1,shrink=true},function(tc)
+    return tc:float{width=64,lo=2^53,hi=2^53} < 0
+end)
+assert(not large and why:find("large or nonfinite float shrinking unsupported",1,true))
 print("Lua checks passed")

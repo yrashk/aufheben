@@ -57,7 +57,14 @@
   },
   {
     "api": "lua",
-    "task": "Shrink floats with h.check and replay the reduced recording",
+    "task": "Shrink one finite float and change the predicate on the reduced recording",
+    "example": "h.check({seed=0,cases=1,shrink=true},positive)",
+    "test": "test.lua",
+    "assertion": "assert(h.replay(unit.blob,positive(true)).verdict == \"pass\")"
+  },
+  {
+    "api": "lua",
+    "task": "Shrink large or nonfinite float choices and mixed float programs",
     "open": true
   },
   {

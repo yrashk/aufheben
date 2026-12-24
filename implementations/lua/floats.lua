@@ -41,6 +41,12 @@ function M.domain(p)
             smallest_nonzero_magnitude=lo < normal and hi > -normal and tiny or normal}
 end
 
+function M.valid(x,c)
+    if x ~= x then return c.allow_nan end
+    return ordered(c.min_value,x) and ordered(x,c.max_value)
+        and (x == 0 or math.abs(x) >= c.smallest_nonzero_magnitude)
+end
+
 function M.project(raw, width, c)
     assert(math.type(raw) == "float", "expected a float choice")
     if raw ~= raw then
@@ -72,7 +78,7 @@ local function real(bits)
     return (string.unpack("<d", string.pack("<i8", bits)))
 end
 
-local function simplest(c)
+function M.simplest(c)
     local lo, hi = c.min_value, c.max_value
     if lo <= 0 and hi >= 0 then return hi == 0 and hi or 0.0 end
     local negative = hi < 0
@@ -95,7 +101,7 @@ local function bit_length(n)
 end
 
 function M.sample(r, width, c)
-    if not r then return simplest(c) end
+    if not r then return M.simplest(c) end
     local small = width == 32
     local e, m = small and 127 or 1023, small and 23 or 52
     local normal, tiny, largest = 2^(1-e), 2^(1-e-m), small and max32 or max64
@@ -103,8 +109,7 @@ function M.sample(r, width, c)
     local function flip() return stream.word(r) < 0 end
     local function between(a,b) return stream.between(r,a,b) end
     local function valid(x)
-        if x ~= x then return c.allow_nan end
-        return ordered(lo,x) and ordered(x,hi) and (x == 0 or math.abs(x) >= minimum)
+        return M.valid(x,c)
     end
     local function pick(...)
         local choices, used = {}, {}
@@ -230,7 +235,7 @@ function M.sample(r, width, c)
     end
     local t = stream.unit(r)
     local x = math.max(lo,-max64)*(1-t) + math.min(hi,max64)*t
-    return valid(x) and x or simplest(c)
+    return valid(x) and x or M.simplest(c)
 end
 
 return M

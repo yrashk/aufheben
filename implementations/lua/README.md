@@ -123,4 +123,11 @@ upper bound smaller may invalidate a recording even if the callback
 saw one. Use `width=64` to keep double precision. Both bounds must fit
 the chosen precision exactly.
 
-**API gap** Float shrinking is unavailable. Leave `shrink` off and save the first failing recording for replay.
+For a property with one bounded float draw, try
+`h.check({seed=0,cases=1,shrink=true},positive)` where `positive` returns
+`tc:float{width=32,lo=0,hi=1} == 0`. The reduced failure is one.
+Replay its blob after also allowing one. The old failure now passes.
+Run the search again and the reduced failure is one half. A simpler
+float can be larger than the first failing value.
+
+**API gap** Shrinking multiple choices involving floats, nonfinite choices and raw magnitudes at or above 2⁵³ is unavailable. Leave `shrink` off for these cases and save the first failure.
