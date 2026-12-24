@@ -138,7 +138,25 @@ class _ExactReplay:
 
     def __init__(self):
         self.first = None
+        self.targets = {}
         self.lock = threading.Lock()
+
+    def target(self, score, label):
+        if not math.isfinite(score):
+            value = "NaN" if math.isnan(score) else str(score)
+            raise InvalidArgument(
+                f"tc.target({value}, label={_target_label(label)}) requires a finite score; "
+                "got non-finite value")
+        with self.lock:
+            if label in self.targets:
+                from decimal import Decimal
+                value = format(Decimal(str(score)), "f").removesuffix(".0")
+                quoted = _target_label(label)
+                raise InvalidArgument(
+                    f"tc.target({value}, label={quoted}) would overwrite previous "
+                    f"tc.target(_, label={quoted}); each label can be observed at "
+                    "most once per test case")
+            self.targets[label] = score
 
     def miss(self, stream, position):
         with self.lock:
@@ -170,6 +188,11 @@ class TestCase(Case):
             self.exact.miss(self.stream_path, len(self.nodes))
         raise StopTest
 
+    def attach_replay(self, family):
+        # Exact reproduction validates scores without a generation optimizer.
+        self.exact = family
+        self.target = family.target
+
     def clone(self):
         i = len(self.nodes)
         if self.depth >= 100:
@@ -184,7 +207,7 @@ class TestCase(Case):
         else:
             child = super().clone()
         if self.exact is not None:
-            child.exact = self.exact
+            child.attach_replay(self.exact)
             child.stream_path = self.stream_path + (self.clone_count,)
             self.clone_count += 1
         child.strict_prefix = self.strict_prefix
@@ -338,6 +361,19 @@ class TestCase(Case):
         return collection
 
 
+def _target_label(label):
+    """Render a label in the diagnostics used by the native core."""
+    import unicodedata
+    escapes = {'"': '\\"', '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t', '\0': '\\0'}
+    def escape(ch):
+        if ch in escapes:
+            return escapes[ch]
+        if not ch.isprintable() or unicodedata.category(ch) in ('Mn', 'Me'):
+            return f'\\u{{{ord(ch):x}}}'
+        return ch
+    return '"' + ''.join(map(escape, label)) + '"'
+
+
 def _maximum(a, b):
     return (100 if a <= 100 else a+100) if b is None else b
 
@@ -432,7 +468,7 @@ class Run:
             first = None
             for _ in range(4):
                 case = TestCase(None, prefix)
-                case.exact = _ExactReplay()
+                case.attach_replay(_ExactReplay())
                 case.strict_prefix = True
                 case.replaying = True
                 outcome = callback(case)

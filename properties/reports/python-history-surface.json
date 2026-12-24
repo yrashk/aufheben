@@ -11129,7 +11129,7 @@
     },
     "reservations": {
       "seed": 1597101,
-      "sha256": "2b9bdf7f6900114c2b556ac5c66a39442c21a4efce162ed8e09ca2171e6f6b5d",
+      "sha256": "69f162a7583a9b066c3027936b8b2a1b9455fc35c31caf1d04726def5bd32ee9",
       "profiles": [
         {
           "original": [
@@ -11154,9 +11154,22 @@
             "hegel.run"
           ],
           "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
             "hegel.TestCase.clone",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
             "hegel.TestCase.target",
             "hegel.add_observability_callback",
+            "hegel.generators.booleans",
             "hegel.observe",
             "hegel.remove_observability_callback",
             "hegel.run"
@@ -17174,7 +17187,7 @@
     },
     "scores": {
       "seed": 1536101,
-      "sha256": "4c9c2ffa3742513b1555218e78041207cf8d12e725b9a1908d58c25ea3c85707",
+      "sha256": "ff496ef82d1a4e64f1554bdaf8a06e1f36c182963691b7b7d8881126b5f08b12",
       "profiles": [
         {
           "original": [
@@ -17251,6 +17264,7 @@
             "hegel.PrettyPrinter.text",
             "hegel.Speculation.abort",
             "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
             "hegel.TestCase.draw",
             "hegel.TestCase.draw_and_print",
             "hegel.TestCase.start_span",
@@ -19533,7 +19547,7 @@
     },
     "competition": {
       "seed": 1545101,
-      "sha256": "3c7d0c8b1d72cee102d48a78d3d0da9d04f2490af2f84ac8f345b68a3d07772d",
+      "sha256": "3e325246b00c47cb73a28ab5028b422a1fb422ae4d51f01c659482df0070e389",
       "profiles": [
         {
           "original": [
@@ -19610,6 +19624,7 @@
             "hegel.PrettyPrinter.text",
             "hegel.Speculation.abort",
             "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
             "hegel.TestCase.draw",
             "hegel.TestCase.draw_and_print",
             "hegel.TestCase.start_span",

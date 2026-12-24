@@ -2096,7 +2096,7 @@ def public_history_laws():
         ('competition','Can a losing probe win for another target?',
          'Give two labels adjacent peaks. Reverse registration, exchange the peaks, '
          'omit a score or reject the whole case. Then put the peaks at opposite bounds '
-         'and vary the shared budget. Native Python only matches the unscored replays.'),
+         'and vary the shared budget. Native Python matches all eight replay subsets. Generation still lacks scoring.'),
         ('reentrant','Can an observer save and replay its own failure?',
          'Start another test during generation, final reporting or statistics delivery. '
          'Repair each saved failure before leaving its scope. The second count omits '
@@ -2138,7 +2138,7 @@ def public_history_laws():
         ('scores','Can a one-point lead disappear before target search?',
          'Keep the draws fixed. Change an integer score across a binary64 midpoint, then '
          'reject the earliest tie. Check raw integers separately from displayed arguments. '
-         'Only the unscored replays avoid the missing native target method.'),
+         'All six replay subsets match. Native generation still lacks target scoring.'),
         ('projections','When does a duplicate consume the next choice?',
          'Reject a collision on either component of a key. Check whether the next candidate '
          'can use both components. Compare the value calls and suffix after editing a dictionary '
@@ -2191,7 +2191,15 @@ def public_history_laws():
             require(report['law']==name and report['libhegel']=='0.53.8' and report['hegeltest']=='0.6.1',
                     f'Wrong public history for {name}')
             groups.append(report['subsets'])
-            links.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{report["seed"]}</a></th>')
+            previous = ''
+            if name in ('reservations','scores','competition'):
+                prior = f'before-target-{name}{suffix}.json'
+                before = json.loads((ROOT/'properties/reports'/prior).read_text())
+                require(all(report[k]==before[k] for k in ('seed','examples','law','libhegel','hegeltest'))
+                        and before['subsets'].keys()==report['subsets'].keys(),
+                        f'Unmatched target replay histories for {name}')
+                previous = f' · <a href="{BLOB}/properties/reports/{prior}">before</a>'
+            links.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{report["seed"]}</a>{previous}</th>')
         require(groups[0].keys()==groups[1].keys(),f'Changed subsets for {name}')
         rows = []
         for step in groups[0]:

@@ -370,6 +370,38 @@ class NativeProperties(unittest.TestCase):
             hegel.run(prop, seed=510982787, test_cases=32, database=None)
         self.assertEqual(failure.exception.args, ([0, 0, 0],))
 
+    def test_replay_target_scope(self):
+        calls = []
+        repair = False
+
+        def prop(tc):
+            child = tc.clone()
+            with self.assertRaisesRegex(hegel.InvalidArgument, "finite score"):
+                tc.target(float("nan"), "é")
+            child.target(2, "é")
+            with self.assertRaisesRegex(hegel.InvalidArgument, "finite score"):
+                child.target(float("-inf"), "é")
+            for handle in (tc, child):
+                with self.assertRaises(hegel.InvalidArgument) as collision:
+                    handle.target(-0., "é")
+                self.assertIn('tc.target(-0, label="é") would overwrite', str(collision.exception))
+            tc.target(3, "e\u0301")
+            flag = tc.draw(g.booleans())
+            calls.append(flag)
+            if flag != repair:
+                raise ValueError(flag)
+
+        tape = "AAIAAAAFAAAAAAEB"
+        with self.assertRaises(ValueError) as first:
+            hegel.run(prop, database=None, reproduce_blob=tape)
+        self.assertEqual(first.exception.args, (True,))
+        self.assertEqual(calls, [True])
+        repair = True
+        calls.clear()
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=tape)
+        self.assertEqual(calls, [True] * 4)
+
     def test_clone_threads_and_reproduction(self):
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=2) as pool:

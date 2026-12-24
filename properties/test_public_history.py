@@ -281,7 +281,8 @@ class Histories(unittest.TestCase):
                 self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
                 self.assertEqual(len(batch['subsets']),count)
                 for name,r in batch['subsets'].items():
-                    scored = campaign==law.scores and name not in ('without-score','plain-reject')
+                    scored = campaign==law.scores and name not in (
+                        'tied-replay','changed','remote-replay','reject','without-score','plain-reject')
                     self.assertEqual(r['total'],4)
                     self.assertEqual(r['exact'],0 if scored else 4)
                     if scored:
@@ -569,14 +570,31 @@ class Histories(unittest.TestCase):
             self.assertEqual(batch,report('public-reservations'+suffix))
             self.assertEqual(len(batch['subsets']),12)
             for r in batch['subsets'].values():
-                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),(4,0,4))
-                self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+                self.assertEqual(r,dict(total=4,exact=4))
             for row in batch['examples']:
                 _,p,expected = next(law.reservations(**row))
                 labels.add(p['reservations'][0][2])
                 depths.add(p['levels'])
                 flags.add(expected['calls'][0][-1])
         self.assertEqual((len(labels),depths,flags),(4,{1,2,3},{True,False}))
+
+    def test_before_target_replay(self):
+        for name,gained in [('reservations',12),('competition',4),('scores',4)]:
+            for suffix in ('','-fresh','-extra') if name=='reservations' else ('','-fresh'):
+                before = report('before-target-'+name+suffix)
+                after = report('public-'+name+suffix)
+                for k in ('examples','seed','law','hegeltest','libhegel'):
+                    self.assertEqual(before[k],after[k])
+                self.assertEqual(before['subsets'].keys(),after['subsets'].keys())
+                changes = 0
+                for step,r in before['subsets'].items():
+                    current = after['subsets'][step]
+                    if r!=current:
+                        changes += 1
+                        self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
+                        self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
+                        self.assertEqual(current,dict(total=4,exact=4))
+                self.assertEqual(changes,gained)
 
     def test_reservation_mutations(self):
         steps = list(law.reservations(3,0,1))
@@ -599,10 +617,10 @@ class Histories(unittest.TestCase):
             self.assertEqual(batch,report('public-competition'+suffix))
             self.assertEqual(len(batch['subsets']),22)
             for name,r in batch['subsets'].items():
-                plain = '-plain' in name
+                replay = name.startswith(('hit-','handoff-'))
                 self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
-                                 (4,4,0) if plain else (4,0,4))
-                if not plain:
+                                 (4,4,0) if replay else (4,0,4))
+                if not replay:
                     self.assertIn("no attribute 'target'",r['first']['native']['failures'][0][1][0])
 
     def test_competition_edits(self):

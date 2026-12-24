@@ -1,0 +1,745 @@
+{
+  "law": "reservations",
+  "seed": 1597285,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 123,
+      "seed": 1535444,
+      "budget": 19
+    },
+    {
+      "k": 2048,
+      "seed": 1,
+      "budget": 11
+    },
+    {
+      "k": 169,
+      "seed": 881358,
+      "budget": 14
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "9d8c0f12f519ff51bec69360bda3b192c0ec72275c4ce3c153476557677c1078",
+  "subsets": {
+    "parent-nan": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-nan-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-inf": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-inf-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-negative-inf": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-negative-inf-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-nan": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-nan-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(NaN, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-inf": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-inf-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-negative-inf": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "True"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "child-negative-inf-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ],
+            [
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              null,
+              "tc.target(-inf, label=\"label\\\"\") requires a finite score; got non-finite value",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              "tc.target(-2, label=\"label\\\"\") would overwrite previous tc.target(_, label=\"label\\\"\"); each label can be observed at most once per test case",
+              null,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'target'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -12735,3 +12735,17 @@ depths, both flags and four label spellings together. The additional
 Each batch checks 12 subsets on four histories. The shared boundary
 case counts once within each batch. No aggregate score or optimizer
 coverage is inferred. The original runs under -I and native under -S.
+
+The Python adaptation now matches 48/48 steps per batch. Compare the
+earlier [primary](reports/before-target-reservations.json),
+[fresh](reports/before-target-reservations-fresh.json) and
+[depth-three](reports/before-target-reservations-extra.json) runs.
+The same change improves [scores](reports/before-target-scores.json)
+and its [fresh batch](reports/before-target-scores-fresh.json) from
+8 to 24 of 64 per batch, and [competition](reports/before-target-competition.json)
+and its [fresh batch](reports/before-target-competition-fresh.json)
+from 16 to 32 of 88. The comparison in
+`test_public_history.Histories.test_before_target_replay` requires the
+same generated rows and preserves all remaining generation errors.
+Across all three reservation batches, 144 step observations correspond
+to 120 distinct serialized requests on five different recordings.

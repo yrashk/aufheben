@@ -6730,7 +6730,7 @@ requests and 112 score requests including settings.
 | Law | 1536101 | 1536259 | Limits per batch |
 | --- | --- | --- | --- |
 | F370 omitted | [148/148](properties/reports/public-omitted.json) | [148/148](properties/reports/public-omitted-fresh.json) | Dependent filter replay with signed and converted bounds. |
-| F371–372 scores | [8/64](properties/reports/public-scores.json) | [8/64](properties/reports/public-scores-fresh.json) | Native Python errors on the target call in 56 steps. Only replay with scoring removed matches. |
+| F371–372 scores | [24/64](properties/reports/public-scores.json) | [24/64](properties/reports/public-scores-fresh.json) | All six replay subsets agree, including rejection. Generation still errors in 40 steps. |
 
 ### Target search at the upper bound
 
@@ -6805,7 +6805,7 @@ phases, unraisable exception and both repaired replays separately.
 
 | Law | 1545101 | 1545259 | Native limitation |
 | --- | --- | --- | --- |
-| F389–391 competition | [16/88](properties/reports/public-competition.json) | [16/88](properties/reports/public-competition-fresh.json) | 72 errors per batch at the missing target method. Only unscored replay and repair match. |
+| F389–391 competition | [32/88](properties/reports/public-competition.json) | [32/88](properties/reports/public-competition-fresh.json) | All eight replay subsets agree. Generation still errors in 56 steps per batch. |
 
 The [label checks](antithesis/scratchbook/properties/competition.md) add
 cross-label best updates, lexical ordering and shared budget boundaries to
@@ -7257,3 +7257,7 @@ Search coverage here is limited to unforced NaN and Boolean programs.
 separates rejected and successful target calls across clone handles on
 blob replay. Initially the Python adaptation stopped at the first score
 on every history. Generation and target optimization are separate gaps.
+After adding replay validation, each of the three F525 batches matches
+48/48 histories. [Prior and current results](properties/README.md#target-reservations-f525)
+also cover the scored replays in F371–372 and F389–391. These checks
+do not run the optimizer.

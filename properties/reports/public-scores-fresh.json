@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "3903b1e9eb73a2c81342729f2d7522d1667daa5c97c58aeb2ee16e0eb89eec88",
+  "sha256": "64515ad44f727d473b07ed204f8b97850801f8d1e0aa7af1672cfc5d6b47fecb",
   "subsets": {
     "below": {
       "exact": 0,
@@ -1619,83 +1619,12 @@
       }
     },
     "tied-replay": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".failures[0][0]",
-        "original": {
-          "calls": [
-            220066
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "ValueError",
-              [
-                "220066"
-              ]
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            220066
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "changed": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".calls.length",
-        "original": {
-          "calls": [
-            220066,
-            220066,
-            220066,
-            220066
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            220066
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "separate": {
       "exact": 0,
@@ -4478,83 +4407,12 @@
       }
     },
     "remote-replay": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".failures[0][0]",
-        "original": {
-          "calls": [
-            1606938044258990275541962092341162602522202993782792835301377
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "ValueError",
-              [
-                "1"
-              ]
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            1606938044258990275541962092341162602522202993782792835301377
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "reject": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".calls.length",
-        "original": {
-          "calls": [
-            1606938044258990275541962092341162602522202993782792835301377,
-            1606938044258990275541962092341162602522202993782792835301377,
-            1606938044258990275541962092341162602522202993782792835301377,
-            1606938044258990275541962092341162602522202993782792835301377
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            1606938044258990275541962092341162602522202993782792835301377
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "without-score": {
       "exact": 4,

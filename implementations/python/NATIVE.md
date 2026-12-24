@@ -173,3 +173,12 @@ probe draws a fresh tail. [F524](../../properties/README.md#python-conditional-s
 covers 169 distinct requests per path, including changed predicates,
 tuple grouping, forced replay and stale recordings. Other suffix types,
 forced search and rejection during reduction remain open.
+
+## Target observations on replay
+
+An explicit blob replay shares one target registry across its clone
+family and resets it before each retry. Nonfinite scores fail before
+duplicate detection. [F525](../../properties/README.md#target-reservations-f525)
+matches all 12 subsets across three batches. Scored replay and rejection
+also match in the score conversion and competing label histories.
+Target-guided generation and score features during search remain open.

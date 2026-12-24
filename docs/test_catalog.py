@@ -1591,6 +1591,8 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
             section = guide.split('id="public-reservations"')[1].split('</details>')[0]
             self.assertIn('12 subsets',section)
+            self.assertEqual(section.count('<td>4/4</td>'),24)
+            self.assertIn('before-target-reservations-fresh.json',section)
             self.assertIn('child-negative-inf-repair',section)
             self.assertIn('findings.html#F525"',section)
             self.assertIn('properties.html#public-reservations"',pages['findings.html'].split('id="F525"')[1].split('</details>')[0])

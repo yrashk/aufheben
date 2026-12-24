@@ -450,3 +450,27 @@ match the saved reports byte for byte. Scalar target search remains
 unsupported. Reran both edition 2 tasks and mistakes with the same
 witnesses, all 85 local and 108 upstream checks, the adapted float
 product checks and all three F524 cohorts after narrowing dispatch.
+
+### F525 target reservations
+
+Python 3.12.14. Repeated both edition 2 tasks. Strict picker bounds
+failed at (0,0,0) and the extra dollar failed at zero cents. The price
+blob AAEAAAAACgEAAAAA reproduced and raised DidNotReproduce after repair.
+Run `python -S -m unittest -q test_engine test_frontend` (86 tests).
+The same six upstream files passed 108 tests. The
+[three batches](../../properties/README.md#target-reservations-f525)
+compare isolated hegeltest 0.6.1 with the standard-library-only adaptation.
+
+The per-attempt registry follows d5c3c738 native/data_source.rs
+557–574. The public regression test_replay_target_scope also passed
+against the original. Giving clones separate registries missed a
+duplicate. Checking collisions before finiteness returned the wrong
+diagnostic. Both in-memory mutations failed that regression.
+Generation still lacks target support. Exact diagnostic formatting
+for all Unicode versions and float decimal ties remains unverified.
+
+From properties/, `python -m unittest test_public_history` passed
+114 tests. The frontend matched 739 frozen runs. Additional
+`python public_history.py reservations --seed N` checks at 1597401,
+1597579, 1597721 and 1597835 matched all 48 steps per seed. These
+overlap the stored reports and do not enter the score.

@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "6c2f4c626cbe6464552d59a864d84add177c858eadac2a6358f186b0655f4b5c",
+  "sha256": "e802f4a7f522d00d1be388f563c359624c16b635b45eb4ecee232b6307dd2fe0",
   "subsets": {
     "transfer": {
       "exact": 0,
@@ -3413,87 +3413,16 @@
       }
     },
     "hit-single": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".failures[0][0]",
-        "original": {
-          "calls": [
-            220067
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "ValueError",
-              [
-                "220067"
-              ]
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            220067
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "hit-plain": {
       "exact": 4,
       "total": 4
     },
     "hit-repair": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".calls.length",
-        "original": {
-          "calls": [
-            220067,
-            220067,
-            220067,
-            220067
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            220067
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "hit-plain-repair": {
       "exact": 4,
@@ -6230,87 +6159,16 @@
       }
     },
     "handoff-single": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".failures[0][0]",
-        "original": {
-          "calls": [
-            1
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "ValueError",
-              [
-                "1"
-              ]
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            1
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "handoff-plain": {
       "exact": 4,
       "total": 4
     },
     "handoff-repair": {
-      "exact": 0,
-      "total": 4,
-      "errors": 4,
-      "first": {
-        "index": 0,
-        "field": ".calls.length",
-        "original": {
-          "calls": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ]
-        },
-        "native": {
-          "calls": [
-            1
-          ],
-          "events": [],
-          "hints": [],
-          "failures": [
-            [
-              "AttributeError",
-              [
-                "'TestCase' object has no attribute 'target'"
-              ]
-            ]
-          ]
-        }
-      }
+      "exact": 4,
+      "total": 4
     },
     "handoff-plain-repair": {
       "exact": 4,

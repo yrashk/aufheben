@@ -3086,14 +3086,14 @@
       "category": "Generation",
       "title": "An integer score can lose a one-point lead",
       "case": "Give 220065 a one-point lead over the other nine warm-up values. Add 2\u2075\u00b3 to every score and fail on 220066.",
-      "body": "Binary64 conversion leaves a tie. The original probes 0 and 1. Doubling the lead restores 220065 and 220066. The [recording](properties/reports/public-scores.json) still fails under tied scores. Native Python lacks the target method."
+      "body": "Binary64 conversion leaves a tie. The original probes 0 and 1. Doubling the lead restores 220065 and 220066. The [recording](properties/reports/public-scores.json) still fails under tied scores. Native Python now matches scored replay. Score-guided generation remains open."
     },
     {
       "id": "F372",
       "category": "Generation",
       "title": "A constant score shift can change the target of a half-bounded draw",
       "case": "At seed zero start at 2\u00b2\u2070\u2070 with no upper bound. Add a constant to each offset so the largest warm-up score falls exactly halfway between two binary64 numbers.",
-      "body": "All ten scores round to the same value. The original probes offsets 0 and 1. Increasing the constant by one makes offset 18598378766165 win. Filtering the first tie in the flat-score control promotes the earliest survivor. Both paths [replay without scoring](properties/reports/public-scores-fresh.json)."
+      "body": "All ten scores round to the same value. The original probes offsets 0 and 1. Increasing the constant by one makes offset 18598378766165 win. Filtering the first tie in the flat-score control promotes the earliest survivor. Both paths [replay with and without scoring](properties/reports/public-scores-fresh.json)."
     },
     {
       "id": "F373",
@@ -3226,7 +3226,7 @@
       "category": "Generation",
       "title": "A rejected upward step leaves room for the opposite target",
       "case": "At seed zero maximize the integer first and minimize it second. Reject 220066 after scoring and fail at one.",
-      "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches these unscored replays but lacks target scoring."
+      "body": "A budget of thirteen ends at zero. Fourteen reaches one after probing 220065, 220066, 220064 and zero. The [saved one](properties/reports/public-competition.json) reproduces without either score. Moving the predicate makes four unsuccessful replay calls. Native Python matches replay with and without scores. Generation still lacks scoring."
     },
     {
       "id": "F392",
