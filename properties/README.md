@@ -12470,8 +12470,8 @@ CI regenerates the input programs with hegeltest 0.6.1 and libhegel
 is retained. The [updated report](reports/kotlin-floats-generated.json)
 keeps 3,302 matching replay steps. The 240 other requests include 16
 exact passing runs and 224 worker errors on failing searches. No float
-shrink schedule is credited. The --write option updates the latter
-report after checking the old replay scores.
+shrink schedule is credited. The recorded errors describe the worker before scalar shrinking.
+See the newer comparison below.
 
 * [Copy](reports/kotlin-float-copy.json) and [fresh copy](reports/kotlin-float-copy-fresh.json)
   match all 216 F519 steps, including the previously unsupported generation
@@ -12504,3 +12504,28 @@ and libhegel 0.53.8 compare 15 native paths. Lua and both Python paths
 matched every step. Three paths diverged during generation. Nine returned
 search errors. Ten matched all replay subsets. These unranked subsets
 overlap earlier scalar searches.
+
+### Kotlin scalar float shrinking
+
+After 3b30a0c3, run `python check_kotlin_floats.py` with the
+[built worker](../implementations/kotlin/MAINTENANCE.md). CI regenerates
+the programs with hegeltest 0.6.1 and libhegel 0.53.8, verifies the old
+input digests and checks all phases against Kotlin. The 224 previously
+unsupported searches now match, including rejected shrink candidates.
+The 16 passing searches and earlier replay checks still match.
+
+| Law | First run | Fresh run |
+| --- | --- | --- |
+| Scalar | [1586101](reports/kotlin-float-shrink.json) | [1586259](reports/kotlin-float-shrink-fresh.json) |
+| Midpoint | [1587101](reports/kotlin-float-midpoint.json) | [1587259](reports/kotlin-float-midpoint-fresh.json) |
+| Signed ceilings | [1594101](reports/kotlin-float-zero-search.json) | [1594259](reports/kotlin-float-zero-search-fresh.json) |
+
+Kotlin matched all 168 F520 steps. Four paths matched the complete law.
+The [first](reports/kotlin-float-windows.json), [fresh](reports/kotlin-float-windows-fresh.json)
+and [expanded](reports/kotlin-float-windows-expanded.json) searches repeat
+the 1,280 prior Lua requests. [Seed 1594403](reports/kotlin-float-windows-extra.json)
+adds 256 trials. Across all four seeds 1,533 inputs are distinct. Reproduce
+the last run with
+`python float_windows.py --worker 'sh ../implementations/kotlin/worker.sh' --seed 1594403 --cases 256 --out /tmp/windows.json`.
+The checks cover finite single-choice failures below 2⁵³ in magnitude.
+No matrix scores change.

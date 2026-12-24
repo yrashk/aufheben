@@ -1,0 +1,120 @@
+{
+  "seed": 1587101,
+  "examples": [
+    {
+      "exponent": 24,
+      "pair": 1,
+      "budget": 3,
+      "seed": 0
+    },
+    {
+      "exponent": 34,
+      "pair": 1,
+      "budget": 8,
+      "seed": 210510
+    },
+    {
+      "exponent": 34,
+      "pair": 1,
+      "budget": 16,
+      "seed": 9223372036854775806
+    },
+    {
+      "exponent": 26,
+      "pair": 4,
+      "budget": 16,
+      "seed": 7
+    },
+    {
+      "exponent": 24,
+      "pair": 4,
+      "budget": 8,
+      "seed": 510510
+    },
+    {
+      "exponent": 27,
+      "pair": 1,
+      "budget": 5,
+      "seed": 951
+    },
+    {
+      "exponent": 24,
+      "pair": 1,
+      "budget": 32,
+      "seed": 53476
+    },
+    {
+      "exponent": 31,
+      "pair": 4,
+      "budget": 8,
+      "seed": 31
+    },
+    {
+      "exponent": 25,
+      "pair": 1,
+      "budget": 16,
+      "seed": 9792
+    },
+    {
+      "exponent": 28,
+      "pair": 1,
+      "budget": 8,
+      "seed": 4409427
+    },
+    {
+      "exponent": 35,
+      "pair": 3,
+      "budget": 8,
+      "seed": 852
+    },
+    {
+      "exponent": 26,
+      "pair": 1,
+      "budget": 32,
+      "seed": 4095
+    }
+  ],
+  "sha256": "326cc004c467f46ae122e8d3cd0e2094e2458e71c46e4d226f740db47ea1e7ff",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "even": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "even-widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "even-restore": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd-widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd-restore": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "search": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "3b30a0c35a75f104fda504c3a2e1a0e844355539"
+}

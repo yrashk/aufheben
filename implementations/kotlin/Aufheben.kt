@@ -401,16 +401,7 @@ class Trial internal constructor(private val stream: Stream?, private val saved:
             val negative = upper < 0
             val first = max(minimum, if (negative) -upper else lower)
             val last = if (negative) -lower else upper
-            var x = ceil(first)
-            if (x > last) {
-                var bits = last.toRawBits()
-                while (bits and ((1L shl 52)-1) != 0L) {
-                    val shorter = bits and (bits-1)
-                    if (shorter < first.toRawBits()) break
-                    bits = shorter
-                }
-                x = Double.fromBits(bits)
-            }
+            val x = simplestMagnitude(first,last)
             return if (negative) -x else x
         }
         val slot = next()
@@ -1374,6 +1365,136 @@ internal class WideIntegerSearch(initial: Choice, private val evaluate: (BigInte
     }
 }
 
+private fun simplestMagnitude(first: Double, last: Double): Double {
+    val whole = ceil(first)
+    if (whole <= last) return whole
+    var bits = last.toRawBits()
+    while (bits and ((1L shl 52)-1) != 0L) {
+        val shorter = bits and (bits-1)
+        if (shorter < first.toRawBits()) break
+        bits = shorter
+    }
+    return Double.fromBits(bits)
+}
+
+// Order the recorded magnitude first, then prefer a positive sign on ties.
+// Fractional digits are ranked from the least significant bit upwards.
+internal class FloatSearch(node: Choice, private val evaluate: (Double, Boolean) -> Boolean) {
+    private var best = node.value as Double
+    private val lo = node.constraints.getValue("min_value") as Double
+    private val hi = node.constraints.getValue("max_value") as Double
+    private val minimum = node.constraints.getValue("smallest_nonzero_magnitude") as Double
+    private val seen = mutableSetOf(best.toRawBits())
+    private val tag = 1uL shl 63
+    private val mask = (1L shl 52)-1
+
+    private fun permute(exponent: Int, mantissa: Long): Long {
+        val n = min(52, 1075-exponent)
+        if (n <= 0) return mantissa
+        val whole = mantissa and (-1L shl n)
+        return whole or (java.lang.Long.reverse(mantissa) ushr (64-n))
+    }
+
+    private fun index(x: Double): ULong {
+        if (x < Math.scalb(1.0,56) && floor(x) == x) return x.toULong()
+        val bits = x.toRawBits()
+        val exponent = (bits ushr 52).toInt()
+        val rank = if (exponent >= 1023) exponent-1023 else 2046-exponent
+        return tag or (rank.toULong() shl 52) or permute(exponent,bits and mask).toULong()
+    }
+
+    private fun decode(i: ULong): Double {
+        if (i < tag) return (i and ((1uL shl 56)-1uL)).toDouble()
+        val rank = (i.toLong() ushr 52).toInt() and 2047
+        val exponent = if (rank <= 1023) rank+1023 else 2046-rank
+        return Double.fromBits((exponent.toLong() shl 52) or permute(exponent,i.toLong() and mask))
+    }
+
+    private fun simpler(x: Double, y: Double): Boolean {
+        val a = index(abs(x))
+        val b = index(abs(y))
+        return a < b || (a == b && x.toRawBits() >= 0 && y.toRawBits() < 0)
+    }
+
+    private fun attempt(x: Double, mutation: Boolean = false): Boolean {
+        if (!x.isFinite() || lo.compareTo(x) > 0 || hi.compareTo(x) < 0 ||
+            (x != 0.0 && abs(x) < minimum)) return false
+        if (x.toRawBits() == best.toRawBits()) return true
+        val lower = simpler(x,best)
+        if ((!lower && !mutation) || !seen.add(x.toRawBits())) return false
+        val failed = evaluate(x,lower)
+        if (failed && lower) best = x
+        return failed && lower
+    }
+
+    private fun bisect(limit: ULong, probe: (ULong) -> Boolean) {
+        if (limit == 0uL || probe(0uL)) return
+        var low = 0uL
+        var high = limit
+        while (high-low > 1uL) {
+            val mid = low + ((high-low) shr 1)
+            if (probe(mid)) high = mid else low = mid
+        }
+    }
+
+    private fun reduce(simple: Double, nonzero: Double?) {
+        attempt(simple)
+        if (best != 0.0) attempt(checkNotNull(nonzero))
+        if (best.toRawBits() < 0) attempt(-best)
+        if (best == 0.0) return
+        val sign = sign(best)
+        val start = abs(best)
+        for (p in 10 downTo 0) {
+            val scale = (1 shl p).toDouble()
+            val scaled = start * scale
+            for (rounded in doubleArrayOf(floor(scaled),ceil(scaled))) {
+                val x = rounded / scale
+                if (index(x) < index(start)) attempt(sign*x)
+            }
+        }
+        bisect(index(abs(best))) { attempt(sign*decode(it)) }
+        val whole = floor(abs(best))
+        val rest = abs(best)-whole
+        bisect(whole.toULong()) {
+            val before = best.toRawBits()
+            attempt(sign*(it.toDouble()+rest))
+            before != best.toRawBits()
+        }
+    }
+
+    fun run(): Double {
+        require(abs(best) < Math.scalb(1.0,53)) { "large or nonfinite float shrink unsupported" }
+        val positive = if (hi >= minimum) simplestMagnitude(max(lo,minimum),hi) else null
+        val negative = if (-lo >= minimum) -simplestMagnitude(max(-hi,minimum),-lo) else null
+        val nonzero = when {
+            positive == null -> negative
+            negative == null || simpler(positive,negative) -> positive
+            else -> negative
+        }
+        val simple = if (lo <= 0 && hi >= 0) {
+            if (hi == 0.0) hi else 0.0
+        } else checkNotNull(nonzero)
+        while (true) {
+            val before = best.toRawBits()
+            reduce(simple,nonzero)
+            if (best.toRawBits() != before) continue
+            // Signed neighbor ranks interleave +x and -x. A failing probe
+            // above the current rank is observable but cannot improve it.
+            val base = index(abs(best))
+            val signBit = if (before < 0) 1 else 0
+            for (d in 1..5) for (delta in intArrayOf(d,-d)) {
+                val offset = (signBit+delta) shr 1
+                val rank = base + offset.toULong()
+                if ((offset < 0 && rank > base) || (rank >= (1uL shl 56) && rank < tag)) continue
+                val x = decode(rank)
+                val value = if ((signBit+delta) and 1 == 1) -x else x
+                if (!simpler(value,simple)) attempt(value,mutation = true)
+            }
+            if (best.toRawBits() == before) return best
+        }
+    }
+}
+
 // A smaller count can shorten a dependent suffix. Always rerun the real callback.
 private fun reduce(start: Trial, parent: Stream, property: Trial.() -> Boolean): Failure {
     if (start.supportsListSearch()) {
@@ -1388,6 +1509,19 @@ private fun reduce(start: Trial, parent: Stream, property: Trial.() -> Boolean):
         }
     }
     val single = start.choices.singleOrNull()
+    if (single?.value is Double) {
+        fun fails(value: Double): Boolean {
+            val trial = Trial(null, listOf(value), shrinking = true)
+            val failed = !trial.property()
+            check(trial.choices.single().constraints == single.constraints) { "float domain changed" }
+            return failed
+        }
+        repeat(5) { check(fails(single.value)) { "float failure did not reproduce" } }
+        val minimum = FloatSearch(single) { value, _ -> fails(value) }.run()
+        return checkNotNull(replay(Recording.encode(listOf(minimum)),property)) {
+            "float minimum did not reproduce"
+        }
+    }
     if (single != null && (single.value is Long || single.value is BigInteger)) {
         val minimum = WideIntegerSearch(single) { value, _ ->
             val trial = Trial(null, listOf(if (single.value is Long) value.longValueExact() else value))

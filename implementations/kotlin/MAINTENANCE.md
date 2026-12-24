@@ -269,8 +269,8 @@ From properties, run `python check_kotlin_floats.py` with GSON_JAR still
 set. [Both cohorts](../../properties/reports/kotlin-floats.json) matched
 3,302 replay steps across 14 laws. All 240 generation and shrink requests
 in the two mixed campaigns still reported worker errors. The public
-replayFloat call requires a supplied tape. Native float sampling,
-shrinking and arbitrary nonnumeric tuple predicates remain open.
+replayFloat call requires a supplied tape. These results predate
+float sampling and shrinking. Arbitrary nonnumeric tuple predicates remain open.
 
 ## Floating-point generation
 
@@ -286,7 +286,26 @@ and passed after repair.
 From properties run `python check_kotlin_floats.py` with GSON_JAR set.
 [Updated comparisons](../../properties/README.md#kotlin-float-generation)
 retain the previous results. Float sampling matched 1,404 distinct
-requests at budgets 1 to 64. The 16 passing searches now match. The
-worker still rejects the 224 failing searches that require shrinking.
-The public reducer has no float-specific passes. Keep shrink disabled
-when retaining a raw float failure.
+requests at budgets 1 to 64. The 16 passing searches matched before
+the shrinker was added. The 224 failures are retained in that report.
+
+## Scalar float shrinking
+
+On Kotlin 2.1.21, JDK 21 and Gson 2.11.0 the standalone verifier
+matched 522 traces and 174 final replays, zero skipped. Both manual
+examples passed. The one-digit and strict discount changes produced
+10 and 5. The delivery tape failed before repair and passed after it.
+Tests.kt checks both zero ceilings at both widths, a midpoint hidden by
+rounding, a changed predicate and the large-magnitude rejection.
+
+Run `python check_kotlin_floats.py` from properties after the worker
+build. [Current results](../../properties/README.md#kotlin-scalar-float-shrinking)
+include all 224 former errors, the 16 passing searches and 168 F520 steps.
+A local mutant that skipped negative zero in FloatSearch.attempt still
+replayed the winner. The positive-ceiling control caught it at trace
+index 9, where −0.75 replaced −0. The test uses seed 0, budget 2,
+width 32 and lower bound −0.75.
+
+Limit the reducer to one finite float below 2⁵³ in absolute value.
+Use shrink = false to keep the first failure outside this scope.
+Compound float shrink schedules and nonfinite searches remain open.

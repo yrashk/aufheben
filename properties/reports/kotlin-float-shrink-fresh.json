@@ -1,0 +1,154 @@
+{
+  "seed": 1586259,
+  "examples": [
+    {
+      "width": 32,
+      "exponent": 24,
+      "through": 0.5,
+      "budget": 1,
+      "seed": 0,
+      "limit": 1
+    },
+    {
+      "width": 32,
+      "exponent": 33,
+      "through": 0.75,
+      "budget": 3,
+      "seed": 149,
+      "limit": 7
+    },
+    {
+      "width": 32,
+      "exponent": 33,
+      "through": 0.75,
+      "budget": 11,
+      "seed": 3294,
+      "limit": 5
+    },
+    {
+      "width": 64,
+      "exponent": 34,
+      "through": 0.75,
+      "budget": 2,
+      "seed": 692700983,
+      "limit": 12
+    },
+    {
+      "width": 32,
+      "exponent": 26,
+      "through": 0.875,
+      "budget": 9,
+      "seed": 9150,
+      "limit": 6
+    },
+    {
+      "width": 64,
+      "exponent": 24,
+      "through": 0.75,
+      "budget": 9,
+      "seed": 32,
+      "limit": 4
+    },
+    {
+      "width": 64,
+      "exponent": 28,
+      "through": 0.5,
+      "budget": 2,
+      "seed": 213,
+      "limit": 6
+    },
+    {
+      "width": 64,
+      "exponent": 24,
+      "through": 0.625,
+      "budget": 1,
+      "seed": 463,
+      "limit": 7
+    },
+    {
+      "width": 64,
+      "exponent": 25,
+      "through": 0.625,
+      "budget": 2,
+      "seed": 6,
+      "limit": 3
+    },
+    {
+      "width": 32,
+      "exponent": 26,
+      "through": 0.75,
+      "budget": 1,
+      "seed": 178,
+      "limit": 4
+    },
+    {
+      "width": 64,
+      "exponent": 25,
+      "through": 0.625,
+      "budget": 2,
+      "seed": 1024,
+      "limit": 6
+    },
+    {
+      "width": 32,
+      "exponent": 31,
+      "through": 0.75,
+      "budget": 2,
+      "seed": 19275632324,
+      "limit": 10
+    }
+  ],
+  "sha256": "a993365d9b640278aace47ef34060c9c2c399ff36778d774e3f3eb86e450b160",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "inclusive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "interior": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "collision": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "threshold": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "zeros": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "3b30a0c35a75f104fda504c3a2e1a0e844355539"
+}

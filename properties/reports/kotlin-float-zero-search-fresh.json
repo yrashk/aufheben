@@ -1,0 +1,132 @@
+{
+  "seed": 1594259,
+  "examples": [
+    {
+      "width": 32,
+      "power": 1,
+      "eighths": 10,
+      "budget": 2,
+      "seed": 0
+    },
+    {
+      "width": 64,
+      "power": 94,
+      "eighths": 14,
+      "budget": 2,
+      "seed": 32293878031
+    },
+    {
+      "width": 32,
+      "power": 103,
+      "eighths": 14,
+      "budget": 32,
+      "seed": 1023
+    },
+    {
+      "width": 32,
+      "power": 109,
+      "eighths": 13,
+      "budget": 32,
+      "seed": 1386
+    },
+    {
+      "width": 64,
+      "power": 7,
+      "eighths": 10,
+      "budget": 2,
+      "seed": 291
+    },
+    {
+      "width": 32,
+      "power": 64,
+      "eighths": 10,
+      "budget": 3,
+      "seed": 182239811
+    },
+    {
+      "width": 64,
+      "power": 22,
+      "eighths": 11,
+      "budget": 11,
+      "seed": 2599257
+    },
+    {
+      "width": 64,
+      "power": 50,
+      "eighths": 14,
+      "budget": 8,
+      "seed": 23922543147
+    },
+    {
+      "width": 64,
+      "power": 6,
+      "eighths": 10,
+      "budget": 11,
+      "seed": 4095
+    },
+    {
+      "width": 32,
+      "power": 115,
+      "eighths": 12,
+      "budget": 32,
+      "seed": 59225
+    },
+    {
+      "width": 64,
+      "power": 54,
+      "eighths": 11,
+      "budget": 2,
+      "seed": 63
+    },
+    {
+      "width": 64,
+      "power": 3,
+      "eighths": 14,
+      "budget": 11,
+      "seed": 32767
+    }
+  ],
+  "sha256": "73a29df60679b976d5e2bc9586b6b1dd9ad5bb62798be70a891293606cfed5fd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "3b30a0c35a75f104fda504c3a2e1a0e844355539"
+}

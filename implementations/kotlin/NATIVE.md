@@ -108,5 +108,17 @@ The Kotlin sampler implements the weighted categories and fallback from
 and follows the same sampling order as this repository's Python and
 Lua ports. The Kotlin engine draws fresh category weights for each
 trial. Span copying uses the raw binary64 tape, including NaN payloads.
-Float shrinking remains open. Use `shrink = false` to retain the first
+Use `shrink = false` to retain the first
 failure. See the [sampling reports](../../properties/README.md#kotlin-float-generation).
+
+
+## Scalar float shrinking
+
+The Kotlin reducer follows the raw choice ordering and fractional passes
+in [Hegel's shrinker](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/floats.rs#L79-L331).
+The Python and Lua reducers in this repository informed the Kotlin search.
+Kotlin implements the ordering, candidate cache, replay and acceptance
+checks in the host engine. Both signed zeros have distinct cache entries.
+One finite raw float of magnitude below 2⁵³ is supported. Multiple floats,
+large initial magnitudes and nonfinite searches remain outside this reducer.
+See [the campaigns](../../properties/README.md#kotlin-scalar-float-shrinking).

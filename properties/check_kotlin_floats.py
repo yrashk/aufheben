@@ -1,6 +1,5 @@
-"""Rerun Kotlin on both archived cohorts, retaining non-replay failures."""
+"""Check Kotlin generation, replay and bounded scalar shrinking against archived inputs."""
 import argparse
-from collections import Counter
 import shlex
 import subprocess
 import sys
@@ -10,7 +9,7 @@ import json
 from pathlib import Path
 
 from affine_history import measure
-import reference as ref
+import float_windows
 from check_lua_sampling import FAMILIES, BATCHES
 
 LAWS = ('float-transfer zero-projection float-collision float-plateau float-slots '
@@ -20,7 +19,7 @@ REPORT = Path('reports/kotlin-floats.json')
 
 
 def run(command):
-    results = {}
+    generated = json.loads(Path('reports/kotlin-floats-generated.json').read_text())['laws']
     previous = json.loads(REPORT.read_text())['laws']
     for slug in LAWS:
         campaign = importlib.import_module(slug.replace('-', '_')).campaign
@@ -32,27 +31,30 @@ def run(command):
                 raise ValueError(key, 'input drift')
             groups = measure(command,cases)
             replay = [name for name,req,_ in cases[0] if req.get('op') == 'replay']
-            results[key] = dict(seed=old['seed'],sha256=digest,replay=replay,
-                                counts={k:g['counts'] for k,g in groups.items()})
-            for step,g in groups.items():
-                # Generation can now finish passing programs. Every failing
-                # search still needs an unsupported shrink schedule.
-                expected = Counter('exact' if step in replay or exp['result']['status']=='pass'
-                                   else 'worker' for case in cases for name,_,exp in case if name==step)
-                if g['counts'] != expected:
-                    raise ValueError(key,step,g)
-            before = previous[key]
-            if any(before[k] != results[key][k] for k in ('seed','sha256','replay')):
-                raise ValueError('changed Kotlin history',key)
-            for name in replay:
-                if before['counts'][name] != groups[name]['counts']:
-                    raise ValueError('changed Kotlin replay',key,name)
+            before = generated[key]
+            for archive in (previous[key],before):
+                if (archive['replay'],archive['seed'],archive['sha256']) != (replay,old['seed'],digest):
+                    raise ValueError('changed Kotlin history',key)
+                if any(archive['counts'][step] != groups[step]['counts'] for step in replay):
+                    raise ValueError('changed Kotlin replay',key)
+            if slug in ('float-shrink','float-midpoint'):
+                check_update(key,old,groups)
+            elif before['counts'] != {step:g['counts'] for step,g in groups.items()}:
+                raise ValueError('Kotlin float evidence drift',key)
             print(key,len(replay)*len(cases),flush=True)
-    return dict(hegeltest=ref.h.__version__,libhegel=ref.h._native.version(),laws=results)
+
+
+def check_update(key,old,groups):
+    updated = json.loads(Path(f'reports/kotlin-{key}.json').read_text())
+    if any(updated[k] != old[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
+        raise ValueError('different Kotlin cohort',key)
+    if (groups != updated['workers']['kotlin'] or set(groups) != set(old['workers']['kotlin'])
+            or any(g['counts'] != {'exact':12} for g in groups.values())):
+        raise ValueError('Kotlin search drift',key,groups)
 
 
 def sampling(command):
-    for slug in ('float-copy','float-stream'):
+    for slug in ('float-copy','float-stream','float-zero-search'):
         campaign = importlib.import_module(slug.replace('-','_')).campaign
         for suffix in ('','-fresh'):
             report = json.loads(Path(f'reports/kotlin-{slug}{suffix}.json').read_text())
@@ -62,7 +64,7 @@ def sampling(command):
                     report[k] != old[k] for k in ('examples','sha256','seed','libhegel','hegeltest')):
                 raise ValueError('changed sampling cohort',slug,suffix)
             actual = measure(command,cases)
-            if actual != report['workers']['kotlin'] or len(actual)!=9 or any(
+            if actual != report['workers']['kotlin'] or len(actual)!=len(cases[0]) or any(
                     group['counts'] != {'exact':12} for group in actual.values()):
                 raise ValueError('sampling drift',slug,suffix,actual)
     with tempfile.TemporaryDirectory(dir='.') as directory:
@@ -79,9 +81,8 @@ def sampling(command):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker',default='sh ../implementations/kotlin/worker.sh')
-    parser.add_argument('--write',action='store_true')
     args = parser.parse_args()
-    report = run(args.worker)
+    run(args.worker)
     from float_thirds import campaign
     extra = json.loads(Path('reports/kotlin-thirds-extra.json').read_text())
     rows,cases,digest = campaign(1592377)
@@ -92,8 +93,8 @@ if __name__ == '__main__':
             group['counts'] != {'exact':12} for group in actual.values()):
         raise ValueError('Kotlin extra replay drift')
     sampling(args.worker)
-    updated = Path('reports/kotlin-floats-generated.json')
-    if args.write:
-        updated.write_text(json.dumps(report,indent=2)+'\n')
-    elif json.loads(updated.read_text()) != report:
-        raise ValueError('Kotlin float evidence drift')
+    for suffix,seed,count in [('',1586501,128),('-fresh',1586699,128),
+                              ('-expanded',1586981,1024),('-extra',1594403,256)]:
+        saved = json.loads(Path(f'reports/kotlin-float-windows{suffix}.json').read_text())
+        if saved['failures'] or float_windows.campaign(args.worker,seed,count) != saved:
+            raise ValueError('Kotlin float windows drift',seed)

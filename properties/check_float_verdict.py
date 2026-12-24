@@ -69,7 +69,10 @@ def main():
         rows,cases,digest = float_zero_search.campaign(saved['seed'])
         if (rows,digest) != (saved['examples'],saved['sha256']):
             raise ValueError('float zero search drift')
-        signed.append((cases,saved['workers']))
+        current = json.loads(Path(f'reports/kotlin-float-zero-search{suffix}.json').read_text())
+        if any(current[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
+            raise ValueError('Kotlin signed ceiling cohort drift',suffix)
+        signed.append((cases,dict(saved['workers'],kotlin=current['workers']['kotlin'])))
     for name, command in args.worker:
         for cases,workers in signed:
             actual = measure(command,cases)

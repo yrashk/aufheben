@@ -1,0 +1,120 @@
+{
+  "seed": 1587259,
+  "examples": [
+    {
+      "exponent": 24,
+      "pair": 1,
+      "budget": 3,
+      "seed": 0
+    },
+    {
+      "exponent": 25,
+      "pair": 2,
+      "budget": 3,
+      "seed": 295079
+    },
+    {
+      "exponent": 32,
+      "pair": 3,
+      "budget": 5,
+      "seed": 3653
+    },
+    {
+      "exponent": 31,
+      "pair": 1,
+      "budget": 5,
+      "seed": 28304
+    },
+    {
+      "exponent": 35,
+      "pair": 4,
+      "budget": 8,
+      "seed": 3
+    },
+    {
+      "exponent": 35,
+      "pair": 4,
+      "budget": 8,
+      "seed": 873
+    },
+    {
+      "exponent": 31,
+      "pair": 3,
+      "budget": 3,
+      "seed": 139971662788396288
+    },
+    {
+      "exponent": 34,
+      "pair": 4,
+      "budget": 3,
+      "seed": 32230
+    },
+    {
+      "exponent": 33,
+      "pair": 3,
+      "budget": 3,
+      "seed": 128
+    },
+    {
+      "exponent": 35,
+      "pair": 2,
+      "budget": 3,
+      "seed": 32773063804
+    },
+    {
+      "exponent": 24,
+      "pair": 2,
+      "budget": 32,
+      "seed": 1913249222
+    },
+    {
+      "exponent": 30,
+      "pair": 2,
+      "budget": 3,
+      "seed": 420
+    }
+  ],
+  "sha256": "59177b95c5f26b2c505fccd0b58193dcd1f6bc0010c0fe61c9e6ddbf82d9dc9e",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin": {
+      "even": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "even-widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "even-restore": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd-widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "odd-restore": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "search": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "3b30a0c35a75f104fda504c3a2e1a0e844355539"
+}

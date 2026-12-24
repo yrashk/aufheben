@@ -7210,3 +7210,7 @@ matrix run or credit is implied by these campaigns.
 [F520](antithesis/scratchbook/properties/float-zero-search.md) requires
 both zero signs to retain their own search cache entries. Compare each
 attempt and its acceptance before comparing the shared failure blob.
+
+[Kotlin scalar reduction](properties/README.md#kotlin-scalar-float-shrinking)
+now matches the 224 previously errored searches and all 168 F520 steps.
+Multiple choices, large magnitudes and nonfinite shrinking remain open.

@@ -1,6 +1,33 @@
 import aufheben.*
 
 fun main() {
+    for (width in listOf(32,64)) for (ceiling in listOf(0.0,-0.0)) {
+        val probes = mutableListOf<Long>()
+        val negative: Trial.() -> Boolean = {
+            val x = floating(width, -0.75, ceiling)
+            probes.add(x.toRawBits())
+            x >= 0.0
+        }
+        val failure = checkNotNull(forAll(0u, cases = 2, property = negative))
+        check(failure == Failure(listOf(-0.5), "AAEAAAACAAAAAAAA4L8="))
+        val expected = listOf(ceiling,-0.5) +
+            (if (ceiling.toRawBits() == 0L) listOf(-0.0) else emptyList()) +
+            listOf(-0.75,-0.625)
+        // Two generation calls and five confirmations precede the attempts.
+        check(probes.drop(7).dropLast(1) == expected.map { it.toRawBits() })
+        check(replay(failure.blob, negative) == failure)
+        check(replay(failure.blob) { floating(width,-0.75,ceiling) > -0.625 } == null)
+    }
+    val midpointPredicate: Trial.() -> Boolean = {
+        floating(32, 16777218.0, 16777220.0) != 16777220.0
+    }
+    val midpoint = checkNotNull(forAll(0u, cases = 8, property = midpointPredicate))
+    check(midpoint.draws == listOf(16777219.0))
+    check(replay(midpoint.blob, midpointPredicate) == midpoint)
+    check(replay(midpoint.blob) { floating(64, 16777218.0, 16777220.0) != 16777220.0 } == null)
+    check(runCatching { forAll(0u, cases = 2) { floating(64, 1e20, 2e20) < 0.0 } }
+          .exceptionOrNull() is IllegalArgumentException)
+
     check(forAll(1593101u, cases = 128, shrink = false) {
         val lo = integer(-100, 100).toDouble()
         val hi = lo + integer(1, 100)

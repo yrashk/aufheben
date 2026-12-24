@@ -1537,6 +1537,8 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+KOTLIN_FLOAT_UPDATES = {'float-copy-repaired','float-stream','float-shrink',
+                        'float-midpoint','float-zero-search'}
 KOTLIN_FLOAT_LAWS = set((
     'float-transfer zero-projection float-collision float-plateau float-slots '
     'float-shrink float-midpoint float-verdict float-winner float-product '
@@ -1544,7 +1546,7 @@ KOTLIN_FLOAT_LAWS = set((
 
 
 def kotlin_float_scores(batch, slug, suffix):
-    if slug in ('float-copy-repaired','float-stream'):
+    if slug in KOTLIN_FLOAT_UPDATES:
         name = slug.removesuffix('-repaired')
         report = json.loads((ROOT/f'properties/reports/kotlin-{name}{suffix}.json').read_text())
         require(all(report[k] == batch[k] for k in ('seed','examples','sha256','libhegel','hegeltest'))
@@ -1572,7 +1574,7 @@ def history_results(data, slug, count, steps, *, has_before=True):
 
     original = report('-before') if has_before else None
     current, fresh = map(report, ('', '-fresh'))
-    if slug in KOTLIN_FLOAT_LAWS or slug in ('float-copy-repaired','float-stream'):
+    if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
     if slug == 'cancel-filter':
@@ -3044,9 +3046,11 @@ def float_zero_search_law(data):
     Replay the winner inside and outside the failure window, then vary the seed.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes
     in 24 trials. Ten paths matched replay. Three diverged during generation and
-    nine returned search errors. These scores do not affect rank.</p>
+    eight returned search errors. These scores do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Kotlin shrinker · <a href="{BLOB}/properties/reports/kotlin-float-zero-search.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-zero-search-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-zero-search.json">Seed 1594101</a> ·
     <a href="{BLOB}/properties/reports/float-zero-search-fresh.json">Seed 1594259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Regression checks</a></p>
@@ -3268,6 +3272,8 @@ def float_midpoint_law(data):
     <p>Before scalar and singleton repairs ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-midpoint.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-midpoint-fresh.json">Fresh run</a></p>
+    <p>Kotlin shrinker · <a href="{BLOB}/properties/reports/kotlin-float-midpoint.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-midpoint-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-midpoint.json">Seed 1587101</a> ·
     <a href="{BLOB}/properties/reports/float-midpoint-fresh.json">Seed 1587259</a> ·
     <a href="{BLOB}/properties/test_float_midpoint.py">Replay regressions</a></p>
@@ -3290,12 +3296,20 @@ def float_shrink_law(data):
     without shrinking. Errors and ignored predicates score zero.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>Kotlin shrinker · <a href="{BLOB}/properties/reports/kotlin-float-shrink.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-shrink-fresh.json">Fresh run</a></p>
     <p>Before Lua shrinking · <a href="{BLOB}/properties/reports/float-shrink-before.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-before-fresh.json">Seed 1586259</a></p>
-    <p>Lua and both Python paths each matched the same 1,280 trials across 1,278 distinct inputs.
+    <p>Kotlin, Lua and both Python paths each matched the same 1,280 trials across 1,278 distinct inputs.
     Of 706 searches that found a failure, 426 improved it.
     All 8,709 shrink attempts were compared, including 2,868 accepted steps.
     These samples cover one bounded float at a time.</p>
+    <p>Kotlin runs · <a href="{BLOB}/properties/reports/kotlin-float-windows.json">128 initial</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-windows-fresh.json">128 fresh</a> ·
+    <a href="{BLOB}/properties/reports/kotlin-float-windows-expanded.json">1,024 expanded</a>.
+    A <a href="{BLOB}/properties/reports/kotlin-float-windows-extra.json">fourth seed</a>
+    added 256 trials. Of 136 failures, 83 improved. Kotlin matched 1,688 attempts,
+    including 587 accepted steps. Across all four runs 1,533 inputs were distinct.</p>
     <p>The Python engine and adapted frontend also matched
     <a href="{BLOB}/properties/reports/python-float-windows.json">256 additional trials</a>,
     including 1,747 shrink attempts. Both paths use one Python reducer.</p>
@@ -3340,7 +3354,7 @@ def float_stream_law(data):
     <a href="{BLOB}/properties/reports/kotlin-sampling-expanded.json">900 expanded</a> ·
     <a href="{BLOB}/properties/reports/kotlin-sampling-extra.json">288 additional</a>.
     Of 240 requests in the shrink and midpoint laws, 16 passed without shrinking.
-    The worker returned errors for all 224 that found a failure.</p>
+    Kotlin now matches the 224 that found a failure, including the shrink attempts.</p>
     <p>Before Lua sampling · <a href="{BLOB}/properties/reports/float-stream-before.json">Seed 1585101</a> ·
     <a href="{BLOB}/properties/reports/float-stream-before-fresh.json">Seed 1585259</a></p>
     <p>Lua matched 1,116 distinct generation requests across nine float families.

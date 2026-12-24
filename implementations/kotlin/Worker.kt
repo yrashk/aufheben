@@ -181,7 +181,7 @@ internal fun respond(request: JsonObject): Any {
             else -> {
                 val listSearch = p.kind() == "list" && trial.supportsListSearch()
                 val singleton = p.kind() == "list" && trial.listShape == (1 to 1)
-                if ((singleton || listSearch || p.kind() in setOf("integer", "affine")) &&
+                if ((singleton || listSearch || p.kind() in setOf("integer", "affine", "float")) &&
                     (!p.has("shrink") || p.flag("shrink"))) {
                     val original = Recording.encode(trial.choices.map { it.value })
                     repeat(5) {
@@ -201,7 +201,11 @@ internal fun respond(request: JsonObject): Any {
                         trace += probe + mapOf("phase" to "shrink", "accepted" to (eligible && failed))
                         return failed
                     }
-                    val minimum = if (listSearch) {
+                    val minimum = if (p.kind() == "float") {
+                        listOf(FloatSearch(trial.choices.single()) { value, eligible ->
+                            evaluate(listOf(value), eligible)
+                        }.run())
+                    } else if (listSearch) {
                         val (low, high) = checkNotNull(trial.listShape)
                         ListSearch(trial.choices, low, high, schedule.parent, ::evaluate).run()
                     } else listOf(WideIntegerSearch(trial.choices.single()) { value, eligible ->
