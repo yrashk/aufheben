@@ -5,6 +5,7 @@ import struct
 import unittest
 
 from affine_history import measure
+from check_endpoints import check_history
 import float_collision as law
 import oracle
 from recheck import replay_difference
@@ -21,6 +22,7 @@ class Collision(unittest.TestCase):
             rows, cases, digest = law.campaign(seed)
             examples.update(json.dumps(row, sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-collision{suffix}.json').read_text())
+            report = check_history(self, 'float-collision', suffix, report, STEPS)
             self.assertEqual((seed, rows, digest), (report['seed'], report['examples'], report['sha256']))
             self.assertEqual(set(report['workers']), paths | errors)
             for field in ('reverse', 'tail'):

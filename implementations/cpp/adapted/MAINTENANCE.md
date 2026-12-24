@@ -195,3 +195,13 @@ G++ 14 passed adapted/test.sh (18 upstream cases, 739 corpus runs and 198 replay
 From properties run
 `python list_total.py --worker cpp-adapted ../implementations/cpp/build/adapted-worker --out /tmp/total.json`.
 This worker shares the standalone C++ sum predicates. General filtered failure reduction remains open.
+
+## Binary32 overflow replay (F489, F490, F499, F501, F502)
+
+Ran `sh test.sh` (C++20 with 18 selected upstream cases). The native test replays a negative zero ceiling,
+a cancellation tie and the adjacent mantissa, then inverts the predicate.
+Both README programs passed. Requiring a spare seat broke exact fits and removing the rounding term broke shipping. Built each with `c++ -std=c++20 -ffp-contract=off -Iinclude lesson.cpp -lz -lgmpxx -lgmp -o lesson` and ran `./lesson`. Both APIs share the C++ engine.
+
+The [paired campaigns](../../../properties/README.md#rechecking-the-endpoint-repair)
+matched both seeds on all 29 subsets for this path. These finite tests
+cover the selected replay boundaries. They leave general shrinking open.

@@ -90,3 +90,10 @@ and thresholds above one remain open.
 ## Wide affine products
 
 TypeScript uses bigint for comparing mapped integers in nested replay windows. Forced Boolean draws replace a source record or extend a missing tail. Ordinary choices still need a compatible record. See [maintenance](MAINTENANCE.md#wide-affine-products).
+
+### Binary32 overflow
+
+Round the scaled interval before adding the floor. Restore the signed
+endpoint on equality before narrowing. The tape retains the binary64
+choice. See the [paired replay evidence](../../properties/README.md#rechecking-the-endpoint-repair)
+and [native regression](MAINTENANCE.md).

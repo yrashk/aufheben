@@ -5,6 +5,7 @@ import struct
 import unittest
 
 from affine_history import measure
+from check_endpoints import check_history
 from mixed_campaign import generator
 from recheck import replay_difference
 import zero_projection as law
@@ -21,6 +22,7 @@ class ZeroProjection(unittest.TestCase):
             rows,cases,digest = law.campaign(seed)
             examples.update(json.dumps(row,sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/zero-projection{suffix}.json').read_text())
+            report = check_history(self, 'zero-projection', suffix, report, STEPS)
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
             self.assertEqual(set(report['workers']),paths | errors)
             for field in ('tail','reverse'):

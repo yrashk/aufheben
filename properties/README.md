@@ -12078,3 +12078,22 @@ Both seeds use hegeltest 0.6.1 and libhegel 0.53.8. Each subset has
 24 trials across 23 distinct rows. The scalar reductions repeat packets.
 Changed predicates run on original Python. The nine subsets overlap
 the existing float replay evidence and contribute no ranking points.
+
+### Rechecking the endpoint repair
+
+Build the workers using their maintenance guides, then run from this directory.
+
+    python check_endpoints.py --worker go ../implementations/go/worker --worker java 'sh ../implementations/java/worker.sh' --worker typescript 'node ../implementations/typescript/dist/worker.js' --worker cpp ../implementations/cpp/build/check --worker cpp-adapted ../implementations/cpp/build/adapted-worker
+    python -m unittest test_float_plateau test_zero_projection test_float_collision
+    python differential.py --seed 1583491 --cases 12 --vary-budget --family float32 --family float64 --family float-adjacent --family float-bounds --family float-extremes --family float-fraction --family float-normal-seam --family float-subnormal --family float-zero --out /tmp/float.json --worker ../implementations/go/worker
+    python float_open_replay.py --worker go ../implementations/go/worker --out /tmp/open.json
+
+[Archived inputs and differences](reports/endpoint-before/) cover both seeds
+per law. The updated reports record the checkout base 45b69d0e with the
+endpoint fixes applied locally. Each of the five paths matched 24 trials
+per subset on all 29 subsets across the three laws. Seven other paths still
+error on controls. [Fresh generation](reports/endpoint-varied.json) stores
+one copy of five byte-identical reports with the worker names added.
+Budgets span 1 to 64. [Open bounds](reports/endpoint-open.json) records
+only differences per worker across 72 cases. These samples overlap.
+Both C++ paths share the engine. Neither sample adds ranking points.

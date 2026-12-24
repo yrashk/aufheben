@@ -284,3 +284,13 @@ needs **two** choices, `[1, 7]`.
 Node 24.22.3 and TypeScript 5.9.3. `npm test` passed 162 tests. `node dist/verify.js` checked 763 runs, 26,554 calls and 220 replays. Both manual examples passed. The inclusive comparison failed at the lower bound. Equal halves lost a unit on AAEAAAAACgEAAAAB. The same replay raised InvalidReplay after repair.
 
 Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.
+
+## Binary32 overflow replay (F489, F490, F499, F501, F502)
+
+Ran `npm test` (Node 24, 163 Vitest tests). The native test replays a negative zero ceiling,
+a cancellation tie and the adjacent mantissa, then inverts the predicate.
+Both README programs passed with `node` and the source filename. Rejecting equality failed at the minimum and returning two halves lost one unit.
+
+The [paired campaigns](../../properties/README.md#rechecking-the-endpoint-repair)
+matched both seeds on all 29 subsets for this path. These finite tests
+cover the selected replay boundaries. They leave general shrinking open.

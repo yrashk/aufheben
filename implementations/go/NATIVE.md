@@ -158,3 +158,10 @@ changing returned messages or the replay decision.
 ## Wide affine products
 
 Go uses math/big for the affine product and offset in worker generation, shrinking and replay. The raw affine input is still int64. Forced Boolean draws now claim replay positions even outside collections. See [maintenance](MAINTENANCE.md#wide-affine-products).
+
+### Binary32 overflow
+
+Round the scaled interval before adding the floor. Restore the signed
+endpoint on equality before narrowing. The tape retains the binary64
+choice. See the [paired replay evidence](../../properties/README.md#rechecking-the-endpoint-repair)
+and [native regression](MAINTENANCE.md).

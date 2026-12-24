@@ -5,6 +5,7 @@ import struct
 import unittest
 
 from affine_history import measure
+from check_endpoints import REPAIRED, check_history
 import float_plateau as law
 from recheck import replay_difference
 
@@ -21,6 +22,7 @@ class Plateau(unittest.TestCase):
             rows,cases,digest = law.campaign(seed)
             examples.update(json.dumps(row,sort_keys=True) for row in rows)
             report = json.loads(Path(f'reports/float-plateau{suffix}.json').read_text())
+            report = check_history(self, 'float-plateau', suffix, report, STEPS)
             self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
             self.assertEqual(set(report['workers']),good|affected|errors)
             for field in ('reverse','tail'):
@@ -38,6 +40,24 @@ class Plateau(unittest.TestCase):
             self.assertEqual(measure('python -S ../implementations/python/worker.py',cases),
                              report['workers']['python'])
         self.assertEqual(len(examples),23)
+
+    def test_supplementary_reports(self):
+        varied = json.loads(Path('reports/endpoint-varied.json').read_text())
+        self.assertEqual(varied['workers'], list(REPAIRED))
+        self.assertEqual(varied['seed'], 1583491)
+        self.assertFalse(varied['control'])
+        self.assertEqual([b['family'] for b in varied['batches']],
+                         'float32 float64 float-adjacent float-bounds float-extremes '
+                         'float-fraction float-normal-seam float-subnormal float-zero'.split())
+        budgets = set()
+        for batch in varied['batches']:
+            self.assertEqual((batch['cases'], len(batch['inputs']), batch['failures'], batch['findings']),
+                             (12, 12, 0, []))
+            budgets.update(row['budget'] for row in batch['inputs'])
+        self.assertEqual(budgets, {1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33, 64})
+        opened = json.loads(Path('reports/endpoint-open.json').read_text())
+        self.assertEqual(len(opened['examples']), 72)
+        self.assertEqual(opened['workers'], {name: {} for name in REPAIRED})
 
     def test_predicate_and_projection_mutations(self):
         steps = {name:(req,expected) for name,req,expected in law.probes(128,0,1,False,True)}

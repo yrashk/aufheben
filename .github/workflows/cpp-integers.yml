@@ -45,3 +45,4 @@ jobs:
           python -m unittest test_dependent_gate test_giant_translation test_giant_copy test_inner_prefix
           sh check_giant_copy_mutations.sh
           TOTAL_CPP="$GIANT_CPP" TOTAL_CPP_ADAPTED="$GIANT_CPP_ADAPTED" python -m unittest test_list_total
+          python check_endpoints.py --worker cpp "$GIANT_CPP" --worker cpp-adapted "$GIANT_CPP_ADAPTED"

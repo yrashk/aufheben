@@ -176,7 +176,12 @@ export function distribution(options: FloatOptions) {
     if (finite(rounded)) return rounded;
     const a = Math.max(low, -largest),
       b = Math.min(high, largest);
-    return Math.fround(a + (b - a) * (Number(raw & MASK) / Number(MASK)));
+    let mapped = a + (b - a) * (Number(raw & MASK) / Number(MASK));
+    if (mapped !== 0 && Math.abs(mapped) < snm) mapped = snm > b ? -snm : snm;
+    // Take the endpoint's sign even on equality with zero.
+    if (mapped <= a) mapped = a;
+    if (mapped >= b) mapped = b;
+    return Math.fround(mapped);
   }
   return {
     schema,

@@ -1848,7 +1848,7 @@ def history_entries(data):
 
 
 def earlier_float_results(slug, language='Python'):
-    archive = {'Python':'python-float-before','Racket':'racket-zero-before'}[language]
+    archive = {'Python':'python-float-before','Racket':'racket-zero-before','endpoint':'endpoint-before'}[language]
     links = []
     for suffix in ('','-fresh'):
         filename = f'{slug}{suffix}.json'
@@ -3011,6 +3011,11 @@ def float_plateau_law(data):
     24 trials across 23 distinct parameter sets. Seven workers errored on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('float-plateau','endpoint')}
+    <p>Go, Java, TypeScript and both C++ frontends also matched
+    <a href="{BLOB}/properties/reports/endpoint-varied.json">108 varied-budget inputs</a>
+    and <a href="{BLOB}/properties/reports/endpoint-open.json">72 open-bound replays</a>
+    per path. Both C++ frontends use the same engine. These checks overlap the guide.</p>
     <p><a href="{BLOB}/properties/reports/float-plateau.json">Seed 1583101</a> ·
     <a href="{BLOB}/properties/reports/float-plateau-fresh.json">Seed 1583259</a> ·
     <a href="{BLOB}/properties/test_float_plateau.py">Predicate and mutation tests</a></p>
@@ -3034,6 +3039,7 @@ def zero_projection_law(data):
     Seven workers returned errors on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    {earlier_float_results('zero-projection','endpoint')}
     {earlier_float_results('zero-projection','Racket')}
     <p>Racket now retains the sign at both endpoints. Its
     <a href="{BLOB}/implementations/racket/callback-test.rkt">public replay test</a>
@@ -3075,8 +3081,8 @@ def float_collision_law(data):
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Both Python paths and Racket now match. Five other paths return positive
-    zero for negative integer and negative zero ceilings. Seven paths errored on valid replays.</p>
+    <p>Both Python paths, Racket, both C++ paths, Java, Go and TypeScript now match. Seven paths errored on valid replays.</p>
+    {earlier_float_results('float-collision','endpoint')}
     {earlier_float_results('float-collision','Racket')}
     {earlier_float_results('float-collision')}
     <p><a href="{BLOB}/properties/reports/float-collision.json">Seed 1578293</a> ·

@@ -223,7 +223,14 @@ inline double float_callback(FloatChoice spec, bool narrow) {
     if (std::abs(x) >= 0x1.ffffffp127) {
         double limit=std::numeric_limits<float>::max();
         auto a=std::max(spec.lo,-limit),b=std::min(spec.hi,limit);
-        x = a+(b-a)*(double(std::bit_cast<uint64_t>(x)&fraction_mask)/fraction_mask);
+        // Round before cancellation even when contraction is enabled.
+        volatile double scaled = (b-a)*(double(std::bit_cast<uint64_t>(x)&fraction_mask)/fraction_mask);
+        x = a+scaled;
+        if (x != 0 && std::abs(x) < spec.smallest)
+            x = spec.smallest > b ? -spec.smallest : spec.smallest;
+        // Equality takes the endpoint's zero sign.
+        if (x <= a) x = a;
+        if (x >= b) x = b;
     }
     return float(x);
 }

@@ -39,6 +39,25 @@ class FloatingTest {
         },SETTINGS);
     }
 
+    @Test void endpointReplay() {
+        checkEndpoint("AAEAAAAC/////////8c=", -0f, -0f);
+        checkEndpoint("AAEAAAAC/////////8c=", -0x1p74f, -0x1p74f);
+        checkEndpoint("AAEAAAAC/v///////8c=", -0x1p74f, -0x1p76f);
+    }
+
+    private void checkEndpoint(String blob, float high, float expected) {
+        var settings = new Settings().reproduceFailure(blob);
+        var report = Hegel.run(tc -> {
+            if (Float.compare(tc.draw(floats().max(high)), expected) == 0)
+                throw new AssertionError("matched");
+        }, settings);
+        assertEquals(blob, report.failures().getFirst().reproduceBlob().orElseThrow());
+        assertThrows(DidNotReproduceException.class, () -> Hegel.run(tc -> {
+            if (Float.compare(tc.draw(floats().max(high)), expected) != 0)
+                throw new AssertionError("changed");
+        }, settings));
+    }
+
     @Test void nanPayloadReplay() {
         String blob = "AAEAAAACJ0kXcH0l/38=";
         for (int width : new int[]{32,64}) {

@@ -434,7 +434,23 @@ func (tc *testCase) floating(p object) float64 {
 		x := float64(float32(raw))
 		if !finite(x) {
 			a, b := max(lo, -math.MaxFloat32), min(hi, math.MaxFloat32)
-			x = float64(float32(a + (b-a)*(float64(math.Float64bits(raw)&mantissa)/mantissa)))
+			// Round the product separately before cancellation at the upper bound.
+			scaled := float64((b - a) * (float64(math.Float64bits(raw)&mantissa) / mantissa))
+			mapped := a + scaled
+			if mapped != 0 && math.Abs(mapped) < snm {
+				mapped = snm
+				if snm > b {
+					mapped = -snm
+				}
+			}
+			// On equality take the endpoint, including its zero sign.
+			if mapped <= a {
+				mapped = a
+			}
+			if mapped >= b {
+				mapped = b
+			}
+			x = float64(float32(mapped))
 		}
 		return x
 	}

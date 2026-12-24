@@ -442,3 +442,13 @@ number of draws during an inspection remain outside this evidence.
 OpenJDK 21 and ECJ 3.40.0. `sh test.sh` passed 91 tests, 739 runs, 25,261 callbacks and 198 replays with zero skips. Booking and Overlap passed. Rounding down to hours lost minute 1 and inclusive overlap reported a collision at 30.
 
 Seed 1497001 of `properties/forced_product.py` matched 80 replay requests, including edited integer slots and missing forced tails. The tuple window comparison covers nested integer and Boolean products. Mixed float and text ordering remains unverified.
+
+## Binary32 overflow replay (F489, F490, F499, F501, F502)
+
+Ran `sh test.sh` (Java 21, 92 JUnit tests). The native test replays a negative zero ceiling,
+a cancellation tie and the adjacent mantissa, then inverts the predicate.
+Both README programs passed with `java -cp build/main` and the source filename. Whole-hour conversion lost minute one and inclusive overlap failed at minute 30.
+
+The [paired campaigns](../../properties/README.md#rechecking-the-endpoint-repair)
+matched both seeds on all 29 subsets for this path. These finite tests
+cover the selected replay boundaries. They leave general shrinking open.

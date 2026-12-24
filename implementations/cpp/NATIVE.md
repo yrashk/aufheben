@@ -259,3 +259,10 @@ and divisibility on the third choice before the assertion. With
 `observe_rejection: true` a rejected callback returns the consumed
 prefix and all three choice nodes. Ordinary failure replay still
 reports an error on rejection.
+
+### Binary32 overflow
+
+Round the scaled interval before adding the floor. Restore the signed
+endpoint on equality before narrowing. The tape retains the binary64
+choice. See the [paired replay evidence](../../properties/README.md#rechecking-the-endpoint-repair)
+and [native regression](MAINTENANCE.md). Both C++ frontends use this code.

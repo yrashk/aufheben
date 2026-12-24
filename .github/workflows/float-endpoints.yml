@@ -1,0 +1,50 @@
+name: Check native float endpoints
+on:
+  push:
+    branches: [master]
+    paths:
+      - implementations/go/**
+      - implementations/java/**
+      - implementations/typescript/**
+      - properties/**
+      - baselines/python_replay.py
+      - .github/workflows/float-endpoints.yml
+  pull_request:
+    paths:
+      - implementations/go/**
+      - implementations/java/**
+      - implementations/typescript/**
+      - properties/**
+      - baselines/python_replay.py
+      - .github/workflows/float-endpoints.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build and test workers
+        run: |
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          sh implementations/java/test.sh
+          (cd implementations/typescript && npm ci && npm test)
+          (cd implementations/go && go test -count=1 ./... && go build -o worker ./cmd/worker)
+      - name: Replay both seeds and check archived differences
+        working-directory: properties
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest test_zero_projection test_float_collision test_float_plateau
+          python check_endpoints.py --worker go ../implementations/go/worker \
+            --worker java 'sh ../implementations/java/worker.sh' \
+            --worker typescript 'node ../implementations/typescript/dist/worker.js'

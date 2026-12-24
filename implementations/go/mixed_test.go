@@ -134,3 +134,29 @@ func TestUnusedTextWords(t *testing.T) {
 		}
 	}
 }
+
+func TestFloatEndpointReplay(t *testing.T) {
+	negativeZero := float32(math.Copysign(0, -1))
+	for _, c := range []struct {
+		tape       string
+		high, want float32
+	}{
+		{"AAEAAAAC/////////8c=", negativeZero, negativeZero},
+		{"AAEAAAAC/////////8c=", -0x1p74, -0x1p74},
+		{"AAEAAAAC/v///////8c=", -0x1p74, -0x1p76},
+	} {
+		for invert, wantErr := range map[bool]error{false: errPropTestFailed, true: errDidNotReproduce} {
+			called := false
+			err := replay(func(tc TestCase) {
+				x := Draw(tc, Floats[float32]().Max(c.high))
+				called = true
+				if (math.Float32bits(x) == math.Float32bits(c.want)) != invert {
+					tc.Fail()
+				}
+			}, c.tape)
+			if !called || !errors.Is(err, wantErr) {
+				t.Fatalf("%+v invert=%t called=%t got %v", c, invert, called, err)
+			}
+		}
+	}
+}

@@ -346,3 +346,13 @@ Its total is zero.
 Go 1.26.12. `go test -count=1 ./...` passed, including 739 corpus runs, 25,261 calls and 198 actual failure replays. Both manual tests passed. Rejecting an empty slice failed on [] and removing the cap failed at seven. WithReplay on AAEAAAAACgEAAAAH reproduced the failure and reported no reproduction after repair.
 
 Seed 1499001 of `properties/wide_flag_runs.py` matched 60 requests. The comparison covers integer and Boolean tuple leaves. Arbitrary heterogeneous comparisons and general product shrinking remain outside this check.
+
+## Binary32 overflow replay (F489, F490, F499, F501, F502)
+
+Ran `go test -count=1 ./...` (Go 1.26.12). The native test replays a negative zero ceiling,
+a cancellation tie and the adjacent mantissa, then inverts the predicate.
+Both README tests passed with `go test -count=1 -v -run` and the test name. Rejecting empty slices failed on [] and uncapping delivery failed at seven items.
+
+The [paired campaigns](../../properties/README.md#rechecking-the-endpoint-repair)
+matched both seeds on all 29 subsets for this path. These finite tests
+cover the selected replay boundaries. They leave general shrinking open.

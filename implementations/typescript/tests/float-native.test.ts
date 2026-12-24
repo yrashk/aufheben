@@ -56,3 +56,18 @@ test("signed zero and NaN payloads survive choice replay", () => {
     );
   }
 });
+
+test("overflow replay distinguishes the ceiling from its rounding plateau", () => {
+  for (const [blob, maxValue, expected] of [
+    ["AAEAAAAC/////////8c=", -0, -0],
+    ["AAEAAAAC/////////8c=", -(2 ** 74), -(2 ** 74)],
+    ["AAEAAAAC/v///////8c=", -(2 ** 74), -(2 ** 76)],
+  ] as const) {
+    const run = (invert: boolean) => hegel.replay(tc => {
+      const x = tc.draw(gs.floats({ width: 32, maxValue }));
+      if (Object.is(x, expected) !== invert) throw Error("matched");
+    }, blob);
+    expect(run(false).error).toEqual(Error("matched"));
+    expect(() => run(true)).toThrow(/did not reproduce/);
+  }
+});

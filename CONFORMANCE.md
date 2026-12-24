@@ -7107,7 +7107,7 @@ Racket now passes all nine signed-zero and 11 float-collision subsets
 on both seeds, including changed-predicate callback replay on the saved
 tuple. [Earlier failures](properties/reports/racket-zero-before/) remain
 available. Both Python paths matched throughout the paired zero test.
-Both C++ paths, Go, Java and TypeScript still lose a negative zero on
+Both C++ paths, Go, Java and TypeScript initially lost a negative zero on
 either side. The 33-family Racket floor and its negative control reran
 unchanged.
 
@@ -7115,3 +7115,10 @@ unchanged.
 adjacent binary32 ceilings around paired binary64 rounding ties. The
 first comparison found five workers returning values above the ceiling
 on half, below and tie. Seven workers errored on valid controls.
+
+The [endpoint repair](properties/check_endpoints.py) restores the bound
+after rounding the product and adding the floor. All eight paths accepting
+these controls match both histories of all three laws. See the
+[before reports](properties/reports/endpoint-before/) for Go, Java,
+TypeScript and the two C++ frontends sharing one engine. The seven error
+paths remain open. These targeted histories do not change ranked scores.

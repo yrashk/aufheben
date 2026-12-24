@@ -3,6 +3,7 @@
 #include "../test_counted.h"
 #include "../test_dependent.h"
 #include "../test_streams.h"
+#include "../test_endpoints.h"
 #include <iostream>
 namespace gs = hegel::generators;
 
@@ -189,6 +190,7 @@ TEST(Validation, VectorsUniqueAndUniqueByTogether) {
 
 struct Found { int value; };
 int main() {
+    test_endpoints();
     test_big_dependent();
     test_streams([](auto& tc) { return aufheben_cpp::detail::blob(tc.state().consumed()); });
     test_counted([](auto& tc) { return aufheben_cpp::detail::blob(tc.state().consumed()); });

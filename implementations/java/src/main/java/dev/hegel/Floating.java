@@ -43,7 +43,13 @@ final class Floating {
         if (!narrow || !isFinite(x)) return x;
         if (Float.isFinite((float)x)) return (float)x;
         double a = Math.max(low,-largest), b = Math.min(high,largest);
-        return (float)(a+(b-a)*((double)(doubleToRawLongBits(x)&MASK)/MASK));
+        double mapped = a+(b-a)*((double)(doubleToRawLongBits(x)&MASK)/MASK);
+        if (mapped != 0 && Math.abs(mapped) < minimum)
+            mapped = minimum > b ? -minimum : minimum;
+        // Take the endpoint's sign even on equality with zero.
+        if (mapped <= a) mapped = a;
+        if (mapped >= b) mapped = b;
+        return (float)mapped;
     }
 
     private static double simplestPositive(double a, double b) {

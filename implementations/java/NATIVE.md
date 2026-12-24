@@ -132,3 +132,10 @@ can immediately lower both distances. After bisection stabilizes, the
 records the trial one step closer to zero without adopting it.
 
 Forced Boolean replay consumes one source slot when present. A missing forced tail can be reconstructed. Ordinary draws still require a compatible record. The worker checks inclusive bounds on nested integer and Boolean tuples during replay. See [maintenance](MAINTENANCE.md#forced-boolean-replay).
+
+### Binary32 overflow
+
+Round the scaled interval before adding the floor. Restore the signed
+endpoint on equality before narrowing. The tape retains the binary64
+choice. See the [paired replay evidence](../../properties/README.md#rechecking-the-endpoint-repair)
+and [native regression](MAINTENANCE.md).
