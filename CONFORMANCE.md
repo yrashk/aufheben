@@ -5534,3 +5534,39 @@ and [192/192](properties/reports/lua-list-shrink-1486397.json). Reuse
 the Kotlin commands above with worker name `lua`, command
 `lua ../implementations/lua/worker.lua` and campaign seeds 1486187 and
 1486397. For differential.py pass the worker command as separate words.
+
+### C integer pairs with filtered failure budgets
+
+The [pair law](properties/README.md#filtered-pair-budgets-and-redistribution)
+measures five subsets separately. C went from 20/50 (replays only)
+to 50/50 on seed 1487001 and matched 50/50 on 1487129. Java, Kotlin,
+Lua, Racket and both native Python paths also matched both batches.
+The 100 executions include 93 distinct requests per path. These
+supplemental observations add no ranking points. The matrix moved C
+from 327 to 351 matches out of 1,020 by resolving six unsupported
+cases in each of the four fixed-pair families. Other list lengths
+and nonzero lower bounds remain unsupported for worker failure searches.
+
+C also went from [26/65](properties/reports/c-pair-windows-before.json)
+to [65/65](properties/reports/c-pair-windows.json) and
+[65/65 fresh](properties/reports/c-pair-windows-fresh.json) on the
+earlier window law. Six archived reports contain 844 distinct inputs
+across 995 runs. All went from [unsupported](properties/reports/c-pair-recheck-before.json)
+to [matched](properties/reports/c-pair-recheck.json). Fresh varied-budget
+campaigns matched [128/128](properties/reports/c-fixed-pair-1487187.json)
+and [128/128](properties/reports/c-fixed-pair-1487397.json). See
+[C maintenance](implementations/c/MAINTENANCE.md#fixed-pair-search)
+for compiler details and callback limitations. Run from properties/
+with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+worker=../implementations/c/build/worker
+python report_matrix.py reports/{fixed-pair-before,fixed-pair,fixed-pair-fresh,fixed-pair-bytes,fixed-pair-wide,pharo-fixed-pairs}.json --worker c "$worker" --out archived.json
+python pair_windows.py --worker c "$worker" --out windows.json
+python pair_windows.py --seed 8423192 --worker c "$worker" --out windows-fresh.json
+for seed in 1487187 1487397; do
+  python differential.py --vary-budget --cases 32 --seed "$seed" \
+    --family fixed-pair-window --family fixed-pair-sum --family fixed-pair-wide \
+    --family fixed-pair-bytes --out "pairs-$seed.json" --worker "$worker"
+done
+```

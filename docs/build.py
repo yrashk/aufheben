@@ -1205,7 +1205,7 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    extras = {'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
+    extras = {'pair-windows': ['c'], 'list-transfer-history': ['lua'], 'list-cap-history': ['lua'],
               'list-schedule': ['c', 'kotlin'], 'list-exhaustion': ['kotlin'],
               'list-precision-filter': ['kotlin'], 'affine-history': ['lua', 'kotlin'],
               'filtered-history': ['lua', 'kotlin'], 'anchored-history': ['kotlin'],
@@ -1312,7 +1312,8 @@ def pair_windows_law(data):
     The two batches share some examples. These checks carry no ranking points.</p>
     <p><a href="{BLOB}/properties/reports/pair-windows-before.json">Earlier Pharo result</a> ·
     <a href="{BLOB}/properties/reports/pair-windows.json">First batch</a> ·
-    <a href="{BLOB}/properties/reports/pair-windows-fresh.json">Second batch</a></p></details>
+    <a href="{BLOB}/properties/reports/pair-windows-fresh.json">Second batch</a> ·
+    {history_links('c-pair-windows', 'C')}</p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
@@ -1369,6 +1370,12 @@ def stacked_replay_law():
 def list_shrink_laws(data):
     sections = []
     for name, steps, size, title, description in [
+        ('pair', ['raw','short','filtered','replay','repair'], 93,
+         'How many pairs count toward the failure budget?',
+         'Seed 0 reaches [8, 8] on draw eight. Three earlier sums were odd. Keeping only '
+         'even sums makes this the fifth valid draw. Four valid draws pass. Both searches '
+         'reduce the pair to [7, 9]. Disabling redistribution changed nine of ten searches '
+         'in each of the raw and filtered columns.'),
         ('filtered', ['exact','widen','replay','repair'], 58,
          'Which comes first, the sum filter or the failure window?',
          'Keep multiples of three and fail at nine. Widen the window to seven through eleven. '
@@ -1388,13 +1395,16 @@ def list_shrink_laws(data):
          'threshold by one makes that recording pass. Supplying the flag during shrinking '
          'changes all eight searches on the first seed.'),
     ]:
-        slug = 'filtered-transfer-history' if name == 'filtered' else f'list-{name}-history'
-        earlier = ('Java and Lua previously returned errors on both searches.' if name == 'filtered'
+        count = 10 if name == 'pair' else 8
+        slug = {'filtered': 'filtered-transfer-history', 'pair': 'pair-filter-history'}.get(
+            name, f'list-{name}-history')
+        earlier = ('C previously returned errors on raw, short and filtered runs.' if name == 'pair'
+                   else 'Java and Lua previously returned errors on both searches.' if name == 'filtered'
                    else 'Kotlin and Lua previously returned errors on the searches.')
-        rerun = '' if name == 'filtered' else (
+        rerun = '' if name in ('filtered', 'pair') else (
             f' · <a href="{BLOB}/properties/reports/lua-{slug}.json">Lua rerun</a>'
             f' · <a href="{BLOB}/properties/reports/lua-{slug}-fresh.json">Lua fresh</a>')
-        matched, rows, code = history_results(data, slug, 8, steps)
+        matched, rows, code = history_results(data, slug, count, steps)
         headers = ''.join(f'<th>{esc(s.replace("_", " "))}</th>' for s in steps)
         public = []
         for suffix in ('', '-fresh'):
@@ -1408,7 +1418,7 @@ def list_shrink_laws(data):
         <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
         <p>{description}</p><h3>Native worker traces</h3>
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
-        <p>Each column counts 16 executions. The two batches contain {size} distinct requests per
+        <p>Each column counts {2*count} executions. The two batches contain {size} distinct requests per
         path outside the ranking. {earlier} The <a href="{BLOB}/properties/reports/{slug}-control.json">control</a>
         preserves all replay results.</p><p>{history_links(slug, 'Worker reports')}{rerun}</p>
         <h3>Original and native Python public calls</h3>

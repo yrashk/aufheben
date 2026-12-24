@@ -1,0 +1,260 @@
+{
+  "seed": 1487129,
+  "examples": [
+    {
+      "hi": 9,
+      "seed": 0,
+      "budget": 8,
+      "divisor": 2
+    },
+    {
+      "hi": 127,
+      "seed": 1053,
+      "budget": 10,
+      "divisor": 4
+    },
+    {
+      "hi": 5,
+      "seed": 78916,
+      "budget": 5,
+      "divisor": 2
+    },
+    {
+      "hi": 5,
+      "seed": 127,
+      "budget": 10,
+      "divisor": 2
+    },
+    {
+      "hi": 9,
+      "seed": 117040,
+      "budget": 7,
+      "divisor": 5
+    },
+    {
+      "hi": 255,
+      "seed": 362879,
+      "budget": 4,
+      "divisor": 5
+    },
+    {
+      "hi": 256,
+      "seed": 1048575,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "hi": 256,
+      "seed": 2047,
+      "budget": 10,
+      "divisor": 2
+    },
+    {
+      "hi": 128,
+      "seed": 541,
+      "budget": 8,
+      "divisor": 3
+    },
+    {
+      "hi": 5,
+      "seed": 127816,
+      "budget": 6,
+      "divisor": 3
+    }
+  ],
+  "sha256": "fd95d35636b5b8896c31916a4096a948397d738d56c2679db3303974f16f5515",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "8ed8165dbe7dfd2c038fbdeab6cbc28081527641"
+}

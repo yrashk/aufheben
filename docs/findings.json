@@ -2639,6 +2639,13 @@
       "title": "A sum inside a widened failure window can still be rejected",
       "case": "Seed 0, budget 10. Draw two to four integers in [0, 7], keep multiples of three and fail at nine. Widen the failure window to seven through eleven.",
       "body": "At zero-based callback index 17, [4, 3, 0, 0] sums to seven and must be rejected. A [window-first mutation](properties/reports/filtered-transfer-history-control.json) reported failure instead. Java and Lua previously [replayed the minima but rejected the searches](properties/reports/filtered-transfer-history-before.json). The Java adapter now accepts both settings together. Lua now runs the list passes. All six paths matched the [same histories](properties/reports/filtered-transfer-history.json) and [fresh batch](properties/reports/filtered-transfer-history-fresh.json)."
+    },
+    {
+      "id": "F308",
+      "category": "Replay",
+      "title": "Filtering pairs changes the budget and preserves the reduction path",
+      "case": "Seed 0, two digits from 0 to 9. Fail on a total of 16. Reject odd sums and compare valid budgets of four and five.",
+      "body": "The eighth pair [8, 8] is the fifth valid pair. Both the unfiltered and filtered searches accept [7, 9] at trace index 29. [Disabling redistribution in C](properties/reports/pair-filter-history-control.json) tries [0, 9] there instead. The [earlier worker](properties/reports/pair-filter-history-before.json) supported only the two replay steps. C now matches all five steps on the [same inputs](properties/reports/pair-filter-history.json) and [fresh seed](properties/reports/pair-filter-history-fresh.json). The [public Python comparison](properties/reports/list-pair-public.json) checks callbacks and outcomes separately."
     }
   ]
 }

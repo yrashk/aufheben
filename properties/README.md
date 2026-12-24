@@ -8487,3 +8487,44 @@ sed '/^    if residue ~= 0/i\    if p.fail_at and p.fail_through and sum >= p.fa
   ../implementations/lua/protocol.lua >"$dir/protocol.lua"
 python filtered_transfer_history.py --worker lua-first "lua $dir/worker.lua" --out /tmp/first.json
 ```
+
+### Filtered pair budgets and redistribution
+
+[pair-filter-history](pair_filter_history.py) combines the fixed-pair
+window and filtered history laws. Check the pinned [valid budget](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L633-L665),
+[prefix handling](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3345-L3374)
+and [coupled reductions](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465).
+Draw pairs in [0, h] with h from 5, 7, 9, 16, 127, 128, 255,
+256 and 32768. Vary a 32-bit seed, budget 4–10 and divisor d from
+2–5. Require a new final total t divisible by d, at least three
+divisible sums, at least one rejection and room to transfer one unit
+from left to right. Let v count divisible sums.
+
+| Subset ID | Required observation |
+| --- | --- |
+| raw | Fail exactly at t on the last draw. Finish at [t − min(t, h), min(t, h)] |
+| short | Keep divisible sums. Pass at v − 1 valid cases with the exact callback prefix |
+| filtered | Fail at v. Relabel indivisible sums as rejects in generation and shrinking. Preserve attempts, acceptance, interruptions, minimum and recording |
+| replay | Reproduce t from the actual recording |
+| repair | Fail only at t + d. The saved pair passes |
+
+Seed zero, h = 9, d = 2 and budget eight yield totals 0, 9, 8, 8, 13,
+11, 6 and 16. The minimum [7, 9] encodes as
+`AAIAAAAACgEAAAAHAAoBAAAACQ==`. In a separate C build omit the call to
+`pair_balance(s)` in pass 7 of pair.inc. The [control](reports/pair-filter-history-control.json)
+changes the acceptance flag at index 29 in this witness. It changes
+nine raw and nine filtered searches and preserves all short and replay
+runs. See the [before](reports/pair-filter-history-before.json),
+[after](reports/pair-filter-history.json) and [fresh](reports/pair-filter-history-fresh.json)
+reports. The [public](reports/list-pair-public.json) and
+[fresh public](reports/list-pair-public-fresh.json) reports measure
+original and native Python callbacks and outcomes separately.
+
+From properties/ use either seed 1487001 or 1487129. Substitute any
+subset ID or omit the option for the whole law.
+
+```sh
+python pair_filter_history.py --seed 1487001 --subset filtered --worker c ../implementations/c/build/worker --out pair-run.json
+python list_shrink_public.py pair --seed 1487001 --subset filtered
+python -m unittest test_pair_filter_history
+```

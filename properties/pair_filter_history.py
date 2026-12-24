@@ -37,6 +37,7 @@ def examples(seed):
 
 
 def validate(raw, filtered, p, valid):
+    validate_sequence(p, raw)
     validate_sequence(p, filtered)
     expected = []
     best = None
@@ -47,7 +48,11 @@ def validate(raw, filtered, p, valid):
             continue
         xs, = e['draws']
         total = sum(xs)
-        verdict = 'reject' if total % p['multiple_of'] else 'fail' if total == p['fail_at'] else 'pass'
+        verdict = 'fail' if total == p['fail_at'] else 'pass'
+        if e['verdict'] != verdict:
+            raise ValueError('wrong unfiltered verdict')
+        if total % p['multiple_of']:
+            verdict = 'reject'
         if verdict == 'reject':
             rejects.add(e['phase'])
         if e['phase'] == 'generate' and verdict == 'fail':
@@ -79,6 +84,9 @@ def probes(hi, seed, budget, divisor):
     whole = ref.record(raw, seed, budget=budget)
     short = ref.record(p, seed, budget=valid-1)
     filtered = ref.record(p, seed, budget=valid)
+    actual = [e['draws'] for e in whole['trace'] if e['phase'] == 'generate']
+    if len(actual) != budget or actual != [e['draws'] for e in generated]:
+        raise ValueError('changed generation before first failure')
     validate(whole, filtered, p, valid)
     cut = max(i+1 for i,v in enumerate(totals[:-1]) if v % divisor == 0)
     if short['result'] != dict(status='pass') or short['trace'] != filtered['trace'][:cut]:
