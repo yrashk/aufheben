@@ -7234,3 +7234,8 @@ positive infinity and the effect of both zero ceilings.
 match all six subsets through both paths. Thirteen paths still miss the
 transformed predicates. The native API regression checks the changed
 predicate independently of the recorder.
+
+[F523](properties/README.md#tied-nan-replacements-f523) checks the
+equal-rank replacement of a single NaN and changed-predicate replay.
+Shortening a suffix can change the acceptance decision and is outside
+this scalar law.

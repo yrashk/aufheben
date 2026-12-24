@@ -1,0 +1,1464 @@
+{
+  "seed": 1595759,
+  "examples": [
+    {
+      "width": 32,
+      "seed": 84,
+      "budget": 1,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 368,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 64,
+      "seed": 84,
+      "budget": 2,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 913,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 636,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 108,
+      "budget": 2,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 84,
+      "budget": 32,
+      "flip": false
+    },
+    {
+      "width": 64,
+      "seed": 636,
+      "budget": 2,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 913,
+      "budget": 32,
+      "flip": true
+    },
+    {
+      "width": 64,
+      "seed": 84,
+      "budget": 7,
+      "flip": true
+    },
+    {
+      "width": 32,
+      "seed": 108,
+      "budget": 2,
+      "flip": false
+    },
+    {
+      "width": 32,
+      "seed": 324,
+      "budget": 32,
+      "flip": false
+    }
+  ],
+  "sha256": "21d1da64c101baf8201edb4cd742fb581f09c73ff819ef4f4b4dfcbaa3c7dc39",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "cobol": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    },
+    "lua": {
+      "any": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "generate:.verdict": 5,
+          "worker": 7
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "generate:.verdict": 5,
+          "worker": 7
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "python": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unknown float transform"
+          }
+        }
+      }
+    },
+    "python-frontend": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "incomplete failing float search"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "incomplete failing float search"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unknown float transform"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "incomplete failing float search"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "incomplete failing float search"
+          }
+        }
+      }
+    },
+    "kotlin": {
+      "any": {
+        "counts": {
+          "generate:.verdict": 6,
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "generate:.verdict": 5,
+          "worker": 7
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "generate:.verdict": 5,
+          "worker": 7
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "racket": {
+      "any": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "java": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      }
+    },
+    "c": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "go": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "interface conversion: interface {} is []string, not *big.Int"
+          }
+        }
+      }
+    },
+    "typescript": {
+      "any": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "cpp": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported replay"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      }
+    },
+    "cpp-adapted": {
+      "any": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ffdb2498bc19a4f"
+              ]
+            ]
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:event": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:event",
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "fff8000000000000"
+              ]
+            ]
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "generate:.verdict": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 0,
+            "field": ".verdict",
+            "rust": "fail",
+            "candidate": "pass",
+            "rust_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "f64",
+                "7ff8000000000000"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "ada": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "any": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "payload": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "tighten": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "relax": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "minus": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "canonical": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      }
+    }
+  },
+  "revision": "d0e034ebcad8a7e86e17e7c8fcc1ce985612e1fb"
+}

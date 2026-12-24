@@ -370,3 +370,7 @@ fractions. Neither requires accepting a finite candidate from infinity.
 
 F521 starts positive. Ordered finite thresholds cannot isolate negative
 infinity or accept both infinities while rejecting all finite values.
+
+The scalar window validator requires the last accepted choice to equal
+the final tape. F521–522 visit NaNs during mutations but never start
+from a failing NaN. A raw-payload predicate tests the tie separately.

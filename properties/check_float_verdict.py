@@ -11,6 +11,7 @@ import float_copy
 import float_zero_search
 import float_infinity
 import float_sign
+import float_nan_tie
 import float_verdict
 import float_midpoint
 import float_shrink
@@ -76,12 +77,15 @@ def main():
         if any(current[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
             raise ValueError('Kotlin signed ceiling cohort drift',suffix)
         signed.append((cases,dict(saved['workers'],kotlin=current['workers']['kotlin'])))
-        for law in (float_infinity,float_sign):
+        for law in (float_infinity,float_sign,float_nan_tie):
             slug = law.__name__.replace('_','-')
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
             rows,cases,digest = law.campaign(saved['seed'])
             if (rows,digest) != (saved['examples'],saved['sha256']):
                 raise ValueError(slug,'cohort drift')
+            if law is float_nan_tie:
+                searches.append((slug,cases,saved['workers']))
+                continue
             update = json.loads(Path(f'reports/python-{slug}{suffix}.json').read_text())
             if any(update[k] != saved[k] for k in ('seed','sha256','examples','hegeltest','libhegel')):
                 raise ValueError(slug,'Python cohort drift')

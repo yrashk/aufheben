@@ -450,3 +450,6 @@ endpoint from the raw candidate.
 
 Negative infinity can first improve to positive infinity. The pinned
 shrinker rereads the current sign before proposing binary64 maximum.
+
+NaN payloads tie in float sort order. Pinned floats.rs 122–159 can
+replace a failing NaN with a canonical NaN without an improvement.

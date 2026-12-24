@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import random
+import struct
 from pathlib import Path
 
 os.environ["HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES"] = "1"
@@ -128,7 +129,10 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], 
         if "fail_transform" in p:
             if p["kind"] != "float" or "fail_at" not in p:
                 raise ValueError("expected a scalar float failure window")
-            value = {"negate": lambda x: -x, "abs": abs}[p["fail_transform"]](value)
+            if p["fail_transform"] == "magnitude_bits":
+                value = int.from_bytes(struct.pack(">d", value), "big") & ((1 << 63) - 1)
+            else:
+                value = {"negate": lambda x: -x, "abs": abs}[p["fail_transform"]](value)
         if fail_always or ("fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value)):
             event["verdict"] = "fail"
             raise Counterexample(event["draws"])

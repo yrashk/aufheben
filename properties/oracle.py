@@ -890,6 +890,9 @@ def float_history(p, run, budget):
             failed = -hi <= x <= -lo
         elif transform == 'abs':
             failed = (x >= 0 and failed) or (x < 0 and -hi <= x <= -lo)
+        elif transform == 'magnitude_bits':
+            magnitude, = struct.unpack('>Q',struct.pack('>d',abs(x)))
+            failed = lo <= magnitude <= hi
         elif 'fail_transform' in p:
             raise ValueError('unknown float transform')
         if failed != (event['verdict'] == 'fail') or event['verdict'] not in ('pass','fail'):
@@ -910,6 +913,13 @@ def float_history(p, run, budget):
                 raise ValueError('final float differs from accepted choice')
         elif event['phase'] != 'shrink' or type(event.get('accepted')) is not bool:
             raise ValueError('missing shrink decision')
+        elif (math.isnan(x) and int(best['draws'][0][1],16) & ((1<<63)-1) > 0x7ff0000000000000):
+            # NaNs tie for a single choice. Only the canonical probe
+            # replaces the tape, and only if it still reproduces.
+            if event['accepted']:
+                raise ValueError('accepted equal-ranked NaN')
+            if failed and event['draws'] == [['f64','7ff8000000000000']]:
+                best = {k:v for k,v in event.items() if k != 'accepted'}
         elif event['accepted']:
             if not failed:
                 raise ValueError('accepted passing candidate')

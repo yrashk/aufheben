@@ -1,5 +1,5 @@
 ---
-commit: bab77225
+commit: d0e034eb
 updated: 2026-12-24
 ---
 
@@ -355,3 +355,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   checks the first finite improvement and the width-dependent raw winner.
 * [F522 negative infinity](properties/float-sign.md) (high priority)
   follows accepted and refused sign changes into finite projections and tape reuse.
+* [F523 NaN ties](properties/float-nan-tie.md) (high priority)
+  separates losing a payload from reporting an accepted improvement.

@@ -12620,3 +12620,27 @@ python -m unittest test_float_shrink.InfinitySign
 python check_float_verdict.py --worker python 'python -S ../implementations/python/worker.py' \
   --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'
 ```
+
+### Tied NaN replacements (F523)
+
+[float_nan_tie.py](float_nan_tie.py) extends the scalar window law with
+`fail_transform="magnitude_bits"`. Clear only the sign bit of the public
+binary64 representation and compare the resulting unsigned integer
+with the window. Keep the original bits in observations and tapes.
+
+```sh
+python float_nan_tie.py --seed 1595601 --worker python 'python -S ../implementations/python/worker.py' --out /tmp/float-nan-tie.json
+python -m unittest test_float_shrink.NaNTie
+```
+
+Choose `--subset any` for every NaN, `payload` for the original magnitude
+bits, `tighten` and `relax` for exchanged predicates, `minus` and
+`canonical` for the two signs of the canonical payload. Width, seed,
+replay width and budget vary. [1595601](reports/float-nan-tie.json)
+and [1595759](reports/float-nan-tie-fresh.json) measure 12 histories each.
+Seven paths initially matched only the passing replay, which an ignored
+predicate can also produce. All 15 missed the failing replay and searches.
+The separate [historical scan](float_nan.py) retains all 39 NaN seeds
+below 2048. The regression checks each starting pattern at both widths
+against the [original inputs](reports/float-nan-payloads.json). Repeated
+trials and historical controls add no rank credit.

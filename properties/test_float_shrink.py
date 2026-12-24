@@ -275,3 +275,50 @@ class InfinitySign(unittest.TestCase):
             self.assertEqual(runs['negative']['result']['blob'],
                              'AAEAAAACAAAAAAAA8P8=' if width == 32 else 'AAEAAAACAAAA4P//78c=')
             self.assertEqual([runs[k]['trace'][0]['verdict'] for k in law.STEPS[-2:]],['pass','fail'])
+
+
+class NaNTie(unittest.TestCase):
+    def test_reports(self):
+        import float_nan_tie as law
+        misses = {'go','java','lua','kotlin','cpp-adapted','racket','typescript'}
+        for suffix,seed in [('',1595601),('-fresh',1595759)]:
+            rows,cases,digest = law.campaign(seed)
+            report = json.loads(Path(f'reports/float-nan-tie{suffix}.json').read_text())
+            self.assertEqual((seed,rows,digest),(report['seed'],report['examples'],report['sha256']))
+            self.assertEqual({r['width'] for r in rows},{32,64})
+            self.assertEqual({r['flip'] for r in rows},{True,False})
+            self.assertEqual(len(report['workers']),15)
+            for path,groups in report['workers'].items():
+                self.assertEqual(set(groups),set(law.STEPS))
+                for k,g in groups.items():
+                    self.assertEqual(sum(g['counts'].values()),12)
+                    expected = 12 if path in misses and k=='tighten' else 0
+                    self.assertEqual(g['counts'].get('exact',0),expected)
+
+    def test_historical_nan_seeds(self):
+        import float_nan
+        import float_nan_tie as law
+        saved = json.loads(Path('reports/float-nan-payloads.json').read_text())
+        self.assertEqual(float_nan.generate(saved['stop']),saved)
+        for row in saved['examples']:
+            case = row['case']
+            width = case['program']['width']
+            run = law.oracle.record(law.window(width),case['seed'],1)
+            self.assertEqual(law.verify(run,width,False),int(row['bits'],16))
+
+    def test_tied_winner(self):
+        import float_nan_tie as law
+        for seed,blob in [(84,'AAEAAAACT5rBi0my/X8='),(324,'AAEAAAACFpFhVODo9/8=')]:
+            runs = {k:v for k,_,v in law.probes(32,seed,1,True)}
+            self.assertEqual(runs['payload']['result']['blob'],blob)
+            self.assertEqual(runs['any']['result']['blob'],'AAEAAAACAAAAAAAA+H8=')
+            mutant = copy.deepcopy(runs['any'])
+            mutant['trace'][10]['accepted'] = True
+            self.assertEqual(compare(runs['any'],mutant)['category'],'shrink:.accepted')
+            with self.assertRaisesRegex(ValueError,'counted as an improvement'):
+                law.verify(mutant,32,False)
+            p = law.window(32)
+            raw = law.ref.record(p,seed,budget=1,generator=law.oracle.generator(p))
+            raw['trace'][10]['accepted'] = True
+            with self.assertRaisesRegex(ValueError,'accepted equal-ranked'):
+                law.oracle.float_history(p,raw,1)

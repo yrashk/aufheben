@@ -4144,6 +4144,13 @@
       "title": "An accepted sign change determines the next finite probe",
       "case": "Start at negative infinity with seed 203 and budget 1. Fail if the magnitude reaches binary32 maximum M. Then require a value at or below −M.",
       "body": "Only the magnitude test accepts positive infinity. The following raw candidate is positive binary64 maximum in that search and negative binary64 maximum in the other. Both project to positive M at width 32. The negative-only search retains negative infinity at width 32 and reaches −M at width 64. See the [law](properties/float_sign.py) and [mutation](properties/test_float_shrink.py)."
+    },
+    {
+      "id": "F523",
+      "category": "Reports",
+      "title": "A tied NaN probe can change the final recording",
+      "case": "Seed 324, budget 1, width 32. Fail on any NaN, then require the initial payload. Both searches start with negative signaling NaN fff7e8e054619116.",
+      "body": "Neither search reports an accepted improvement. The first saves canonical NaN 7ff8000000000000. The second keeps the starting bits. Replaying the canonical recording with the stricter predicate misses four times. The original recording reproduces once under the broader predicate. See the [law](properties/float_nan_tie.py) and [mutation](properties/test_float_shrink.py)."
     }
   ]
 }
