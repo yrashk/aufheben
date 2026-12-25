@@ -402,3 +402,7 @@ F532 scan. F531 constrains positive intervals. The wire assertion x>0 would reje
 F533 scan. float_product.py compares a float with a wide bound but never draws a wide integer alongside it. A tied integer prefix can expose an unordered field. Check exact transport and rank separately.
 
 F534 scan. F533 exercises an integer before a quiet NaN, while F513 covers independent float and Boolean fields. Test whether the integer tie and a projected float tie together expose signed zero and a deciding Boolean.
+
+F517 checks extreme fractions and F518 checks cancellation near thirds.
+F534 checks mixed ties. Check whether values between FLT_MAX and the
+first overflow tie can be distinguished from remapped choices.

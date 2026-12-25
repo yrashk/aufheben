@@ -3273,12 +3273,15 @@ def float_thirds_law(data):
 
 
 def float_overflow_law(data):
+    order_steps = 'below tie flip above closed open stale'.split()
+    exact, order_rows, order_code = history_results(data,'overflow-order',12,order_steps,has_before=False)
+    order_headers = ''.join(f'<th>{step}</th>' for step in order_steps)
     steps = [f'{sign}{width}-{step}' for sign in ('negative','positive')
              for width in (32,64) for step in ('below','equal','above')]
     matched, rows, code = history_results(data, 'float-overflow', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
     return f"""<details class="prose" id="float-overflow">
-    <summary>F517 · Can narrowing reverse the sign of a finite float?</summary>
+    <summary>F517 / F535 · Can narrowing reverse the sign of a finite float?</summary>
     <p>Replay opposite signs with identical fraction bits. At width 64 the signs
     survive. At width 32 both choices overflow. An all-ones fraction sends
     <a href="findings.html#F517">both signs to the positive maximum</a>.
@@ -3292,10 +3295,22 @@ def float_overflow_law(data):
     replay</a> without adding ranking points.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <h4>Tuple ordering at the overflow midpoint</h4>
+    <p>The first field rounds to the largest finite binary32 number. Moving
+    the floor moves the second field below, onto or above the threshold.
+    Only a tie lets the final Boolean decide.
+    <a href="findings.html#F535">See the adjacent choices</a>.</p>
+    <p>{exact} of {len(order_rows)} paths matched all seven subsets.
+    Each column counts 24 trials. Stale requires a valid replay before
+    and after the interruption.</p>
+    <table><thead><tr><th>Native path</th>{order_headers}</tr></thead>
+    <tbody>{''.join(order_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/overflow-order.json">Seed 1607101</a> ·
+    <a href="{BLOB}/properties/reports/overflow-order-fresh.json">Seed 1607259</a></p>
     <p><a href="{BLOB}/properties/reports/float-overflow.json">Seed 1591101</a> ·
     <a href="{BLOB}/properties/reports/float-overflow-fresh.json">Seed 1591259</a> ·
     <a href="{BLOB}/properties/test_float_shape.py">Regression checks</a></p>
-    <details><summary>Read the property</summary>{code}</details></details>"""
+    <details><summary>Read the property</summary>{code}</details><details><summary>Read the tuple checks</summary>{order_code}</details></details>"""
 
 
 def float_shape_law(data):
@@ -6889,7 +6904,7 @@ def findings():
             extra += '<p><a href="properties.html#float-copy">See the donor law and subset scores</a></p>'
         if e['id'] == 'F518':
             extra += '<p><a href="properties.html#float-thirds">See the cancellation law and subset scores</a></p>'
-        if e['id'] == 'F517':
+        if e['id'] in ('F517','F535'):
             extra += '<p><a href="properties.html#float-overflow">See the signed overflow law and subset scores</a></p>'
         if e['id'] in ('F515', 'F516'):
             extra += '<p><a href="properties.html#float-shape">See the shape law and subset scores</a></p>'

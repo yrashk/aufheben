@@ -483,3 +483,7 @@ F532 scope. Extend F531 to observed signed scalar search and predicate reversal 
 F533 scope. Cross mixed numeric tuple replay with wide integral fields, midpoint projection, nested NaN, and changed predicates. Pinned database.rs 327–374, F513–514.
 
 F534 scope. C and peers replay a typed integer/float product through proper prefixes and unordered suffixes. Rebind to a different width and vary the position of a tied signed zero.
+
+After F534 C accepts typed tuple floats but rejects any finite raw
+magnitude above FLT_MAX at width 32. Audit the transition from IEEE
+rounding to finite overflow remapping with edited bounds and suffixes.

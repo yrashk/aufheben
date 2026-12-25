@@ -378,3 +378,4 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F533 mixed tuple order](properties/mixed-order.md) (high priority)
   checks signed integer precision before a projected NaN.
 * [F534 typed zero slots](properties/tuple-ties.md) (high priority)
+* [F535 overflow order](properties/overflow-order.md) (high priority)

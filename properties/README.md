@@ -13188,3 +13188,28 @@ The C reruns use the same inputs as all eight original reports. See
 and their `-fresh` counterparts. The guide replaces C's previous scores
 in place. The worker now matches all 832 checks. Generation and shrinking
 of floating fields in C remain open.
+
+### Overflow order (F535)
+
+[overflow_order.py](overflow_order.py) extends F517. Let M be the binary32
+maximum and U = 2¹⁰⁴. Draw two binary64 choices within 2²³ words of the
+overflow midpoint, the first strictly below it and the second at or above
+it. At width 32 the first rounds to M. Compare the second with M−U.
+
+* `below` has no floor and projects to M−2U. The replay passes.
+* `tie` sets floor zero and reaches the Boolean. The exact window fails.
+* `flip` changes the Boolean in that window and passes.
+* `above` sets floor M/2. The second field reaches M and the window fails.
+* `closed` and `open` use floor M and exclusive floor M−U. Both fail.
+* `stale` puts a ceiling at M. Require zero completed tuples in the pinned
+  replay and exact recovery on the same worker.
+
+Run with hegeltest 0.6.1 and libhegel 0.53.8 from properties.
+Omit the subset to run all seven. See [1607101](reports/overflow-order.json)
+and [1607259](reports/overflow-order-fresh.json). Each batch has 84 checks
+including a shared boundary case. These earn no separate ranking points.
+
+```sh
+python overflow_order.py --worker python 'python -S ../implementations/python/worker.py' --seed 1607101 --subset tie --out /tmp/order.json
+python -m unittest test_overflow_order
+```

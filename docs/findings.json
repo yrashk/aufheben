@@ -4228,6 +4228,13 @@
       "title": "Zeros compare equal but keep distinct replay types",
       "case": "Replay AAQAAAACAAAAEAAA8D8ACgEAAAAAAgAAAAAAAACAAQE= at width 32 with an inclusive window from (1, 0, +0.0) through (1, 0, +0.0, True).",
       "body": "The midpoint rounds to one and the signed zeros tie. The final Boolean completes a failure. Widening the first field or flipping the last threshold gives four passing draws. Swapping the two zero generators interrupts replay before a tuple reaches the predicate. See the [typed slot checks](properties/README.md#tuple-ties-f534)."
+    },
+    {
+      "id": "F535",
+      "category": "Reports",
+      "title": "The first overflow tie can decide whether replay reaches a Boolean",
+      "case": "Replay AAMAAAAC////7///70cCAAAA8P//70cBAQ== with two binary32 fields and a Boolean. Both recorded numbers exceed the finite maximum.",
+      "body": "The first rounds to the maximum. The next binary64 word reaches the overflow midpoint. It lands two binary32 steps below the maximum without a floor, one step below at floor zero and at the maximum with a floor of half the maximum. A ceiling at the maximum interrupts the first raw draw. See [overflow order](properties/README.md#overflow-order-f535)."
     }
   ]
 }

@@ -1694,6 +1694,7 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('properties.html#float-copy"',pages['findings.html'].split('id="F519"')[1].split('</details>')[0])
             self.assertIn('findings.html#F518"',guide)
             self.assertIn('properties.html#float-thirds"',pages['findings.html'].split('id="F518"')[1].split('</details>')[0])
+            self.assertIn('findings.html#F535"',guide)
             self.assertIn('findings.html#F517"',guide)
             self.assertIn('properties.html#float-overflow"',pages['findings.html'].split('id="F517"')[1].split('</details>')[0])
             for key in ('F515','F516'):

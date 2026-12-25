@@ -7327,3 +7327,8 @@ initial runs. Their errors on stale input earn no credit.
 C now matches all 832 supplied checks in [the four tuple campaigns](properties/README.md#tuple-ties-f534).
 Eleven of 15 paths match these batches. Ada, COBOL, Fortran and Pascal
 remain unsupported. This change covers the C worker's replay path.
+
+[F535 overflow order](properties/README.md#overflow-order-f535) extends
+F517 with a rounded prefix and a remapped second field. Ten paths
+matched all 168 supplied checks. Ada, C, COBOL, Fortran and Pascal
+rejected valid controls in both initial batches.
