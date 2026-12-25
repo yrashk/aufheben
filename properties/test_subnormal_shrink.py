@@ -41,6 +41,38 @@ class SubnormalShrink(unittest.TestCase):
                     del mutant['trace'][-2]
                     self.assertIsNotNone(compare(expected,mutant))
 
+    def test_reruns(self):
+        for suffix in ('','-fresh'):
+            for slug,after,n in [('subnormal-limit-guard','subnormal-limit',1),
+                                 ('subnormal-shrink','subnormal-shrink-reduced',12)]:
+                old,new = [json.loads(Path(f'reports/{s}{suffix}.json').read_text()) for s in (slug,after)]
+                for key in ('seed','sha256','examples','hegeltest','libhegel'):
+                    self.assertEqual(old[key],new[key])
+                self.assertEqual(set(old['workers']),set(new['workers']))
+                for worker,groups in new['workers'].items():
+                    before = old['workers'][worker]
+                    self.assertEqual(list(groups),list(before))
+                    if worker in GUARDED | {'c'}:
+                        for step,row in groups.items():
+                            self.assertEqual(row['counts'],{'exact':n},(worker,step))
+                    else:
+                        self.assertEqual(before,groups,worker)
+        old,new = [json.loads(Path(f'reports/c-floats{s}.json').read_text())['laws']
+                   for s in ('','-reduced')]
+        self.assertEqual(old.keys(),new.keys())
+        restored = 0
+        for name,batch in old.items():
+            for key in ('seed','sha256','replay'):
+                self.assertEqual(batch[key],new[name][key])
+            for step,count in batch['counts'].items():
+                current = new[name]['counts'][step]
+                if step in batch['replay']:
+                    self.assertEqual(count,current)
+                else:
+                    self.assertEqual(current,{'exact':count['worker']})
+                    restored += count['worker']
+        self.assertEqual(restored,240)
+
     def test_midpoint_mutant(self):
         _,_,run = next(subnormal_shrink.probes(1,False,2,0))
         mutant = copy.deepcopy(run)

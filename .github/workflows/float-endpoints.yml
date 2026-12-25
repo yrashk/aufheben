@@ -87,3 +87,4 @@ jobs:
           python -m pip install -r requirements.txt
           python check_kotlin_floats.py
           python check_float_product.py --worker kotlin "sh ../implementations/kotlin/worker.sh"
+          python check_subnormal_shrink.py --worker kotlin "sh ../implementations/kotlin/worker.sh"

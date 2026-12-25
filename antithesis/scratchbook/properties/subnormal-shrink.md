@@ -1,7 +1,7 @@
 # F537–538 · Subnormal shrinking
 
-Hegel d5c3c738 float_index.rs 26–95, shrink/floats.rs 79–331 and
-shrink/mod.rs 310–372. [F537](../../../properties/subnormal_shrink.py)
+Hegel d5c3c738 libhegel/src/native/core/float_index.rs 26–95, native/shrinker/floats.rs 79–331 and
+native/shrinker/mod.rs 310–372. [F537](../../../properties/subnormal_shrink.py)
 extends F507–508. Integrity isolated a failing midpoint after a passing
 neighbor. Wildcard review removed zero and retained the midpoint at
 2.5 times the smallest binary32 magnitude. Relax the window or start

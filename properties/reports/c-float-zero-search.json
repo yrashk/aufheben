@@ -1,0 +1,132 @@
+{
+  "seed": 1594101,
+  "examples": [
+    {
+      "width": 32,
+      "power": 1,
+      "eighths": 10,
+      "budget": 2,
+      "seed": 0
+    },
+    {
+      "width": 64,
+      "power": 43,
+      "eighths": 11,
+      "budget": 3,
+      "seed": 170
+    },
+    {
+      "width": 32,
+      "power": 48,
+      "eighths": 13,
+      "budget": 2,
+      "seed": 229
+    },
+    {
+      "width": 64,
+      "power": 4,
+      "eighths": 13,
+      "budget": 8,
+      "seed": 0
+    },
+    {
+      "width": 32,
+      "power": 9,
+      "eighths": 14,
+      "budget": 2,
+      "seed": 17592186044416
+    },
+    {
+      "width": 64,
+      "power": 51,
+      "eighths": 14,
+      "budget": 3,
+      "seed": 9223372036854775807
+    },
+    {
+      "width": 64,
+      "power": 85,
+      "eighths": 12,
+      "budget": 8,
+      "seed": 562949953421312
+    },
+    {
+      "width": 64,
+      "power": 26,
+      "eighths": 13,
+      "budget": 32,
+      "seed": 163260281207388
+    },
+    {
+      "width": 32,
+      "power": 15,
+      "eighths": 13,
+      "budget": 11,
+      "seed": 1235
+    },
+    {
+      "width": 32,
+      "power": 58,
+      "eighths": 11,
+      "budget": 11,
+      "seed": 25799
+    },
+    {
+      "width": 64,
+      "power": 26,
+      "eighths": 14,
+      "budget": 3,
+      "seed": 101805
+    },
+    {
+      "width": 64,
+      "power": 50,
+      "eighths": 15,
+      "budget": 11,
+      "seed": 1113
+    }
+  ],
+  "sha256": "f52b7538eda20095cf92b5f9a3283102323b7d749ca3c50e91e18d6d08153609",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive-exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-retain": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-exclude": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "4f44035c0eb11cc6345c7e5f79cb04455e74221d"
+}

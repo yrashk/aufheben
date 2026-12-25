@@ -55,3 +55,4 @@ jobs:
           sh check_list_total.sh lua
           python check_float_verdict.py --worker lua "$LUA_WORKER"
           python check_float_product.py --worker lua "$LUA_WORKER"
+          python check_subnormal_shrink.py --worker lua "$LUA_WORKER"

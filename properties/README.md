@@ -13282,3 +13282,33 @@ diagnostic runs use copies of the pre-repair Python, Lua and Kotlin
 reducers instrumented to raise `overrun501` on the 501st accepted
 candidate. Both Python paths share the reducer. These errors demonstrate
 overrun and earn no credit. Other paths ran without instrumentation.
+
+Against hegeltest 0.6.1 and libhegel 0.53.8, C, Kotlin, Lua and both
+Python paths now match every step in both [midpoint](reports/subnormal-shrink-reduced.json)
+[batches](reports/subnormal-shrink-reduced-fresh.json) and both
+[limit](reports/subnormal-limit.json) [batches](reports/subnormal-limit-fresh.json).
+The two limit cases stop after 2,689 attempts, exactly 500 accepted.
+The shorter controls stop after 112 and 141 attempts with 51 and 66
+accepted. Six additional paths match only replay. Ada, COBOL, Fortran
+and Pascal still error on controls. These checks extend F507–508
+without changing rank.
+
+From this directory with the C worker built, rerun the archived inputs
+and compare the complete traces, including F520 and changed predicates.
+
+```sh
+python check_subnormal_shrink.py --worker c ../implementations/c/build/worker
+python check_c_floats.py
+```
+
+The [C rerun](reports/c-floats-reduced.json) retains all 2,974 exact
+replays and matches the 240 generation checks that errored in the
+[earlier report](reports/c-floats.json). The second command also reruns
+1,792 window searches on 1,788 distinct inputs at seeds
+[1586501](reports/c-float-windows.json),
+[1586699](reports/c-float-windows-fresh.json),
+[1586981](reports/c-float-windows-expanded.json),
+[1609437](reports/c-float-windows-extra.json) and
+[1609581](reports/c-float-windows-varied.json).
+This covers bounded scalar reduction. Mixed reductions, nonfinite
+values and raw magnitudes at or above 2⁵³ remain open in C.

@@ -1574,7 +1574,7 @@ C_FLOAT_LAWS = set(('overflow-order float-shape float-overflow float-thirds floa
 
 
 def c_float_scores(batch,slug,suffix):
-    evidence = json.loads((ROOT/'properties/reports/c-floats.json').read_text())
+    evidence = json.loads((ROOT/'properties/reports/c-floats-reduced.json').read_text())
     require(set(evidence['laws']) == {law+tag for law in C_FLOAT_LAWS for tag in ('','-fresh')},
             'Changed C float coverage')
     update = evidence['laws'][slug+suffix]
@@ -1584,8 +1584,7 @@ def c_float_scores(batch,slug,suffix):
             and update['counts'].keys()==previous.keys(), f'Stale C comparison for {slug}')
     for step,counts in update['counts'].items():
         size = sum(previous[step]['counts'].values())
-        category = 'exact' if step in update['replay'] else 'worker'
-        require(counts=={category:size}, f'Changed C float results for {slug}/{step}')
+        require(counts=={'exact':size}, f'Changed C float results for {slug}/{step}')
         previous[step] = {'counts':counts}
 
 
@@ -1601,7 +1600,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
-    if slug in ('float-stream','subnormal-stream','float-copy-repaired'):
+    if slug == 'subnormal-shrink':
+        current, fresh = map(report, ('-reduced', '-reduced-fresh'))
+    if slug in ('float-stream','subnormal-stream','float-copy-repaired','float-zero-search'):
         name = slug.removesuffix('-repaired')
         for batch,suffix in [(current,''),(fresh,'-fresh')]:
             update = json.loads((ROOT/f'properties/reports/c-{name}{suffix}.json').read_text())
@@ -1713,7 +1714,7 @@ def history_results(data, slug, count, steps, *, has_before=True):
                 ' · Original reports retain the earlier errors.</p>' + code)
     if slug in C_FLOAT_LAWS:
         code = (f'<p><a href="{BLOB}/properties/reports/c-floats.json">C reruns on the same inputs</a>'
-                ' · Supplied replays matched. Generation and shrinking remain unsupported.</p>' + code)
+                f' · <a href="{BLOB}/properties/reports/c-floats-reduced.json">After scalar shrinking</a></p>' + code)
     return matched, rows, code
 
 
@@ -3242,10 +3243,12 @@ def float_zero_search_law(data):
     The winner stays the same but <a href="findings.html#F520">the probe order changes</a>.
     Replay the winner inside and outside the failure window, then vary the seed.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact outcomes
-    in 24 trials. Ten paths matched replay. Three diverged during generation and
-    eight returned search errors. These scores do not affect rank.</p>
+    in 24 trials. Eleven paths matched replay. Three diverged during generation and
+    seven returned search errors. These scores do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>C shrinker · <a href="{BLOB}/properties/reports/c-float-zero-search.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/c-float-zero-search-fresh.json">Fresh run</a></p>
     <p>Kotlin shrinker · <a href="{BLOB}/properties/reports/kotlin-float-zero-search.json">First run</a> ·
     <a href="{BLOB}/properties/reports/kotlin-float-zero-search-fresh.json">Fresh run</a></p>
     <p><a href="{BLOB}/properties/reports/float-zero-search.json">Seed 1594101</a> ·
@@ -3534,12 +3537,26 @@ def float_midpoint_law(data):
     <details><summary>Read the property</summary>{code}</details></details>"""
 
 
+def subnormal_scores(data,slug,count,steps,before,after):
+    steps = steps.split()
+    matched,rows,code = history_results(data,slug,count,steps,has_before=False)
+    headers = ''.join(f'<th>{step}</th>' for step in steps)
+    def links(name):
+        return ' · '.join(f'<a href="{BLOB}/properties/reports/{name}{suffix}.json">{seed}</a>'
+                          for suffix,seed in [('',1609101),('-fresh',1609259)])
+    return f"""<p>{matched} of {len(rows)} paths matched all steps. Each cell counts exact matches
+    in {2*count} trials. These subsets carry no additional ranking credit.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Before repair · {links(before)}. Current · {links(after)}.</p>
+    <details><summary>Read the check</summary>{code}</details>"""
+
+
 def float_shrink_law(data):
     steps = 'inclusive interior negative collision relax threshold zeros replay repair'.split()
     matched, rows, code = history_results(data, 'float-shrink', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
     return f"""<details class="prose" id="float-shrink">
-    <summary>F507 / F508 · Can a larger float be a simpler failure?</summary>
+    <summary>F507 / F508 / F537 / F538 · Can a larger float be a simpler failure?</summary>
     <p>Start with a tiny failing float. Exclude one from the failure window
     and follow <a href="findings.html#F507">ten increasing fractions</a>.
     Change the sign, compare signed zeros and vary the threshold and budget.
@@ -3582,6 +3599,19 @@ def float_shrink_law(data):
     <p><a href="{BLOB}/properties/reports/float-shrink.json">Seed 1586101</a> ·
     <a href="{BLOB}/properties/reports/float-shrink-fresh.json">Seed 1586259</a> ·
     <a href="{BLOB}/properties/test_float_shrink.py">Signed zero, replay and mutation checks</a></p>
+    <p>C matched 1,792 failure-window runs across 1,788 distinct inputs.
+    { ' · '.join(f'<a href="{BLOB}/properties/reports/c-float-windows{suffix}.json">{seed}</a>' for suffix,seed in [('',1586501),('-fresh',1586699),('-expanded',1586981),('-extra',1609437),('-varied',1609581)]) }</p>
+    <h4>Subnormal midpoint</h4>
+    <p>A candidate must preserve failure and improve the raw choice to replace the winner.
+    <a href="findings.html#F537">Example with a failing midpoint</a></p>
+    {subnormal_scores(data,'subnormal-shrink',12,'single simple relax retain exclude fresh','subnormal-shrink','subnormal-shrink-reduced')}
+    <h4>Improvement limit</h4>
+    <p>Stop at the 500th improvement even when every accepted choice rounds to the same value.
+    Widening the draw exposes the raw winner. Compare with a shorter search.
+    <a href="findings.html#F538">Example with 2,689 attempts</a></p>
+    <p>Before repair, diagnostic copies of Kotlin, Lua and both Python paths raised an error
+    on improvement 501. Only unmodified workers contribute to the current scores.</p>
+    {subnormal_scores(data,'subnormal-limit',1,'limit limit-wide limit-restore shorter shorter-wide shorter-restore','subnormal-limit-guard','subnormal-limit')}
     <details><summary>Read the property</summary>{code}</details></details>"""
 
 
@@ -3635,7 +3665,7 @@ def float_stream_law(data):
     <a href="{BLOB}/properties/reports/c-subnormal-stream.json">Subnormal rerun</a> ·
     <a href="{BLOB}/properties/reports/c-subnormal-stream-fresh.json">Fresh subnormals</a></p>
     <p>C also matched {total:,} generation requests across nine families
-    with {len(distinct):,} distinct inputs. Float shrinking remains open.
+    with {len(distinct):,} distinct inputs. See <a href="#float-shrink">bounded scalar shrinking</a>.
     {' · '.join(c_links)}</p>
     <p>Kotlin matched <a href="{BLOB}/properties/reports/kotlin-float-stream.json">both</a>
     <a href="{BLOB}/properties/reports/kotlin-float-stream-fresh.json">stream runs</a>.
@@ -6989,7 +7019,7 @@ def findings():
             extra += '<p><a href="properties.html#float-verdict">See the replay law and subset scores</a></p>'
         if e['id'] in ('F509', 'F510'):
             extra += '<p><a href="properties.html#float-midpoint">See the shrink law and subset scores</a></p>'
-        if e['id'] in ('F507', 'F508'):
+        if e['id'] in ('F507', 'F508', 'F537', 'F538'):
             extra += '<p><a href="properties.html#float-shrink">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F505', 'F506', 'F536'):
             extra += '<p><a href="properties.html#float-stream">See the stream law and subset scores</a></p>'

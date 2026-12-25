@@ -1609,7 +1609,7 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('properties/reports/kotlin-floats-generated.json',guide)
             for slug in ('float-zero-search','float-shrink','float-midpoint'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
-                self.assertIn('4 of 15 paths matched',section)
+                self.assertIn('5 of 15 paths matched',section)
                 for suffix in ('','-fresh'):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
@@ -1711,7 +1711,10 @@ class CatalogTest(unittest.TestCase):
             for key in ('F509','F510'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-midpoint"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
-            for key in ('F507','F508'):
+            for slug in ('subnormal-shrink','subnormal-shrink-reduced','subnormal-limit-guard','subnormal-limit','c-float-zero-search'):
+                for suffix in ('','-fresh'):
+                    self.assertIn(f'properties/reports/{slug}{suffix}.json',guide)
+            for key in ('F507','F508','F537','F538'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-shrink"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for slug in ('float-shrink-before','float-shrink-before-fresh','lua-float-windows','lua-float-windows-fresh','lua-float-windows-expanded'):

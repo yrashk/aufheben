@@ -1,4 +1,4 @@
-"""Rebuild the C scalar and tuple float evidence, including generation errors."""
+"""Rebuild the C scalar and tuple float evidence, including generation and shrinking."""
 import argparse
 import importlib
 import json
@@ -8,11 +8,12 @@ import subprocess
 from affine_history import measure
 from float_transfer import SIGN, valid, stale
 import reference as ref
+import float_windows
 
 LAWS = ('overflow-order float-shape float-overflow float-thirds float-collision '
         'float-transfer float-plateau zero-projection float-slots float-verdict '
         'float-midpoint float-shrink float-winner').split()
-REPORT = Path('reports/c-floats.json')
+REPORT = Path('reports/c-floats-reduced.json')
 
 
 def collect(worker, seed=None):
@@ -41,7 +42,7 @@ def collect(worker, seed=None):
             if set(groups)!=set(saved['workers']['c']):
                 raise ValueError((key,'changed subsets'))
             counts = {n:dict(g['counts']) for n,g in groups.items()}
-            for name in replay:
+            for name in counts:
                 if counts[name]!={'exact':len(cases)}:
                     raise ValueError((key,name,groups[name]))
             batches[key] = dict(seed=current,sha256=digest,replay=replay,counts=counts)
@@ -63,6 +64,10 @@ def main():
     else:
         saved = json.loads(REPORT.read_text())
         del saved['revision']
+        for suffix in ('','-fresh','-expanded','-extra','-varied'):
+            windows = json.loads(Path(f'reports/c-float-windows{suffix}.json').read_text())
+            if windows['failures'] or windows!=float_windows.campaign(args.worker,windows['seed'],windows['cases']):
+                raise ValueError(('C float window drift',suffix))
         if actual!=saved:
             raise ValueError('C float evidence changed')
     print(sum(sum(b['counts'][n]['exact'] for n in b['replay']) for b in actual['laws'].values()),

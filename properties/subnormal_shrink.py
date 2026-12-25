@@ -34,7 +34,7 @@ def probes(power, negative, budget, seed):
         if actual!=[(x,oracle.portable(y),v,a) for x,y,v,a in expected]:
             raise ValueError(('changed subnormal order',spec,actual))
         result = run['result']
-        if result.get('draws')!=[oracle.portable(near)] or result['blob']!=(winner or result['blob']):
+        if result.get('draws')!=[oracle.portable(near)] or (winner is not None and result['blob']!=winner):
             raise ValueError(('wrong subnormal winner',result))
         winner = result['blob']
         yield name,dict(program=spec,seed=0,budget=count),ref.encode(run)

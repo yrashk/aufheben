@@ -4242,6 +4242,20 @@
       "title": "The simplest subnormal can lie farther from zero than the rounded failure",
       "case": "Let t be 2⁻¹⁴⁹. At seed 0 draw a binary32 number in [−2t, −t], an integer in [0, 9] and a Boolean.",
       "body": "Three cases start with (−2t, 0, False). One case starts at (−t, 6, True). Replay AAMAAAACYZvQJJGGorYACgEAAAAGAQE= at width 64 to reveal the raw fraction. The original window misses and a window at the raw value fails. Restricting the generator to −t interrupts replay. See [subnormal streams](properties/README.md#subnormal-streams-f536)."
+    },
+    {
+      "id": "F537",
+      "category": "Reports",
+      "title": "A failing subnormal midpoint can leave the winner unchanged",
+      "case": "Let t be 2⁻¹⁴⁹. Draw binary32 in [2t, 3t] at seed 0 with one case. Fail only at 2t.",
+      "body": "The shrinker accepts 2t, probes 3t which passes, then tries 2.5t. That midpoint rounds to 2t and fails, but its raw choice does not improve on 2t. A longer run starts at the winner and skips the first acceptance. See [subnormal shrinking](properties/subnormal_shrink.py)."
+    },
+    {
+      "id": "F538",
+      "category": "Reports",
+      "title": "Five hundred raw improvements can preserve one rounded failure",
+      "case": "Let t be 2⁻¹⁴⁹. Draw binary32 in [t, 2t] at seed 0 with one case. Fail only at t.",
+      "body": "Pinned Hegel stops at attempt 2,689 on the 500th improvement. Replay AAEAAAACAABgGsj0oTY= at width 64. The original predicate passes and a predicate at the raw winner fails. Kotlin, Lua and both Python paths previously accepted a 501st improvement. See [improvement limits](properties/subnormal_limit.py)."
     }
   ]
 }

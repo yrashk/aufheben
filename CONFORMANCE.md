@@ -7347,5 +7347,16 @@ controls. No extra ranking credit.
 [C sampling](properties/README.md#subnormal-streams-f536) now matches
 both batches of F505–506, F519 and F536. Eleven of 15 paths match these
 histories. The C public callback can generate, save and replay floats
-with a changed predicate. It keeps the first failure. The 240 generation
-errors on failure windows and the public shrink gap remain open.
+with a changed predicate. At that stage it kept the first failure. The 240 generation
+errors on failure windows and the public shrink gap prompted the next checks.
+
+[F537–538](properties/README.md#subnormal-shrinking-f537538) distinguish
+a failing probe from an improvement and count accepted raw choices even
+when the callback sees one value. C, Kotlin, Lua and both Python paths
+now match both batches, including the 500th improvement and widened
+replays. Six more paths match the supplied replays only. Ada, COBOL,
+Fortran and Pascal still error on controls. Keep these subsets outside
+the ranking. C also matches the 240 previously errored generation checks
+and 2,974 replay checks. Public C reduction covers a single finite float
+with raw magnitude below 2⁵³. Larger, nonfinite and mixed reductions
+remain open.
