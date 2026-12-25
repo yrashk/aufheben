@@ -1,8 +1,11 @@
+#include "float.inc"
+
 /* Compile nested products once. Keep projections separate from the
    primitive tape used by the engine for proposal selection. */
 typedef struct {
     ah_product plan;
     program leaf[64];
+    float_field floats[64];
     projection maps[64];
     bool first, replay, invalid;
     json *low, *high;
@@ -56,6 +59,9 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
                 p->count++;
                 p->spans[p->count-1] = (ah_span){p->leaves,1,p->count,'I'};
             } else span->kind = 'I';
+        } else if (t->replay && !strcmp(name,"float")) {
+            if (!compile_float(&t->floats[p->leaves],obj,fields)) return false;
+            span->kind = 'F';
         } else {
             span->kind = 'B';
             if (!strcmp(name,"boolean") && fields == 1) v->p = .5;
@@ -77,6 +83,7 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
 
 /* Tuple ordering compares displayed values, including nested prefix
    lengths. Do not compare the flattened raw tape or encoded JSON text. */
+enum { UNORDERED = 2 };
 static int compare_bound(tuple_context *t, unsigned index, json *bound) {
     const ah_span *s = &t->plan.spans[index];
     if (s->kind == 'A') {
@@ -90,11 +97,20 @@ static int compare_bound(tuple_context *t, unsigned index, json *bound) {
     }
     if (s->kind != 'T') {
         wide limit, value = t->leaf[s->first].value;
+        double x = t->floats[s->first].value;
+        if (s->kind=='F' && isnan(x)) return UNORDERED;
+        if (json_object_is_type(bound,json_type_double)) {
+            double y = json_object_get_double(bound);
+            if (isnan(y)) return UNORDERED;
+            if (s->kind=='F') return (x>y) - (x<y);
+            return -real_order(y,value);
+        }
         if (json_object_is_type(bound,json_type_boolean)) limit = json_object_get_boolean(bound);
         else if (!number(bound,&limit)) {
             t->invalid = true;
             return 0;
         }
+        if (s->kind=='F') return real_order(x,limit);
         return (value > limit) - (value < limit);
     }
     if (!json_object_is_type(bound,json_type_array)) {
@@ -114,7 +130,12 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
     tuple_context *t = ctx;
     for (unsigned i=0; i<t->plan.leaves; i++) {
         program *v = &t->leaf[i];
-        if (v->integer) {
+        if (t->floats[i].width) {
+            if (!replay_real(tc,&t->floats[i])) {
+                t->invalid = true;
+                return false;
+            }
+        } else if (v->integer) {
             v->raw = sample(tc,v->lo,v->hi);
             if (t->maps[i].scale) project(&t->maps[i],v->raw);
             else v->value = v->raw;
@@ -122,7 +143,8 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
     }
     if (!t->replay) return true;
     if (!t->low) return false;
-    return compare_bound(t,0,t->low) < 0 || (t->high && compare_bound(t,0,t->high) > 0);
+    int order = compare_bound(t,0,t->low);
+    return order == UNORDERED || order < 0 || (t->high && compare_bound(t,0,t->high) > 0);
 }
 
 static void tuple_values(const tuple_context *t, unsigned index) {
@@ -135,6 +157,7 @@ static void tuple_values(const tuple_context *t, unsigned index) {
         }
         putchar(']');
     } else if (s->kind == 'B') printf("%s", flag(t->leaf[s->first].value));
+    else if (s->kind == 'F') printf("[\"f64\",\"%016" PRIx64 "\"]",t->floats[s->first].projected);
     else if (s->kind == 'A') print_image(t->maps[s->first].image);
     else integer(t->leaf[s->first].value);
 }
@@ -151,7 +174,8 @@ static void tuple_observe(void *ctx, const char *phase, enum ah_status status, b
     for (unsigned i=0; i<t->plan.leaves; i++) {
         const program *v = &t->leaf[i];
         if (i) putchar(',');
-        if (v->integer) integer_node(v,v->raw);
+        if (t->floats[i].width) float_node(&t->floats[i]);
+        else if (v->integer) integer_node(v,v->raw);
         else boolean_node(v);
     }
     printf("]}");

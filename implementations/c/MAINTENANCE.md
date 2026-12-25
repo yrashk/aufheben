@@ -421,3 +421,27 @@ GCC 14 passed make -B test build/worker build/verify and both corpora (348 runs 
 From properties run
 `python list_total.py --worker c ../implementations/c/build/worker --out /tmp/total.json`.
 The zero-sum shortcut relies on the 64-element cap. Failure windows still need to fit the compiled signed width.
+
+## F513, F514, F533 and F534 tuple replay
+
+GCC 14, json-c, zlib, IEEE binary32 and binary64 with round-to-nearest.
+Run `make -B CC=gcc-14 test build/verify build/worker` then
+`./build/verify ../../fixtures/fixtures.json ../../fixtures/extra.json`.
+The corpus gave 348 generation runs and 174 final replays, zero skipped.
+The fallback callback tests also passed. Both edition 2 examples passed.
+Building temporary copies with `8 - i` and `rows / 10` gave exit 1 with
+AAEAAAAACgEAAAAA and AAEAAAAACgEAAAAB respectively. The second recording
+failed on the truncated formula and passed on the restored callback.
+
+From properties run
+`python check_float_product.py --worker c ../implementations/c/build/worker`.
+All 832 replay checks matched. Running float_product.py,
+float_product_search.py, mixed_order.py and tuple_ties.py with the same
+worker and `--seed 1606437` then `--seed 1606581` and separate `--out`
+files gave 416 matches per seed. The search uses the pinned generator
+to supply tapes. C performs only replay. See NATIVE.md for limits.
+
+In temporary worker builds, using signed generator order for tuple
+comparisons lost 24 of 60 checks on seed 1606101. Removing binary32
+projection lost 48. Converting integer draws to double before comparison
+lost 22 of 108 on seed 1605101.

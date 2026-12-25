@@ -24,7 +24,7 @@ static bool more(ah_case *tc, unsigned n, unsigned minimum, unsigned maximum) {
         unsigned threshold = 256*(1-ah_continue_probability(minimum, maximum));
         value = !tc->simple && (word(&tc->rng) & 255) >= threshold;
     }
-    *slot = (choice){true, value, forced && value, !forced || value, false};
+    *slot = (choice){true, value, forced && value, !forced || value, false, false};
     return value;
 }
 

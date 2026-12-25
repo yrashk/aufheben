@@ -145,3 +145,17 @@ the compiled tape size bound still apply. Dependent replay accepts positive
 decimal divisors beyond the sampler width through the same long division
 as scalar projection. This does not extend
 generation or dependent failure search.
+
+## Floating fields in replayed tuples
+
+[float.inc](float.inc) reads typed binary64 choices through the native
+engine. It checks the raw domain, projects finite values at the requested
+width and preserves the original bits in the tape. Comparisons stop at
+the first unequal field. Reaching NaN makes the ordered predicate false.
+Integer comparisons split out any fractional remainder before comparing
+the integral part in the worker's wide type.
+
+This worker path supports closed representable endpoints and unbounded
+fields. It rejects finite inputs above binary32 range at width 32.
+Scalar floats, open endpoints, overflow remapping, float generation,
+shrinking and a public float generator remain open.

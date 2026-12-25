@@ -44,6 +44,7 @@ jobs:
         working-directory: properties
         run: |
           python -m pip install -r requirements.txt
+          python check_float_product.py --worker c ../implementations/c/build/worker
           GIANT_C=../implementations/c/build/worker python -m unittest test_giant_translation
           CC=gcc-14 sh check_giant_mutations.sh
           SIGN_C=../implementations/c/build/worker python -m unittest test_dependent_sign

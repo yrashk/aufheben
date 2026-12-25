@@ -10,7 +10,7 @@ typedef uint64_t u64;
 typedef int64_t i64;
 typedef struct { u64 s[4]; } stream;
 
-typedef struct { bool flag; wide value, lo, hi; bool unsupported; } choice;
+typedef struct { bool flag; wide value, lo, hi; bool unsupported, real; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
@@ -245,6 +245,16 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
     return (wide)value < lo ? lo : (wide)value > hi ? hi : (wide)value;
 }
 
+bool ah_replay_float(ah_case *tc, uint64_t *bits) {
+    if (!tc->replay || tc->invalid || tc->used >= tc->limit ||
+        tc->used - tc->markers >= 64 || !tc->tape[tc->used].real) {
+        tc->invalid = true;
+        return false;
+    }
+    *bits = tc->tape[tc->used++].value;
+    return true;
+}
+
 static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
     bool forced = flag && (p == 0 || p == 1);
     if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used - tc->markers >= 64 ||
@@ -259,7 +269,7 @@ static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
         v = p == 1;
     } else if (tc->replay) {
         v = item->value;
-        if (item->unsupported || item->flag != flag || v < lo || v > hi) {
+        if (item->unsupported || item->real || item->flag != flag || v < lo || v > hi) {
             tc->invalid = true;
             return flag ? 0 : lo;
         }
@@ -283,7 +293,7 @@ static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
     } else {
         v = sample_int(tc, lo, hi);
     }
-    *item = (choice){flag, v, lo, hi, false};
+    *item = (choice){flag, v, lo, hi, false, false};
     return v;
 }
 
@@ -345,6 +355,11 @@ static void encode(const ah_case *tc, char *out) {
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
+        if (c.real) {
+            data[n++] = 2;
+            for (unsigned j=0; j<8; j++) data[n++] = (uint64_t)c.value >> (8*j);
+            continue;
+        }
         data[n++] = c.flag;
         if (c.flag) {
             data[n++] = c.value;
@@ -463,8 +478,13 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth, prefix *save) {
             if (!r->left) return false;
             item = (choice){.flag=true, .value=*r->data != 0};
             size = 1;
-        } else if (tag == 2) size = 8;
-        else if (tag == 3 || tag == 4) {
+        } else if (tag == 2) {
+            size = 8;
+            if (r->left < size) return false;
+            uint64_t bits = 0;
+            for (unsigned j=0; j<8; j++) bits |= (uint64_t)r->data[j] << (8*j);
+            item = (choice){.real=true, .value=bits};
+        } else if (tag == 3 || tag == 4) {
             if (!length(r, &size)) return false;
             if (tag == 4) {
                 if (size > r->left / 4) return false;

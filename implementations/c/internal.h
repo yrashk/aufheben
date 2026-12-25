@@ -25,6 +25,7 @@ static inline bool ah_rankable(wide lo, wide hi) {
 typedef char ah_decimal[3*AH_TAPE_BYTES+2];
 bool ah_integer_prefix(const char *blob, ah_decimal *values, unsigned count, ah_result *out);
 
+bool ah_replay_float(ah_case *tc, uint64_t *bits);
 double ah_continue_probability(unsigned minimum, unsigned maximum);
 
 /* Optional instrumentation for the trace worker. Called after the property. */
