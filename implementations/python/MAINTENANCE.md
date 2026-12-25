@@ -588,3 +588,34 @@ traceback directly. Custom hooks receive the exception fields on a
 SimpleNamespace. Exact default diagnostics, simultaneous listener
 changes, file output, detailed shrink metadata, nondeterministic
 measurements and statistics on specialized fallback reducers remain open.
+
+### Observation append order and retry (F530)
+
+CPython 3.12.14 passed both edition 2 examples under `python -S`.
+Strict picker bounds failed at (0, 0, 0). An extra dollar failed at zero
+cents, reproduced from `AAEAAAAACgEAAAAA` and gave DidNotReproduce after
+restoring floor division.
+
+Run `python -S -m unittest test_engine test_frontend` (94 tests) and
+`python -m pytest -q tests/test_stateful.py` (42 tests). The recovery
+test deliberately emits one append warning. It also passed on isolated
+hegeltest 0.6.1 with libhegel 0.53.8. It reproduces a blocked path, repairs
+the destination during the final callback, retries in a new run and
+replays 7 after fixing the predicate. Keeping the writer enabled after
+failure, skipping the failed scan or disabling stale-file removal each
+failed the regression. Use only temporary directories for retention tests.
+
+The retained settings suite reads `libhegel/include/hegel.h` relative to
+its original source layout. The initial run could not find that file.
+To repeat the 54 passing tests, copy tests/test_settings.py and
+tests/conftest.py unchanged under a temporary frontends/python/tests,
+place the [pinned header](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/include/hegel.h)
+under libhegel/include there, then run `python -m pytest -q` with that
+test file's absolute path from this API directory. Only the header is
+used for the fields comparison. The tests run on the native Python package.
+
+Both workers matched 739 frozen runs and 96 replays from the primary
+child-span campaign. [Paired histories](../../properties/README.md#observation-append-order-f530)
+show 28/44 exact metadata steps. Pass, invocation, candidate, sweep,
+probe and alignment metadata remain open. No evidence for durability
+after a crash, racing writers or automatic profile selection is implied.

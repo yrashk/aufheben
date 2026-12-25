@@ -233,3 +233,19 @@ keeps all numeric readings and one occurrence per categorical label
 per accepted generated case, independently of the last displayed
 feature. Each delivery snapshots current observers. [F529](../../properties/README.md#listener-handoff-f529)
 covers joined workers, listener replacement and error recovery.
+
+### Observation files and settings
+
+[Daily JSON Lines output](hegel/observation_files.py) follows
+[observability.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/observability.rs#L505-L626)
+and the [directory helper](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/sys/mod.rs#L100-L112)
+under the [upstream notice](LICENSE.hegel). File output is opt-in.
+Use a dedicated directory. Opening a writer can remove files named
+`YYYY-MM-DD_testcases.jsonl` or `YYYY-MM-DD_info.jsonl` with dates more
+than eight days before the run's UTC day. A failed append disables that
+writer for the rest of the run. See [F530](../../properties/README.md#observation-append-order-f530).
+
+Settings recognize the four built-in profiles and apply HEGEL_TEST_CASES
+at construction. Workload profile fields can be inspected. The workload
+backend, automatic profile selection and general configuration loading
+remain incomplete.

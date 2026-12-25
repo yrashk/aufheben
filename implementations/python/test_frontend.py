@@ -6,6 +6,74 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_observation_append_recovery(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        visits, delivered, days = [], [], []
+        repair = False
+
+        def prop(tc):
+            x = tc.draw(g.integers(0, 9))
+            visits.append(x)
+            tc.event("saved")
+            if not repair:
+                raise ValueError(x)
+
+        with TemporaryDirectory() as work:
+            folder = Path(work) / "observed"
+            folder.write_text("occupied")
+
+            def observe(obs):
+                delivered.append(obs.type)
+                days.append(int(obs.run_start // 86400))
+                if isinstance(obs, hegel.TestCaseObservation) and obs.metadata.phase is None:
+                    # Repairing the directory must not restart a disabled writer.
+                    folder.unlink()
+                    folder.mkdir()
+
+            settings = hegel.Settings.from_profile("base", observability=folder, database=None,
+                                                   phases=[hegel.Phase.generate], seed=0, test_cases=1)
+            with hegel.observe(observe), self.assertRaises(ValueError) as failed:
+                hegel.run(prop, settings)
+            self.assertEqual(delivered, ["test_case", "test_case", "info"])
+            self.assertEqual(list(folder.iterdir()), [])
+            tape = failed.exception.__notes__[-1].split('"')[1]
+            self.assertEqual(tape, "AAEAAAAACgEAAAAH")
+
+            old = folder / "2000-01-01_testcases.jsonl"
+            unrelated = folder / "2000-01-01_more_info.jsonl"
+            old.touch()
+            unrelated.touch()
+            with self.assertRaises(ValueError):
+                hegel.run(prop, settings)
+            # A failed scan still counts for this directory and UTC day.
+            import time
+            if int(time.time() // 86400) == days[0]:
+                self.assertTrue(old.exists())
+            self.assertTrue(unrelated.exists())
+            repair = True
+            with self.assertRaises(hegel.DidNotReproduce):
+                hegel.run(prop, settings, reproduce_blob=tape)
+            self.assertEqual(visits, [7] * 16)
+
+            def records(kind):
+                return [json.loads(line) for path in folder.glob("*_"+kind+".jsonl")
+                        for line in path.read_text(encoding="utf-8").splitlines()]
+
+            cases = records("testcases")
+            self.assertEqual([row["metadata"]["phase"] for row in cases], ["generate", None])
+            self.assertEqual([row["features"] for row in cases], [{"saved": ""}] * 2)
+            self.assertEqual([row["title"] for row in records("info")], ["Hegel Statistics"] * 2)
+
+            # Changing the directory invalidates the last-scan cache.
+            for target in (Path(work) / "other", folder):
+                with self.assertRaises(hegel.DidNotReproduce):
+                    hegel.run(prop, settings.replace(observability=target), reproduce_blob=tape)
+            self.assertFalse(old.exists())
+            self.assertTrue(unrelated.exists())
+
     def test_observer_failure_preserves_recording(self):
         from unittest.mock import patch
         from hegel.observability import add_observability_callback as add

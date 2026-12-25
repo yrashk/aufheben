@@ -1,0 +1,2878 @@
+{
+  "law": "wire",
+  "seed": 1572285,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 1726,
+      "seed": 497,
+      "budget": 9
+    },
+    {
+      "k": 2724,
+      "seed": 2,
+      "budget": 3
+    },
+    {
+      "k": 2844,
+      "seed": 4431,
+      "budget": 10
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "dd336cb8b204e541232fa21f1a2b709d0f216aae5536396facd35241ce7bd4e1",
+  "subsets": {
+    "all": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[1][4].shrink.candidate",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 1,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "reduce_each_alternative",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true,
+                  "candidate": 2,
+                  "invocation": 34,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "binary_search_integer_towards_zero",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 75,
+                  "kind": "probe",
+                  "misaligned": false,
+                  "pass": "try_shortening_via_increment",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            5,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "raised": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[1][4].shrink.candidate",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 1,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "reduce_each_alternative",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "passed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 2,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 2,
+                  "invocation": 34,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "binary_search_integer_towards_zero",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true,
+                  "candidate": 7,
+                  "invocation": 34,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "binary_search_integer_towards_zero",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            5,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "passed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 2,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "callback": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[1][4].shrink.candidate",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 1,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "reduce_each_alternative",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true,
+                  "candidate": 2,
+                  "invocation": 34,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "binary_search_integer_towards_zero",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 75,
+                  "kind": "probe",
+                  "misaligned": false,
+                  "pass": "try_shortening_via_increment",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "generation": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[0]",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            2,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=3"
+                ],
+                "phase": "generate",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAD",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 3,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "shrinking": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[0][4].shrink.candidate",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 1,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "reduce_each_alternative",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true,
+                  "candidate": 2,
+                  "invocation": 34,
+                  "kind": "full",
+                  "misaligned": false,
+                  "pass": "binary_search_integer_towards_zero",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false,
+                  "candidate": 1,
+                  "invocation": 75,
+                  "kind": "probe",
+                  "misaligned": false,
+                  "pass": "try_shortening_via_increment",
+                  "sweep": "fast"
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            4,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "gave_up",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 3,
+                  "unsatisfied": 1
+                }
+              ],
+              {
+                "notes": [
+                  "v2=0"
+                ],
+                "phase": "shrink",
+                "data_status": 1,
+                "reproduction_blob": null,
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 0,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": true
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=2"
+                ],
+                "phase": "shrink",
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAC",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ],
+                "shrink": {
+                  "accepted": false
+                }
+              }
+            ],
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "confirmation": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[0]",
+        "original": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "constraints": {
+                      "max_value": 3,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            1,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            2,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              "failed",
+              true,
+              true,
+              [
+                {
+                  "satisfied": 4,
+                  "unsatisfied": 0
+                }
+              ],
+              {
+                "notes": [
+                  "v2=1"
+                ],
+                "phase": null,
+                "data_status": 3,
+                "reproduction_blob": "AAEAAAAACgEAAAAB",
+                "choice_nodes": [
+                  {
+                    "type": "integer",
+                    "value": 1,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 3,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                "choice_spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              }
+            ]
+          ],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            false,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "minimum": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[2]",
+        "original": {
+          "calls": [
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "minimum-changed": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[2]",
+        "original": {
+          "calls": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "probe-changed": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[2]",
+        "original": {
+          "calls": [
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "probe-fixed": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".files[2]",
+        "original": {
+          "calls": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            1,
+            true
+          ]
+        },
+        "native": {
+          "calls": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "events": [],
+          "info": [
+            "Hegel Statistics"
+          ],
+          "files": [
+            0,
+            true,
+            0,
+            false
+          ]
+        }
+      }
+    },
+    "callback-replay": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    }
+  }
+}

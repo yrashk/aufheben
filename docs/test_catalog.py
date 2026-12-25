@@ -1592,6 +1592,9 @@ class CatalogTest(unittest.TestCase):
             section = guide.split('id="public-journal"')[1].split('</details>')[0]
             self.assertIn('10 subsets',section)
             self.assertIn('findings.html#F530"',section)
+            self.assertEqual(section.count('<td>4/4</td>'),20)
+            for suffix in ('','-fresh'):
+                self.assertIn(f'properties/reports/before-files-journal{suffix}.json',section)
             section = guide.split('id="public-handoff"')[1].split('</details>')[0]
             self.assertIn('17 subsets',section)
             self.assertIn('raise-6-fail',section)

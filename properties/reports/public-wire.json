@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "28ae3ee7f42f054bd7678b21104601c0df0fb1b5e2a8a08a6d886b2ce918d824",
+  "sha256": "bcfd6b646b10ebca8b5486db7368912ee86063b030793f21b476a3578a270940",
   "subsets": {
     "all": {
       "exact": 0,
@@ -590,10 +590,10 @@
             "Hegel Statistics"
           ],
           "files": [
-            0,
-            false,
-            0,
-            false
+            5,
+            true,
+            1,
+            true
           ]
         }
       }
@@ -1161,10 +1161,10 @@
             "Hegel Statistics"
           ],
           "files": [
-            0,
-            false,
-            0,
-            false
+            5,
+            true,
+            1,
+            true
           ]
         }
       }
@@ -1741,263 +1741,9 @@
       }
     },
     "generation": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[0]",
-        "original": {
-          "calls": [
-            3,
-            3,
-            3,
-            3,
-            3,
-            3,
-            0,
-            1,
-            2,
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=3"
-                ],
-                "phase": "generate",
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAD",
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "max_value": 3,
-                      "min_value": 0,
-                      "shrink_towards": 0,
-                      "weights": null
-                    },
-                    "type": "integer",
-                    "value": 3,
-                    "was_forced": false
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ],
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=1"
-                ],
-                "phase": null,
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAB",
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "max_value": 3,
-                      "min_value": 0,
-                      "shrink_towards": 0,
-                      "weights": null
-                    },
-                    "type": "integer",
-                    "value": 1,
-                    "was_forced": false
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ]
-          ],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            2,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            3,
-            3,
-            3,
-            3,
-            3,
-            3,
-            0,
-            1,
-            2,
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=3"
-                ],
-                "phase": "generate",
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAD",
-                "choice_nodes": [
-                  {
-                    "type": "integer",
-                    "value": 3,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 0,
-                      "max_value": 3,
-                      "weights": null,
-                      "shrink_towards": 0
-                    }
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ],
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=1"
-                ],
-                "phase": null,
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAB",
-                "choice_nodes": [
-                  {
-                    "type": "integer",
-                    "value": 1,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 0,
-                      "max_value": 3,
-                      "weights": null,
-                      "shrink_towards": 0
-                    }
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ]
-          ],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            false,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "shrinking": {
       "exact": 0,
@@ -2470,404 +2216,38 @@
             "Hegel Statistics"
           ],
           "files": [
-            0,
-            false,
-            0,
-            false
+            4,
+            true,
+            1,
+            true
           ]
         }
       }
     },
     "confirmation": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[0]",
-        "original": {
-          "calls": [
-            3,
-            3,
-            3,
-            3,
-            3,
-            3,
-            0,
-            1,
-            2,
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=1"
-                ],
-                "phase": null,
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAB",
-                "choice_nodes": [
-                  {
-                    "constraints": {
-                      "max_value": 3,
-                      "min_value": 0,
-                      "shrink_towards": 0,
-                      "weights": null
-                    },
-                    "type": "integer",
-                    "value": 1,
-                    "was_forced": false
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ]
-          ],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            1,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            3,
-            3,
-            3,
-            3,
-            3,
-            3,
-            0,
-            1,
-            2,
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [
-            [
-              "failed",
-              true,
-              true,
-              [
-                {
-                  "satisfied": 4,
-                  "unsatisfied": 0
-                }
-              ],
-              {
-                "notes": [
-                  "v2=1"
-                ],
-                "phase": null,
-                "data_status": 3,
-                "reproduction_blob": "AAEAAAAACgEAAAAB",
-                "choice_nodes": [
-                  {
-                    "type": "integer",
-                    "value": 1,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 0,
-                      "max_value": 3,
-                      "weights": null,
-                      "shrink_towards": 0
-                    }
-                  }
-                ],
-                "choice_spans": [
-                  [
-                    "12151622342271564127",
-                    0,
-                    1,
-                    false
-                  ],
-                  [
-                    "4292566895643532246",
-                    0,
-                    1,
-                    false
-                  ]
-                ]
-              }
-            ]
-          ],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            false,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "minimum": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[2]",
-        "original": {
-          "calls": [
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "minimum-changed": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[2]",
-        "original": {
-          "calls": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "probe-changed": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[2]",
-        "original": {
-          "calls": [
-            2
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                2
-              ]
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            2
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                2
-              ]
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "probe-fixed": {
-      "exact": 0,
+      "exact": 4,
       "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[2]",
-        "original": {
-          "calls": [
-            2,
-            2,
-            2,
-            2
-          ],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            1,
-            true
-          ]
-        },
-        "native": {
-          "calls": [
-            2,
-            2,
-            2,
-            2
-          ],
-          "failures": [
-            [
-              "DidNotReproduce",
-              []
-            ]
-          ],
-          "events": [],
-          "info": [
-            "Hegel Statistics"
-          ],
-          "files": [
-            0,
-            true,
-            0,
-            false
-          ]
-        }
-      }
+      "same_execution": 4
     },
     "callback-replay": {
       "exact": 4,

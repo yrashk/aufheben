@@ -3744,7 +3744,7 @@
       "category": "Reports",
       "title": "Rejected profile updates preserve the last valid settings",
       "case": "Replace the active profile. Try to overwrite it with a negative budget or select an unknown name. Invoke the existing wrapper and restore the engine default.",
-      "body": "Both Python paths reject each request, keep the replacement and restore the original seed and budget after reset. The original lists the known profiles in the unknown-name error. Native Python omits that list. The [fresh comparison](properties/reports/public-profiles-fresh.json) counts the diagnostic difference."
+      "body": "Both Python paths reject each request, keep the replacement and restore the original seed and budget after reset. Both list the known profiles in the unknown-name error. The [fresh comparison](properties/reports/public-profiles-fresh.json) checks the full diagnostic."
     },
     {
       "id": "F466",
@@ -3758,7 +3758,7 @@
       "category": "Reports",
       "title": "Serialized metadata agrees with the original observation files",
       "case": "Draw an integer from zero to three, note it, repeat an assumption at one site and reject zero. Compare each callback\u2019s metadata with its JSON Lines record in order.",
-      "body": "The [primary histories](properties/reports/public-wire.json) preserve notes, counts, status, choices and process field names. The original writes the same metadata seen in callbacks. Native Python reports choice spans but omits the files. The callback-only control disables storage on both paths."
+      "body": "The [primary histories](properties/reports/public-wire.json) preserve notes, counts, status, choices and process field names. Each path writes the same metadata it delivers to callbacks. The callback-only control disables storage on both paths."
     },
     {
       "id": "F468",

@@ -11662,8 +11662,7 @@ observation, exception and note for the generated programs.
   switches from seven to five. The derived two-case profile starts at
   zero. Running that profile through main gives one case starting at seven.
 * F465 covers invalid and unknown. Failed changes leave the replacement
-  active. The original lists known profiles on unknown, while native
-  Python reports only the missing name. Score the whole step as divergent.
+  active. Both include the known profile names in the diagnostic.
 * F466 pairs disabled with quiet-replay, fixed-replay, child-replay
   and their three changed predicates. The direct generation control
   has no calls. Replay prints on every attempt, even with quiet output.
@@ -11671,9 +11670,9 @@ observation, exception and note for the generated programs.
   and exchanges them to turn four misses into a hit.
 
 Both [primary](reports/public-profiles.json) and
-[fresh](reports/public-profiles-fresh.json) score 60/64. All four
-differences per batch are in unknown. Seeds 0 through 9 also matched 60/64
-each in exploratory runs, scored separately. The [entry index](reports/python-history-surface.json)
+[fresh](reports/public-profiles-fresh.json) score 64/64. Before the repair the four
+unknown-name histories differed. Seeds 0 through 9 matched 60/64 each
+in the earlier exploratory runs. The [entry index](reports/python-history-surface.json)
 now reaches 128/147 original and 120/147 native bodies, including all
 three profile methods. All 7,504 earlier per-path entry sets through
 b3c0966b were retained. Entry is independent of a successful comparison.
@@ -11709,10 +11708,10 @@ metadata equality, number of info rows and ordered title equality.
   still fails. Replay emits statistics alone on both paths.
 
 Both [primary](reports/public-wire.json) and [fresh](reports/public-wire-fresh.json)
-score 4/44 exact. The same_execution diagnostic matches 44/44 calls and
+score 28/44 exact. The same_execution diagnostic matches 44/44 calls and
 terminal outcomes per batch (exception type and ValueError arguments).
-It earns no extra credit. Native Python omits JSON Lines files and only
-supplies acceptance in shrink records. At the original measurement, primary histories
+It earns no extra credit. Native Python writes JSON Lines and supplies
+only acceptance in shrink records. At the original measurement, primary histories
 reach 129/147 original and 121/147 native Python bodies. All 7,632 earlier
 per-path entry sets through ddadd856 were retained.
 
@@ -12972,12 +12971,12 @@ receives only the summary. Raising during delivery still saves
 | reentrant | [0/48](reports/before-summary-reentrant.json) | [48/48](reports/public-reentrant.json) | [0/48](reports/before-summary-reentrant-fresh.json) | [48/48](reports/public-reentrant-fresh.json) |
 | wrappers | [20/60](reports/before-summary-wrappers.json) | [60/60](reports/public-wrappers.json) | [20/60](reports/before-summary-wrappers-fresh.json) | [60/60](reports/public-wrappers-fresh.json) |
 | accounting | [0/20](reports/before-summary-accounting.json) | [20/20](reports/public-accounting.json) | [0/20](reports/before-summary-accounting-fresh.json) | [20/20](reports/public-accounting-fresh.json) |
-| wire | [0/44](reports/before-summary-wire.json) | [4/44](reports/public-wire.json) | [0/44](reports/before-summary-wire-fresh.json) | [4/44](reports/public-wire-fresh.json) |
+| wire | [0/44](reports/before-summary-wire.json) | [4/44](reports/before-files-wire.json) | [0/44](reports/before-summary-wire-fresh.json) | [4/44](reports/before-files-wire-fresh.json) |
 
 Run `python -m unittest test_public_history.Histories.test_summary_repair`
 for the paired comparison and the whole module to replay all histories.
-The wire comparison fully matches only callback-only replay. JSON Lines
-output and shrink details remain open. Listener and wrapper histories
+At this revision only callback replay matched the full wire comparison.
+The next repair adds file output. Listener and wrapper histories
 check summary titles. Handoff and accounting also check selected contents.
 
 ### Observation append order (F530)
@@ -13001,3 +13000,21 @@ python -m unittest test_public_history.Histories.test_journal test_public_histor
 each run four histories across ten settings and listener schedules.
 Seed zero overlaps. Keep these outside the worker score and separate
 from F467–469, which inspect individual shrink attempts.
+
+At seed zero, budget one, the first failing integer is 7. Its recording
+`AAEAAAAACgEAAAAH` reproduces once and misses four times under repair.
+The [pinned delivery order](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/observability.rs#L505-L626)
+leaves three cases and four summaries after the four runs. A blocked
+directory disables the current writer. The [regression](../implementations/python/test_frontend.py)
+also tests the [existing-path rule](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/sys/mod.rs#L100-L112)
+and a failed cleanup attempt followed by a directory change.
+
+| Law | Primary before | Primary after | Fresh before | Fresh after |
+|---|---|---|---|---|
+| journal | [0/40](reports/before-files-journal.json) | [40/40](reports/public-journal.json) | [0/40](reports/before-files-journal-fresh.json) | [40/40](reports/public-journal-fresh.json) |
+| profiles | [60/64](reports/before-files-profiles.json) | [64/64](reports/public-profiles.json) | [60/64](reports/before-files-profiles-fresh.json) | [64/64](reports/public-profiles-fresh.json) |
+| wire | [4/44](reports/before-files-wire.json) | [28/44](reports/public-wire.json) | [4/44](reports/before-files-wire-fresh.json) | [28/44](reports/public-wire-fresh.json) |
+
+Run `python -m unittest test_public_history.Histories.test_observation_files_repair`
+to check before and after scores. All, raised, callback and shrinking
+still differ in shrink metadata. These histories earn no exact credit.

@@ -624,7 +624,8 @@ class Histories(unittest.TestCase):
         for name in 'handoff listeners reentrant wrappers accounting wire'.split():
             for suffix in ('','-fresh'):
                 old = report('before-summary-'+name+suffix)
-                new = report('public-'+name+suffix)
+                prefix = 'before-files-' if name=='wire' else 'public-'
+                new = report(prefix+name+suffix)
                 for key in ('law','seed','examples','hegeltest','libhegel'):
                     self.assertEqual(old[key],new[key])
                 self.assertEqual(list(old['subsets']),list(new['subsets']))
@@ -1822,6 +1823,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1571101,''),(1571262,'-fresh')]:
             actual = law.run(law.profiles,seed)
             self.assertEqual(actual,report('public-profiles'+suffix))
+            actual = report('before-files-profiles'+suffix)
             self.assertEqual(len(actual['subsets']),16)
             for name,result in actual['subsets'].items():
                 self.assertEqual((result['exact'],result['total']),(0 if name=='unknown' else 4,4),name)
@@ -1857,11 +1859,29 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1602101,''),(1602259,'-fresh')]:
             batch = law.run(law.journal,seed)
             self.assertEqual(batch,report('public-journal'+suffix))
+            batch = report('before-files-journal'+suffix)
             self.assertEqual(len(batch['subsets']),10)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['exact'],r['total']),(0,4))
                 self.assertEqual(r['first']['native']['stored'],[])
                 self.assertEqual(r['first']['native']['titles'],[])
+
+    def test_observation_files_repair(self):
+        for name in ('profiles','journal','wire'):
+            for suffix in ('','-fresh'):
+                old = report('before-files-'+name+suffix)
+                new = report('public-'+name+suffix)
+                for key in ('law','seed','examples','hegeltest','libhegel'):
+                    self.assertEqual(old[key],new[key])
+                self.assertEqual(list(old['subsets']),list(new['subsets']))
+                for step,r in new['subsets'].items():
+                    partial = name=='wire' and step in ('all','callback','raised','shrinking')
+                    self.assertEqual((r['total'],r['exact']),(4,0 if partial else 4),(name,step))
+                    self.assertGreaterEqual(r['exact'],old['subsets'][step]['exact'])
+                    if partial:
+                        self.assertEqual(r['same_execution'],4)
+                        self.assertTrue(r['first']['field'].endswith('.shrink.candidate'))
+                        self.assertEqual(r['first']['native']['files'],r['first']['original']['files'])
 
     def test_journal_mutations(self):
         steps = list(law.journal(2,0,1))

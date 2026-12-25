@@ -1987,12 +1987,12 @@ def public_history_laws():
         ('wire','Can a discarded shrink attempt still reproduce the failure?',
          'Compare callback metadata with the saved JSON lines. Replay both the '
          'accepted minimum and a larger failing probe under a stricter predicate. '
-         'Native Python matches the calls and exceptions but omits files '
-         'and some shrink details.'),
+         'Both paths store their callback metadata. Native Python omits the shrink '
+         'pass, invocation and candidate indices.'),
         ('profiles','When does a wrapper resolve its settings profile?',
          'Replace the active profile between calls, fail a second update, then replay '
          'a saved draw with generation disabled. Compare the printer callbacks with '
-         'the notes that reach the user. Native Python gives a shorter unknown-profile error.'),
+         'the notes that reach the user. Both paths now list the known profiles.'),
         ('layout','Can a rejected draw change a finished document?',
          'Hold deferred printers across filter attempts. Change which attempt succeeds, '
          'abort an enclosing group and vary the width by one column. Native Python '
@@ -2220,6 +2220,8 @@ def public_history_laws():
                 versions.append(('delivery','before final delivery'))
             if name in ('handoff','listeners','reentrant','wrappers','accounting','wire'):
                 versions.append(('summary','before summaries'))
+            if name in ('journal','profiles','wire'):
+                versions.append(('files','before file output'))
             if name in ('reservations','scores','competition'):
                 versions.append(('target','before replay'))
             if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):

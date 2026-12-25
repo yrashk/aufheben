@@ -72,8 +72,14 @@ _defaults = dict(backend=BACKEND_DEFAULT, database=None, derandomize=False,
                  phases=31, print_blob=True, report_multiple_failures=False, seed=None,
                  show_statistics=False, stop_on_first_failure=True, suppress_health_check=0,
                  test_cases=100, unbounded_choices=False, verbosity=VERBOSITY_NORMAL)
-_profiles = {"development": _defaults, "ci": dict(_defaults, derandomize=True,
-                                                  suppress_health_check=HC_TOO_SLOW)}
+_profiles = {
+    "base": _defaults,
+    "development": _defaults,
+    "ci": dict(_defaults, database="", derandomize=True, suppress_health_check=HC_TOO_SLOW),
+    "workload": dict(_defaults, database="", backend=BACKEND_URANDOM,
+                     suppress_health_check=(HC_TOO_SLOW | HC_FILTER_TOO_MUCH |
+                                            HC_LARGE_INITIAL_TEST_CASE | HC_TEST_CASES_TOO_LARGE)),
+}
 _default_profile = "development"
 
 
@@ -81,10 +87,16 @@ def register_profile(name, settings):
     _profiles[name] = settings.options.copy()
 
 
+def _unknown_profile(name):
+    known = ", ".join(sorted(_profiles))
+    return InvalidArgument("hegel_settings_new_for_profile: unknown settings profile "
+                           f"{json.dumps(name, ensure_ascii=False)}; known profiles: {known}")
+
+
 def set_default_profile(name):
     global _default_profile
     if name is not None and name not in _profiles:
-        raise InvalidArgument(f"unknown profile {name!r}")
+        raise _unknown_profile(name)
     _default_profile = name or "development"
 
 
@@ -94,13 +106,26 @@ class Settings:
 
     @classmethod
     def new(cls):
-        return cls.for_profile(_default_profile)
+        return cls.resolve(_default_profile, "hegel_settings_new")
 
     @classmethod
     def for_profile(cls, name):
+        return cls.resolve(name, "hegel_settings_new_for_profile")
+
+    @classmethod
+    def resolve(cls, name, caller):
         if name not in _profiles:
-            raise InvalidArgument(f"unknown profile {name!r}")
-        return cls(_profiles[name])
+            raise _unknown_profile(name)
+        settings = cls(_profiles[name])
+        if raw := os.getenv("HEGEL_TEST_CASES"):
+            digits = raw.removeprefix("+")
+            significant = digits.lstrip("0")
+            if (not digits.isascii() or not digits.isdecimal() or not significant
+                    or len(significant) > 20 or int(significant) >= 1 << 64):
+                raise InvalidArgument(f"{caller}: HEGEL_TEST_CASES must be a positive integer, "
+                                      f"got {json.dumps(raw, ensure_ascii=False)}")
+            settings.options["test_cases"] = int(significant)
+        return settings
 
     def set_test_location(self, *args):
         self.location = args
@@ -235,7 +260,7 @@ class TestCase(Case):
         self.field_labels = []
         self.notes = []
         self.document = None
-        self.listeners = []
+        self.capture = False
         self.defer_observation = False
         self.scores = _Observations()
         self.phase = "generate"
@@ -361,7 +386,7 @@ class TestCase(Case):
         return False
 
     def wants_observation(self):
-        return bool(self.listeners)
+        return self.capture
 
     def set_observation_data(self, arguments, metadata):
         self.arguments = json.loads(arguments)
@@ -411,6 +436,7 @@ class TestCase(Case):
                                features=features,
                                coverage=None, timing=timing, metadata=metadata))
         ObservationListener.deliver(line)
+        self.files.append("testcases", line)
 
     def freeze_spans(self):
         # An interrupted draw bypasses stop_span. Each clone has its own
@@ -430,7 +456,7 @@ class TestCase(Case):
         self.status = status
         self.origin = origin
         self.summary, self.detail = summary, detail
-        if self.listeners and self.phase != "shrink" and not self.defer_observation:
+        if self.capture and self.phase != "shrink" and not self.defer_observation:
             self.emit_observation()
 
     def note(self, message):
@@ -591,10 +617,16 @@ class Run:
 
     def execute(self, callback):
         from .errors import Flaky
+        from .observation_files import ObservationFiles
         from .run_statistics import Statistics
 
         self.statistics = Statistics()
         self.started = time.time()
+        self.files = ObservationFiles(self.settings.options["observability"], self.started)
+        self.property = getattr(self.settings, "database_key", None) or "<unknown>"
+        if location := getattr(self.settings, "location", None):
+            _, _, cls, function = location
+            self.property = f"{cls}::{function}" if cls else function
         self.show_stats = self.settings.options["show_statistics"]
         try:
             return self._execute(callback)
@@ -602,20 +634,32 @@ class Run:
             self.statistics.reason = "test was flaky"
             raise
         finally:
-            if self.show_stats or ObservationListener.current():
-                content = self.statistics.describe()
-                if self.show_stats and self.sink is not None:
-                    for line in content.splitlines():
-                        self.sink(line)
-                ObservationListener.deliver(json.dumps(dict(
-                    type="info", title="Hegel Statistics", content=content,
-                    property=getattr(self.settings, "database_key", None) or "<unknown>",
-                    run_start=self.started)))
+            try:
+                if self.show_stats or self.observed():
+                    content = self.statistics.describe()
+                    if self.show_stats and self.sink is not None:
+                        for line in content.splitlines():
+                            self.sink(line)
+                    line = json.dumps(dict(type="info", title="Hegel Statistics", content=content,
+                                           property=self.property, run_start=self.started))
+                    ObservationListener.deliver(line)
+                    self.files.append("info", line)
+            finally:
+                self.files.close()
+
+    def observed(self):
+        return self.files.destination is not None or bool(ObservationListener.current())
+
+    def capture(self, case):
+        case.capture = self.observed()
+        case.files = self.files
+        case.start = self.started
+        case.property = self.property
 
     def measured(self, callback, case):
         start = time.monotonic()
         result = callback(case)
-        if self.show_stats or ObservationListener.current():
+        if self.show_stats or self.observed():
             self.statistics.record(case, time.monotonic() - start)
         return result
 
@@ -657,7 +701,6 @@ class Run:
             seed = 0 if options["derandomize"] else secrets.randbits(64)
         rng = Stream.seeded(seed)
         budget = options["test_cases"]
-        start = self.started
         valid = invalid = 0
         proposals = iter(())
         seen = set()
@@ -670,9 +713,7 @@ class Run:
             probe = TestCase(rng.spawn(), values)
             probe.phase = "target"
             if options["observability_phases"] & PHASE_TARGET:
-                probe.listeners = ObservationListener.current()
-                probe.start = start
-                probe.property = getattr(self.settings, "database_key", None) or "<unknown>"
+                self.capture(probe)
             result = self.measured(callback, probe)
             if result.exception is not None:
                 failure = probe, result
@@ -688,9 +729,7 @@ class Run:
             case = TestCase(None if valid + invalid == 0 and budget > 1 else rng.spawn(),
                             prefix or ())
             if options["observability_phases"] & PHASE_GENERATE:
-                case.listeners = ObservationListener.current()
-                case.start = start
-                case.property = getattr(self.settings, "database_key", None) or "<unknown>"
+                self.capture(case)
             outcome = self.measured(callback, case)
             if outcome.status == STATUS_VALID:
                 valid += 1
@@ -729,10 +768,8 @@ class Run:
                             check.phase = None
                             # Capture the final visit independently of the generation
                             # mask. Strict replay may still abort after the callback.
-                            check.listeners = ObservationListener.current()
+                            self.capture(check)
                             check.defer_observation = True
-                            check.start = getattr(case, "start", start)
-                            check.property = getattr(case, "property", "<unknown>")
                         confirmed = callback(check)
                         if confirmed.exception is not None and confirmed.origin == outcome.origin:
                             matches += 1
@@ -747,7 +784,7 @@ class Run:
                                     and self.sink is not None):
                                 self.sink(message)
                         return outcome.exception, blob(values) if matches else None
-                    if check.listeners:
+                    if check.capture:
                         check.emit_observation()
                     return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
@@ -845,9 +882,7 @@ class Run:
             probe.phase = None if phase == "final" else "shrink"
             if phase != "unreported" and (not probe.phase or
                     self.settings.options["observability_phases"] & PHASE_SHRINK):
-                probe.listeners = ObservationListener.current()
-                probe.start = getattr(case, "start", time.time())
-                probe.property = getattr(case, "property", "<unknown>")
+                self.capture(probe)
             outcome = self.measured(callback, probe) if phase == "shrink" else callback(probe)
             if program["kind"] == "float-prefix" and phase == "shrink":
                 # The property can stop consuming choices when its head changes.
@@ -871,7 +906,7 @@ class Run:
 
         def report(accepted):
             self.statistics.shrinks += int(accepted)
-            if probe.listeners:
+            if probe.capture:
                 probe.emit_observation(accepted)
 
         _, result = shrink(program, [dict(choice_nodes=case.nodes)], rng, evaluate, report)
@@ -961,14 +996,12 @@ class Run:
             probe.phase = None if phase == "final" else "shrink"
             if phase != "unreported" and (not probe.phase or
                     self.settings.options["observability_phases"] & PHASE_SHRINK):
-                probe.listeners = ObservationListener.current()
-                probe.start = getattr(case, "start", time.time())
-                probe.property = getattr(case, "property", "<unknown>")
+                self.capture(probe)
             outcome = self.measured(callback, probe) if phase == "shrink" else callback(probe)
             failed = outcome.exception is not None and outcome.origin == original.origin
             if phase == "shrink" and accept and failed:
                 self.statistics.shrinks += 1
-            if phase == "shrink" and probe.listeners:
+            if phase == "shrink" and probe.capture:
                 probe.emit_observation(accept and failed)
             if phase != "shrink" and not failed:
                 raise Flaky("The original failure did not reproduce")
@@ -1156,9 +1189,7 @@ class Run:
         # deferred to this fallback after trying a different branch.
         check = TestCase(None, best)
         check.phase = None
-        check.listeners = ObservationListener.current()
-        check.start = getattr(case, "start", time.time())
-        check.property = getattr(case, "property", "<unknown>")
+        self.capture(check)
         final = callback(check)
         if final.exception is not None and final.origin == outcome.origin:
             failure = final.exception

@@ -1,0 +1,299 @@
+{
+  "law": "profiles",
+  "seed": 1571262,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 512,
+      "seed": 11249,
+      "budget": 7
+    },
+    {
+      "k": 281,
+      "seed": 2898106,
+      "budget": 1
+    },
+    {
+      "k": 1024,
+      "seed": 2639,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "70b8ded740e13a38223ad0c484e2dd0d9e31c04b4f8cd68a547f42ce4832c610",
+  "subsets": {
+    "live": {
+      "exact": 4,
+      "total": 4
+    },
+    "snapshot": {
+      "exact": 4,
+      "total": 4
+    },
+    "seed-field": {
+      "exact": 4,
+      "total": 4
+    },
+    "inherited": {
+      "exact": 4,
+      "total": 4
+    },
+    "invalid": {
+      "exact": 4,
+      "total": 4
+    },
+    "unknown": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".problems[0][1]",
+        "original": {
+          "initial": null,
+          "state": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "problems": [
+            [
+              "InvalidArgument",
+              "hegel_settings_new_for_profile: unknown settings profile \"absent\"; known profiles: base, ci, derived, development, source, workload"
+            ]
+          ],
+          "calls": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": 5
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = v2=5"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": 5
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "item_1 = v2=5"
+            ]
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "5"
+              ],
+              [
+                "item_1 = v2=5",
+                "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgEAAAAF\")"
+              ]
+            ]
+          ],
+          "prints": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "reset": true
+        },
+        "native": {
+          "initial": null,
+          "state": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "problems": [
+            [
+              "InvalidArgument",
+              "unknown profile 'absent'"
+            ]
+          ],
+          "calls": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "item_1": 5
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "item_1 = v2=5"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "item_1": 5
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "item_1 = v2=5"
+            ]
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "5"
+              ],
+              [
+                "item_1 = v2=5",
+                "To reproduce this failure, add this decorator below @hegel.test:\n    @hegel.reproduce_failure(\"AAEAAAAACgEAAAAF\")"
+              ]
+            ]
+          ],
+          "prints": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "reset": true
+        }
+      }
+    },
+    "cli-child": {
+      "exact": 4,
+      "total": 4
+    },
+    "cli-source": {
+      "exact": 4,
+      "total": 4
+    },
+    "cli-fixed": {
+      "exact": 4,
+      "total": 4
+    },
+    "disabled": {
+      "exact": 4,
+      "total": 4
+    },
+    "quiet-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "quiet-changed": {
+      "exact": 4,
+      "total": 4
+    },
+    "fixed-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "fixed-changed": {
+      "exact": 4,
+      "total": 4
+    },
+    "child-replay": {
+      "exact": 4,
+      "total": 4
+    },
+    "child-changed": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

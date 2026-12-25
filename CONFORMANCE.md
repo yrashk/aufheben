@@ -7025,13 +7025,14 @@ a disabled printer. Preserve the direct and nested controls separately.
 [F464–F466](properties/README.md#settings-profiles-f464f466) exercise
 late defaults, captured settings, derived profiles, failed changes and
 replay with all phases disabled. The Python paths agree on recovery
-in these cases. The native unknown-profile diagnostic differs.
+in these cases. The unknown-profile diagnostic matches, including the list of known names.
 
 ### Observation metadata and discarded probes
 
 [F467–F469](properties/README.md#observation-metadata-f467f469)
-separate matching callback execution and replay from missing native
-Python file output and shrink details. Callback-only replay now matches 4/4.
+match 28/44 steps per batch. The remaining 16 reach shrink observations
+with incomplete pass and candidate metadata. Each engine stores its own
+callback metadata consistently.
 
 ### Multiple failure partitions
 
@@ -7294,3 +7295,6 @@ Timing lines and concurrent racing changes remain outside these histories.
 [F530 append order](properties/README.md#observation-append-order-f530)
 checks file visibility inside callbacks and across replay. Native Python
 initially missed all 40 histories per batch because it wrote no files.
+Both batches now match 40/40, including joined workers and callback
+mutations. Retention and recovery after a failed append have separate
+Python regressions. The wire comparison retains its four partial subsets.
