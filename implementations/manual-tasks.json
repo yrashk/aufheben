@@ -2,6 +2,13 @@
   {
     "api": "c",
     "task": "Generate and replay floating-point fields in a public callback under a changed predicate",
+    "example": "ah_float(tc, 32, -1.0, 1.0)",
+    "test": "tests.c",
+    "assertion": "assert(ah_replay(subnormal,&w,found.blob).status==AH_PASS);"
+  },
+  {
+    "api": "c",
+    "task": "Shrink a failing callback containing floating-point choices",
     "open": true
   },
   {

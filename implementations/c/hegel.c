@@ -13,8 +13,8 @@ typedef struct { u64 s[4]; } stream;
 typedef struct { bool flag; wide value, lo, hi; bool unsupported, real; } choice;
 struct ah_case {
     stream rng;
-    double weights[4];
-    bool simple, replay, proposal, invalid, rejected, product;
+    double weights[4], floats[17];
+    bool simple, replay, proposal, invalid, rejected, product, has_float;
     unsigned used, limit, list_end, markers, prefix;
     choice tape[129];
 };
@@ -74,8 +74,12 @@ static void spawn(ah_case *tc, stream *parent) {
     }
     for (int i = 0; i < 4; i++) tc->weights[i] /= sum;
     /* Floating point sampler parameters share this stream. */
-    for (int i = 1; i <= 17; i++)
-        shape(&tc->rng, i == 17 ? 4 : (i >= 10 && i <= 14 ? .125 : .25));
+    sum = 0;
+    for (int i = 0; i < 17; i++) {
+        tc->floats[i] = shape(&tc->rng, i == 16 ? 4 : (i >= 9 && i <= 13 ? .125 : .25));
+        sum += tc->floats[i];
+    }
+    for (int i = 0; i < 17; i++) tc->floats[i] /= sum;
 }
 
 static unsigned index_of(stream *r, unsigned n) {
@@ -245,15 +249,7 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
     return (wide)value < lo ? lo : (wide)value > hi ? hi : (wide)value;
 }
 
-bool ah_replay_float(ah_case *tc, uint64_t *bits) {
-    if (!tc->replay || tc->invalid || tc->used >= tc->limit ||
-        tc->used - tc->markers >= 64 || !tc->tape[tc->used].real) {
-        tc->invalid = true;
-        return false;
-    }
-    *bits = tc->tape[tc->used++].value;
-    return true;
-}
+#include "float_sample.inc"
 
 static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
     bool forced = flag && (p == 0 || p == 1);
@@ -657,7 +653,9 @@ static ah_result check(cache *seen, const groups *layout, ah_property property, 
         }
         if (!pass) {
             // The rank reducer requires headroom for signed distances.
-            if (tc.used == 1 && !tc.tape[0].flag &&
+            if (tc.has_float) {
+                /* A binary64 bit pattern has no integer shrink order. */
+            } else if (tc.used == 1 && !tc.tape[0].flag &&
                 ah_rankable(tc.tape[0].lo, tc.tape[0].hi)) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
             } else if (tc.used == 2 && tc.list_end == 2 && !tc.markers &&

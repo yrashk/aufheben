@@ -28,7 +28,7 @@ static void group_spans(groups *g) {
         if (g->size[i] < 2) continue;
         g->active[g->count++] = i;
         /* Primitive draws and their generators have separate labels. */
-        if (p->spans[i].kind == 'I' || p->spans[i].kind == 'B')
+        if (p->spans[i].kind == 'I' || p->spans[i].kind == 'B' || p->spans[i].kind == 'F')
             g->active[g->count++] = i;
     }
 }
@@ -53,7 +53,8 @@ static bool copy_span(const groups *g, ah_case *tc, stream *parent, cache *seen)
     if (found != 2) return false;
     unsigned i = positions[0], j = positions[1];
     choice x = tc->tape[i], y = tc->tape[j];
-    if (x.lo != y.lo || x.hi != y.hi || p->probability[i] != p->probability[j])
+    if (x.lo != y.lo || x.hi != y.hi || p->probability[i] != p->probability[j] ||
+        p->float_width[i] != p->float_width[j])
         return false;
     if (word(parent) >> 63) { unsigned tmp = i; i = j; j = tmp; }
     for (unsigned k=0; k<p->spans[label].width; k++)

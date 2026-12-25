@@ -162,6 +162,20 @@ finite magnitudes above FLT_MAX round to the endpoint until the overflow
 midpoint. From there the low 52 bits select a fraction of the finite
 interval. Multiplication and addition round separately before clamping.
 
-Explicit nonfinite endpoints and opening an endpoint into infinity
-remain unsupported. Float generation, shrinking and a public float
-generator remain open.
+## Float generation
+
+The public ah_float callback and worker share [the sampler](float_sample.inc).
+It implements the category selection in pinned
+[state.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1271-L1320)
+and the width-specific samplers at lines 3624–4085. The independent
+C implementation also follows the algorithm in Aufheben's
+[Python sampler](../python/hegel/floats.py). No Python runtime is used.
+The worker can copy matching spans using their raw choices. Different
+float widths prevent a leading-field copy.
+
+Public bounds are inclusive. Use infinite endpoints for unbounded sides.
+The worker rejects explicit nonfinite JSON endpoints and exclusive bounds
+that advance into infinity. Public callbacks lack product span metadata,
+so repeated fields can differ from a structured tuple after ten cases.
+Float failures retain the first recording and skip integer reduction.
+Worker generation with failure windows and float shrinking remain open.

@@ -61,11 +61,19 @@ be column eight, one past the display. Restore the seven.
 
 ## Try it yourself
 
-**API gap** C callbacks cannot draw and replay floating-point fields yet. For a fixed grid, draw an integer index with `ah_int` and scale it in the callback. This only samples points on that grid.
-
 Narrow the domain to columns one through seven. Predict whether the
 broken formula still fails the bounds check. What does it do to column
 seven?
+
+For a floating-point coordinate, try `ah_float(tc, 32, -1.0, 1.0)`.
+The width must be 32 or 64. Both endpoints are inclusive and must be
+exactly representable at that width. Use `-INFINITY` or `INFINITY`
+from `<math.h>` for an unbounded side. The callback receives a
+`double`. At width 32 the value has already been rounded.
+
+**API gap** Cases containing floats keep the first failure without shrinking it.
+Save `result.blob` and use `ah_replay` with the same
+draw order to check the corrected property.
 
 To draw several indices, declare `int64_t indices[4];` and use
 `unsigned n = ah_int_list(tc, 1, 4, 0, 7, indices);` inside your callback.

@@ -58,9 +58,10 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
                 p->count++;
                 p->spans[p->count-1] = (ah_span){p->leaves,1,p->count,'I'};
             } else span->kind = 'I';
-        } else if (t->replay && !strcmp(name,"float")) {
+        } else if (!strcmp(name,"float")) {
             if (!compile_float(&t->floats[p->leaves],obj,fields)) return false;
             span->kind = 'F';
+            p->float_width[p->leaves] = t->floats[p->leaves].width;
         } else {
             span->kind = 'B';
             if (!strcmp(name,"boolean") && fields == 1) v->p = .5;
@@ -130,7 +131,7 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
     for (unsigned i=0; i<t->plan.leaves; i++) {
         program *v = &t->leaf[i];
         if (t->floats[i].width) {
-            if (!replay_real(tc,&t->floats[i])) {
+            if (!ah_draw_float(tc,&t->floats[i])) {
                 t->invalid = true;
                 return false;
             }

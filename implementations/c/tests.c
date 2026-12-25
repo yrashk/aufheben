@@ -1,5 +1,6 @@
 #include "internal.h"
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -436,7 +437,51 @@ static void forced_tests(void) {
     assert(r.status == AH_FAIL && !strcmp(r.blob, "AAIAAAAACgEAAAAFAQA="));
 }
 
+typedef struct { int width; double target, observed; } float_window;
+
+static bool subnormal(ah_case *tc, void *ctx) {
+    float_window *w = ctx;
+    w->observed = ah_float(tc, w->width, -0x1p-148, -0x1p-149);
+    int n = ah_int(tc, 0, 9);
+    bool tail = ah_bool(tc, .5);
+    return w->observed != w->target || n != 6 || !tail;
+}
+
+static bool negative_zero(ah_case *tc, void *ctx) {
+    (void)ctx;
+    double x = ah_float(tc,32,-0.,-0.);
+    return x==0 && signbit(x);
+}
+
+static bool invalid_float(ah_case *tc, void *ctx) {
+    (void)ctx;
+    ah_float(tc,32,0.,1.+0x1p-24);
+    return true;
+}
+
+static void float_callbacks(void) {
+    float_window w = {32,-0x1p-149,0};
+    ah_result found = ah_check(subnormal,&w,0,1);
+    assert(found.status==AH_FAIL && found.cases==1);
+    assert(!strcmp(found.blob,"AAMAAAACYZvQJJGGorYACgEAAAAGAQE="));
+    assert(ah_replay(subnormal,&w,found.blob).status==AH_FAIL);
+    w.target = -0x1p-148;
+    assert(ah_replay(subnormal,&w,found.blob).status==AH_PASS);
+    w.width = 64;
+    w.target = -0x1p-149;
+    assert(ah_replay(subnormal,&w,found.blob).status==AH_PASS);
+    assert(w.observed == -0x1.2869124d09b61p-149);
+    w.target = w.observed;
+    ah_result restored = ah_replay(subnormal,&w,found.blob);
+    assert(restored.status==AH_FAIL && !strcmp(restored.blob,found.blob));
+    w.width = 16;
+    assert(ah_check(subnormal,&w,0,1).status==AH_INVALID);
+    assert(ah_check(invalid_float,NULL,0,1).status==AH_INVALID);
+    assert(ah_check(negative_zero,NULL,42,100).status==AH_PASS);
+}
+
 int main(void) {
+    float_callbacks();
     forced_tests();
     product_tests();
 #if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192

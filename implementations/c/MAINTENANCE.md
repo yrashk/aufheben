@@ -466,3 +466,26 @@ Run `python check_c_floats.py --seed 1607437 --out /tmp/first.json`
 and repeat with 1607581 and a different output path. Both matched all
 supplied replays (1,484 and 1,480 respectively). Builds use GCC 14
 with -ffp-contract=off. Keep the default rounding mode.
+
+## Float generation and public callbacks (F536)
+
+Repeat the GCC 14 edition 2 commands above. Both examples passed, both
+mutations exited 1 with the documented recordings and the saved row
+passed after restoration. The fallback build and the extended integer
+suite passed. The verifier matched 348 generation runs and 174 replays
+with zero skips. The public callback regression in tests.c generates
+the negative subnormal witness, changes its predicate, widens the draw,
+then retargets the raw value. It also checks invalid widths, inexact
+endpoints and negative zero. Public float failures currently retain
+their first recording. See NATIVE.md for copy and shrink limits.
+
+From properties run `python check_c_sampling.py`. The five campaigns
+cover nine families with budgets 1–64. There were 2,268 executions on
+2,267 distinct requests. The two batches each of F505–506, F519 and
+F536 contribute 624 separate history checks. Generation and replay
+overlap earlier controls. AddressSanitizer and UndefinedBehaviorSanitizer
+also matched the primary batch of each history. At seed 1608101, using
+the nearer endpoint as the simplest value lost 24 of 96 checks.
+Recording projected bits before replay lost 60. The older
+`python check_c_floats.py` still reports 240 errors on generation
+requests with failure windows.

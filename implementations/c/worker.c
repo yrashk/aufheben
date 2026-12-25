@@ -240,7 +240,7 @@ static bool request(json *input, scalar_projection *map) {
     json *op = json_object_object_get(input, "op");
     if (op && (!json_object_is_type(op, json_type_string) ||
                strcmp(json_object_get_string(op), "replay"))) return false;
-    if (!strcmp(name,"tuple") || (op && !strcmp(name,"float"))) return !specified && tuple_request(input, obj, op != NULL);
+    if (!strcmp(name,"tuple") || !strcmp(name,"float")) return !specified && tuple_request(input, obj, op != NULL);
     program p = {.first=true, .p=.5, .ceiling=-1};
     int fields = json_object_object_length(obj);
     bool suppress = false;

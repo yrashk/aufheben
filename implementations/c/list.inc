@@ -57,6 +57,7 @@ unsigned ah_uint_list(ah_case *tc, unsigned minimum, unsigned maximum,
 /* Repeated integer draws have both generator and primitive spans.
    A list additionally has marker choices outside its element spans. */
 static bool copyable(const ah_case *tc) {
+    if (tc->has_float) return false;
     if (tc->list_end) return tc->list_end == tc->used;
     if (tc->used < 2) return false;
     for (unsigned i=0; i<tc->used; i++) if (tc->tape[i].flag) return false;
