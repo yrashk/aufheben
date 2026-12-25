@@ -1,0 +1,166 @@
+{
+  "seed": 1605101,
+  "examples": [
+    {
+      "bits": 65,
+      "negative": false,
+      "sign": false,
+      "payload": 0,
+      "depth": 0,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 79,
+      "negative": false,
+      "sign": true,
+      "payload": 2844,
+      "depth": 1,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 127,
+      "negative": true,
+      "sign": true,
+      "payload": 27825,
+      "depth": 2,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 53,
+      "negative": true,
+      "sign": true,
+      "payload": 32767,
+      "depth": 2,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 53,
+      "negative": false,
+      "sign": false,
+      "payload": 9699,
+      "depth": 1,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 79,
+      "negative": true,
+      "sign": false,
+      "payload": 417012940,
+      "depth": 1,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": false,
+      "payload": 3183850883,
+      "depth": 2,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 62,
+      "negative": true,
+      "sign": true,
+      "payload": 557,
+      "depth": 1,
+      "compressed": true,
+      "width": 64
+    },
+    {
+      "bits": 127,
+      "negative": false,
+      "sign": true,
+      "payload": 4096,
+      "depth": 1,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": true,
+      "payload": 137438953472,
+      "depth": 2,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": false,
+      "payload": 137438953472,
+      "depth": 2,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 79,
+      "negative": true,
+      "sign": true,
+      "payload": 2719,
+      "depth": 1,
+      "compressed": true,
+      "width": 64
+    }
+  ],
+  "sha256": "6f4d4ac8288561d5156aa239a943e04a17f32fbc1b61c91a6ecc7cc2d72e225d",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "2da8f97b2d90229f2bfeb012bf679906c4177c15"
+}

@@ -13181,3 +13181,10 @@ Each batch contributes 60 checks to check_float_product.py. Controls
 earn no extra credit. The pinned callback completes once on failure,
 four times on a pass and zero times on interruption. Workers report
 one final event or a nonempty error. This checks supplied replay only.
+
+The C reruns use the same inputs as all eight original reports. See
+[tuple](reports/c-float-product.json), [search](reports/c-float-product-search.json),
+[mixed order](reports/c-mixed-order.json) and [typed slots](reports/c-tuple-ties.json)
+and their `-fresh` counterparts. The guide replaces C's previous scores
+in place. The worker now matches all 832 checks. Generation and shrinking
+of floating fields in C remain open.

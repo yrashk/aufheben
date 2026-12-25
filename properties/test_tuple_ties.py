@@ -43,3 +43,16 @@ class TupleTies(unittest.TestCase):
         for step in ('flip','prefix','widen'):
             with patch('affine_history.request',return_value=ok):
                 self.assertIsNotNone(check_step(None,*steps[step]))
+
+    def test_c_reruns(self):
+        for slug in ('float-product','float-product-search','mixed-order','tuple-ties'):
+            for suffix in ('','-fresh'):
+                name = f'{slug}{suffix}.json'
+                before = json.loads(Path('reports',name).read_text())
+                after = json.loads(Path('reports','c-'+name).read_text())
+                for key in ('seed','examples','hegeltest','libhegel','sha256'):
+                    self.assertEqual(before[key],after[key],(name,key))
+                self.assertEqual(set(after['workers']),{'c'})
+                self.assertEqual(after['workers']['c'],before['workers']['python'],name)
+                for group in before['workers']['c'].values():
+                    self.assertNotIn('exact',group['counts'])

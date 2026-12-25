@@ -1596,7 +1596,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
             previous = report(suffix)
             require(batch['sha256'] == previous['sha256'] and
                     batch['workers'].keys() == previous['workers'].keys(), 'Changed rejection cohort')
-    extras = {'cancel-filter': ['pascal','fortran'], 'projected-health': ['fortran'],
+    extras = {'float-product': ['c'], 'float-product-search': ['c'],
+              'mixed-order': ['c'], 'tuple-ties': ['c'],
+              'cancel-filter': ['pascal','fortran'], 'projected-health': ['fortran'],
               'cdf-window': ['cpp', 'cpp-adapted', 'fortran', 'pascal'],
               'shifted-filter': ['fortran', 'pascal'], 'joint-filter': ['pascal'],
               'signed-pair-history': ['lua', 'c'], 'signed-pair-relax': ['c'],
@@ -3330,6 +3332,11 @@ def float_product_law(data):
     tie_steps = 'tie flip widen prefix swap'.split()
     ties, tie_rows, tie_code = history_results(data,'tuple-ties',12,tie_steps,has_before=False)
     tie_headers = ''.join(f'<th>{step}</th>' for step in tie_steps)
+    c_reports = ' · '.join(
+        f'<a href="{BLOB}/properties/reports/c-{slug}{suffix}.json">{label}{batch}</a>'
+        for slug,label in [('float-product','Tuple'),('float-product-search','Search'),
+                           ('mixed-order','Mixed order'),('tuple-ties','Typed slots')]
+        for suffix,batch in [('', ' rerun'),('-fresh', ' fresh')])
     mixed_steps = 'integer lower upper tied tied-upper below above fraction negative-fraction'.split()
     mixed, mixed_rows, mixed_code = history_results(data,'mixed-order',12,mixed_steps,has_before=False)
     mixed_headers = ''.join(f'<th>{step}</th>' for step in mixed_steps)
@@ -3356,7 +3363,7 @@ def float_product_law(data):
     survive even when the integer rounds to the floating endpoint.
     <a href="findings.html#F533">See the signed boundary case</a>.</p>
     <p>{mixed} of {len(mixed_rows)} paths matched all nine subsets. Each cell counts exact
-    replays out of 24. Five workers returned unsupported-program errors throughout.
+    replays out of 24. {len(mixed_rows)-mixed} workers returned unsupported-program errors throughout.
     The campaigns share a boundary case and add no ranking points.</p>
     <table><thead><tr><th>Native path</th>{mixed_headers}</tr></thead>
     <tbody>{''.join(mixed_rows)}</tbody></table>
@@ -3378,12 +3385,15 @@ def float_product_law(data):
     <p>Permute a float, an integer and a Boolean. Use the last sample as
     the exact failure window and record its first occurrence. Flip only
     the Boolean threshold. {complete} paths matched all 128 replay pairs
-    over 127 distinct tapes. Five paths returned errors. Only the pinned
+    over 127 distinct tapes. {len(searches)-complete} paths returned errors. Only the pinned
     oracle generated these failures. Shrinking was off.</p>
     <table><thead><tr><th>Native path</th><th>recorded</th><th>flipped</th></tr></thead>
     <tbody>{''.join(searches)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/float-product-search.json">Seed 1589601</a> ·
     <a href="{BLOB}/properties/reports/float-product-search-fresh.json">Seed 1589797</a></p>
+    <p>C matched 832 supplied replay checks after adding typed float fields.
+    The initial reports retain its unsupported results. The tables use the
+    reruns on the same inputs. {c_reports}</p>
     <details><summary>Read the search checks</summary>{source}</details>
     <details><summary>Read the typed slot checks</summary>{tie_code}</details>
     <details><summary>Read the mixed comparison checks</summary>{mixed_code}</details>

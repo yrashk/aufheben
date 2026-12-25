@@ -7323,3 +7323,7 @@ COBOL, Fortran and Pascal rejected the program throughout.
 checks to the 712 tuple replays. Ten of 15 paths matched both batches.
 Ada, C, COBOL, Fortran and Pascal rejected the valid control in both
 initial runs. Their errors on stale input earn no credit.
+
+C now matches all 832 supplied checks in [the four tuple campaigns](properties/README.md#tuple-ties-f534).
+Eleven of 15 paths match these batches. Ada, COBOL, Fortran and Pascal
+remain unsupported. This change covers the C worker's replay path.

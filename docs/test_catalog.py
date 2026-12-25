@@ -1582,7 +1582,8 @@ class CatalogTest(unittest.TestCase):
                 for slug in ('shrink','midpoint','verdict'):
                     self.assertIn(f'properties/reports/float-verdict-before/float-{slug}{suffix}.json',guide)
             for suffix in ('','-fresh'):
-                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order','mixed-order-before','tuple-ties'):
+                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order','mixed-order-before','tuple-ties',
+                             'c-float-product','c-float-product-search','c-mixed-order','c-tuple-ties'):
                     self.assertIn(f'properties/reports/{slug}{suffix}.json',guide)
             for slug in ('shape','winner','verdict','midpoint','shrink'):
                 for suffix in ('','-fresh'):
@@ -1593,7 +1594,8 @@ class CatalogTest(unittest.TestCase):
             for slug in ('float-thirds','float-overflow','float-shape','float-product','float-verdict',
                          'float-slots','float-plateau','float-transfer','float-collision','zero-projection'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
-                self.assertRegex(section,r'10 of 15 (?:native paths|paths|workers) matched')
+                expected = 11 if slug=='float-product' else 10
+                self.assertRegex(section,rf'{expected} of 15 (?:native paths|paths|workers) matched')
                 self.assertIn('properties/reports/kotlin-floats.json',section)
             for slug in ('float-copy','float-stream'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]

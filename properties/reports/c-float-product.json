@@ -1,0 +1,159 @@
+{
+  "seed": 1589101,
+  "examples": [
+    {
+      "exponent": 0,
+      "tail": false,
+      "negative": false,
+      "payload": 1,
+      "depth": 1,
+      "wide": 53
+    },
+    {
+      "exponent": -12,
+      "tail": false,
+      "negative": true,
+      "payload": 485227823538,
+      "depth": 2,
+      "wide": 60
+    },
+    {
+      "exponent": 16,
+      "tail": false,
+      "negative": false,
+      "payload": 371594,
+      "depth": 2,
+      "wide": 59
+    },
+    {
+      "exponent": 16,
+      "tail": false,
+      "negative": true,
+      "payload": 96465,
+      "depth": 3,
+      "wide": 60
+    },
+    {
+      "exponent": 4,
+      "tail": true,
+      "negative": false,
+      "payload": 7,
+      "depth": 2,
+      "wide": 53
+    },
+    {
+      "exponent": 21,
+      "tail": false,
+      "negative": true,
+      "payload": 97,
+      "depth": 1,
+      "wide": 60
+    },
+    {
+      "exponent": -19,
+      "tail": false,
+      "negative": false,
+      "payload": 2253933,
+      "depth": 3,
+      "wide": 57
+    },
+    {
+      "exponent": 5,
+      "tail": true,
+      "negative": true,
+      "payload": 5,
+      "depth": 2,
+      "wide": 56
+    },
+    {
+      "exponent": 15,
+      "tail": false,
+      "negative": false,
+      "payload": 10756727124029,
+      "depth": 1,
+      "wide": 58
+    },
+    {
+      "exponent": 0,
+      "tail": true,
+      "negative": true,
+      "payload": 12074,
+      "depth": 1,
+      "wide": 53
+    },
+    {
+      "exponent": -15,
+      "tail": true,
+      "negative": true,
+      "payload": 479001601,
+      "depth": 1,
+      "wide": 55
+    },
+    {
+      "exponent": 10,
+      "tail": false,
+      "negative": false,
+      "payload": 827,
+      "depth": 2,
+      "wide": 60
+    }
+  ],
+  "sha256": "921eb75c87bb11bce7b449d0a6fcc7484ac7677a48f6a32f079adea8f211e64a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "tie": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "suffix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "widen": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "nested": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "prefix": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "zero": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "skip": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "2da8f97b2d90229f2bfeb012bf679906c4177c15"
+}
