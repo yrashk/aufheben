@@ -1,0 +1,1243 @@
+{
+  "seed": 1605259,
+  "examples": [
+    {
+      "bits": 65,
+      "negative": false,
+      "sign": false,
+      "payload": 0,
+      "depth": 0,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 64,
+      "negative": true,
+      "sign": true,
+      "payload": 0,
+      "depth": 0,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 65,
+      "negative": true,
+      "sign": true,
+      "payload": 128,
+      "depth": 2,
+      "compressed": true,
+      "width": 64
+    },
+    {
+      "bits": 62,
+      "negative": false,
+      "sign": false,
+      "payload": 186978746,
+      "depth": 1,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 53,
+      "negative": true,
+      "sign": false,
+      "payload": 31,
+      "depth": 2,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 65,
+      "negative": false,
+      "sign": true,
+      "payload": 172,
+      "depth": 2,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 79,
+      "negative": false,
+      "sign": false,
+      "payload": 5,
+      "depth": 1,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": true,
+      "payload": 24895702,
+      "depth": 2,
+      "compressed": true,
+      "width": 32
+    },
+    {
+      "bits": 64,
+      "negative": true,
+      "sign": true,
+      "payload": 14162464,
+      "depth": 0,
+      "compressed": false,
+      "width": 64
+    },
+    {
+      "bits": 53,
+      "negative": false,
+      "sign": false,
+      "payload": 49829,
+      "depth": 1,
+      "compressed": false,
+      "width": 32
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": true,
+      "payload": 38,
+      "depth": 0,
+      "compressed": true,
+      "width": 64
+    },
+    {
+      "bits": 64,
+      "negative": false,
+      "sign": true,
+      "payload": 38,
+      "depth": 0,
+      "compressed": false,
+      "width": 64
+    }
+  ],
+  "sha256": "b492c81a0d5a6919df58660e957c67d8b91136e80d581143e4f607e7e790fc55",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "Illegal embedded sign character"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \".5\""
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "For input string: \"1.5\""
+          }
+        }
+      }
+    },
+    "python": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lua": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 9,
+          "exact": 3
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/projection.lua:10: expected integer"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "go": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "integer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "lower": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "below": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "above": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fraction": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "pascal": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      }
+    },
+    "ada": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      }
+    },
+    "fortran": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported tuple replay"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "integer": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "lower": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tied": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "tied-upper": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "below": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "above": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative-fraction": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "0b7efb66e5a9c4d425d1ec091dcf0823b007eaf1"
+}

@@ -398,3 +398,5 @@ F467–469 retain four exact wire steps of 44. Current law reads a fresh directo
 F531 scan. The wire law exercises 0..3 with initial failure 3 and fixed pass IDs. public-wire.json matches 28/44. Missing checks include wider starts, relocated bounds, gaps within a pass and ordinal resets across runs.
 
 F532 scan. F531 constrains positive intervals. The wire assertion x>0 would reject negative ties. Require signed failure status separately from strict rank descent.
+
+F533 scan. float_product.py compares a float with a wide bound but never draws a wide integer alongside it. A tied integer prefix can expose an unordered field. Check exact transport and rank separately.

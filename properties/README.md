@@ -13106,3 +13106,38 @@ for each row and seeds 1603427, 1603561, 1603693 and 1604567. These
 runs share boundary programs. Only the two archived batches per law
 appear in the guide. They describe the deterministic one-integer paths
 above. No additional rank points or general shrink equivalence follow.
+
+### Mixed tuple order (F533)
+
+[Mixed order](mixed_order.py) extends the float tuple replay comparison
+(F513–514) without adding a ranked family. Python 0.6.1 and libhegel
+0.53.8 replay a signed integer followed by a quiet NaN. Vary the signs,
+payload, projection width, envelope and zero to two singleton wrappers.
+The integer must lie strictly inside the prefix window. Equality reaches
+NaN, which makes that ordered comparison false. Compare integer products
+with the numerator and denominator of the exact binary64 endpoints.
+Check one failing callback or four passing retries before scoring workers.
+
+| Subsets | Constraint and expected verdict |
+|---|---|
+| integer, lower | The same unit neighbor fails with integral and floating lower bounds. |
+| upper | The unit neighbor below a floating upper bound fails. |
+| tied, tied-upper | Equality at either bound reaches NaN and passes. |
+| below, above | The prefix falls outside the window and passes. |
+| fraction, negative-fraction | Zero or −1 falls strictly between half-integer endpoints and fails. |
+
+    python mixed_order.py --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/mixed.json
+    python mixed_order.py --seed 1605259 --subset lower --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/lower.json
+    python -m unittest test_mixed_order test_float_product
+
+Supply repeated worker options as in [float tuple replay repairs](#float-tuple-replay-repairs).
+The [primary](reports/mixed-order.json) and [fresh](reports/mixed-order-fresh.json)
+reports contain 12 programs per subset and share the first example.
+Eight workers matched 108/108 per seed. Kotlin matched 12 and Lua 54.
+Ada, C, COBOL, Fortran and Pascal returned errors throughout. Seed
+1605101 starts at 2⁶⁵, width 32, bare tuple and a raw tape. The lower
+probe takes the integer 2⁶⁵ + 1. Both threshold types must leave the
+same event and recording. The pinned replay API exposes callback values.
+The independent tape model uses V1 signed encoding and zlib level 6
+when shorter. The short DEFLATE implementation agreed on both batches.
+These checks cover supplied replay only.

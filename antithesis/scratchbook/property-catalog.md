@@ -375,3 +375,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   checks gaps, verdicts and run boundaries across translated intervals.
 * [F532 signed shrink order](properties/signed-ties.md) (high priority)
   distinguishes a cached sign tie from an executed failing probe.
+* [F533 mixed tuple order](properties/mixed-order.md) (high priority)
+  checks signed integer precision before a projected NaN.

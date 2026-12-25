@@ -4214,6 +4214,13 @@
       "title": "Equal magnitudes keep distinct failure recordings",
       "case": "Draw an integer between −100 and 100. Fail when its magnitude reaches seven.",
       "body": "At seed 0 the shrinker keeps +7 and reports −7 as a failing probe. At seed 30 generation already failed at −7. The sign swap wins and the cached probe leaves a gap. Replaying both recordings with a one-sided predicate distinguishes them. See [signed shrink order](properties/README.md#signed-shrink-order-f532)."
+    },
+    {
+      "id": "F533",
+      "category": "Reports",
+      "title": "One integer unit determines whether tuple replay reaches NaN",
+      "case": "Replay AAIAAAAACgkAAAABAAAAAAAAAAICAAAAAAAA+H8= against a floating lower bound of 2⁶⁵ and an integer upper bound two units higher.",
+      "body": "The first choice is 2⁶⁵ + 1. It settles both comparisons and the tuple fails. A first choice of 2⁶⁵ reaches NaN and passes. Kotlin initially parsed the floating bound as an integer. Lua initially rejected it alongside a tagged integer. See the [mixed order subsets](properties/README.md#mixed-tuple-order-f533)."
     }
   ]
 }

@@ -3327,13 +3327,16 @@ def float_shape_law(data):
 
 
 def float_product_law(data):
+    mixed_steps = 'integer lower upper tied tied-upper below above fraction negative-fraction'.split()
+    mixed, mixed_rows, mixed_code = history_results(data,'mixed-order',12,mixed_steps,has_before=False)
+    mixed_headers = ''.join(f'<th>{step}</th>' for step in mixed_steps)
     complete, searches, source = history_results(data, 'float-product-search', 64,
                                                   ['recorded','flipped'], has_before=False)
     steps = 'tie suffix widen nested prefix zero integer skip lower upper'.split()
     matched, rows, code = history_results(data, 'float-product', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
     return f"""<details class="prose" id="float-product">
-    <summary>F513 / F514 · When does a tuple comparison reach a NaN?</summary>
+    <summary>F513 / F514 / F533 · When does a tuple comparison reach a NaN?</summary>
     <p>Replay the same tape at two widths. A rounding tie lets the
     <a href="findings.html#F513">Boolean suffix</a> decide. Add nesting,
     shorten the bound, compare both zero signs and move the integer threshold
@@ -3344,6 +3347,18 @@ def float_product_law(data):
     failure. Its 96 apparent matches receive no credit in the audited results.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <h4>Integer prefixes and floating bounds</h4>
+    <p>With a NaN in the second field, only a first field strictly inside the window
+    can fail. A tie reaches the unordered comparison. A one-unit difference must
+    survive even when the integer rounds to the floating endpoint.
+    <a href="findings.html#F533">See the signed boundary case</a>.</p>
+    <p>{mixed} of {len(mixed_rows)} paths matched all nine subsets. Each cell counts exact
+    replays out of 24. Five workers returned unsupported-program errors throughout.
+    The campaigns share a boundary case and add no ranking points.</p>
+    <table><thead><tr><th>Native path</th>{mixed_headers}</tr></thead>
+    <tbody>{''.join(mixed_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/mixed-order.json">Seed 1605101</a> ·
+    <a href="{BLOB}/properties/reports/mixed-order-fresh.json">Seed 1605259</a></p>
     <h4>Changing one field of a recorded product</h4>
     <p>Permute a float, an integer and a Boolean. Use the last sample as
     the exact failure window and record its first occurrence. Flip only
@@ -3355,6 +3370,7 @@ def float_product_law(data):
     <p><a href="{BLOB}/properties/reports/float-product-search.json">Seed 1589601</a> ·
     <a href="{BLOB}/properties/reports/float-product-search-fresh.json">Seed 1589797</a></p>
     <details><summary>Read the search checks</summary>{source}</details>
+    <details><summary>Read the mixed comparison checks</summary>{mixed_code}</details>
     <p>After checking exception identity, before comparison repairs ·
     <a href="{BLOB}/properties/reports/float-product-before/float-product.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-product-before/float-product-fresh.json">Fresh run</a></p>
@@ -6851,7 +6867,7 @@ def findings():
             extra += '<p><a href="properties.html#float-overflow">See the signed overflow law and subset scores</a></p>'
         if e['id'] in ('F515', 'F516'):
             extra += '<p><a href="properties.html#float-shape">See the shape law and subset scores</a></p>'
-        if e['id'] in ('F513', 'F514'):
+        if e['id'] in ('F513', 'F514', 'F533'):
             extra += '<p><a href="properties.html#float-product">See the tuple replay law and subset scores</a></p>'
         if e['id'] in ('F511', 'F512'):
             extra += '<p><a href="properties.html#float-verdict">See the replay law and subset scores</a></p>'
