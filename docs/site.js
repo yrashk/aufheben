@@ -7,13 +7,17 @@ const labels = rows.map(row => {
   const text = (row.querySelector('summary') || row).textContent;
   if (!row.dataset.section) return text.toLowerCase();
   const headings = [...row.querySelectorAll('th')].map(th => th.textContent);
-  return [row.dataset.section, text, ...headings].join(' ').toLowerCase();
+  const scenario = [...row.querySelectorAll(':scope > .scenario, :scope > .invariant')].map(p => p.textContent);
+  return [row.dataset.section, text, ...scenario, ...headings].join(' ').toLowerCase();
 });
 function filter() {
   const term = search.value.trim().toLowerCase();
   let visible = 0;
   rows.forEach((row, i) => {
-    row.hidden = !labels[i].includes(term) || (group?.value && group.value !== row.dataset.group);
+    const selected = group?.value;
+    const matches = selected === 'Ranked families' ? !row.dataset.section :
+      !selected || selected === row.dataset.group;
+    row.hidden = !matches || !labels[i].includes(term);
     if (!row.hidden) visible++;
   });
   empty.hidden = visible !== 0;

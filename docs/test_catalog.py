@@ -11,6 +11,15 @@ class CatalogTest(unittest.TestCase):
         self.items = json.loads((DOCS/'properties.json').read_text())
         self.source = SOURCE.read_text()
 
+    def test_guide_rejects_unregistered_and_missing_checks(self):
+        import build
+        with self.assertRaisesRegex(ValueError, 'Unregistered'):
+            build.index_sections('<details id="unknown"><summary>Example</summary></details>',set())
+        with self.assertRaisesRegex(ValueError, 'Missing checks'):
+            build.index_sections('',set())
+        with self.assertRaisesRegex(ValueError, 'Duplicate property ID'):
+            build.index_sections('',{'public-ties'})
+
     def test_each_family_has_current_source(self):
         branches = catalog(self.items, self.source)
         self.assertEqual(len(self.items), len(branches))
@@ -1549,7 +1558,19 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'{entries} of {entries}',guide)
             for slug in ('float-collision','float-transfer','list-copy-budget','list-late-health','public-database','public-origins'):
                 self.assertEqual(guide.count(f'data-section="{slug}"'),1)
-            self.assertGreater(counts['Laws'],100)
+            self.assertGreater(counts['Supplemental checks'],100)
+            self.assertLess(guide.index('class="cards"'),guide.index('class="law-sections"'))
+            self.assertEqual(guide.count('class="property-group"'),3)
+            self.assertIn('Shrink order and replay for mapped integer pairs</summary>',guide)
+            self.assertIn('<b>Example</b> How do two prices shrink',guide)
+            self.assertNotIn('law sections',pages['index.html'])
+            self.assertNotIn('law sections',guide)
+            for slug in build.ILLUSTRATED_PROPERTIES:
+                section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
+                self.assertLess(section.index('class="invariant"'),section.index('<b>Example</b>'))
+            names = re.findall(r'data-section="[^"]+"[^>]*><summary>(.*?)</summary>',guide)
+            self.assertEqual(len(names),sum(counts.values()))
+            self.assertTrue(all('?' not in title for title in names))
             build.baselines(data)
             build.findings()
             for slug in ('midpoint', 'shrink'):

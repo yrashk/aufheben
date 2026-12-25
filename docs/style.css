@@ -284,3 +284,11 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .law-sections>details>summary{position:relative;padding:18px 48px 18px 6px;font:600 18px/1.4 var(--sans)}
 .law-sections>details[open]{padding-bottom:20px}
 .law-sections>details[open]>summary{color:var(--red)}
+section.property-group{margin:32px 0 48px;padding:0}
+.property-group:not(:has(details[data-group]:not([hidden]))){display:none}
+.property-group h2{margin:0 0 8px;font-size:clamp(30px,3.5vw,44px)}
+.property-group>.note{margin:0 0 16px}
+.law-sections{border-top:1px solid}
+.law-sections>details>summary .topic{display:block;margin-bottom:5px}
+.law-sections>details>.scenario{padding:10px 16px;border-left:3px solid var(--red);background:#eeeae0}
+.scenario b{display:block;color:var(--dim);font:600 12px/1.7 var(--mono)}

@@ -378,7 +378,7 @@ def home(data, items, counts):
     <h1>Aufheben<span>.</span></h1>
     <p>One executable specification for <a href="https://hegel.dev/">Hegel</a>.<br>Independent engines in {n} languages.</p>
     <a class="cta" href="properties.html">Explore {len(items)+sum(counts.values())} property guide entries <b>→</b></a>
-    <div class="guide-counts">{len(items)} matrix families · {counts["Laws"]} law sections · {counts["Follow-ups"]} follow-ups</div></div>
+    <div class="guide-counts">{len(items)} matrix families · {counts["Supplemental checks"]} supplemental checks · {counts["Follow-ups"]} follow-ups</div></div>
     <figure>{plate()}<figcaption>Fig. 01 &nbsp; / &nbsp; Preserve, abolish, elevate</figcaption></figure></section>
     <div class="principles">
     <article><i>01</i><h3>Preserve</h3><p>Record how Hegel draws values, rejects cases and shrinks failures for a given seed.</p></article>
@@ -6195,31 +6195,82 @@ def interval_law(ranked):
     {code}</details>"""
 
 
+# Keep a worked example subordinate to the invariant it illustrates.
+ILLUSTRATED_PROPERTIES = {
+    'pair-shrink': 'The sequence of shrink attempts must match the reference after mapping both fields. '
+                   'Replaying the saved raw pair must reproduce the failure under the original cutoff.',
+    'unequal-pairs': 'Each recorded value must fit its own field. Excluding either value from its '
+                     'field must invalidate replay, even when it fits the other field.',
+    'signed-prefix': 'Replay must save exactly the prefix consumed by the revised property. '
+                     'The bounds on unused choices cannot affect the result.',
+    'total-lower': 'For a positive-total failure, every accepted reduction must still have a positive total. '
+                   'Interrupted attempts must appear in the same order as in the reference trace.',
+    'diffuse-history': 'Changing an endpoint can change the pool of available constants. '
+                       'For each interval, the draw sequence must agree with the reference at the same seed.',
+}
+
+
 def index_sections(html, families):
-    """Index each top-level section once. Nested reports and controls stay with their parent."""
-    followups = {'cobol-dependent','c-dependent','lua-dependent','modulus-controls'}
-    depth = 0
+    """Match named checks to complete sections. Nested reports stay with their parent."""
+    catalog = json.loads((DOCS/'property-headings.json').read_text())
+    require(set(catalog)=={'Supplemental checks','Follow-ups'}, 'Unknown guide category')
     entries = {}
-    def tag(match):
-        nonlocal depth
-        markup = match.group()
-        if markup == '</details>':
-            depth -= 1
-            require(depth >= 0, 'Unmatched guide section')
-            return markup
-        depth += 1
-        if depth != 1:
-            return markup
-        anchor = re.search(r'\bid="([a-z0-9-]+)"', markup)
-        require(anchor, f'Missing guide ID in {markup}')
+    for group,titles in catalog.items():
+        for slug,title in titles.items():
+            require(slug not in entries and slug not in families, f'Duplicate property ID {slug}')
+            require(title.strip() and '?' not in title, f'Expected a property name for {slug}')
+            entries[slug] = group,title
+    require(ILLUSTRATED_PROPERTIES.keys() <= entries.keys(), 'Unknown illustrated property')
+    grouped = {group:[] for group in catalog}
+    depth = start = 0
+    for tag in re.finditer(r'<details\b[^>]*>|</details>',html):
+        if tag[0]!='</details>':
+            if not depth:
+                require(not html[start:tag.start()].strip(), 'Content outside a guide section')
+                start = tag.start()
+            depth += 1
+            continue
+        depth -= 1
+        require(depth>=0, 'Unmatched guide section')
+        if depth:
+            continue
+        section = html[start:tag.end()]
+        start = tag.end()
+        header = re.match(r'(<details\b[^>]*>)\s*<summary>(.*?)</summary>',section,re.S)
+        require(header, 'Expected a guide section summary')
+        anchor = re.search(r'\bid="([a-z0-9-]+)"',header[1])
+        require(anchor, f'Missing guide ID in {header[1]}')
         slug = anchor[1]
-        require(slug not in entries and slug not in families,f'Duplicate property ID {slug}')
-        group = 'Follow-ups' if slug in followups else 'Laws'
-        entries[slug] = group
-        return markup.replace('<details ',f'<details data-group="{group}" data-section="{slug}" ',1)
-    indexed = re.sub(r'<details\b[^>]*>|</details>',tag,html)
-    require(depth==0,'Unclosed guide section')
-    return indexed,Counter(entries.values())
+        require(slug in entries, f'Unregistered or repeated property ID {slug}')
+        group,title = entries.pop(slug)
+        opening = header[1].replace('<details ',f'<details data-group="{group}" data-section="{slug}" ',1)
+        scope = ['Python API' if slug.startswith('public-') else group.removesuffix('s')]
+        scenario = header[2].strip()
+        if re.match(r'F[0-9]+ ',scenario):
+            findings,_,scenario = scenario.partition(' · ')
+            scope.append(findings)
+        suffix = re.search(r' · \d+ (?:subsets|of ).*$',scenario)
+        if suffix:
+            scope.append(suffix[0][3:])
+            scenario = scenario[:suffix.start()]
+        summary = f'<summary><span class="topic">{" · ".join(scope)}</span>{esc(title)}</summary>'
+        example = ''
+        if scenario and scenario != title:
+            label = 'Test question' if '?' in scenario else 'Test scenario'
+            if slug in ILLUSTRATED_PROPERTIES:
+                example = f'<p class="invariant">{esc(ILLUSTRATED_PROPERTIES[slug])}</p>'
+                label = 'Example'
+            example += f'<p class="scenario"><b>{label}</b> {scenario}</p>'
+        grouped[group].append(opening+summary+example+section[header.end():])
+    require(depth==0 and not html[start:].strip(),'Unclosed guide section')
+    require(not entries, f'Missing checks in property guide {sorted(entries)}')
+    return grouped,Counter({group:len(rows) for group,rows in grouped.items()})
+
+
+def property_group(name, description, rows, style='law-sections'):
+    return f'''<section class="property-group" aria-label="{name}">
+    <h2>{name}</h2>
+    <p class="note">{description}</p><div class="{style}">{''.join(rows)}</div></section>'''
 
 
 def guide(items, branches, source, data):
@@ -6369,10 +6420,11 @@ def guide(items, branches, source, data):
     total = len(items)+sum(counts.values())
     page('properties.html','Property guide',f'''<section class="sub"><div class="kicker">02 / Executable specification</div>
     <h1>Property guide<span>.</span></h1>
-    <p class="intro">Search {total} entries across {counts["Laws"]} law sections, {counts["Follow-ups"]} follow-ups and {len(items)} matrix families.
-    Laws can exercise the same families under different schedules and settings. These counts describe the guide and can overlap in behavior.</p>
+    <p class="intro">The {len(items)} ranked families compare worker traces with the pinned reference.
+    The {counts["Supplemental checks"]} supplemental checks and {counts["Follow-ups"]} follow-ups explore specific behaviors and API paths.
+    They can overlap. Examples illustrate the checks and carry no points.</p>
     <p class="note">Only the matrix determines rank and the totals below. Use <code>--family</code> with one of its
-    {len(differential.FAMILIES)} default or {len(differential.EXPERIMENTAL)} opt-in IDs. Each law has its own evidence and scope.</p>
+    {len(differential.FAMILIES)} default or {len(differential.EXPERIMENTAL)} opt-in IDs. Expand a check for its test scenario, source and results.</p>
     <dl class="sample" aria-label="Results across the full sample">
     <div><dt>Exact matches</dt><dd class="s2">{matched:,}</dd></div>
     <div><dt>Trace differences</dt><dd>{different:,}</dd></div>
@@ -6385,9 +6437,10 @@ def guide(items, branches, source, data):
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {history_entries(json.loads((ROOT/"properties/reports/python-history-surface.json").read_text()))}
     {cumulative(items, labels, report)}
-    {toolbar('properties', list(counts)+sorted({i['group'] for i in items}), total)}
-    <div class="law-sections">{sections}</div>
-    <div class="cards">{''.join(cards)}</div></section>''')
+    {toolbar('properties', ['Ranked families',*counts]+sorted({i['group'] for i in items}), total)}
+    {property_group('Ranked families','Each ID selects a runnable family with --family. The matrix records exact matches, differences and unsupported paths.',cards,'cards')}
+    {property_group('Supplemental checks','These checks compare particular behaviors across the paths listed in each report. They do not change the ranking.',sections['Supplemental checks'])}
+    {property_group('Follow-ups','Regression runs and mutation controls revisit earlier checks without adding to their scores.',sections['Follow-ups'])}</section>''')
 
     return counts
 
