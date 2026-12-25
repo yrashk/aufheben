@@ -4186,6 +4186,13 @@
       "title": "A final observation survives an empty phase mask only after confirmation",
       "case": "At seed zero draw an integer from 0 through 9. Fail five times and change the sixth call under strict confirmation.",
       "body": "A stable failure publishes the sixth visit even with generation hidden. Passing, rejecting, changing exception or requesting another draw raises Flaky and suppresses that final case. Replaying the saved 7 after repair takes four attempts. See the [paired histories](properties/README.md#strict-final-observations-f528)."
+    },
+    {
+      "id": "F529",
+      "category": "Reports",
+      "title": "A listener installed on call six can receive the summary alone",
+      "case": "Hide generation observations. From a joined worker, replace a listener on the sixth call of a failing property.",
+      "body": "A parent-local listener cannot enable capture in the worker. A global listener can. With capture enabled, the replacement receives the final case marked 6 and a summary counting visit 1. Installing during delivery moves only the summary. See the [registration schedules](properties/README.md#listener-handoff-f529)."
     }
   ]
 }

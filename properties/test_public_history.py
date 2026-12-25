@@ -616,6 +616,31 @@ class Histories(unittest.TestCase):
         self.assertNotIn('suffix',steps['cut'][1]['calls'][0])
         self.assertEqual(steps['extend'][1]['calls'][0]['suffix'],8)
 
+    def test_handoff(self):
+        for seed,suffix in [(1601101,''),(1601259,'-fresh')]:
+            batch = law.run(law.handoff,seed)
+            self.assertEqual(batch,report('public-handoff'+suffix))
+            self.assertEqual(len(batch['subsets']),17)
+            for r in batch['subsets'].values():
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                self.assertFalse(any('Hegel Statistics' in event[-1] for event in r['first']['native']['events']))
+
+    def test_handoff_mutations(self):
+        steps = list(law.handoff(2,0,1))
+        rows, = law.execute([steps],'-I')
+        by_name = {name:r for (name,_,_),r in zip(steps,rows,strict=True)}
+        raised = by_name['raise-6-fail']
+        self.assertEqual(raised['hints'],['AAEAAAAACgEAAAAH'])
+        self.assertEqual([e[0] for e in raised['events']],['old','error','new'])
+        self.assertEqual(raised['events'][0][-1][-1]['ordinal'],6)
+        self.assertIn('* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1',
+                      raised['events'][-1][-1][-1])
+        self.assertEqual(by_name['global-1-repair']['calls'],[7]*4)
+        for source,edit in [('parent-5-fail','parent-6-fail'),('global-6-fail','parent-6-fail'),
+                            ('local-6-fail','delivery-6-fail'),('raise-6-fail','delivery-6-fail'),
+                            ('global-6-abort','global-6-fail'),('none-1-fail','none-5-fail')]:
+            self.assertIsNotNone(law.difference(by_name[source]['events'],by_name[edit]['events']))
+
     def test_listener_histories(self):
         for seed,suffix in [(1544101,''),(1544259,'-fresh')]:
             batch = law.run(law.listeners,seed)

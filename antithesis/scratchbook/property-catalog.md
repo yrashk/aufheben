@@ -367,3 +367,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   follows equal objects through a throwing filter, new entries and replay gaps.
 * [F528 final case delivery](properties/final-delivery.md) (high priority)
   separates confirmed failures from strict aborts under an empty observation mask.
+* [F529 listener handoff](properties/listener-handoff.md) (high priority)
+  distinguishes case capture, routing, handler failure and statistics.

@@ -471,3 +471,5 @@ Python stateful.py 1030–1081 delegates selection and restoration to
 the handle. Pinned native/data_source.rs 510–554 selects active IDs.
 
 F528 discovery scope. A strict confirmation can change on its last callback. Trace the publication boundary between failure evaluation and final listener delivery across changed predicates and observation masks. See pinned test_runner.rs and Python runner.py.
+
+F529 scope. At d5c3c738 observability.py 124–196 an observer has local or all-thread registration. Distinguish capture at callback entry, delivery after the body, and the terminal summary listener set.

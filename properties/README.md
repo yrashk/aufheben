@@ -12934,3 +12934,24 @@ The earlier 42-path comparison remains tied to its historical inputs.
 python -m unittest test_clone_prefix
 python report_matrix.py reports/stream-witnesses-29.json --worker python "python -S ../implementations/python/worker.py" --worker python-frontend "python -S ../implementations/python/frontend_worker.py" --worker racket "racket ../implementations/racket/worker.rkt" --out /tmp/stream-29.json
 ```
+
+### Listener handoff (F529)
+
+[Handoff](public_history.py) varies bounds, budget and seed with a
+joined worker, an empty phase mask and strict confirmation. Register
+on visit one, five or six. Change a parent-local listener to global or
+move the swap into delivery. Compare producing thread, ordered events,
+feature values, choice nodes, failure, recording and summary lines.
+Exclude elapsed phase and runtime lines. Raising during final delivery
+must leave the ValueError intact. Replay the independently checked
+recording with the failure removed.
+
+```sh
+python public_history.py handoff --subset parent-6-fail
+python public_history.py handoff --seed 1601259 --subset raise-6-fail
+python -m unittest test_public_history.Histories.test_handoff test_public_history.Histories.test_handoff_mutations
+```
+
+[1601101](reports/public-handoff.json) and [1601259](reports/public-handoff-fresh.json)
+each run four examples across 17 subsets. Seed zero overlaps. F385–388
+and F528 share controls with this law. No worker ranking changes.

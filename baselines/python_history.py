@@ -382,6 +382,86 @@ def tree(exc):
     return [type(exc).__name__,[str(x) for x in exc.args]]
 
 
+def handoff(p):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from hegel.observability import (add_observability_callback as add,
+                                     remove_observability_callback as remove)
+    calls, events, hints, failures = [], [], [], []
+    mode = p['handoff']
+    owner = None
+
+    def record(name,o,ids):
+        scope = 'global' if ids==(owner,) else 'wrong' if ids else 'local'
+        if threading.get_ident()!=owner:
+            scope = 'parent'
+        if isinstance(o,h.TestCaseObservation):
+            data = [o.metadata.phase,o.status,o.metadata.choice_nodes,o.features]
+        else:
+            lines = [line.strip() for line in o.content.splitlines()
+                     if line.strip() and 'Typical runtimes' not in line and ' seconds)' not in line]
+            data = [o.title,lines]
+        events.append([name,scope,len(calls),data])
+
+    def new(o,*ids):
+        record('new',o,ids)
+
+    def swap():
+        remove(old)
+        add(new,all_threads=True)
+
+    def old(o,*ids):
+        record('old',o,ids)
+        if mode in ('delivery','raise') and isinstance(o,h.TestCaseObservation):
+            swap()
+            if mode=='raise':
+                raise RuntimeError('final observer')
+
+    def prop(tc):
+        x = tc.draw(g.integers(0,p['hi']))
+        calls.append(x)
+        i = len(calls)
+        if i==p['at'] and mode not in ('delivery','raise'):
+            swap()
+        tc.event('visit')
+        tc.event_value('ordinal',i)
+        tc.target(i,'score')
+        if i==6 and p['abort']:
+            tc.reject()
+        if 'blob' not in p:
+            raise ValueError(x)
+
+    def run():
+        nonlocal owner
+        owner = threading.get_ident()
+        if mode in ('local','delivery','raise'):
+            add(old)
+        try:
+            h.run(prop,database=None,seed=p['seed'],test_cases=p['budget'],
+                  phases=[h.Phase.generate],observability_phases=[],
+                  nondeterminism_strictness='error',verbosity=h.Verbosity.quiet,
+                  reproduce_blob=p.get('blob'),reproducer=lambda b:hints.append(b) or 'saved '+b)
+        except Exception as e:
+            failures.append(tree(e))
+        finally:
+            remove(old)
+            remove(new)
+
+    hook = sys.unraisablehook
+    def unraisable(e):
+        events.append(['error','local',len(calls),[e.exc_type.__name__,str(e.exc_value)]])
+    try:
+        sys.unraisablehook = unraisable
+        if mode in ('global','parent'):
+            add(old,all_threads=mode=='global')
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(run).result()
+    finally:
+        remove(old)
+        sys.unraisablehook = hook
+    return dict(calls=calls,events=events,hints=hints,failures=failures)
+
+
 def listeners(p):
     import threading
     from concurrent.futures import ThreadPoolExecutor
@@ -694,6 +774,8 @@ def run(p, db):
         return wrappers(p)
     if 'outer' in p:
         return reentrant(p)
+    if 'handoff' in p:
+        return handoff(p)
     if 'listeners' in p:
         return listeners(p)
     calls, events, hints, failures = [], [], [], []

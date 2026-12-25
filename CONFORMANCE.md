@@ -7284,3 +7284,7 @@ and statistics remain separately scored.
 preserves 20 Python frontend discrepancies missed by the frozen corpus.
 The repaired frontend matched both 96-program batches. The direct
 worker matched the primary batch independently.
+
+[F529 listener handoff](properties/README.md#listener-handoff-f529)
+separates the observer set at capture from the set at dispatch. Native
+Python initially matched 0/68 steps per batch, omitting every summary.

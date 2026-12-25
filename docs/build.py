@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'handoff': ('F529',),
     'publication': ('F528',),
     'restoration': ('F527',),
     'masking': ('F526',),
@@ -2173,6 +2174,10 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('handoff','Who receives an observation after a listener changes?',
+         'Install a listener from a joined thread before or during the final callback. '
+         'Compare the last visit with the summary of the first failure. Let the old '
+         'listener raise and check the saved recording on replay.'),
         ('publication','When may a listener see the last failed case?',
          'Change a failure on call five or six, then hide generation observations. '
          'Compare callback numbers, event labels, recorded choices and replay outcomes.'),

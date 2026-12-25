@@ -390,3 +390,5 @@ Neither pins how entries added by a filter and newly restored entries
 compete for the next recorded index when equal objects coexist.
 
 F375 varies exception chains on calls two through seven. The native trace publishes a second event on call six even though strictness aborts. Audit passes, rejections and listener visibility separately.
+
+F528 tests final masks with a fixed listener. F385–387 leave 0/40 exact on each seed, including 24/40 matching without statistics. Probe mid-confirmation changes and ensure a missing delivery cannot masquerade as a missing registration.

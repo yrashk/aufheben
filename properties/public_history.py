@@ -1483,6 +1483,51 @@ def attempts(k,seed,budget):
                 calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
 
 
+def handoff(k,seed,budget):
+    """Capture before the visit, route at delivery, count generation once."""
+    hi = k+7
+    run = ref.record(dict(kind='integer',lo=0,hi=hi),seed,budget=budget)
+    x = run['trace'][0]['draws'][0]
+    blob = canonical((x,))
+    node = observed(dict(lo=0,hi=hi),[],[],[x],lambda v:'ValueError')['events'][0][3]
+    def step(mode,at,abort=False,replay=False):
+        p = dict(handoff=mode,seed=seed,budget=budget,hi=hi,at=at,abort=abort)
+        installed = mode in ('global','local','delivery','raise')
+        during = mode in ('delivery','raise')
+        events = []
+        if replay:
+            p['blob'] = blob
+        elif not abort and (installed or at<6):
+            item = [None,'failed',node,{'ordinal':6.,'visit':'','target:score':6.}]
+            events.append(['old','local',6,item] if during else ['new','global',6,item])
+            if mode=='raise':
+                events.append(['error','local',6,['RuntimeError','final observer']])
+        if not replay and (installed or at==1):
+            lines = ['Statistics (over 1 test cases):','* visit: 100.0% of test cases',
+                     '* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1',
+                     '- 0 passing, 1 failing, and 0 invalid test cases',
+                     '- Found 1 distinct error in this phase','- Highest target score: 1  (label="score")']
+        else:
+            lines = ['Statistics (over 0 test cases): no events were recorded; '
+                     'record them with tc.event(..) or tc.event_value(..)']
+        lines.append('- Stopped because '+('test was flaky' if abort else 'nothing left to do'))
+        summary = ['Hegel Statistics',lines]
+        n = 4 if replay else 6
+        events.append(['old','local',n,summary] if during and abort else ['new','global',n,summary])
+        failure = ['DidNotReproduce',[]] if replay else ['Flaky',[]] if abort else ['ValueError',[str(x)]]
+        label = 'repair' if replay else 'abort' if abort else 'fail'
+        return f'{mode}-{at}-{label}',p,dict(calls=[x]*n,events=events,failures=[failure],
+                                             hints=[] if replay or abort else [blob])
+
+    for mode in ('none','parent','global','local','delivery','raise'):
+        for at in ((1,5,6) if mode in ('none','parent') else (6,)):
+            yield step(mode,at)
+        if mode!='raise':
+            yield step(mode,6,abort=True)
+    yield step('none',1,replay=True)
+    yield step('global',1,replay=True)
+
+
 def listeners(k,seed,budget):
     count, copies = 1+(budget-1)%3, 1+seed%3
     node = observed(dict(lo=k,hi=k),[],[('generate',k)],[],None)['events'][0][3]
@@ -4330,6 +4375,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1601101:(handoff,),
     1600101:(publication,),
     1599101:(restoration,),
     1598101:(masking,),

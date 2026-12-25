@@ -11207,6 +11207,254 @@
         ]
       }
     },
+    "handoff": {
+      "seed": 1601101,
+      "sha256": "d660e2d5911b95b3f5c90059c5f8a151e1ead906be54c1fc74f071ff47919d23",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.reject",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.reject",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.reject",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.event",
+            "hegel.TestCase.event_value",
+            "hegel.TestCase.reject",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.TestCase.target",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "none-1-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "none-5-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "none-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "none-6-abort": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "parent-1-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-5-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent-6-abort": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "global-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "global-6-abort": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "local-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "local-6-abort": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "delivery-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "delivery-6-abort": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "raise-6-fail": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "none-1-repair": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "global-1-repair": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "publication": {
       "seed": 1600101,
       "sha256": "5e0e7392b7f7f9079ca78d566141e14bab7fdb3f2ec8780ef25cea832d2c208f",
