@@ -37,10 +37,36 @@ static bool compile_float(float_field *f, json *obj, int fields) {
             !json_object_is_type(bound,json_type_int)) return false;
         double x = json_object_get_double(bound);
         if (!isfinite(x) || (f->width==32 && (fabs(x)>FLT_MAX || (float)x!=x))) return false;
+        json *open;
+        if (json_object_object_get_ex(obj,i ? "hi_open" : "lo_open",&open)) {
+            fields--;
+            if (!json_object_is_type(open,json_type_boolean)) return false;
+            if (json_object_get_boolean(open)) {
+                double direction = i ? -INFINITY : INFINITY;
+                x = f->width==32 ? nextafterf((float)x,direction) : nextafter(x,direction);
+                if (!isfinite(x)) return false;
+            }
+        }
         if (i) f->hi = x;
         else f->lo = x;
     }
     return fields==2 && !earlier(f->hi,f->lo);
+}
+
+/* Keep finite choices on the finite side of the midpoint. At and
+   beyond the midpoint the fraction selects a new point in the domain.
+   Equal endpoints win the clamp, including the sign of a zero bound. */
+static double narrow_real(const float_field *f, double x) {
+    if (fabs(x)<=FLT_MAX) return (float)x;
+    if (fabs(x)<0x1.ffffffp127) return copysign(FLT_MAX,x);
+    double lo = fmax(f->lo,-FLT_MAX), hi = fmin(f->hi,FLT_MAX);
+    uint64_t mask = (UINT64_C(1)<<52)-1;
+    double fraction = (double)(f->raw & mask) / (double)mask;
+    double scaled = (hi-lo)*fraction;
+    double mapped = lo + scaled;
+    if (mapped<=lo) mapped = lo;
+    if (mapped>=hi) mapped = hi;
+    return (float)mapped;
 }
 
 static bool replay_real(ah_case *tc, float_field *f) {
@@ -48,11 +74,11 @@ static bool replay_real(ah_case *tc, float_field *f) {
     double x;
     memcpy(&x,&f->raw,sizeof x);
     if (earlier(x,f->lo) || earlier(f->hi,x) ||
+        (f->width==32 && x!=0 && fabs(x)<FLT_TRUE_MIN) ||
         (isnan(x) && (isfinite(f->lo) || isfinite(f->hi)))) return false;
     f->projected = f->raw;
     if (f->width==32 && isfinite(x)) {
-        if (fabs(x)>FLT_MAX) return false;
-        x = (float)x;
+        x = narrow_real(f,x);
         f->projected = float_bits(x);
     }
     f->value = x;

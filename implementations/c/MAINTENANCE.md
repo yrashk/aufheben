@@ -445,3 +445,24 @@ In temporary worker builds, using signed generator order for tuple
 comparisons lost 24 of 60 checks on seed 1606101. Removing binary32
 projection lost 48. Converting integer draws to double before comparison
 lost 22 of 108 on seed 1605101.
+
+## F535 scalar and tuple replay
+
+Repeat the edition 2 and corpus commands above. Both examples passed,
+the two mutations produced the same blobs and the pages replay changed
+from failure to pass. Corpus totals remained 348 generation runs,
+174 replays and zero skipped. The floating extension is worker-only.
+
+From properties, run `python check_c_floats.py` for 2,974 supplied
+replays and the tiny-magnitude controls. The 240 generation requests
+still error. `python check_float_product.py --worker c ../implementations/c/build/worker`
+now includes the same 168 F535 checks in its 1,000 checks.
+`python float_bounds.py --worker c ../implementations/c/build/worker --out /tmp/c-bounds.json`
+matched 36 boundary pairs. These results overlap.
+
+At seed 1607101, removing the pre-midpoint rounding branch in narrow_real
+lost 47 of 84 checks. Including the midpoint in that branch lost three.
+Run `python check_c_floats.py --seed 1607437 --out /tmp/first.json`
+and repeat with 1607581 and a different output path. Both matched all
+supplied replays (1,484 and 1,480 respectively). Builds use GCC 14
+with -ffp-contract=off. Keep the default rounding mode.

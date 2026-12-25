@@ -21,18 +21,17 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
     int fields = json_object_object_length(obj);
     ah_span *span = &p->spans[p->count++];
     span->first = p->leaves;
-    if (!strcmp(name,"tuple")) {
-        json *parts = json_object_object_get(obj,"parts");
-        if (depth == 1 && t->replay) {
-            if (json_object_object_get_ex(obj,"fail_at",&t->low)) {
-                if (!json_object_is_type(t->low,json_type_array)) return false;
-                fields--;
-                if (json_object_object_get_ex(obj,"fail_through",&t->high)) {
-                    if (!json_object_is_type(t->high,json_type_array)) return false;
-                    fields--;
-                }
-            }
+    bool tuple = !strcmp(name,"tuple");
+    if (depth == 1 && t->replay && json_object_object_get_ex(obj,"fail_at",&t->low)) {
+        if (!t->low || (tuple && !json_object_is_type(t->low,json_type_array))) return false;
+        fields--;
+        if (json_object_object_get_ex(obj,"fail_through",&t->high)) {
+            if (!t->high || (tuple && !json_object_is_type(t->high,json_type_array))) return false;
+            fields--;
         }
+    }
+    if (tuple) {
+        json *parts = json_object_object_get(obj,"parts");
         if (fields != 2 || !json_object_is_type(parts,json_type_array) ||
             (!t->replay && !json_object_array_length(parts))) return false;
         span->kind = 'T';

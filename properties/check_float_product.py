@@ -8,6 +8,7 @@ import float_product
 import float_product_search
 import mixed_order
 import tuple_ties
+import overflow_order
 
 
 def main():
@@ -16,7 +17,7 @@ def main():
     args = parser.parse_args()
     histories = []
     expected = {}
-    for law in (float_product, float_product_search, mixed_order, tuple_ties):
+    for law in (float_product, float_product_search, mixed_order, tuple_ties, overflow_order):
         slug = law.__name__.replace('_','-')
         for suffix in ('','-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())

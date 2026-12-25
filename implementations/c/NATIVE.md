@@ -146,7 +146,7 @@ decimal divisors beyond the sampler width through the same long division
 as scalar projection. This does not extend
 generation or dependent failure search.
 
-## Floating fields in replayed tuples
+## Scalar and tuple float replay
 
 [float.inc](float.inc) reads typed binary64 choices through the native
 engine. It checks the raw domain, projects finite values at the requested
@@ -155,7 +155,13 @@ the first unequal field. Reaching NaN makes the ordered predicate false.
 Integer comparisons split out any fractional remainder before comparing
 the integral part in the worker's wide type.
 
-This worker path supports closed representable endpoints and unbounded
-fields. It rejects finite inputs above binary32 range at width 32.
-Scalar floats, open endpoints, overflow remapping, float generation,
-shrinking and a public float generator remain open.
+Scalar and tuple fields share the same worker path. Exclusive bounds
+advance by one value at the requested width. Following pinned Hegel
+[draws.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws.rs#L169-L193),
+finite magnitudes above FLT_MAX round to the endpoint until the overflow
+midpoint. From there the low 52 bits select a fraction of the finite
+interval. Multiplication and addition round separately before clamping.
+
+Explicit nonfinite endpoints and opening an endpoint into infinity
+remain unsupported. Float generation, shrinking and a public float
+generator remain open.

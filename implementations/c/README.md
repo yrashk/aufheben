@@ -61,6 +61,8 @@ be column eight, one past the display. Restore the seven.
 
 ## Try it yourself
 
+**API gap** C callbacks cannot draw and replay floating-point fields yet. For a fixed grid, draw an integer index with `ah_int` and scale it in the callback. This only samples points on that grid.
+
 Narrow the domain to columns one through seven. Predict whether the
 broken formula still fails the bounds check. What does it do to column
 seven?
