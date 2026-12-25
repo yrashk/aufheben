@@ -410,3 +410,7 @@ first overflow tie can be distinguished from remapped choices.
 F505–506 observe positive adjacent endpoints and half-integer fallback.
 Check mirrored or subnormal intervals, signed zero, simplest cases,
 and predicates distinguishing raw choices from projected callbacks.
+
+F507–510 cover fractions and integer midpoint ties. F536 supplies
+adjacent subnormals but omits reduction. Probe the first accepted
+subnormal, rejected alternatives and indistinguishable projections.

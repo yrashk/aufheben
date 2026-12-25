@@ -13256,3 +13256,29 @@ worker. It also reruns [1584491](reports/c-sampling.json),
 across nine float families. One of the 2,268 requests repeats.
 The tuple checker now includes F536 for 1,192 checks per path plus
 the Java control. Its 192 F536 checks overlap the C sampling checker.
+
+### Subnormal shrinking (F537–538)
+
+[Midpoint decisions](subnormal_shrink.py) extend the scalar float
+shrink law. Multiply the smallest positive binary32 number by a signed
+power of two and draw between that value and the next magnitude.
+Compare a single random case with a longer run starting at the simplest
+value. Relax the predicate, retain or exclude the winner on replay,
+then run an independent seed. [1609101](reports/subnormal-shrink.json)
+and [1609259](reports/subnormal-shrink-fresh.json) include both signs.
+
+[Improvement limits](subnormal_limit.py) pair a 500-improvement run
+with one ending earlier. Each winner misses after widening and fails
+again when retargeted to the raw value. The two batch IDs select fixed
+boundary schedules. Inner seeds and budgets are in the reports.
+
+```sh
+python subnormal_shrink.py --worker c ../implementations/c/build/worker --seed 1609101 --subset simple --out /tmp/simple.json
+python -m unittest test_subnormal_shrink
+```
+
+The [first](reports/subnormal-limit-guard.json) and [second](reports/subnormal-limit-guard-fresh.json)
+diagnostic runs use copies of the pre-repair Python, Lua and Kotlin
+reducers instrumented to raise `overrun501` on the 501st accepted
+candidate. Both Python paths share the reducer. These errors demonstrate
+overrun and earn no credit. Other paths ran without instrumentation.

@@ -380,3 +380,4 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F534 typed zero slots](properties/tuple-ties.md) (high priority)
 * [F535 overflow order](properties/overflow-order.md) (high priority)
 * [F536 subnormal streams](properties/subnormal-stream.md) (high priority)
+* [F537–538 subnormal shrinking](properties/subnormal-shrink.md) (high priority)

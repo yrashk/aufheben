@@ -491,3 +491,7 @@ rounding to finite overflow remapping with edited bounds and suffixes.
 C after F535 consumes the float sampler parameters but discards them.
 Audit how raw generation, projection and downstream draws interact at
 width changes, including changed-predicate replay from public callbacks.
+
+After F536 C saves raw scalar float failures but has no shrink path.
+Check raw candidate order at subnormal boundaries and winner replay
+with a changed width or predicate. Scope serial single-choice runs.
