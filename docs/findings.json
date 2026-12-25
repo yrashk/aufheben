@@ -4206,7 +4206,7 @@
       "category": "Reports",
       "title": "Cached candidates leave gaps in shrink observations",
       "case": "Draw 10 through 109 at seed 0 with two cases and fail at 23.",
-      "body": "Invocation 34 accepts candidate 12 at 23. The next visible candidate is 20 at 21. The upper probe fails at 109 but cannot improve the minimum. Native Python records acceptance alone. See the [seven schedules](properties/README.md#shrink-candidate-ordinals-f531)."
+      "body": "Invocation 34 accepts candidate 12 at 23. The next visible candidate is 20 at 21. The upper probe fails at 109 but cannot improve the minimum. Native Python initially recorded acceptance alone. It now matches both scalar campaigns. See the [seven schedules](properties/README.md#shrink-candidate-ordinals-f531)."
     },
     {
       "id": "F532",

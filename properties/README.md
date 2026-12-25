@@ -11708,10 +11708,10 @@ metadata equality, number of info rows and ordered title equality.
   still fails. Replay emits statistics alone on both paths.
 
 Both [primary](reports/public-wire.json) and [fresh](reports/public-wire-fresh.json)
-score 28/44 exact. The same_execution diagnostic matches 44/44 calls and
+score 44/44 exact. The same_execution diagnostic matches 44/44 calls and
 terminal outcomes per batch (exception type and ValueError arguments).
 It earns no extra credit. Native Python writes JSON Lines and supplies
-only acceptance in shrink records. At the original measurement, primary histories
+pass and candidate metadata for these scalar records. At the original measurement, primary histories
 reach 129/147 original and 121/147 native Python bodies. All 7,632 earlier
 per-path entry sets through ddadd856 were retained.
 
@@ -13013,11 +13013,11 @@ and a failed cleanup attempt followed by a directory change.
 |---|---|---|---|---|
 | journal | [0/40](reports/before-files-journal.json) | [40/40](reports/public-journal.json) | [0/40](reports/before-files-journal-fresh.json) | [40/40](reports/public-journal-fresh.json) |
 | profiles | [60/64](reports/before-files-profiles.json) | [64/64](reports/public-profiles.json) | [60/64](reports/before-files-profiles-fresh.json) | [64/64](reports/public-profiles-fresh.json) |
-| wire | [4/44](reports/before-files-wire.json) | [28/44](reports/public-wire.json) | [4/44](reports/before-files-wire-fresh.json) | [28/44](reports/public-wire-fresh.json) |
+| wire | [4/44](reports/before-files-wire.json) | [28/44](reports/before-steps-wire.json) | [4/44](reports/before-files-wire-fresh.json) | [28/44](reports/before-steps-wire-fresh.json) |
 
 Run `python -m unittest test_public_history.Histories.test_observation_files_repair`
 to check before and after scores. All, raised, callback and shrinking
-still differ in shrink metadata. These histories earn no exact credit.
+differed in shrink metadata before the scalar repair below.
 
 ### Shrink candidate ordinals (F531)
 
@@ -13046,8 +13046,8 @@ enters passes even when they emit no observations.
 | reset | Repeat the initial schedule after replay and both moves. Require identical invocation and candidate numbers. |
 
 The [primary](reports/public-ordinals.json) and [fresh](reports/public-ordinals-fresh.json)
-batches each match 8/28 exactly. All 28 match calls and exceptions. Native
-Python supplies only acceptance in shrink metadata. These are paired
+batches each match 28/28 exactly, up from 8/28 when native Python
+supplied only acceptance in shrink metadata. These are paired
 measurements of the same steps. Keep the older wire reports separate.
 The [mutation test](test_public_history.py) renumbers visible candidates,
 leaks acceptance, changes a probe to a full attempt, carries invocations
@@ -13083,7 +13083,26 @@ tries the next index then the maximum.
   uses actual observed blobs. Check one failure or four passing calls.
 
 [Primary](reports/public-ties.json) and [fresh](reports/public-ties-fresh.json)
-each matched 32/40 exactly and 40/40 on calls and exceptions. Search
-metadata remains incomplete. Shared boundary examples add no ranking
+each match 40/40 exactly, up from 32/40 before scalar pass tracking. Shared boundary examples add no ranking
 points. The mutation test changes probe numbering, acceptance, replay sign,
 recording identity and the winning pass.
+
+### Scalar shrink metadata repair
+
+Run `python -m unittest test_public_history.Histories.test_scalar_step_repair`
+to compare each subset on the same inputs. The [native scheduler](../implementations/python/hegel/shrink.py)
+counts pass entry, including inactive passes, and counts attempts before
+cache lookup. The [regression](../implementations/python/test_frontend.py)
+runs seed 0, then 30, then 0 under a shrink-only observation mask.
+
+| Law | Primary before | Primary after | Fresh before | Fresh after |
+|---|---|---|---|---|
+| wire | [28/44](reports/before-steps-wire.json) | [44/44](reports/public-wire.json) | [28/44](reports/before-steps-wire-fresh.json) | [44/44](reports/public-wire-fresh.json) |
+| ordinals | [8/28](reports/before-steps-ordinals.json) | [28/28](reports/public-ordinals.json) | [8/28](reports/before-steps-ordinals-fresh.json) | [28/28](reports/public-ordinals-fresh.json) |
+| ties | [32/40](reports/before-steps-ties.json) | [40/40](reports/public-ties.json) | [32/40](reports/before-steps-ties-fresh.json) | [40/40](reports/public-ties-fresh.json) |
+
+All subsets also matched with `python public_history.py LAW --seed SEED`
+for each row and seeds 1603427, 1603561, 1603693 and 1604567. These
+runs share boundary programs. Only the two archived batches per law
+appear in the guide. They describe the deterministic one-integer paths
+above. No additional rank points or general shrink equivalence follow.

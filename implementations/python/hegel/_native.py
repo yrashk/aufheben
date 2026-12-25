@@ -407,7 +407,7 @@ class TestCase(Case):
             self.scores.readings.append((label, value))
             self.scores.features[label] = value
 
-    def emit_observation(self, accepted=None):
+    def emit_observation(self, accepted=None, step=None):
         from .wire import blob
         summary, detail = self.summary, self.detail
         from .wire import encode
@@ -418,7 +418,7 @@ class TestCase(Case):
         nodes = self.nodes if os.getenv("HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES") == "1" else None
         encoded = blob(node_values(self.nodes)) if status == "failed" else None
         if accepted is not None:
-            metadata["shrink"] = {"accepted": accepted}
+            metadata["shrink"] = {**(step or {}), "accepted": accepted}
         metadata.update({"os.getpid()": os.getpid()}, notes=self.notes, backend={},
                         phase=self.phase, interesting_origin=self.origin, traceback=detail,
                         reproduction_blob=encoded, data_status={STATUS_VALID: 2, STATUS_INTERESTING: 3,
@@ -873,10 +873,11 @@ class Run:
             program.update(kind="tuple", reorder=case.field_labels[0] == case.field_labels[1])
         if lists:
             program.update(case.collections[0].spec)
-        probe = final = None
+        probe = final = proposed = None
 
         def evaluate(nodes, phase, extension=None):
-            nonlocal probe, final
+            nonlocal probe, final, proposed
+            proposed = nodes
             probe = TestCase(extension, node_values(nodes))
             probe.strict_prefix = extension is None
             probe.phase = None if phase == "final" else "shrink"
@@ -904,10 +905,18 @@ class Run:
                 raise Flaky("The original failure did not reproduce")
             return "reject" if outcome.status == STATUS_INVALID else "pass"
 
-        def report(accepted):
+        def report(accepted, step=None):
             self.statistics.shrinks += int(accepted)
             if probe.capture:
-                probe.emit_observation(accepted)
+                if step is not None:
+                    # Only stable scalar integer schedules supply pass details.
+                    step["misaligned"] = any(
+                        actual["type"] != "integer" or (
+                            actual["value"] != candidate["value"] and
+                            not (actual["constraints"]["min_value"] <= candidate["value"]
+                                 <= actual["constraints"]["max_value"]))
+                        for candidate, actual in zip(proposed, probe.nodes))
+                probe.emit_observation(accepted, step)
 
         _, result = shrink(program, [dict(choice_nodes=case.nodes)], rng, evaluate, report)
         return final, result["blob"]

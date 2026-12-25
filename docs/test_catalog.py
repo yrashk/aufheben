@@ -1589,16 +1589,14 @@ class CatalogTest(unittest.TestCase):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
-            section = guide.split('id="public-ties"')[1].split('</details>')[0]
-            self.assertIn('10 subsets',section)
-            self.assertIn('findings.html#F532"',section)
-            self.assertEqual(section.count('0/4 (4/4 matching calls and exceptions)'),4)
-            self.assertEqual(section.count('4/4 (4/4 matching calls and exceptions)'),16)
-            section = guide.split('id="public-ordinals"')[1].split('</details>')[0]
-            self.assertIn('7 subsets',section)
-            self.assertIn('findings.html#F531"',section)
-            self.assertEqual(section.count('0/4 (4/4 matching calls and exceptions)'),10)
-            self.assertEqual(section.count('4/4 (4/4 matching calls and exceptions)'),4)
+            for name,count in [('ties',10),('ordinals',7),('wire',11)]:
+                section = guide.split(f'id="public-{name}"')[1].split('</details>')[0]
+                self.assertIn(f'{count} subsets',section)
+                self.assertEqual(section.count('4/4 (4/4 matching calls and exceptions)'),2*count)
+                for suffix in ('','-fresh'):
+                    self.assertIn(f'properties/reports/before-steps-{name}{suffix}.json',section)
+                if name!='wire':
+                    self.assertIn('findings.html#F532"' if name=='ties' else 'findings.html#F531"',section)
             section = guide.split('id="public-journal"')[1].split('</details>')[0]
             self.assertIn('10 subsets',section)
             self.assertIn('findings.html#F530"',section)

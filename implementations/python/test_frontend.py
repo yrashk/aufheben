@@ -1021,6 +1021,37 @@ class NativeProperties(unittest.TestCase):
         self.assertEqual((len(steps), sum(steps)), (45, 3))
         self.assertEqual(events[-1].reproduction_blob, blob([2, 1]))
 
+    def test_scalar_shrink_steps(self):
+        def prop(tc):
+            x = tc.draw(g.integers(-100, 100))
+            if abs(x) >= 7:
+                raise ValueError(x)
+
+        def run(seed):
+            observations = []
+            with hegel.observe(observations.append), self.assertRaises(ValueError) as failure:
+                hegel.run(prop, database=None, seed=seed, test_cases=4,
+                          observability_phases=[hegel.Phase.shrink])
+            self.assertEqual(failure.exception.args, (7,))
+            cases = [o.metadata for o in observations if o.type == "test_case"]
+            self.assertIsNone(cases[-1].shrink)
+            return [(m.shrink, m.reproduction_blob) for m in cases[:-1]]
+
+        visible = run(0)
+        cached = run(30)
+        self.assertEqual(run(0), visible)
+        for steps in (visible, cached):
+            positions = [(s["invocation"], s["candidate"]) for s, _ in steps]
+            self.assertEqual(positions, sorted(set(positions)))
+            self.assertTrue(all(not s["misaligned"] and s["sweep"] == "fast" for s, _ in steps))
+        probes = [(s["candidate"], s["accepted"], value)
+                  for s, value in visible if s["kind"] == "probe"]
+        self.assertEqual(probes, [(1, False, blob([-7])), (2, False, blob([-100]))])
+        self.assertEqual([(s["candidate"], value) for s, value in cached if s["kind"] == "probe"],
+                         [(2, blob([-100]))])
+        self.assertEqual([(s["pass"], s["candidate"]) for s, _ in cached if s["accepted"]],
+                         [("swap_integer_sign", 2)])
+
     def test_public_shrink_observations(self):
         observations = []
         def prop(tc):

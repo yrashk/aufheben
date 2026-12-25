@@ -249,3 +249,21 @@ Settings recognize the four built-in profiles and apply HEGEL_TEST_CASES
 at construction. Workload profile fields can be inspected. The workload
 backend, automatic profile selection and general configuration loading
 remain incomplete.
+
+### Single integer shrink metadata
+
+[The scalar scheduler](hegel/shrink.py) adapts the pass order and
+repeat rules from pinned libhegel
+[mod.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L735-L879)
+and [scheduling.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs#L149-L247)
+under the [MIT notice](LICENSE.hegel). Passes that cannot act on one
+integer still consume an invocation. Candidate numbering follows
+[test_runner.rs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3483-L3499)
+before cache lookup. [Delivery](hegel/_native.py) attaches the verdict
+after the property returns. Both Python APIs use native Python code.
+The direct worker has no public observation callback.
+
+[Comparisons](../../properties/README.md#scalar-shrink-metadata-repair)
+cover deterministic fast sweeps on stable bounded integer programs.
+Nested streams, pairs, lists, floats, changing draw shapes and multiple
+simultaneous failures do not have equivalent pass coverage.

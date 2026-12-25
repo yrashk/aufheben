@@ -1989,8 +1989,7 @@ def public_history_laws():
         ('wire','Can a discarded shrink attempt still reproduce the failure?',
          'Compare callback metadata with the saved JSON lines. Replay both the '
          'accepted minimum and a larger failing probe under a stricter predicate. '
-         'Both paths store their callback metadata. Native Python omits the shrink '
-         'pass, invocation and candidate indices.'),
+         'Both paths now record pass, invocation and candidate indices in these scalar runs.'),
         ('profiles','When does a wrapper resolve its settings profile?',
          'Replace the active profile between calls, fail a second update, then replay '
          'a saved draw with generation disabled. Compare the printer callbacks with '
@@ -2232,6 +2231,8 @@ def public_history_laws():
                 versions.append(('summary','before summaries'))
             if name in ('journal','profiles','wire'):
                 versions.append(('files','before file output'))
+            if name in ('ordinals','ties','wire'):
+                versions.append(('steps','before scalar shrink metadata'))
             if name in ('reservations','scores','competition'):
                 versions.append(('target','before replay'))
             if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):

@@ -1,0 +1,531 @@
+{
+  "law": "ties",
+  "seed": 1604101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 285,
+      "seed": 104,
+      "budget": 4
+    },
+    {
+      "k": 16,
+      "seed": 35636253,
+      "budget": 2
+    },
+    {
+      "k": 658,
+      "seed": 459,
+      "budget": 17
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "b28d0ed8a9cd80bf4de089e67e666ad156fc351325674163c4b05ca6c763a88f",
+  "subsets": {
+    "probe": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[0][2].candidate",
+        "original": {
+          "calls": [
+            0,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            -1,
+            2,
+            -2,
+            -4,
+            -3,
+            4,
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [
+            [
+              0,
+              "passed",
+              {
+                "accepted": false,
+                "candidate": 1,
+                "invocation": 10,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "try_trivial_spans",
+                "sweep": "fast"
+              }
+            ],
+            [
+              1,
+              "passed",
+              {
+                "accepted": false,
+                "candidate": 2,
+                "invocation": 34,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "binary_search_integer_towards_zero",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -1,
+              "passed",
+              {
+                "accepted": false,
+                "candidate": 3,
+                "invocation": 34,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "binary_search_integer_towards_zero",
+                "sweep": "fast"
+              }
+            ],
+            [
+              2,
+              "failed",
+              {
+                "accepted": true,
+                "candidate": 12,
+                "invocation": 34,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "binary_search_integer_towards_zero",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -2,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 1,
+                "invocation": 75,
+                "kind": "probe",
+                "misaligned": false,
+                "pass": "try_shortening_via_increment",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -4,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 2,
+                "invocation": 75,
+                "kind": "probe",
+                "misaligned": false,
+                "pass": "try_shortening_via_increment",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -3,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 5,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ],
+            [
+              4,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 7,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "opposite": [
+            "AAEAAAAACgEAAAD+"
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            0,
+            1,
+            -1,
+            2,
+            -2,
+            -4,
+            -3,
+            4,
+            2
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                2
+              ]
+            ]
+          ],
+          "events": [
+            [
+              0,
+              "passed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              1,
+              "passed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              -1,
+              "passed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              2,
+              "failed",
+              {
+                "accepted": true
+              }
+            ],
+            [
+              -2,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              -4,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              -3,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              4,
+              "failed",
+              {
+                "accepted": false
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAC"
+          ],
+          "opposite": [
+            "AAEAAAAACgEAAAD+"
+          ]
+        }
+      }
+    },
+    "probe-winner-negative": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "probe-opposite-negative": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "probe-winner-positive": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "probe-opposite-positive": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "cached": {
+      "exact": 0,
+      "total": 4,
+      "same_execution": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[0][2].candidate",
+        "original": {
+          "calls": [
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            1,
+            -4,
+            2,
+            -2,
+            3,
+            -3,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              0,
+              "passed",
+              {
+                "accepted": false,
+                "candidate": 1,
+                "invocation": 10,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "try_trivial_spans",
+                "sweep": "fast"
+              }
+            ],
+            [
+              1,
+              "failed",
+              {
+                "accepted": true,
+                "candidate": 2,
+                "invocation": 32,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "swap_integer_sign",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -4,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 2,
+                "invocation": 75,
+                "kind": "probe",
+                "misaligned": false,
+                "pass": "try_shortening_via_increment",
+                "sweep": "fast"
+              }
+            ],
+            [
+              2,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 3,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -2,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 4,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ],
+            [
+              3,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 5,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ],
+            [
+              -3,
+              "failed",
+              {
+                "accepted": false,
+                "candidate": 6,
+                "invocation": 79,
+                "kind": "full",
+                "misaligned": false,
+                "pass": "mutate_and_shrink",
+                "sweep": "fast"
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "opposite": [
+            "AAEAAAAACgEAAAD/"
+          ]
+        },
+        "native": {
+          "calls": [
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            1,
+            -4,
+            2,
+            -2,
+            3,
+            -3,
+            1
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                1
+              ]
+            ]
+          ],
+          "events": [
+            [
+              0,
+              "passed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              1,
+              "failed",
+              {
+                "accepted": true
+              }
+            ],
+            [
+              -4,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              2,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              -2,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              3,
+              "failed",
+              {
+                "accepted": false
+              }
+            ],
+            [
+              -3,
+              "failed",
+              {
+                "accepted": false
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAB"
+          ],
+          "opposite": [
+            "AAEAAAAACgEAAAD/"
+          ]
+        }
+      }
+    },
+    "cached-winner-negative": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "cached-opposite-negative": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "cached-winner-positive": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    },
+    "cached-opposite-positive": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
+    }
+  }
+}

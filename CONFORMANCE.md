@@ -7030,8 +7030,8 @@ in these cases. The unknown-profile diagnostic matches, including the list of kn
 ### Observation metadata and discarded probes
 
 [F467–F469](properties/README.md#observation-metadata-f467f469)
-match 28/44 steps per batch. The remaining 16 reach shrink observations
-with incomplete pass and candidate metadata. Each engine stores its own
+match 44/44 steps per batch after restoring pass and candidate metadata
+in the 16 scalar shrink comparisons. Each engine stores its own
 callback metadata consistently.
 
 ### Multiple failure partitions
@@ -7297,14 +7297,19 @@ checks file visibility inside callbacks and across replay. Native Python
 initially missed all 40 histories per batch because it wrote no files.
 Both batches now match 40/40, including joined workers and callback
 mutations. Retention and recovery after a failed append have separate
-Python regressions. The wire comparison retains its four partial subsets.
+Python regressions. See the scalar repair below for the four partial wire subsets.
 
 [F531 shrink candidate ordinals](properties/README.md#shrink-candidate-ordinals-f531)
 separates cached attempts from observed executions. Native Python matched
-calls and exceptions in 28/28 steps per seed. Both replay subsets match
-exactly. Five search subsets still lack pass and candidate details.
+calls and exceptions in 28/28 steps per seed. Both replay subsets matched
+exactly before repair. Five search subsets lacked pass and candidate details.
 
 [F532 signed shrink order](properties/README.md#signed-shrink-order-f532)
 checks both signs at the same failing magnitude. Both Python campaigns
-reproduced all 32 replay steps. Eight search steps per seed still lack
-full shrink metadata.
+reproduced all 32 replay steps. Eight search steps per seed lacked
+full shrink metadata before repair.
+
+The [scalar shrink repair](properties/README.md#scalar-shrink-metadata-repair)
+matches both batches for wire (44/44), ordinals (28/28) and ties (40/40).
+General multi-choice metadata, changed shapes and stochastic sweeps
+remain unverified by these comparisons.

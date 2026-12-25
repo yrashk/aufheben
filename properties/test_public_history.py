@@ -1855,11 +1855,22 @@ class Histories(unittest.TestCase):
             self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
             self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])
 
+    def test_scalar_step_repair(self):
+        for name in ('ties','ordinals','wire'):
+            for suffix in ('','-fresh'):
+                before = report('before-steps-'+name+suffix)
+                after = report('public-'+name+suffix)
+                for key in ('law','seed','examples','libhegel','hegeltest'):
+                    self.assertEqual(before[key],after[key])
+                self.assertEqual(list(before['subsets']),list(after['subsets']))
+                for step,r in after['subsets'].items():
+                    self.assertEqual((r['exact'],r['same_execution'],r['total']),(4,4,4),(name,step))
+
     def test_ties(self):
         for seed,suffix in [(1604101,''),(1604259,'-fresh')]:
             actual = law.run(law.ties,seed)
             self.assertEqual(actual,report('public-ties'+suffix))
-            for name,r in actual['subsets'].items():
+            for name,r in report('before-steps-ties'+suffix)['subsets'].items():
                 self.assertEqual((r['same_execution'],r['total']),(4,4))
                 self.assertEqual(r['exact'],0 if name in ('probe','cached') else 4)
 
@@ -1888,6 +1899,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1603101,''),(1603259,'-fresh')]:
             batch = law.run(law.ordinals,seed)
             self.assertEqual(batch,report('public-ordinals'+suffix))
+            batch = report('before-steps-ordinals'+suffix)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['same_execution'],r['total']),(4,4))
                 self.assertEqual(r['exact'],4 if name in ('changed','restored') else 0)
@@ -1902,7 +1914,7 @@ class Histories(unittest.TestCase):
             original,native = (law.execute([steps],flag)[0] for flag in ('-I','-S'))
             law.verify_ordinals(steps,original)
             i = next(i for i,(name,_,_) in enumerate(steps) if name=='relocated')
-            self.assertEqual(original[i]['calls'],native[i]['calls'])
+            self.assertEqual(original,native)
             self.assertEqual([s['candidate'] for _,_,s in original[i]['events']
                               if s['invocation']==34],list(range(2,17)))
 
@@ -1951,7 +1963,7 @@ class Histories(unittest.TestCase):
         for name in ('profiles','journal','wire'):
             for suffix in ('','-fresh'):
                 old = report('before-files-'+name+suffix)
-                new = report('public-'+name+suffix)
+                new = report(('before-steps-' if name=='wire' else 'public-')+name+suffix)
                 for key in ('law','seed','examples','hegeltest','libhegel'):
                     self.assertEqual(old[key],new[key])
                 self.assertEqual(list(old['subsets']),list(new['subsets']))

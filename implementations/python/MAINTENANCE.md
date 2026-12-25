@@ -616,6 +616,27 @@ used for the fields comparison. The tests run on the native Python package.
 
 Both workers matched 739 frozen runs and 96 replays from the primary
 child-span campaign. [Paired histories](../../properties/README.md#observation-append-order-f530)
-show 28/44 exact metadata steps. Pass, invocation, candidate, sweep,
-probe and alignment metadata remain open. No evidence for durability
+showed 28/44 exact metadata steps before the scalar repair below. No evidence for durability
 after a crash, racing writers or automatic profile selection is implied.
+
+### F531–532 scalar shrink observations
+
+Run `python -S -m unittest test_frontend.NativeProperties.test_scalar_shrink_steps`
+from this directory. Seed 30 caches the negative recording before the
+sign swap. The visible increment probe starts at candidate 2. Seed 0
+shows both probes. The same test passed against Python 0.6.1 with the
+oracle encoder. In-memory mutations that omitted cached attempts, started
+candidates one too high or reported probes as full attempts each failed.
+See the [six report pairs and commands](../../properties/README.md#scalar-shrink-metadata-repair).
+Pass details remain limited to deterministic scalar integer paths.
+Multiple origins, variable draw shapes and general nested scheduling
+remain open.
+
+Edition 2 picker and prices passed with `python -S`. Strict bounds failed
+at (0, 0, 0). Adding one dollar failed at zero cents. Replaying
+`AAEAAAAACgEAAAAA` reproduced the defect and raised DidNotReproduce
+after repair. The local engine and frontend suites passed 95 tests and
+the retained stateful suite passed 42.
+
+Both Python workers matched the 739 frozen cases and all 1,184
+replays of python-37.json with the commands above.

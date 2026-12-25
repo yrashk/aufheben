@@ -3,6 +3,63 @@ from .engine import Case, bool_node, int_node, label, probability, verdict
 from .wire import blob, node_values
 
 
+# Pass order and observer protocol adapted from libhegel d5c3c738,
+# native/shrinker/{mod,scheduling}.rs and observability/shrinking.rs.
+# MIT, copyright 2026 Antithesis, LLC. See LICENSE.hegel.
+_SCALAR_SCHEDULE = """
+remove_discarded delete_spans shrink_duplicates try_trivial_spans
+pass_to_descendant reorder_spans node_program_5 node_program_4 node_program_3
+node_program_2 node_program_1 delete_chunks delete_between_repeats zero_choices
+swap_integer_sign binary_search_integer_towards_zero bind_deletion
+minimize_individual_choices lower_common_node_offset redistribute_integers
+lower_integers_together sort_values swap_adjacent_blocks shrink_floats
+redistribute_numeric_pairs scale_numeric_pairs shrink_bytes redistribute_bytes_pairs
+shrink_timezones shrink_grammar_strings shrink_strings lower_duplicated_characters
+normalize_unicode_chars redistribute_string_pairs lower_and_bump
+try_shortening_via_increment shrink_clone_streams mutate_and_shrink
+""".split()
+
+
+class _ScalarSteps:
+    """One deterministic sweep sequence for a single integer choice."""
+
+    def __init__(self):
+        self.invocation = 0
+
+    def enter(self, name):
+        self.invocation += 1
+        self.name = name
+        self.candidate = 0
+
+    def metadata(self):
+        return {"pass": self.name, "invocation": self.invocation, "candidate": self.candidate,
+                "kind": "probe" if self.name == "try_shortening_via_increment" else "full",
+                "sweep": "fast"}
+
+    def run(self, actions, progress):
+        passes = _SCALAR_SCHEDULE
+        while True:
+            promoted, idle = [], []
+            self.enter("remove_discarded")
+            for name in passes:
+                # Even inapplicable passes and the cleanup between them
+                # consume an invocation. A successful pass runs again.
+                self.enter("remove_discarded")
+                start = progress()
+                action = actions.get(name)
+                while True:
+                    self.enter(name)
+                    before = progress()
+                    if action:
+                        action()
+                    if before == progress() or name == "mutate_and_shrink":
+                        break
+                (promoted if progress() > start else idle).append(name)
+            if not promoted:
+                return
+            passes = promoted + idle
+
+
 def repeat_cuts(ns):
     """Find consecutive occurrences of typed windows, then compare full nodes."""
     cuts = set()
@@ -243,6 +300,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     if not child:
         trace.extend(event(best, "unreported") for _ in range(5))
 
+    steps = _ScalarSteps() if report and p["kind"] == "integer" and not (depth or child or pair) else None
     outcomes = {best: "fail"}
     improvements = 0  # MAX_SHRINKS counts adoptions, including cached ones.
 
@@ -257,6 +315,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         better = order(xs) < order(best)
         if not better and mode == "reduce":
             return False
+        if steps:
+            # Number attempts before consulting the execution cache.
+            steps.candidate += 1
         e = event(xs, "shrink", outcomes.get(xs) if mode != "continuation" else None)
         outcomes[xs] = e["verdict"]
         ok = better and mode != "inspect" and e["verdict"] == "fail"
@@ -266,7 +327,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             seen.add(xs)
             accepted = ok and not (coarse and xs[0] == 0)
             trace.append(dict(e, accepted=accepted))
-            if report:
+            if steps:
+                report(accepted, steps.metadata())
+            elif report:
                 report(accepted)
         if ok:
             improvements += 1
@@ -319,7 +382,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                         return True
                     return False
                 minimize(lambda: abs(best[i]), lower, lambda v: replace(i, -v if best[i] < 0 else v))
-            if old == best:
+            if steps or old == best:
                 break
 
     def reduce_group(places):
@@ -540,17 +603,25 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 original = best[i]
                 if signed_list:
                     replace(i, 0)
+                binding = steps and steps.name == "bind_deletion"
+                if binding and original and not replace(i, 0):
+                    # BinSearchDownBig checks the lower endpoint first.
+                    replace(i, 0, "inspect")
                 a, b = 0, 0 if reflected else best[i]
                 while b-a > 1:
                     mid = (a+b)//2
                     if replace(i, mid):
                         b = mid
                     else:
+                        if binding:
+                            # try_replace_with_deletion also inspects the
+                            # failed replay for a change in draw length.
+                            replace(i, mid, "inspect")
                         a = mid
                 if inspect and original and best[i] == original:
                     # Check for shape changes without adopting this trial.
                     replace(i, original + (1 if original < 0 else -1), "inspect")
-            if old == best:
+            if steps or old == best:
                 break
 
     def individual():
@@ -589,6 +660,31 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 empty(level)
 
     def scalar_passes():
+        if steps:
+            def zero():
+                replace(0, 0)
+
+            def swap():
+                zero()
+                if best[0] < 0:
+                    replace(0, -best[0])
+
+            steps.enter("reduce_each_alternative")
+            if coarse:
+                # The shape probe only observes. A later trivial-span
+                # replacement may adopt the cached result.
+                replace(0, 0, "inspect")
+            steps.run({
+                "try_trivial_spans": zero,
+                "zero_choices": zero,
+                "swap_integer_sign": swap,
+                "binary_search_integer_towards_zero": binary,
+                "bind_deletion": bisect,
+                "minimize_individual_choices": individual,
+                "try_shortening_via_increment": shorten_scalar,
+                "mutate_and_shrink": mutate_scalar,
+            }, lambda: improvements)
+            return
         # Bind deletion and individual minimization both bisect. The cache
         # hides repeated candidates until another pass comes between them.
         passes = [lambda: replace(0, 0), lambda: best[0] < 0 and replace(0, -best[0]),
