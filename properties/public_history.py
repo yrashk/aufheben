@@ -3837,6 +3837,37 @@ def profiles(k,seed,budget):
         yield step(name+'-changed',miss,changes=disabled,blob=tape,fail=[y],**opts)
 
 
+def journal(k,seed,budget):
+    """A callback observes the prefix on disk before its own row is appended."""
+    hi = k+7
+    raw = ref.record(dict(kind='integer',lo=0,hi=hi),seed,budget=budget)
+    x = raw['trace'][0]['draws'][0]
+    tape = canonical((x,))
+    for mode in ('both','reverse','enable','disable','alone','parent','joined','default','literal','empty'):
+        p = dict(journal=mode,seed=seed,budget=budget,hi=hi,tape=tape)
+        events, totals, stored, titles, calls = [], [], [], [], []
+        listener = mode not in ('alone','parent')
+        for name in ('record','again','hit','repair'):
+            disk = (mode,name) not in (('enable','record'),('disable','again'))
+            generated = name in ('record','again')
+            visible = (name=='record') != (mode=='reverse')
+            calls.extend([[name,x]]*(6 if generated else 4 if name=='repair' else 1))
+            if generated:
+                for phase in (['generate',None] if visible else [None]):
+                    if listener:
+                        events.append([name,'test_case',len(stored),len(titles)])
+                    if disk:
+                        stored.append([name,phase,{'é-'+name:''},tape])
+            if listener:
+                events.append([name,'info',len(stored),len(titles)])
+            if disk:
+                titles.append([name,'Hegel Statistics'])
+            totals.append([len(stored),len(titles),listener==disk,int(disk)])
+        yield mode,p,dict(calls=calls,hints=[tape,tape],events=events,totals=totals,
+                          failures=[['ValueError',[str(x)]]]*3+[['DidNotReproduce',[]]],
+                          stored=stored,titles=titles,dates=True)
+
+
 def wire(k,seed,budget):
     base = dict(wire=True,seed=[0,4,7,9][seed%4],budget=budget,goal=1,checks=1+k%4,
                 label=f'v{k}=',disk=True,observe=['generate','shrink'])
@@ -4375,6 +4406,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1602101:(journal,),
     1601101:(handoff,),
     1600101:(publication,),
     1599101:(restoration,),

@@ -758,6 +758,8 @@ def run(p, db):
         return gates(p)
     if 'partitions' in p:
         return partitions(p)
+    if 'journal' in p:
+        return journal(p,db)
     if 'wire' in p:
         return wire(p,db)
     if 'profiles' in p:
@@ -1888,6 +1890,88 @@ def profiles(p):
         S.set_default_profile(None)
     return dict(initial=initial,state=state,problems=problems,calls=final[0],events=final[1],
                 failures=final[2],prints=final[3],reset=fields(S())==fields(before))
+
+
+def journal(p,db):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import chdir, nullcontext
+    from dataclasses import asdict
+    from datetime import datetime, timezone
+    import threading
+
+    calls, failures, hints, events, totals = [], [], [], [], []
+    mode = p['journal']
+    joined = mode in ('parent','joined')
+    destination = {'default':True,'literal':'disabled','empty':''}.get(mode,Path('nested/log'))
+    root = Path('.hegel/observed') if destination is True else Path(destination)
+    dates = True
+
+    def lines(kind):
+        nonlocal dates
+        rows = []
+        for path in sorted(root.glob('*_'+kind+'.jsonl')):
+            for line in path.read_text(encoding='utf-8').splitlines(keepends=True):
+                row = json.loads(line)
+                day = datetime.fromtimestamp(row['run_start'],timezone.utc).date()
+                dates &= path.name==f'{day}_{kind}.jsonl' and line.endswith('\n')
+                rows.append(row)
+        return rows
+
+    def stage(name,mask,disk,blob=None):
+        owner = threading.get_ident()
+        cases, summaries = [], []
+        def body(tc):
+            x = tc.draw(g.integers(0,p['hi']),name='x')
+            calls.append([name,x])
+            tc.event('é-'+name)
+            if name!='repair':
+                raise ValueError(x)
+        def observe(o,*ids):
+            if threading.get_ident()!=owner or (ids and ids!=(owner,)):
+                events.append('wrong thread')
+            events.append([name,o.type,len(lines('testcases')),len(lines('info'))])
+            data = asdict(o)
+            if isinstance(o,h.TestCaseObservation):
+                data['metadata'] = o.metadata.to_json()
+                cases.append(json.loads(json.dumps(data)))
+                o.features['listener-only'] = 'mutation'
+            else:
+                summaries.append(data)
+        # In the parent-only schedule the thread that owns the run has no listener.
+        def run():
+            nonlocal owner
+            owner = threading.get_ident()
+            try:
+                h.run(body,seed=p['seed'],test_cases=p['budget'],database=None,database_key=name,
+                      phases=['generate'],observability=destination if disk else False,
+                      observability_phases=mask,reproduce_blob=blob,verbosity=h.Verbosity.quiet,
+                      reproducer=lambda b:hints.append(b) or 'saved '+b)
+            except Exception as exc:
+                failures.append(tree(exc))
+        with h.observe(observe,all_threads=mode=='joined') if mode!='alone' else nullcontext():
+            if joined:
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(run).result()
+            else:
+                run()
+        stored = lines('testcases')
+        infos = lines('info')
+        here = [row for row in stored if row['property']==name]
+        summaries_here = [row for row in infos if row['property']==name]
+        equal = here==cases and summaries_here==summaries
+        times = {row['run_start'] for row in here+summaries_here}
+        totals.append([len(stored),len(infos),equal,len(times)])
+
+    with TemporaryDirectory(dir=db) as work, chdir(work):
+        stage('record',[] if mode=='reverse' else ['generate'],mode!='enable')
+        stage('again',['generate'] if mode=='reverse' else [],mode!='disable')
+        stage('hit',['generate'],True,p['tape'])
+        stage('repair',['generate'],True,p['tape'])
+        stored = [[row['property'],row['metadata']['phase'],row['features'],
+                   row['metadata']['reproduction_blob']] for row in lines('testcases')]
+        titles = [[row['property'],row['title']] for row in lines('info')]
+    return dict(calls=calls,failures=failures,hints=hints,events=events,totals=totals,
+                stored=stored,titles=titles,dates=dates)
 
 
 def wire(p,db):

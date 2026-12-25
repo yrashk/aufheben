@@ -4193,6 +4193,13 @@
       "title": "A listener installed on call six can receive the summary alone",
       "case": "Hide generation observations. From a joined worker, replace a listener on the sixth call of a failing property.",
       "body": "A parent-local listener cannot enable capture in the worker. A global listener can. With capture enabled, the replacement receives the final case marked 6 and a summary counting visit 1. Installing during delivery moves only the summary. See the [registration schedules](properties/README.md#listener-handoff-f529)."
+    },
+    {
+      "id": "F530",
+      "category": "Reports",
+      "title": "The listener sees earlier records before its own line is appended",
+      "case": "Use one observation directory for a failure, another failure with generation hidden, a reproducing replay and a repaired replay.",
+      "body": "The directory accumulates three case records and four summaries. Changing the listener’s copy leaves disk features intact. File-only runs preserve the same cases. See the [append schedules](properties/README.md#observation-append-order-f530)."
     }
   ]
 }

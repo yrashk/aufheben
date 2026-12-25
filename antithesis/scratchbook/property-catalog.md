@@ -369,3 +369,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   separates confirmed failures from strict aborts under an empty observation mask.
 * [F529 listener handoff](properties/listener-handoff.md) (high priority)
   distinguishes case capture, routing, handler failure and statistics.
+* [F530 observation append order](properties/append-order.md) (high priority)
+  checks the prefix visible during callback delivery across runs and replay.

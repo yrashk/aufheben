@@ -7290,3 +7290,7 @@ Python initially matched 0/68 steps per batch, omitting every summary.
 After repair both batches match 68/68. The linked comparison retains
 each earlier report for F364, F385–388, F422–424, F467–469 and F529.
 Timing lines and concurrent racing changes remain outside these histories.
+
+[F530 append order](properties/README.md#observation-append-order-f530)
+checks file visibility inside callbacks and across replay. Native Python
+initially missed all 40 histories per batch because it wrote no files.

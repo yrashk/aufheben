@@ -12979,3 +12979,25 @@ for the paired comparison and the whole module to replay all histories.
 The wire comparison fully matches only callback-only replay. JSON Lines
 output and shrink details remain open. Listener and wrapper histories
 check summary titles. Handoff and accounting also check selected contents.
+
+### Observation append order (F530)
+
+[Journal](public_history.py) changes bounds, seed and budget together.
+Two failures share a directory and alternate phase visibility. Replay the
+independently encoded recording under the failing and repaired predicates.
+Require both actual hints to match its bytes. Check the prior case and
+summary counts during every callback. Compare full decoded rows with
+the listener copy before mutating its features. Verify UTC filenames,
+newline termination and a shared timestamp per run. Compare the selected
+case fields across engines independently of timestamps and process IDs.
+
+```sh
+python public_history.py journal --subset joined
+python public_history.py journal --seed 1602259 --subset alone
+python -m unittest test_public_history.Histories.test_journal test_public_history.Histories.test_journal_mutations
+```
+
+[1602101](reports/public-journal.json) and [1602259](reports/public-journal-fresh.json)
+each run four histories across ten settings and listener schedules.
+Seed zero overlaps. Keep these outside the worker score and separate
+from F467–469, which inspect individual shrink attempts.

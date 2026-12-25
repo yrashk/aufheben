@@ -1853,6 +1853,34 @@ class Histories(unittest.TestCase):
             self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
             self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])
 
+    def test_journal(self):
+        for seed,suffix in [(1602101,''),(1602259,'-fresh')]:
+            batch = law.run(law.journal,seed)
+            self.assertEqual(batch,report('public-journal'+suffix))
+            self.assertEqual(len(batch['subsets']),10)
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['exact'],r['total']),(0,4))
+                self.assertEqual(r['first']['native']['stored'],[])
+                self.assertEqual(r['first']['native']['titles'],[])
+
+    def test_journal_mutations(self):
+        steps = list(law.journal(2,0,1))
+        rows, = law.execute([steps],'-I')
+        cases = {name:r for (name,_,_),r in zip(steps,rows,strict=True)}
+        baseline = cases['both']
+        self.assertEqual(baseline['hints'],['AAEAAAAACgEAAAAH']*2)
+        self.assertEqual([e[2:] for e in baseline['events']],
+                         [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3]])
+        self.assertEqual(baseline['totals'][-1],[3,4,True,1])
+        self.assertEqual(cases['joined'],baseline)
+        self.assertEqual(cases['alone'],cases['parent'])
+        self.assertEqual(cases['alone']['stored'],baseline['stored'])
+        for edit in ('reverse','disable','enable','alone'):
+            self.assertIsNotNone(law.difference(baseline,cases[edit]))
+        for field in ('stored','titles','events'):
+            truncated = dict(baseline,**{field:baseline[field][1:]})
+            self.assertIsNotNone(law.difference(baseline,truncated))
+
     def test_wire_histories(self):
         for seed,suffix in [(1572101,''),(1572285,'-fresh')]:
             actual = law.run(law.wire,seed)

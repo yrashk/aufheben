@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'journal': ('F530',),
     'handoff': ('F529',),
     'publication': ('F528',),
     'restoration': ('F527',),
@@ -2174,6 +2175,10 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('journal','Which records can a listener already read from disk?',
+         'Use one directory across two failures and two replays. Switch the phase mask, '
+         'change the predicate and mutate the features in the listener. Check the saved '
+         'records and the number of lines visible during every delivery.'),
         ('handoff','Who receives an observation after a listener changes?',
          'Install a listener from a joined thread before or during the final callback. '
          'Compare the last visit with the summary of the first failure. Let the old '
