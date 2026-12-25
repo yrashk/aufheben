@@ -7303,3 +7303,8 @@ Python regressions. The wire comparison retains its four partial subsets.
 separates cached attempts from observed executions. Native Python matched
 calls and exceptions in 28/28 steps per seed. Both replay subsets match
 exactly. Five search subsets still lack pass and candidate details.
+
+[F532 signed shrink order](properties/README.md#signed-shrink-order-f532)
+checks both signs at the same failing magnitude. Both Python campaigns
+reproduced all 32 replay steps. Eight search steps per seed still lack
+full shrink metadata.

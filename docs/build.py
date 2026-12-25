@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'ties': ('F532',),
     'ordinals': ('F531',),
     'journal': ('F530',),
     'handoff': ('F529',),
@@ -2176,6 +2177,10 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('ties','Signed shrink order and replay of equal magnitudes',
+         'For equal failing magnitudes the positive value wins. The negative recording '
+         'must still reproduce a negative-only failure, even when the execution cache '
+         'suppresses the second observation. Compare both recordings under both predicates.'),
         ('ordinals','Why do candidate numbers skip during shrinking?',
          'Track a failing integer as the shrinker lowers it. Check gaps from cached attempts, '
          'a failing probe that cannot improve the minimum and a new search after replay. '

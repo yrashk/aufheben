@@ -11207,6 +11207,162 @@
         ]
       }
     },
+    "ties": {
+      "seed": 1604101,
+      "sha256": "b28d0ed8a9cd80bf4de089e67e666ad156fc351325674163c4b05ca6c763a88f",
+      "profiles": [
+        {
+          "original": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ]
+        }
+      ],
+      "subsets": {
+        "probe": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "probe-winner-negative": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "probe-opposite-negative": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "probe-winner-positive": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "probe-opposite-positive": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cached": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cached-winner-negative": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cached-opposite-negative": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cached-winner-positive": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cached-opposite-positive": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
     "ordinals": {
       "seed": 1603101,
       "sha256": "4b55b40cae780cc93229d8f25050d867046f1f9f5dd1a3acc0a0d2af03ca3bc3",

@@ -373,3 +373,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   checks the prefix visible during callback delivery across runs and replay.
 * [F531 shrink candidate ordinals](properties/shrink-ordinals.md) (high priority)
   checks gaps, verdicts and run boundaries across translated intervals.
+* [F532 signed shrink order](properties/signed-ties.md) (high priority)
+  distinguishes a cached sign tie from an executed failing probe.

@@ -13059,3 +13059,31 @@ The reduced case (k=76, seed 1, budget input 1) draws 186 then 239 on
 186..285 with two cases. Invocation 34 emits candidates 2 through 16
 consecutively. Relocation must skip candidate 1 but can lack an internal
 gap. This regression is part of relocated and adds no points.
+
+### Signed shrink order (F532)
+
+    python public_history.py ties
+    python public_history.py ties --seed 1604259 --subset cached-opposite-negative
+    python -m unittest test_public_history.Histories.test_ties test_public_history.Histories.test_tie_mutations
+
+[Search and replay](public_history.py) vary symmetric bounds from ±4 to
+±100, failure magnitude, seed and budget. Positive values precede negative
+ones at equal magnitude. Check every proposed value, verdict and adoption
+against that order. Compare all reported shrink fields with Python 0.6.1.
+The [sign swap](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L143-L161)
+tries zero first. The [increment pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L225-L248)
+tries the next index then the maximum.
+
+* `probe` starts above the threshold. A failing negative probe cannot
+  displace its positive counterpart.
+* `cached` starts at the negative threshold. The sign swap wins and the
+  upper index is the first visible probe at candidate 2.
+* Each search supplies four replay subsets. Select `winner` or `opposite`
+  then `negative` or `positive`. The [driver](../baselines/python_history.py)
+  uses actual observed blobs. Check one failure or four passing calls.
+
+[Primary](reports/public-ties.json) and [fresh](reports/public-ties-fresh.json)
+each matched 32/40 exactly and 40/40 on calls and exceptions. Search
+metadata remains incomplete. Shared boundary examples add no ranking
+points. The mutation test changes probe numbering, acceptance, replay sign,
+recording identity and the winning pass.

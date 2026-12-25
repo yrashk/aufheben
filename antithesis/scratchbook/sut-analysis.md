@@ -477,3 +477,5 @@ F529 scope. At d5c3c738 observability.py 124–196 an observer has local or all-
 F530 scope. Observe file output in one directory across generation, confirmation and blob repair. Audit when data becomes visible and whether listener and storage destinations are independent. Source d5c3c738 observability.rs and settings.py 264–274.
 
 F531 scope. Follow a single bounded integer through shrink observation, candidate cache gaps and changed-predicate replay. See d5c3c738 shrinking.rs 65–122 and scheduling.rs 150–201.
+
+F532 scope. Extend F531 to observed signed scalar search and predicate reversal on actual winner and tied probe blobs. See d5c3c738 shrinking.rs 4–122.

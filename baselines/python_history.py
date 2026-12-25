@@ -1980,6 +1980,11 @@ def wire(p,db):
         x = tc.draw(g.integers(p.get('lo',0),p.get('hi',3)),name='x')
         calls.append(x)
         tc.note(p['label']+str(x))
+        if 'signed' in p:
+            score = {'both':abs(x),'positive':x,'negative':-x}[p['signed']]
+            if score>=p['goal']:
+                raise ValueError(x)
+            return
         for condition in [True]*p['checks']+[x>0]:
             tc.assume(condition)
         if x>=p['goal']:
@@ -2018,13 +2023,18 @@ def wire(p,db):
         stored = [row['metadata'] for row in lines('testcases')]
         titles = [row['title'] for row in lines('info')]
     if 'ordinals' in p:
-        steps,hints = [],[]
+        steps,hints,opposite = [],[],[]
         for status,_,_,_,data in events:
+            if 'signed' in p and data.get('phase') and data['choice_nodes'][0]['value']==-p['goal']:
+                opposite.append(data.get('reproduction_blob'))
             if data.get('phase')=='shrink':
                 steps.append([data['choice_nodes'][0]['value'],status,data.get('shrink')])
-            else:
+            elif not data.get("phase"):
                 hints.append(data.get('reproduction_blob'))
-        return dict(calls=calls,failures=failures,events=steps,hints=hints)
+        result = dict(calls=calls,failures=failures,events=steps,hints=hints)
+        if 'signed' in p:
+            result['opposite'] = opposite
+        return result
     return dict(calls=calls,failures=failures,events=events,info=info,
                 files=[len(stored),stored==raw,len(titles),titles==info])
 
@@ -2382,7 +2392,7 @@ for line in sys.stdin:
                     continue
                 p = dict(p,blob=hints)
             if 'recording' in p:
-                hints = outputs[p['recording']]['hints']
+                hints = outputs[p['recording']]['opposite' if p.get('opposite') else 'hints']
                 if len(hints)!=1:
                     outputs.append(dict(unreached='missing recording'))
                     continue

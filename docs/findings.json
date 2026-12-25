@@ -4207,6 +4207,13 @@
       "title": "Cached candidates leave gaps in shrink observations",
       "case": "Draw 10 through 109 at seed 0 with two cases and fail at 23.",
       "body": "Invocation 34 accepts candidate 12 at 23. The next visible candidate is 20 at 21. The upper probe fails at 109 but cannot improve the minimum. Native Python records acceptance alone. See the [seven schedules](properties/README.md#shrink-candidate-ordinals-f531)."
+    },
+    {
+      "id": "F532",
+      "category": "Reports",
+      "title": "Equal magnitudes keep distinct failure recordings",
+      "case": "Draw an integer between −100 and 100. Fail when its magnitude reaches seven.",
+      "body": "At seed 0 the shrinker keeps +7 and reports −7 as a failing probe. At seed 30 generation already failed at −7. The sign swap wins and the cached probe leaves a gap. Replaying both recordings with a one-sided predicate distinguishes them. See [signed shrink order](properties/README.md#signed-shrink-order-f532)."
     }
   ]
 }

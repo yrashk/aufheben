@@ -1855,6 +1855,35 @@ class Histories(unittest.TestCase):
             self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
             self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])
 
+    def test_ties(self):
+        for seed,suffix in [(1604101,''),(1604259,'-fresh')]:
+            actual = law.run(law.ties,seed)
+            self.assertEqual(actual,report('public-ties'+suffix))
+            for name,r in actual['subsets'].items():
+                self.assertEqual((r['same_execution'],r['total']),(4,4))
+                self.assertEqual(r['exact'],0 if name in ('probe','cached') else 4)
+
+    def test_tie_mutations(self):
+        from copy import deepcopy
+        steps = list(law.ties(6,0,6))
+        original = law.execute([steps],'-I')[0]
+        law.verify_ties(steps,original)
+        for fault in ('renumber','adopt','sign','collapse','swap'):
+            with self.subTest(fault=fault):
+                rows = deepcopy(original)
+                if fault=='renumber':
+                    next(s for _,_,s in rows[5]['events'] if s['kind']=='probe')['candidate'] = 1
+                elif fault=='adopt':
+                    next(s for x,_,s in rows[0]['events'] if x==-7)['accepted'] = True
+                elif fault=='sign':
+                    rows[2]['calls'] = [7]
+                elif fault=='collapse':
+                    rows[0]['opposite'] = rows[0]['hints']
+                else:
+                    next(s for x,_,s in rows[5]['events'] if x==7)['pass'] = 'zero_choices'
+                with self.assertRaises(ValueError):
+                    law.verify_ties(steps,rows)
+
     def test_ordinals(self):
         for seed,suffix in [(1603101,''),(1603259,'-fresh')]:
             batch = law.run(law.ordinals,seed)

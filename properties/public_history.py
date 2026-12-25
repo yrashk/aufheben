@@ -2114,7 +2114,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
-    verifier = {ordinals:verify_ordinals, command:verify_command, workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
+    verifier = {ties:verify_ties, ordinals:verify_ordinals, command:verify_command, workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
         alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
@@ -2136,7 +2136,7 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
-            if law in (wire,ordinals):
+            if law in (wire,ordinals,ties):
                 same = not difference([a['calls'],a['failures']],[b['calls'],b['failures']])
                 group['same_execution'] = group.get('same_execution',0)+int(same)
             if law==workers:
@@ -3868,6 +3868,62 @@ def journal(k,seed,budget):
                           stored=stored,titles=titles,dates=True)
 
 
+def ties(k,seed,budget):
+    bound = (4,7,9,15,100)[(k-2)%5]
+    goal = 1+budget%(7 if bound==100 else min(3,bound-2))
+    p = dict(wire=True,ordinals=True,lo=-bound,hi=bound,goal=goal,checks=1,
+             label='x=',seed=(0,4,7)[seed%3],budget=budget+1,disk=False,
+             observe=['generate','shrink'],signed='both')
+    inner = 30 if bound==100 else (3,5,11)[seed%3]
+    plain = ref.record(dict(kind='integer',lo=-bound,hi=bound),inner,budget=2)
+    first = plain['trace'][1]['draws'][0]
+    for index,(name,q) in enumerate([('probe',p),('cached',dict(p,goal=-first,seed=inner))]):
+        yield name,q,None
+        for side in ('negative','positive'):
+            for opposite in (False,True):
+                source = 'opposite' if opposite else 'winner'
+                yield f'{name}-{source}-{side}',dict(q,recording=index*5,opposite=opposite,signed=side),None
+
+
+def verify_ties(history,outputs):
+    for (name,p,_),out in zip(history,outputs,strict=True):
+        goal = p['goal']
+        if 'recording' in p:
+            value = -goal if p['opposite'] else goal
+            hit = (p['signed']=='negative')==p['opposite']
+            error = ['ValueError',[value]] if hit else ['DidNotReproduce',[]]
+            if out!=dict(calls=[value]*(1 if hit else 4),events=[],hints=[],opposite=[],failures=[error]):
+                raise ValueError('signed predicate reversal')
+            continue
+        calls,events = out['calls'],out['events']
+        start = calls[1]
+        cached = name=='cached'
+        if (calls[:7]!=[0]+[start]*6 or (start!=-goal if cached else start<=goal)
+                or calls[7:-1]!=[e[0] for e in events] or calls[-1]!=goal
+                or out['hints']!=[canonical((goal,))] or out['opposite']!=[canonical((-goal,))]
+                or out['failures']!=[['ValueError',[goal]]]):
+            raise ValueError('signed minimum or recording')
+        best = start
+        previous = (0,0)
+        for x,status,s in events:
+            fails = abs(x)>=goal
+            adopted = fails and (abs(x),x<0)<(abs(best),best<0)
+            key = (s['invocation'],s['candidate'])
+            if (key<=previous or s['accepted'] is not adopted or status!=('failed' if fails else 'passed')
+                    or s['misaligned'] or s['sweep']!='fast'):
+                raise ValueError('signed verdict')
+            previous = key
+            if adopted:
+                best = x
+        if cached and not any(x==goal and s['pass']=='swap_integer_sign' and s['candidate']==2
+                              for x,_,s in events):
+            raise ValueError('missing sign swap')
+        probes = [(x,s['candidate']) for x,_,s in events if s['kind']=='probe']
+        expected = [] if cached else [(-goal,1)]
+        if best!=goal or probes!=expected+[(p['lo'],2)]:
+            raise ValueError('cached or visible opposite probe')
+
+
 def ordinals(k,seed,budget):
     width = (99,127)[k%2]
     base = dict(wire=True,ordinals=True,lo=10,hi=10+width,goal=23,checks=1,
@@ -4467,6 +4523,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1604101:(ties,),
     1603101:(ordinals,),
     1602101:(journal,),
     1601101:(handoff,),
