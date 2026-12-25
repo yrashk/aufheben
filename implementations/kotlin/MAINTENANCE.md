@@ -324,3 +324,13 @@ conversion changed 30 of 108 primary mixed-order verdicts. See the
 [reports](../../properties/README.md#mixed-tuple-order-f533).
 The comparator is worker code. These checks do not cover general product
 generation, shrinking or nonnumeric ordering.
+
+## Scalar improvement limit (F538)
+
+Ran sh test.sh and both edition 2 mistakes. Parsing one digit failed
+at day 10. Strict discount comparison failed at five items. Replaying
+AAEAAAAACgEAAAAF failed and then passed after restoration. With the
+worker jar rebuilt and GSON_JAR set, run
+`python check_subnormal_shrink.py --worker kotlin 'sh ../implementations/kotlin/worker.sh'`
+from properties. The scalar limit stops 2,689 attempts at the 500th
+accepted change. Stall timing and multi-choice shrinking remain separate.

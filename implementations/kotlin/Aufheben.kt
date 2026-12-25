@@ -1416,14 +1416,20 @@ internal class FloatSearch(node: Choice, private val evaluate: (Double, Boolean)
         return a < b || (a == b && x.toRawBits() >= 0 && y.toRawBits() < 0)
     }
 
+    private var improvements = 0
+
     private fun attempt(x: Double, mutation: Boolean = false): Boolean {
+        if (improvements >= 500) return false
         if (!x.isFinite() || lo.compareTo(x) > 0 || hi.compareTo(x) < 0 ||
             (x != 0.0 && abs(x) < minimum)) return false
         if (x.toRawBits() == best.toRawBits()) return true
         val lower = simpler(x,best)
         if ((!lower && !mutation) || !seen.add(x.toRawBits())) return false
         val failed = evaluate(x,lower)
-        if (failed && lower) best = x
+        if (failed && lower) {
+            improvements++
+            best = x
+        }
         return failed && lower
     }
 

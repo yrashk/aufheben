@@ -228,6 +228,7 @@ bool ah_draw_float(ah_case *tc, float_field *f) {
         return false;
     }
     tc->has_float=true;
+    tc->float_width=f->width;
     choice *slot=&tc->tape[tc->used++];
     double x;
     if (tc->replay || tc->proposal) {

@@ -71,8 +71,13 @@ exactly representable at that width. Use `-INFINITY` or `INFINITY`
 from `<math.h>` for an unbounded side. The callback receives a
 `double`. At width 32 the value has already been rounded.
 
-**API gap** Cases containing floats keep the first failure without shrinking it.
-Save `result.blob` and use `ah_replay` with the same
+Try `ah_float(tc, 32, 0.0, 1.0)` with a property that fails for
+positive values up to and including 0.5. With seed 0 and two cases,
+the runner reduces the failure to 0.5. A simpler float can be larger
+than the first value that failed.
+
+**API gap** Float reduction requires a single finite choice with raw magnitude below 2⁵³.
+Other float failures keep their first recording. Save `result.blob` and use `ah_replay` with the same
 draw order to check the corrected property.
 
 To draw several indices, declare `int64_t indices[4];` and use

@@ -29,7 +29,7 @@ typedef struct {
 /* Bounds are inclusive. Bad arguments or more than 64 ordinary choices invalidate
    the case. Draws then return the lower endpoint or false. */
 /* Width 32 or 64. Use -INFINITY or INFINITY for an unbounded side.
-   Float failures keep the first recording and replay it for confirmation. */
+   A single finite float below 2^53 in magnitude can shrink before replay. */
 double ah_float(ah_case *tc, int width, double lo, double hi);
 int64_t ah_int(ah_case *tc, int64_t lo, int64_t hi);
 uint64_t ah_uint(ah_case *tc, uint64_t lo, uint64_t hi);

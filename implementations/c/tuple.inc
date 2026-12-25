@@ -22,7 +22,7 @@ static bool compile_part(tuple_context *t, json *obj, unsigned depth) {
     ah_span *span = &p->spans[p->count++];
     span->first = p->leaves;
     bool tuple = !strcmp(name,"tuple");
-    if (depth == 1 && t->replay && json_object_object_get_ex(obj,"fail_at",&t->low)) {
+    if (depth == 1 && (t->replay || !tuple) && json_object_object_get_ex(obj,"fail_at",&t->low)) {
         if (!t->low || (tuple && !json_object_is_type(t->low,json_type_array))) return false;
         fields--;
         if (json_object_object_get_ex(obj,"fail_through",&t->high)) {
@@ -141,8 +141,7 @@ static bool tuple_draw(ah_case *tc, void *ctx) {
             else v->value = v->raw;
         } else v->value = ah_bool(tc,v->p);
     }
-    if (!t->replay) return true;
-    if (!t->low) return false;
+    if (!t->low) return !t->replay;
     int order = compare_bound(t,0,t->low);
     return order == UNORDERED || order < 0 || (t->high && compare_bound(t,0,t->high) > 0);
 }
@@ -163,14 +162,18 @@ static void tuple_values(const tuple_context *t, unsigned index) {
 }
 
 static void tuple_observe(void *ctx, const char *phase, enum ah_status status, bool accepted) {
-    (void)accepted;
     tuple_context *t = ctx;
     if (!t->first) putchar(',');
     t->first = false;
     printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase,
            status == AH_FAIL ? "fail" : "pass");
     tuple_values(t,0);
-    printf("],\"choice_nodes\":[");
+    if (!strcmp(phase,"unreported")) {
+        printf("],\"choice_nodes\":null}");
+        return;
+    }
+    if (!strcmp(phase,"shrink")) printf("],\"accepted\":%s,\"choice_nodes\":[",flag(accepted));
+    else printf("],\"choice_nodes\":[");
     for (unsigned i=0; i<t->plan.leaves; i++) {
         const program *v = &t->leaf[i];
         if (i) putchar(',');
@@ -197,8 +200,22 @@ static bool tuple_request(json *input, json *obj, bool replay) {
     if (!number(json_object_object_get(input,"seed"),&seed) || seed < 0 || seed > UINT64_MAX ||
         !number(json_object_object_get(input,"budget"),&budget) || budget < 1 || budget > 100000 ||
         !compile_part(&t,obj,1)) return false;
+    if (t.low) {
+        /* Float generation with predicates is currently scalar and bounded. */
+        float_field *f = &t.floats[0];
+        if (!f->width || fabs(f->lo)>=0x1p53 || fabs(f->hi)>=0x1p53) return false;
+        compare_bound(&t,0,t.low);
+        if (t.high) compare_bound(&t,0,t.high);
+        if (t.invalid) return false;
+    }
     printf("{\"trace\":[");
     ah_result result = ah_check_product(&t.plan, tuple_draw, &t, seed, budget, tuple_observe);
+    if (result.status==AH_FAIL) {
+        printf("],\"result\":{\"status\":\"fail\",\"draws\":[");
+        tuple_values(&t,0);
+        printf("],\"blob\":\"%s\"}}\n",result.blob);
+        return true;
+    }
     printf("],\"result\":{\"status\":\"%s\"}}\n",result.status == AH_PASS ? "pass" : "invalid");
     return true;
 }

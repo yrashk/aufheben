@@ -489,3 +489,19 @@ the nearer endpoint as the simplest value lost 24 of 96 checks.
 Recording projected bits before replay lost 60. The older
 `python check_c_floats.py` still reports 240 errors on generation
 requests with failure windows.
+
+## Scalar float reduction (F537–538)
+
+GCC 14. Repeated both edition 2 tasks and mutations as above, including
+changed-predicate replay on the pages recording. Both examples passed.
+Both mistakes exited 1 with the documented blobs. Default, fallback,
+extended and sanitized callback tests passed. The corpus verifier matched
+348 generation runs and 174 replays with zero skipped.
+
+Run `python check_c_floats.py` and
+`python check_subnormal_shrink.py --worker c ../implementations/c/build/worker`
+from properties. The 240 earlier generation errors on bounded failure
+windows now match. The same 2,974 supplied replays still match.
+Five float_windows.py campaigns at seeds 1586501, 1586699, 1586981,
+1609437 and 1609581 matched 128, 128, 1024, 256 and 256 requests,
+respectively. Four inputs repeat. See NATIVE.md for scope.

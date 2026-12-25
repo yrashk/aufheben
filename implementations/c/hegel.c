@@ -15,6 +15,7 @@ struct ah_case {
     stream rng;
     double weights[4], floats[17];
     bool simple, replay, proposal, invalid, rejected, product, has_float;
+    int float_width;
     unsigned used, limit, list_end, markers, prefix;
     choice tape[129];
 };
@@ -599,6 +600,7 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
 }
 
 #include "scalar.inc"
+#include "float_shrink.inc"
 #include "pair.inc"
 
 static ah_result check(cache *seen, const groups *layout, ah_property property, void *ctx, u64 seed,
@@ -654,7 +656,7 @@ static ah_result check(cache *seen, const groups *layout, ah_property property, 
         if (!pass) {
             // The rank reducer requires headroom for signed distances.
             if (tc.has_float) {
-                /* A binary64 bit pattern has no integer shrink order. */
+                if (tc.used==1 && tc.tape[0].real && !reduce_float(&tc,property,ctx,observe)) return result;
             } else if (tc.used == 1 && !tc.tape[0].flag &&
                 ah_rankable(tc.tape[0].lo, tc.tape[0].hi)) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;

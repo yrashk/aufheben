@@ -459,7 +459,27 @@ static bool invalid_float(ah_case *tc, void *ctx) {
     return true;
 }
 
+static bool half_window(ah_case *tc, void *ctx) {
+    double x = ah_float(tc, 32, 0.0, 1.0);
+    return x<=0 || x>*(double *)ctx;
+}
+
+static bool tiny_window(ah_case *tc, void *ctx) {
+    (*(unsigned *)ctx)++;
+    return ah_float(tc,32,0x1p-149,0x1p-148)!=0x1p-149;
+}
+
 static void float_callbacks(void) {
+    double ceiling=.5;
+    ah_result half=ah_check(half_window,&ceiling,0,2);
+    assert(half.status==AH_FAIL && !strcmp(half.blob,"AAEAAAACAAAAAAAA4D8="));
+    assert(ah_replay(half_window,&ceiling,half.blob).status==AH_FAIL);
+    ceiling=.25;
+    assert(ah_replay(half_window,&ceiling,half.blob).status==AH_PASS);
+    unsigned calls=0;
+    ah_result limited=ah_check(tiny_window,&calls,0,1);
+    assert(limited.status==AH_FAIL && calls==2696);
+    assert(!strcmp(limited.blob,"AAEAAAACAABgGsj0oTY="));
     float_window w = {32,-0x1p-149,0};
     ah_result found = ah_check(subnormal,&w,0,1);
     assert(found.status==AH_FAIL && found.cases==1);

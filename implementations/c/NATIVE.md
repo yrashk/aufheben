@@ -177,5 +177,20 @@ Public bounds are inclusive. Use infinite endpoints for unbounded sides.
 The worker rejects explicit nonfinite JSON endpoints and exclusive bounds
 that advance into infinity. Public callbacks lack product span metadata,
 so repeated fields can differ from a structured tuple after ten cases.
-Float failures retain the first recording and skip integer reduction.
-Worker generation with failure windows and float shrinking remain open.
+
+## Scalar float reduction
+
+[float_shrink.inc](float_shrink.inc) implements the scalar subset of
+[Hegel's float passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/floats.rs#L79-L331)
+in C, following the local [Python model](../python/hegel/float_shrink.py).
+The reducer orders magnitudes by integer simplicity and reversed
+fractional bits, then interleaves signs. It caches raw words, replays
+each trial through the property and confirms the final tape. The
+500-improvement limit counts accepted changes even when rounding
+preserves the callback value.
+
+The reducer handles one finite raw float below 2⁵³ in magnitude.
+Other float failures retain the first recording. The worker supports
+scalar failure windows with finite endpoints below that magnitude.
+Stall timing, multiple floats, nonfinite choices and larger magnitudes
+remain open.

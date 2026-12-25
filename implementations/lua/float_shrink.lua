@@ -66,7 +66,9 @@ return function(node, evaluate, observe)
     assert(math.abs(best) < 2^53, "large or nonfinite float shrinking unsupported")
     local seen = {[bits(best)]=true}
     local simplest = floats.simplest(c)
+    local improvements = 0
     local function attempt(x, mutation)
+        if improvements >= 500 then return false end
         if not floats.valid(x,c) then return false end
         if bits(x) == bits(best) then return true end
         local lower = simpler(x,best)
@@ -76,7 +78,10 @@ return function(node, evaluate, observe)
         assert(#trial.nodes == 1 and trial.nodes[1].type == "float", "changed float draw shape")
         local accepted = lower and trial.verdict == "fail"
         observe(trial, "shrink", accepted)
-        if accepted then best = x end
+        if accepted then
+            improvements = improvements + 1
+            best = x
+        end
         return accepted
     end
     local function reduce()

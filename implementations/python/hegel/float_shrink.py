@@ -102,8 +102,12 @@ def shrink_float(program, trace, evaluate, report):
     for _ in range(5):
         trace.append(dict(event(best, "unreported"), choice_nodes=None))
 
+    # Count improvements, not attempts or repeated callback values.
+    improvements = 0
     def attempt(x, mutation=False, canonical=False):
-        nonlocal best
+        nonlocal best, improvements
+        if improvements >= 500:
+            return False
         if not valid(x):
             return False
         if bits(x) == bits(best):
@@ -114,6 +118,8 @@ def shrink_float(program, trace, evaluate, report):
         seen.add(bits(x))
         trial = event(x, "shrink")
         accepted = lower and trial["verdict"] == "fail"
+        if accepted:
+            improvements += 1
         trace.append(dict(trial, accepted=accepted))
         if report:
             report(accepted)

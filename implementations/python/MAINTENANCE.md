@@ -640,3 +640,14 @@ the retained stateful suite passed 42.
 
 Both Python workers matched the 739 frozen cases and all 1,184
 replays of python-37.json with the commands above.
+
+## Scalar improvement limit (F538)
+
+Python 3.12.14. The two README programs passed under python3 -S.
+Strict inequalities failed at zero and the extra dollar failed on
+AAEAAAAACgEAAAAA. Replaying it failed again and the restored predicate
+raised DidNotReproduce. The engine and frontend suites passed 95 tests.
+Run `python check_subnormal_shrink.py --worker python 'python -S ../implementations/python/worker.py' --worker python-frontend 'python -S ../implementations/python/frontend_worker.py'`
+from properties. Both paths share the scalar reducer. They stop after
+500 accepted changes in 2,689 attempts. This checks the improvement
+limit separately from elapsed time, stalling and multi-choice reduction.

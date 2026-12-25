@@ -9,6 +9,13 @@
   {
     "api": "c",
     "task": "Shrink a failing callback containing floating-point choices",
+    "example": "ah_float(tc, 32, 0.0, 1.0)",
+    "test": "tests.c",
+    "assertion": "assert(ah_replay(half_window,&ceiling,half.blob).status==AH_PASS);"
+  },
+  {
+    "api": "c",
+    "task": "Shrink multiple float choices, nonfinite values and raw magnitudes at or above 2^53",
     "open": true
   },
   {

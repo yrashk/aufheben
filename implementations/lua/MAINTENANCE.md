@@ -322,3 +322,12 @@ changed 18 of 108 primary mixed-order verdicts. See the
 [reports](../../properties/README.md#mixed-tuple-order-f533).
 These worker checks do not cover general mixed product shrinking,
 generation or nonnumeric ordering.
+
+## Scalar improvement limit (F538)
+
+Lua 5.4. Both edition 2 programs and lua test.lua passed. Removing
+the slot increment failed at one. Truncating the page count failed on
+AAEAAAAACgEAAAAB. Replaying it failed and then passed after restoration.
+From properties run `python check_subnormal_shrink.py --worker lua 'lua ../implementations/lua/worker.lua'`.
+The scalar limit stops 2,689 attempts at the 500th accepted change.
+This does not cover stall timing or multi-choice shrinking.
