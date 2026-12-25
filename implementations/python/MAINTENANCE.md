@@ -550,3 +550,18 @@ failed the regression. Replay after rejection completed four attempts.
 [Paired evidence](../../properties/README.md#strict-final-observations-f528)
 covers strict generation with shrinking disabled. Statistics, quiet
 confirmation, graph replay and general listener changes remain incomplete.
+
+### Child span closure (F99)
+
+Both edition 2 examples passed on CPython 3.12.14 with `python -S`.
+Strict bounds failed at (0, 0, 0). Adding a dollar failed at zero cents,
+reproduced from `AAEAAAAACgEAAAAA` and gave DidNotReproduce after repair.
+Run `python -S -m unittest test_engine test_frontend` (92 passed) and
+`python -m pytest -q tests/test_stateful.py` (42 passed). Both workers
+matched 739 frozen runs. The new regression also passed on isolated
+hegeltest 0.6.1 with libhegel 0.53.8.
+
+[Campaigns and commands](../../properties/README.md#closing-interrupted-child-spans-f99)
+cover interrupted integer draws at depths one through four. Replaying
+the recorded zero against a threshold of one gave four misses at each
+depth. General clone scheduling and mixed shrinking remain incomplete.

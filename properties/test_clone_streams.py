@@ -192,6 +192,53 @@ class CloneStreams(unittest.TestCase):
                          [[33], [16], [8], [4]])
         self.assertEqual(sum(e["verdict"] == "interrupted" for e in full["trace"]), 38)
 
+    def test_child_freeze(self):
+        def report(suffix):
+            path = Path(__file__).parent / 'reports' / ('python-child-freeze'+suffix+'.json')
+            return json.loads(path.read_text())
+
+        before = report('-before')
+        repaired = report('')
+        self.assertEqual(repaired, report('-direct'))
+        self.assertEqual([b['inputs'] for b in before['batches']],
+                         [b['inputs'] for b in repaired['batches']])
+        failed = before['batches'][-1]
+        self.assertEqual(failed['failures'], 20)
+        witness, = failed['findings']
+        self.assertEqual(witness['difference']['field'], '.choice_nodes[0].constraints.spans[0][2]')
+        self.assertEqual(witness['reduced'], failed['inputs'][0])
+
+        for batch, seed in [(repaired, 1600321), (report('-fresh'), 1600409)]:
+            self.assertEqual(batch['seed'], seed)
+            self.assertEqual([(b['family'], b['failures'], len(b['inputs'])) for b in batch['batches']],
+                             [(name, 0, 24) for name in ('threshold','exhausted','clone-failures','clone-shrink')])
+            reached = set()
+            hits = visits = 0
+            for case in batch['batches'][-1]['inputs']:
+                p = case['program']
+                depth = len(p['steps']) - 1
+                run = oracle.record(p, case['seed'], case['budget'])
+                prior = visits
+                for event in run['trace']:
+                    nodes = event['choice_nodes']
+                    for _ in range(depth):
+                        if not nodes:
+                            break
+                        child, = nodes
+                        nodes = child['value']
+                        spans = child['constraints']['spans']
+                    else:
+                        if not nodes:
+                            reached.add(depth)
+                            visits += 1
+                            self.assertEqual((event['phase'],event['verdict'],event['accepted']),
+                                             ('shrink','interrupted',False))
+                            self.assertEqual([span[1:] for span in spans], [[0,0,False]]*2)
+                hits += visits > prior
+            self.assertEqual(reached, {1,2,3,4})
+            if seed == 1600321:
+                self.assertEqual((hits, visits), (20, 1264))
+
     def test_nested_deletions(self):
         p = dict(kind="streams", steps=[["clone", 0], ["clone", 1], ["int", 2]],
                  lo=0, hi=100, fail_at=4, shrink=True)

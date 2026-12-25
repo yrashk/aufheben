@@ -221,3 +221,7 @@ the Python backend captures the last visit independently of the generation
 mask and delivers it after checking status and origin. The regression
 compares the visit number and feature payload on the actual replay.
 Quiet retry scheduling and graph replay remain open.
+
+At case completion the frontend closes outstanding observation spans at
+each stream’s local position. [F99](../../properties/README.md#closing-interrupted-child-spans-f99)
+compares the frontend and direct engine on the same child deletions.

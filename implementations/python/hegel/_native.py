@@ -383,7 +383,21 @@ class TestCase(Case):
         for listener in self.listeners:
             listener.sink(line)
 
+    def freeze_spans(self):
+        # An interrupted draw bypasses stop_span. Each clone has its own
+        # choice position, even if its parent has drawn more since cloning.
+        pending = [(self.nodes, self.observed)]
+        while pending:
+            nodes, spans = pending.pop()
+            for span in spans:
+                if span[2] is None:
+                    span[2] = len(nodes)
+            for node in nodes:
+                if node["type"] == "clone":
+                    pending.append((node["value"], node["constraints"]["spans"]))
+
     def mark_complete(self, status, origin, summary, detail):
+        self.freeze_spans()
         self.status = status
         self.origin = origin
         self.summary, self.detail = summary, detail

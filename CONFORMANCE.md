@@ -7279,3 +7279,8 @@ checks publication on the last replay. Native Python initially matched
 control lost the final case under an empty phase mask.
 Both batches now match 84/84 steps. Strict confirmation, quiet retries
 and statistics remain separately scored.
+
+[F99 child span regression](properties/README.md#closing-interrupted-child-spans-f99)
+preserves 20 Python frontend discrepancies missed by the frozen corpus.
+The repaired frontend matched both 96-program batches. The direct
+worker matched the primary batch independently.

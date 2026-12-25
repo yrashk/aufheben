@@ -12891,3 +12891,35 @@ Listener schedules agree on 24/40 steps when statistics are removed,
 up from 20/40. This diagnostic earns no exact credit. Run
 `python -m unittest test_public_history.Histories.test_delivery_repair`
 to check the paired reports and subset scores.
+
+### Closing interrupted child spans (F99)
+
+The existing `clone-shrink` family deletes the integer at the end of
+a chain of one to four clones. The [pinned freeze operation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L2801-L2812)
+closes open spans at the local node count. Reaching the last child and
+overrunning its integer draw leaves two spans of length zero. Stopping
+one clone earlier never opens those spans.
+
+For seed 5718060553728106714, budget one, make one clone and draw
+0 through 1 from it. Fail at zero. Call index six has an empty child.
+The native frontend left the outer end unset. Restoring that mistake
+fails `NativeProperties.test_interrupted_child_spans` at depth one.
+The test also replays each minimum with the threshold raised to one.
+
+| Path | Campaign | Threshold | Exhausted | Clone failures | Clone shrinking |
+|---|---|---|---|---|---|
+| [Direct](reports/python-child-freeze-direct.json) | 1600321 | 24/24 | 24/24 | 24/24 | 24/24 |
+| [Frontend before](reports/python-child-freeze-before.json) | 1600321 | 24/24 | 24/24 | 24/24 | 4/24 |
+| [Frontend after](reports/python-child-freeze.json) | 1600321 | 24/24 | 24/24 | 24/24 | 24/24 |
+| [Frontend fresh](reports/python-child-freeze-fresh.json) | 1600409 | 24/24 | 24/24 | 24/24 | 24/24 |
+
+Twenty primary programs reach the interrupted leaf 1,264 times. These
+are visits within the programs, without additional scoring. The direct
+and frontend reports retain the same inputs. Use the pinned environment
+from this directory.
+
+```sh
+python -m unittest test_clone_streams.CloneStreams.test_child_freeze
+python differential.py --replay-all reports/python-child-freeze-before.json --worker python -S ../implementations/python/frontend_worker.py
+python differential.py --family threshold --family exhausted --family clone-failures --family clone-shrink --seed 1600409 --vary-budget --cases 24 --worker python -S ../implementations/python/frontend_worker.py
+```

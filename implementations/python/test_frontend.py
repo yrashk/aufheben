@@ -582,6 +582,50 @@ class NativeProperties(unittest.TestCase):
                 hegel.run(prop, database=None, reproduce_blob=tape)
             self.assertEqual(replayed.exception.args, failure.exception.args)
 
+    def test_interrupted_child_spans(self):
+        import os
+        from unittest.mock import patch
+
+        for depth, count in enumerate((38, 10, 10, 98), 1):
+            empty = []
+            calls = []
+            threshold = 0
+
+            def prop(tc):
+                for _ in range(depth):
+                    tc = tc.clone()
+                value = tc.draw(g.integers(0, 1))
+                calls.append(value)
+                if value >= threshold:
+                    raise ValueError(value)
+
+            def collect(obs):
+                if not isinstance(obs, hegel.TestCaseObservation):
+                    return
+                nodes = obs.metadata.choice_nodes
+                for _ in range(depth):
+                    if not nodes:
+                        return
+                    child, = nodes
+                    nodes = child['value']
+                if not nodes:
+                    empty.append((obs.metadata.phase, obs.status, child['constraints']['spans']))
+
+            with patch.dict(os.environ, HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES='1'):
+                with hegel.observe(collect), self.assertRaises(ValueError) as failed:
+                    hegel.run(prop, database=None, test_cases=1, seed=5718060553728106714,
+                              observability_phases=[hegel.Phase.shrink])
+            spans = [['12151622342271564127', 0, 0, False],
+                     ['4292566895643532246', 0, 0, False]]
+            self.assertEqual(empty, [('shrink', 'gave_up', spans)] * count)
+            self.assertEqual(failed.exception.args, (0,))
+            saved = failed.exception.__notes__[-1].split('"')[1]
+            calls.clear()
+            threshold = 1
+            with self.assertRaises(hegel.DidNotReproduce):
+                hegel.run(prop, database=None, reproduce_blob=saved)
+            self.assertEqual(calls, [0] * 4)
+
     def test_shrink_clone_chain(self):
         for depth, count in [(1, 59), (2, 118)]:
             attempts = []
