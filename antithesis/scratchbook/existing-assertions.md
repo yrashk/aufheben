@@ -406,3 +406,7 @@ F534 scan. F533 exercises an integer before a quiet NaN, while F513 covers indep
 F517 checks extreme fractions and F518 checks cancellation near thirds.
 F534 checks mixed ties. Check whether values between FLT_MAX and the
 first overflow tie can be distinguished from remapped choices.
+
+F505–506 observe positive adjacent endpoints and half-integer fallback.
+Check mirrored or subnormal intervals, signed zero, simplest cases,
+and predicates distinguishing raw choices from projected callbacks.

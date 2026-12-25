@@ -487,3 +487,7 @@ F534 scope. C and peers replay a typed integer/float product through proper pref
 After F534 C accepts typed tuple floats but rejects any finite raw
 magnitude above FLT_MAX at width 32. Audit the transition from IEEE
 rounding to finite overflow remapping with edited bounds and suffixes.
+
+C after F535 consumes the float sampler parameters but discards them.
+Audit how raw generation, projection and downstream draws interact at
+width changes, including changed-predicate replay from public callbacks.

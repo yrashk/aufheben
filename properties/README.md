@@ -13222,3 +13222,26 @@ the smallest binary64 subnormal at width 32 between width 64 controls.
 The 2,974 replay checks include the 168 F535 checks in
 `check_float_product.py`. The latter now runs 1,000 checks per path,
 plus Java's exception control. Do not sum the two totals.
+
+### Subnormal streams (F536)
+
+[subnormal_stream.py](subnormal_stream.py) extends F505–506 across
+adjacent binary32 subnormals of either sign. The farther magnitude is
+a power of two. The simplest draw takes that endpoint. The seed-zero
+random choice rounds to the nearer one and retains its raw fraction.
+
+* `single`, `longer`, `fresh` and `wide` compare generation, including
+  both suffix choices, over budgets 1, 3, 9, 10, 11 and 32.
+* `narrow` reproduces the exact projected tuple. `reveal` widens the
+  generator and misses four times. `retarget` changes the threshold
+  to the raw tuple and fails once. `tighten` excludes the raw choice
+  and requires recovery on the original recording.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8. Omit the
+subset to run the whole history. See [1608101](reports/subnormal-stream.json)
+and [1608259](reports/subnormal-stream-fresh.json).
+
+```sh
+python subnormal_stream.py --worker python 'python -S ../implementations/python/worker.py' --subset reveal --out /tmp/reveal.json
+python -m unittest test_float_stream test_subnormal_stream
+```

@@ -3576,11 +3576,14 @@ def float_shrink_law(data):
 
 
 def float_stream_law(data):
+    tiny_steps = 'single longer fresh wide narrow reveal retarget tighten'.split()
+    tiny, tiny_rows, tiny_code = history_results(data,'subnormal-stream',12,tiny_steps,has_before=False)
+    tiny_headers = ''.join(f'<th>{step}</th>' for step in tiny_steps)
     steps = 'single adjacent longer fresh replay tighten last_half fallback wide'.split()
     matched, rows, code = history_results(data, 'float-stream', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
     return f"""<details class="prose" id="float-stream">
-    <summary>F505 / F506 · Does a fixed float consume randomness?</summary>
+    <summary>F505 / F506 / F536 · Does a fixed float consume randomness?</summary>
     <p>Draw a float, an integer and a Boolean. Widen a
     <a href="findings.html#F505">singleton interval</a> by one step. Compare the
     callback and raw choice at budget one, then locate it after the simplest case.
@@ -3590,6 +3593,16 @@ def float_stream_law(data):
     in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <h4>Subnormal choices under changed predicates</h4>
+    <p>Between adjacent binary32 values, compare the simplest draw with the first random
+    choice. Widening the replay reveals the <a href="findings.html#F536">hidden fraction</a>.
+    Tightening to the displayed value must interrupt replay and leave the worker usable.</p>
+    <p>{tiny} of {len(tiny_rows)} paths matched all eight subsets. The first four columns
+    measure generation and the last four measure replay. Each column has 24 checks.</p>
+    <table><thead><tr><th>Native path</th>{tiny_headers}</tr></thead>
+    <tbody>{''.join(tiny_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/subnormal-stream.json">Seed 1608101</a> ·
+    <a href="{BLOB}/properties/reports/subnormal-stream-fresh.json">Seed 1608259</a></p>
     <p>Kotlin matched <a href="{BLOB}/properties/reports/kotlin-float-stream.json">both</a>
     <a href="{BLOB}/properties/reports/kotlin-float-stream-fresh.json">stream runs</a>.
     Across nine float families it matched 1,404 distinct generation requests at budgets 1–64.
@@ -3610,7 +3623,7 @@ def float_stream_law(data):
     <p><a href="{BLOB}/properties/reports/float-stream.json">Seed 1585101</a> ·
     <a href="{BLOB}/properties/reports/float-stream-fresh.json">Seed 1585259</a> ·
     <a href="{BLOB}/properties/test_float_stream.py">Predicate, rejection and mutation tests</a></p>
-    <details><summary>Read the property</summary>{code}</details></details>"""
+    <details><summary>Read the property</summary>{code}</details><details><summary>Read the subnormal checks</summary>{tiny_code}</details></details>"""
 
 
 def float_slots_law(data):
@@ -6944,7 +6957,7 @@ def findings():
             extra += '<p><a href="properties.html#float-midpoint">See the shrink law and subset scores</a></p>'
         if e['id'] in ('F507', 'F508'):
             extra += '<p><a href="properties.html#float-shrink">See the shrink law and subset scores</a></p>'
-        if e['id'] in ('F505', 'F506'):
+        if e['id'] in ('F505', 'F506', 'F536'):
             extra += '<p><a href="properties.html#float-stream">See the stream law and subset scores</a></p>'
         if e['id'] in ('F503', 'F504'):
             extra += '<p><a href="properties.html#float-slots">See the slot law and subset scores</a></p>'

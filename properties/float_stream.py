@@ -30,6 +30,7 @@ def sample(name, width, lo, hi, limit, seed, budget):
     if run['result'] != dict(status='pass') or len(run['trace']) != budget:
         raise ValueError((name, run))
     for e in run['trace']:
+        oracle.normalize_floats(e)
         e['draws'] = oracle.portable(e['draws'])
         nodes = e['choice_nodes']
         x, n, bit = e['draws'][0]

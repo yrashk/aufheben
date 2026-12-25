@@ -7338,3 +7338,8 @@ supplied replay checks across 13 laws, including F535, and report
 240 generation errors in the shrink and midpoint campaigns. Eleven of
 15 paths match all seven F535 subsets. The C public callback API
 still lacks float generation and replay.
+
+[F536](properties/README.md#subnormal-streams-f536) adds 96 generation
+and 96 replay checks to F505–506. Ten paths matched both initially.
+C matched only replay. Ada, COBOL, Fortran and Pascal errored on valid
+controls. No extra ranking credit.

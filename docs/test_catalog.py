@@ -1715,7 +1715,7 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn('properties.html#float-shrink"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for slug in ('float-shrink-before','float-shrink-before-fresh','lua-float-windows','lua-float-windows-fresh','lua-float-windows-expanded'):
                 self.assertIn(f'properties/reports/{slug}.json',guide)
-            for key in ('F505','F506'):
+            for key in ('F505','F506','F536'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-stream"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for slug in ('float-stream-before','float-stream-before-fresh','lua-sampling','lua-sampling-fresh','lua-sampling-expanded'):

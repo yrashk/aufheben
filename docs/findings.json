@@ -4235,6 +4235,13 @@
       "title": "The first overflow tie can decide whether replay reaches a Boolean",
       "case": "Replay AAMAAAAC////7///70cCAAAA8P//70cBAQ== with two binary32 fields and a Boolean. Both recorded numbers exceed the finite maximum.",
       "body": "The first rounds to the maximum. The next binary64 word reaches the overflow midpoint. It lands two binary32 steps below the maximum without a floor, one step below at floor zero and at the maximum with a floor of half the maximum. A ceiling at the maximum interrupts the first raw draw. See [overflow order](properties/README.md#overflow-order-f535)."
+    },
+    {
+      "id": "F536",
+      "category": "Reports",
+      "title": "The simplest subnormal can lie farther from zero than the rounded failure",
+      "case": "Let t be 2⁻¹⁴⁹. At seed 0 draw a binary32 number in [−2t, −t], an integer in [0, 9] and a Boolean.",
+      "body": "Three cases start with (−2t, 0, False). One case starts at (−t, 6, True). Replay AAMAAAACYZvQJJGGorYACgEAAAAGAQE= at width 64 to reveal the raw fraction. The original window misses and a window at the raw value fails. Restricting the generator to −t interrupts replay. See [subnormal streams](properties/README.md#subnormal-streams-f536)."
     }
   ]
 }
