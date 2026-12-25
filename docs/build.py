@@ -6294,6 +6294,11 @@ def guide(items, branches, source, data):
     from the Pharo survey. It carries no ranking points.</p>
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
+    <p>The <a href="{BLOB}/properties/reports/stream-witnesses-29.json">next set</a>
+    adds an interrupted Python child draw. Two Clojure reports share a request,
+    giving 28 distinct inputs in 29 records. Both Python paths and Racket
+    <a href="{BLOB}/properties/reports/stream-29.json">matched all 29 records</a>.
+    The table above retains the earlier comparison across ports.</p>
     </details>
     {packet_histories(data)}
     {count_schedule_law(data)}

@@ -5410,7 +5410,7 @@ PY
   python differential.py "${options[@]}" --vary-budget --out "/tmp/$id-clones.json" --worker "${bins[i]}"
 done
 python stream_witnesses.py > /tmp/stream-witnesses.json
-cmp /tmp/stream-witnesses.json reports/stream-witnesses-28.json
+cmp /tmp/stream-witnesses.json reports/stream-witnesses-29.json
 histories=(reports/{haskell,lean,odin,zig}-clones.json
   reports/{stream-witnesses,stream-mutations,clone-pair-window}.json
   reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json)
@@ -6798,8 +6798,8 @@ shrinking the failure also tests the order of callbacks.
 
 The [original 24 examples](reports/stream-witnesses.json) remain the
 input to the historical stream comparison. The [expanded set](reports/stream-witnesses-28.json)
-adds four reduced requests from the Pharo survey. Regenerate it with
-`python stream_witnesses.py`. To rerun the [expanded comparison](reports/stream-28.json)
+adds four reduced requests from the Pharo survey. The current collector
+also includes the [F99 witness](#closing-interrupted-child-spans-f99). To rerun the [expanded comparison](reports/stream-28.json)
 for one path, use the command below. Add more workers to compare paths.
 
 ```sh
@@ -12922,4 +12922,15 @@ from this directory.
 python -m unittest test_clone_streams.CloneStreams.test_child_freeze
 python differential.py --replay-all reports/python-child-freeze-before.json --worker python -S ../implementations/python/frontend_worker.py
 python differential.py --family threshold --family exhausted --family clone-failures --family clone-shrink --seed 1600409 --vary-budget --cases 24 --worker python -S ../implementations/python/frontend_worker.py
+```
+
+The [current stream index](reports/stream-witnesses-29.json) preserves
+the previous 28 records and adds the reduced Python case. Two Clojure
+sources share an input, leaving 28 distinct requests. Both Python
+paths and Racket 8.16 [matched all 29 records](reports/stream-29.json).
+The earlier 42-path comparison remains tied to its historical inputs.
+
+```sh
+python -m unittest test_clone_prefix
+python report_matrix.py reports/stream-witnesses-29.json --worker python "python -S ../implementations/python/worker.py" --worker python-frontend "python -S ../implementations/python/frontend_worker.py" --worker racket "racket ../implementations/racket/worker.rkt" --out /tmp/stream-29.json
 ```

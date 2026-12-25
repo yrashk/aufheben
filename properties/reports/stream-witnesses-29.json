@@ -1,0 +1,959 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "source": "branch-blocks-before.json",
+      "family": "branch-blocks",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 3121748550315992231381597229793166305748598142664971150859156959625371738819765620120306103063491971159826931121406622895447975679288285306290176,
+          "hi": 3121748550315992231381597229793166305748598142664971150859156959625371738819765620120306103063491971159826931121406622895447975679288285306290176,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              2
+            ]
+          ],
+          "fail_at": 6243497100631984462763194459586332611497196285329942301718313919250743477639531240240612206126983942319653862242813245790895951358576570612580352
+        },
+        "seed": 0,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clojure-clones-before.json",
+      "family": "clone-pair-limit-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              1
+            ],
+            [
+              "int",
+              2
+            ],
+            [
+              "int",
+              2,
+              0,
+              32
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "shrink": true,
+          "fail_at": 0,
+          "fail_through": 1
+        },
+        "seed": 14670109992689813773,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clojure-pair-before.json",
+      "family": "clone-pair-limit-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              1
+            ],
+            [
+              "int",
+              2
+            ],
+            [
+              "int",
+              2,
+              0,
+              32
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "shrink": true,
+          "fail_at": 0,
+          "fail_through": 1
+        },
+        "seed": 14670109992689813773,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clojure-pair-before.json",
+      "family": "clone-pair-limits",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              0
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "shrink": true,
+          "fail_at": 1
+        },
+        "seed": 13399429869639479008,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clojure-pair-before.json",
+      "family": "clone-pair-transfer",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              0
+            ]
+          ],
+          "lo": 0,
+          "hi": 129,
+          "shrink": true,
+          "fail_at": 1
+        },
+        "seed": 9287422613790798208,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clone-before.json",
+      "family": "clone-streams",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ]
+        },
+        "seed": 1363375060803595729,
+        "budget": 11
+      }
+    },
+    {
+      "source": "clone-before.json",
+      "family": "clone-failures",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": -3,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "fail_at": 1
+        },
+        "seed": 12764089880126794214,
+        "budget": 11
+      }
+    },
+    {
+      "source": "clone-before.json",
+      "family": "clone-failures",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "fail_at": 0
+        },
+        "seed": 12764089880126794214,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clone-limits-before.json",
+      "family": "clone-pair-limits",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "shrink": true,
+          "fail_at": 0
+        },
+        "seed": 13399429869638031242,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clone-limits-before.json",
+      "family": "clone-pair-limits",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              2
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "shrink": true,
+          "fail_at": 0
+        },
+        "seed": 13399429869638031243,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clone-pair-before.json",
+      "family": "clone-pair",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 4,
+          "fail_at": 5,
+          "shrink": true
+        },
+        "seed": 14427431692393976013,
+        "budget": 8
+      }
+    },
+    {
+      "source": "clone-sibling-bounds-before.json",
+      "family": "clone-sibling-bounds",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1,
+              0,
+              0
+            ],
+            [
+              "int",
+              2,
+              0,
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "shrink": true,
+          "fail_at": 0,
+          "fail_through": 1
+        },
+        "seed": 6353400615425651380,
+        "budget": 1
+      }
+    },
+    {
+      "source": "clone-sibling-bounds-before.json",
+      "family": "clone-sibling-bounds",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              2,
+              0,
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              0
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "shrink": true,
+          "fail_at": 0,
+          "fail_through": 1
+        },
+        "seed": 6353400615425651380,
+        "budget": 1
+      }
+    },
+    {
+      "source": "cpp-adapted-streams-before.json",
+      "family": "clone-interleaved",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": -1,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              2
+            ],
+            [
+              "int",
+              1,
+              -1,
+              -1
+            ],
+            [
+              "boolean",
+              3
+            ],
+            [
+              "int",
+              2,
+              1,
+              1
+            ],
+            [
+              "int",
+              3
+            ],
+            [
+              "boolean",
+              1
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              2,
+              1,
+              1
+            ]
+          ],
+          "fail_at": 4
+        },
+        "seed": 17361453682139321967,
+        "budget": 11
+      }
+    },
+    {
+      "source": "cpp-mixed-before.json",
+      "family": "clone-streams",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "boolean",
+              0
+            ],
+            [
+              "boolean",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ]
+        },
+        "seed": 1363374988934914850,
+        "budget": 12
+      }
+    },
+    {
+      "source": "cpp-streams-before.json",
+      "family": "clone-failures",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": -7,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "fail_at": 1
+        },
+        "seed": 12764089808114312055,
+        "budget": 11
+      }
+    },
+    {
+      "source": "cpp-streams-before.json",
+      "family": "clone-interleaved",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": -1,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "clone",
+              0
+            ],
+            [
+              "clone",
+              2
+            ],
+            [
+              "int",
+              1,
+              -1,
+              -1
+            ],
+            [
+              "boolean",
+              3
+            ],
+            [
+              "int",
+              2,
+              1,
+              1
+            ],
+            [
+              "int",
+              3
+            ],
+            [
+              "boolean",
+              1
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              2,
+              1,
+              1
+            ]
+          ],
+          "fail_at": 2
+        },
+        "seed": 17361453682139330438,
+        "budget": 11
+      }
+    },
+    {
+      "source": "go-clone-offset-before.json",
+      "family": "clone-offset-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 9223372036854775808,
+          "hi": 9223372036854775810,
+          "fail_at": 9223372036854775809,
+          "fail_through": 9223372036854775809,
+          "shrink": true
+        },
+        "seed": 10315424430853489748,
+        "budget": 3
+      }
+    },
+    {
+      "source": "java-streams-before.json",
+      "family": "clone-shrink",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "fail_at": 0,
+          "shrink": true
+        },
+        "seed": 5718060553727958524,
+        "budget": 1
+      }
+    },
+    {
+      "source": "java-streams-before.json",
+      "family": "clone-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "fail_at": 0,
+          "fail_through": 0,
+          "shrink": true
+        },
+        "seed": 17118775373051157009,
+        "budget": 1
+      }
+    },
+    {
+      "source": "java-streams-before.json",
+      "family": "clone-offset-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 9223372036854775808,
+          "hi": 9223372036854775810,
+          "fail_at": 9223372036854775809,
+          "fail_through": 9223372036854775809,
+          "shrink": true
+        },
+        "seed": 10315424427752968432,
+        "budget": 1
+      }
+    },
+    {
+      "source": "java-streams-before.json",
+      "family": "clone-unsigned-seam",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 9223372036854775807,
+          "hi": 9223372036854775809,
+          "shrink": true,
+          "fail_at": 9223372036854775808,
+          "fail_through": 9223372036854775808
+        },
+        "seed": 4932737048853952878,
+        "budget": 8
+      }
+    },
+    {
+      "source": "pharo-survey-before.json",
+      "family": "clone-streams",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ]
+        },
+        "seed": 1363374988798084222,
+        "budget": 1
+      }
+    },
+    {
+      "source": "pharo-survey-before.json",
+      "family": "clone-failures",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "fail_at": 0
+        },
+        "seed": 12764089808121282707,
+        "budget": 1
+      }
+    },
+    {
+      "source": "pharo-survey-before.json",
+      "family": "clone-shrink",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "fail_at": 0,
+          "shrink": true
+        },
+        "seed": 5718060553734929576,
+        "budget": 1
+      }
+    },
+    {
+      "source": "pharo-survey-before.json",
+      "family": "clone-window",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "fail_at": 0,
+          "fail_through": 0,
+          "shrink": true
+        },
+        "seed": 17118775373058128061,
+        "budget": 1
+      }
+    },
+    {
+      "source": "python-child-freeze-before.json",
+      "family": "clone-shrink",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 1,
+          "fail_at": 0,
+          "shrink": true
+        },
+        "seed": 5718060553728106714,
+        "budget": 1
+      }
+    },
+    {
+      "source": "rust-clone-before.json",
+      "family": "clone-streams",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "lo": 0,
+          "hi": 1,
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "int",
+              0
+            ],
+            [
+              "boolean",
+              0
+            ],
+            [
+              "boolean",
+              0
+            ],
+            [
+              "int",
+              1
+            ]
+          ]
+        },
+        "seed": 1363374988791113145,
+        "budget": 31
+      }
+    },
+    {
+      "source": "sbcl-pair-before.json",
+      "family": "clone-pair-limits",
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1,
+              0,
+              1
+            ]
+          ],
+          "lo": 0,
+          "hi": 0,
+          "shrink": true,
+          "fail_at": 0
+        },
+        "seed": 0,
+        "budget": 1
+      }
+    }
+  ]
+}
