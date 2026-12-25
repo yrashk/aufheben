@@ -307,3 +307,18 @@ requests. Exact shrinking at the largest finite value remains open.
 The proposal filter now checks the minimum nonzero magnitude and nonfinite permissions. Removing the magnitude check changes the first raw word at callback 11.
 [Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
 Lua passed 554 generation traces and 174 replays with no skips. Slot and Pages passed. Their changes failed at one slot and one row. Run the corresponding worker from properties with check_float_verdict.py as shown in the linked instructions.
+
+### Mixed tuple order (F533)
+
+On Lua 5.4.7 the native tests passed and verify.lua matched 554 generation traces
+and 174 final replays. Both edition 2 tasks passed. Removing the slot
+increment failed at position one. Rounding pages down failed at one
+row. Replaying AAEAAAAACgEAAAAB reproduced the failure and passed with
+rounding restored.
+
+From properties run `python check_float_product.py --worker lua 'lua ../implementations/lua/worker.lua'`.
+All 712 checks matched. Converting the tagged integer to a double first
+changed 18 of 108 primary mixed-order verdicts. See the
+[reports](../../properties/README.md#mixed-tuple-order-f533).
+These worker checks do not cover general mixed product shrinking,
+generation or nonnumeric ordering.

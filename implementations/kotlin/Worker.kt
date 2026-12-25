@@ -87,9 +87,16 @@ private fun compareProduct(value: Any?, bound: JsonElement): Int? {
         is BigInteger -> value
         else -> (value as Long).toBigInteger()
     }
-    val limit = if (bound.isJsonPrimitive && bound.asJsonPrimitive.isBoolean)
-        (if (bound.asBoolean) BigInteger.ONE else BigInteger.ZERO) else bound.number().toBigInteger()
-    return actual.compareTo(limit)
+    if (bound.isJsonPrimitive && bound.asJsonPrimitive.isBoolean)
+        return actual.compareTo(if (bound.asBoolean) BigInteger.ONE else BigInteger.ZERO)
+    val text = bound.number()
+    text.toBigIntegerOrNull()?.let { return actual.compareTo(it) }
+    // BigDecimal(Double) preserves the binary endpoint exactly. Its shortest
+    // decimal spelling can lie on the other side of a neighboring integer.
+    val limit = text.toDouble()
+    if (limit.isNaN()) return null
+    if (limit.isInfinite()) return 0.0.compareTo(limit)
+    return BigDecimal(actual).compareTo(BigDecimal(limit))
 }
 
 private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {

@@ -3359,6 +3359,9 @@ def float_product_law(data):
     <tbody>{''.join(mixed_rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/mixed-order.json">Seed 1605101</a> ·
     <a href="{BLOB}/properties/reports/mixed-order-fresh.json">Seed 1605259</a></p>
+    <p>Before the comparison repair, Kotlin matched 12 of 108 replays and Lua 54 of 108 per seed.
+    <a href="{BLOB}/properties/reports/mixed-order-before.json">Original run</a> ·
+    <a href="{BLOB}/properties/reports/mixed-order-before-fresh.json">Fresh run before repair</a></p>
     <h4>Changing one field of a recorded product</h4>
     <p>Permute a float, an integer and a Boolean. Use the last sample as
     the exact failure window and record its first occurrence. Flip only

@@ -15,6 +15,7 @@ import float_overflow
 import float_thirds
 import float_copy
 import float_zero_search
+import mixed_order
 
 
 def check(law, row, subset, filename, old, new, category, field=None):
@@ -99,3 +100,7 @@ if __name__ == '__main__':
     check(float_zero_search, signed, 'positive', 'float_shrink.lua',
           'if not floats.valid(x,c) then', 'if x == 0 and bits(x) < 0 then return false end\n        if not floats.valid(x,c) then',
           'shrink:.choice_nodes', '.choice_nodes[0].value')
+    mixed = dict(bits=65, negative=False, sign=False, payload=0, depth=0, compressed=False, width=32)
+    check(mixed_order, mixed, 'lower', 'protocol.lua',
+          'return -compare(b, a)', 'return compare(tonumber(a[2]), b)',
+          'replay:event', '.verdict')

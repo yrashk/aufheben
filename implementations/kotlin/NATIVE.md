@@ -122,3 +122,10 @@ checks in the host engine. Both signed zeros have distinct cache entries.
 One finite raw float of magnitude below 2⁵³ is supported. Multiple floats,
 large initial magnitudes and nonfinite searches remain outside this reducer.
 See [the campaigns](../../properties/README.md#kotlin-scalar-float-shrinking).
+
+[Mixed tuple order](../../properties/README.md#mixed-tuple-order-f533)
+uses the JVM's exact `BigDecimal(Double)` conversion in [Worker.kt](Worker.kt)
+when an integer field is compared to a floating endpoint. The decimal
+spelling of a binary64 endpoint can fall on the other side of a nearby
+integer. An equal prefix continues comparison into the next field,
+including unordered NaNs. The evidence covers deterministic replay.

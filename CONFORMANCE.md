@@ -7315,6 +7315,6 @@ General multi-choice metadata, changed shapes and stochastic sweeps
 remain unverified by these comparisons.
 
 [F533 mixed tuple order](properties/README.md#mixed-tuple-order-f533)
-extends F513–514 across 15 workers. Eight matched both batches,
-including Racket. Kotlin and Lua returned errors for floating thresholds
-against integer draws. Five workers rejected the program throughout.
+extends F513–514 across 15 workers. Ten matched both batches,
+including Racket and the repaired Kotlin and Lua workers. Ada, C,
+COBOL, Fortran and Pascal rejected the program throughout.

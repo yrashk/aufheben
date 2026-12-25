@@ -309,3 +309,18 @@ width 32 and lower bound −0.75.
 Limit the reducer to one finite float below 2⁵³ in absolute value.
 Use shrink = false to keep the first failure outside this scope.
 Compound float shrink schedules and nonfinite searches remain open.
+
+### Mixed tuple order (F533)
+
+On Kotlin 2.1.21 and JDK 21, the commands above matched 522 full traces
+and 174 final replays with controls. The native suite and both edition 2
+tasks passed. The first-digit parser failed on day 10. Strict discount
+eligibility failed at five items. Replaying AAEAAAAACgEAAAAF reproduced
+that defect and passed with inclusive eligibility restored.
+
+From properties run `python check_float_product.py --worker kotlin 'sh ../implementations/kotlin/worker.sh'`.
+All 712 checks matched. Substituting BigDecimal.valueOf for the exact
+conversion changed 30 of 108 primary mixed-order verdicts. See the
+[reports](../../properties/README.md#mixed-tuple-order-f533).
+The comparator is worker code. These checks do not cover general product
+generation, shrinking or nonnumeric ordering.

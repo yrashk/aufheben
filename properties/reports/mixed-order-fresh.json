@@ -169,98 +169,42 @@
       },
       "lower": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "tied": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "tied-upper": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "below": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "above": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "Illegal embedded sign character"
-          }
+          "exact": 12
         }
       },
       "fraction": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "For input string: \".5\""
-          }
+          "exact": 12
         }
       },
       "negative-fraction": {
         "counts": {
-          "replay:error": 12
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "For input string: \"1.5\""
-          }
+          "exact": 12
         }
       }
     },
@@ -413,80 +357,32 @@
       },
       "lower": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "upper": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "tied": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "tied-upper": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "below": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "above": {
         "counts": {
-          "replay:error": 9,
-          "exact": 3
-        },
-        "first": {
-          "index": 0,
-          "difference": {
-            "category": "replay:error",
-            "error": "../implementations/lua/projection.lua:10: expected integer"
-          }
+          "exact": 12
         }
       },
       "fraction": {
@@ -1239,5 +1135,5 @@
       }
     }
   },
-  "revision": "0b7efb66e5a9c4d425d1ec091dcf0823b007eaf1"
+  "revision": "88218147cb46b070a9fc1a5ac153f9949cf62cf4"
 }

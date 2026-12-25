@@ -1582,7 +1582,7 @@ class CatalogTest(unittest.TestCase):
                 for slug in ('shrink','midpoint','verdict'):
                     self.assertIn(f'properties/reports/float-verdict-before/float-{slug}{suffix}.json',guide)
             for suffix in ('','-fresh'):
-                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order'):
+                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order','mixed-order-before'):
                     self.assertIn(f'properties/reports/{slug}{suffix}.json',guide)
             for slug in ('shape','winner','verdict','midpoint','shrink'):
                 for suffix in ('','-fresh'):

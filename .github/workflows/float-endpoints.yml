@@ -86,3 +86,4 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python check_kotlin_floats.py
+          python check_float_product.py --worker kotlin "sh ../implementations/kotlin/worker.sh"

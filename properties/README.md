@@ -13133,7 +13133,9 @@ Check one failing callback or four passing retries before scoring workers.
 Supply repeated worker options as in [float tuple replay repairs](#float-tuple-replay-repairs).
 The [primary](reports/mixed-order.json) and [fresh](reports/mixed-order-fresh.json)
 reports contain 12 programs per subset and share the first example.
-Eight workers matched 108/108 per seed. Kotlin matched 12 and Lua 54.
+Ten workers matched 108/108 per seed. In the [earlier primary](reports/mixed-order-before.json)
+and [earlier fresh](reports/mixed-order-before-fresh.json) batches Kotlin
+matched 12 and Lua 54. Both now match 108. Other path results are unchanged.
 Ada, C, COBOL, Fortran and Pascal returned errors throughout. Seed
 1605101 starts at 2⁶⁵, width 32, bare tuple and a raw tape. The lower
 probe takes the integer 2⁶⁵ + 1. Both threshold types must leave the
@@ -13141,3 +13143,13 @@ same event and recording. The pinned replay API exposes callback values.
 The independent tape model uses V1 signed encoding and zlib level 6
 when shorter. The short DEFLATE implementation agreed on both batches.
 These checks cover supplied replay only.
+
+Run the [tuple checker](check_float_product.py) with the same worker
+options to recheck all 496 older cases and 216 mixed-order cases per
+supported path. Include `--worker kotlin 'sh ../implementations/kotlin/worker.sh'`
+with GSON_JAR set. Java also runs its exception-origin control. Each
+law, seed and subset has a separate counter. The Kotlin decimal
+rounding mutation changed 30 primary verdicts. The Lua integer rounding
+mutation changed 18. Seeds 1605437 and 1605581 also matched all nine
+subsets on the same ten paths. Neither retries nor repeated boundary
+cases add ranking credit.

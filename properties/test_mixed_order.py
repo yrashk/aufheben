@@ -22,7 +22,18 @@ class MixedOrder(unittest.TestCase):
             for key in ('compressed','negative','sign'):
                 self.assertEqual({r[key] for r in rows},{True,False})
             self.assertEqual(set(report['workers']),EXACT | UNSUPPORTED | {'lua','kotlin'})
-            for worker,groups in report['workers'].items():
+            before = json.loads(Path(f'reports/mixed-order-before{suffix}.json').read_text())
+            for key in ('examples','seed','hegeltest','libhegel','sha256'):
+                self.assertEqual(before[key],report[key])
+            self.assertEqual(set(before['workers']),set(report['workers']))
+            for worker,groups in before['workers'].items():
+                current = report['workers'][worker]
+                if worker in ('lua','kotlin'):
+                    self.assertEqual(list(current),law.STEPS)
+                    for step in law.STEPS:
+                        self.assertEqual(current[step],{'counts':{'exact':12}},(worker,step))
+                else:
+                    self.assertEqual(groups,current,worker)
                 self.assertEqual(list(groups),law.STEPS)
                 for step,r in groups.items():
                     exact = 12 if worker in EXACT else 0

@@ -59,6 +59,10 @@ local function compare(a, b)
     end
     if type(a) == "boolean" then a = a and 1 or 0 end
     if type(b) == "boolean" then b = b and 1 or 0 end
+    if projection.tagged(a) and math.type(b) == "float" then
+        -- Reuse the exact float/integer comparison without rounding the draw.
+        return -compare(b, a)
+    end
     if math.type(a) == "float" and projection.tagged(b) then
         -- Above the signed integer range every finite double is integral.
         -- Compare decimal digits without rounding the threshold to a double.

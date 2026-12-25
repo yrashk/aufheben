@@ -4220,7 +4220,7 @@
       "category": "Reports",
       "title": "One integer unit determines whether tuple replay reaches NaN",
       "case": "Replay AAIAAAAACgkAAAABAAAAAAAAAAICAAAAAAAA+H8= against a floating lower bound of 2⁶⁵ and an integer upper bound two units higher.",
-      "body": "The first choice is 2⁶⁵ + 1. It settles both comparisons and the tuple fails. A first choice of 2⁶⁵ reaches NaN and passes. Kotlin initially parsed the floating bound as an integer. Lua initially rejected it alongside a tagged integer. See the [mixed order subsets](properties/README.md#mixed-tuple-order-f533)."
+      "body": "The first choice is 2⁶⁵ + 1. It settles both comparisons and the tuple fails. A first choice of 2⁶⁵ reaches NaN and passes. Kotlin initially parsed the floating bound as an integer. Lua initially rejected it alongside a tagged integer. Both now compare the integer to the exact floating value on these histories. See the [mixed order subsets](properties/README.md#mixed-tuple-order-f533)."
     }
   ]
 }

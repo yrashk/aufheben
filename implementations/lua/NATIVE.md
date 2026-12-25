@@ -113,3 +113,9 @@ and numeric windows at finite maxima. The worker compares integral floats beyond
 
 The proposal filter now checks the minimum nonzero magnitude and nonfinite permissions. Removing the magnitude check changes the first raw word at callback 11.
 [Both seeds](../../properties/README.md#raw-float-span-copies) matched all 216 steps per path. The probes cover generation and replay only.
+
+[Mixed tuple order](../../properties/README.md#mixed-tuple-order-f533)
+uses the same comparison for a tagged integer on either side of a
+floating endpoint. [The worker](protocol.lua) reverses the operands and
+negates the order when the wide integer comes first. No conversion of
+the integer to binary64 is needed. These cases cover supplied replay.
