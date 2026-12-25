@@ -1582,7 +1582,7 @@ class CatalogTest(unittest.TestCase):
                 for slug in ('shrink','midpoint','verdict'):
                     self.assertIn(f'properties/reports/float-verdict-before/float-{slug}{suffix}.json',guide)
             for suffix in ('','-fresh'):
-                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order','mixed-order-before'):
+                for slug in ('float-product-before/float-product','float-product-observed/float-product','float-product-search','mixed-order','mixed-order-before','tuple-ties'):
                     self.assertIn(f'properties/reports/{slug}{suffix}.json',guide)
             for slug in ('shape','winner','verdict','midpoint','shrink'):
                 for suffix in ('','-fresh'):
@@ -1697,7 +1697,7 @@ class CatalogTest(unittest.TestCase):
             for key in ('F515','F516'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-shape"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
-            for key in ('F513','F514','F533'):
+            for key in ('F513','F514','F533','F534'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-product"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for key in ('F511','F512'):

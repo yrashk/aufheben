@@ -481,3 +481,5 @@ F531 scope. Follow a single bounded integer through shrink observation, candidat
 F532 scope. Extend F531 to observed signed scalar search and predicate reversal on actual winner and tied probe blobs. See d5c3c738 shrinking.rs 4–122.
 
 F533 scope. Cross mixed numeric tuple replay with wide integral fields, midpoint projection, nested NaN, and changed predicates. Pinned database.rs 327–374, F513–514.
+
+F534 scope. C and peers replay a typed integer/float product through proper prefixes and unordered suffixes. Rebind to a different width and vary the position of a tied signed zero.

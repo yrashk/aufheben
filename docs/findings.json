@@ -4221,6 +4221,13 @@
       "title": "One integer unit determines whether tuple replay reaches NaN",
       "case": "Replay AAIAAAAACgkAAAABAAAAAAAAAAICAAAAAAAA+H8= against a floating lower bound of 2⁶⁵ and an integer upper bound two units higher.",
       "body": "The first choice is 2⁶⁵ + 1. It settles both comparisons and the tuple fails. A first choice of 2⁶⁵ reaches NaN and passes. Kotlin initially parsed the floating bound as an integer. Lua initially rejected it alongside a tagged integer. Both now compare the integer to the exact floating value on these histories. See the [mixed order subsets](properties/README.md#mixed-tuple-order-f533)."
+    },
+    {
+      "id": "F534",
+      "category": "Reports",
+      "title": "Zeros compare equal but keep distinct replay types",
+      "case": "Replay AAQAAAACAAAAEAAA8D8ACgEAAAAAAgAAAAAAAACAAQE= at width 32 with an inclusive window from (1, 0, +0.0) through (1, 0, +0.0, True).",
+      "body": "The midpoint rounds to one and the signed zeros tie. The final Boolean completes a failure. Widening the first field or flipping the last threshold gives four passing draws. Swapping the two zero generators interrupts replay before a tuple reaches the predicate. See the [typed slot checks](properties/README.md#tuple-ties-f534)."
     }
   ]
 }

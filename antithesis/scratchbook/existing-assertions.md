@@ -400,3 +400,5 @@ F531 scan. The wire law exercises 0..3 with initial failure 3 and fixed pass IDs
 F532 scan. F531 constrains positive intervals. The wire assertion x>0 would reject negative ties. Require signed failure status separately from strict rank descent.
 
 F533 scan. float_product.py compares a float with a wide bound but never draws a wide integer alongside it. A tied integer prefix can expose an unordered field. Check exact transport and rank separately.
+
+F534 scan. F533 exercises an integer before a quiet NaN, while F513 covers independent float and Boolean fields. Test whether the integer tie and a projected float tie together expose signed zero and a deciding Boolean.

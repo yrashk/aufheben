@@ -7318,3 +7318,8 @@ remain unverified by these comparisons.
 extends F513–514 across 15 workers. Ten matched both batches,
 including Racket and the repaired Kotlin and Lua workers. Ada, C,
 COBOL, Fortran and Pascal rejected the program throughout.
+
+[F534 typed zero slots](properties/README.md#tuple-ties-f534) adds 120
+checks to the 712 tuple replays. Ten of 15 paths matched both batches.
+Ada, C, COBOL, Fortran and Pascal rejected the valid control in both
+initial runs. Their errors on stale input earn no credit.

@@ -13153,3 +13153,31 @@ rounding mutation changed 30 primary verdicts. The Lua integer rounding
 mutation changed 18. Seeds 1605437 and 1605581 also matched all nine
 subsets on the same ten paths. Neither retries nor repeated boundary
 cases add ranking credit.
+
+### Tuple ties (F534)
+
+[tuple_ties.py](tuple_ties.py) extends the float-product law. The first
+float lies halfway between adjacent binary32 values. After rounding,
+integer zero and negative floating zero tie their bounds. The final
+Boolean decides inclusion. Keep one tape through five subsets.
+
+* `tie` reaches the inclusive upper endpoint and fails.
+* `flip` moves the window to the opposite Boolean and passes.
+* `widen` keeps the midpoint in binary64 and passes.
+* `prefix` ends the upper bound before the Boolean and passes.
+* `swap` exchanges the zero generators. Require interruption and exact
+  failing controls before and after it in the same process.
+
+Run from this directory with hegeltest 0.6.1 and libhegel 0.53.8.
+Use either seed from [1606101](reports/tuple-ties.json) and
+[1606259](reports/tuple-ties-fresh.json).
+
+```sh
+python tuple_ties.py --worker python 'python -S ../implementations/python/worker.py' --seed 1606101 --out /tmp/ties.json
+python -m unittest test_tuple_ties
+```
+
+Each batch contributes 60 checks to check_float_product.py. Controls
+earn no extra credit. The pinned callback completes once on failure,
+four times on a pass and zero times on interruption. Workers report
+one final event or a nonempty error. This checks supplied replay only.

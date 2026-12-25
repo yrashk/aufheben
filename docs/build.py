@@ -3327,6 +3327,9 @@ def float_shape_law(data):
 
 
 def float_product_law(data):
+    tie_steps = 'tie flip widen prefix swap'.split()
+    ties, tie_rows, tie_code = history_results(data,'tuple-ties',12,tie_steps,has_before=False)
+    tie_headers = ''.join(f'<th>{step}</th>' for step in tie_steps)
     mixed_steps = 'integer lower upper tied tied-upper below above fraction negative-fraction'.split()
     mixed, mixed_rows, mixed_code = history_results(data,'mixed-order',12,mixed_steps,has_before=False)
     mixed_headers = ''.join(f'<th>{step}</th>' for step in mixed_steps)
@@ -3336,7 +3339,7 @@ def float_product_law(data):
     matched, rows, code = history_results(data, 'float-product', 12, steps, has_before=False)
     headers = ''.join(f'<th>{step}</th>' for step in steps)
     return f"""<details class="prose" id="float-product">
-    <summary>F513 / F514 / F533 · When does a tuple comparison reach a NaN?</summary>
+    <summary>F513 / F514 / F533 / F534 · When does a tuple comparison reach a NaN?</summary>
     <p>Replay the same tape at two widths. A rounding tie lets the
     <a href="findings.html#F513">Boolean suffix</a> decide. Add nesting,
     shorten the bound, compare both zero signs and move the integer threshold
@@ -3362,6 +3365,15 @@ def float_product_law(data):
     <p>Before the comparison repair, Kotlin matched 12 of 108 replays and Lua 54 of 108 per seed.
     <a href="{BLOB}/properties/reports/mixed-order-before.json">Original run</a> ·
     <a href="{BLOB}/properties/reports/mixed-order-before-fresh.json">Fresh run before repair</a></p>
+    <h4>Equal zeros in distinct choice slots</h4>
+    <p>Compare signed zeros by value. Replay each slot using its recorded type.
+    A swap counts only when the valid tape fails before and after the interruption.
+    {ties} of {len(tie_rows)} paths matched all five subsets.
+    <a href="findings.html#F534">See the four-field example</a>.</p>
+    <table><thead><tr><th>Native path</th>{tie_headers}</tr></thead>
+    <tbody>{''.join(tie_rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/tuple-ties.json">Seed 1606101</a> ·
+    <a href="{BLOB}/properties/reports/tuple-ties-fresh.json">Seed 1606259</a></p>
     <h4>Changing one field of a recorded product</h4>
     <p>Permute a float, an integer and a Boolean. Use the last sample as
     the exact failure window and record its first occurrence. Flip only
@@ -3373,6 +3385,7 @@ def float_product_law(data):
     <p><a href="{BLOB}/properties/reports/float-product-search.json">Seed 1589601</a> ·
     <a href="{BLOB}/properties/reports/float-product-search-fresh.json">Seed 1589797</a></p>
     <details><summary>Read the search checks</summary>{source}</details>
+    <details><summary>Read the typed slot checks</summary>{tie_code}</details>
     <details><summary>Read the mixed comparison checks</summary>{mixed_code}</details>
     <p>After checking exception identity, before comparison repairs ·
     <a href="{BLOB}/properties/reports/float-product-before/float-product.json">First run</a> ·
@@ -6870,7 +6883,7 @@ def findings():
             extra += '<p><a href="properties.html#float-overflow">See the signed overflow law and subset scores</a></p>'
         if e['id'] in ('F515', 'F516'):
             extra += '<p><a href="properties.html#float-shape">See the shape law and subset scores</a></p>'
-        if e['id'] in ('F513', 'F514', 'F533'):
+        if e['id'] in ('F513', 'F514', 'F533', 'F534'):
             extra += '<p><a href="properties.html#float-product">See the tuple replay law and subset scores</a></p>'
         if e['id'] in ('F511', 'F512'):
             extra += '<p><a href="properties.html#float-verdict">See the replay law and subset scores</a></p>'

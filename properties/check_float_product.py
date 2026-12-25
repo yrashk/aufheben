@@ -7,6 +7,7 @@ from affine_history import measure
 import float_product
 import float_product_search
 import mixed_order
+import tuple_ties
 
 
 def main():
@@ -15,7 +16,7 @@ def main():
     args = parser.parse_args()
     histories = []
     expected = {}
-    for law in (float_product, float_product_search, mixed_order):
+    for law in (float_product, float_product_search, mixed_order, tuple_ties):
         slug = law.__name__.replace('_','-')
         for suffix in ('','-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())
