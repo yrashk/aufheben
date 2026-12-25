@@ -1977,7 +1977,7 @@ def journal(p,db):
 def wire(p,db):
     calls,events,raw,failures,info = [],[],[],[],[]
     def body(tc):
-        x = tc.draw(g.integers(0,3),name='x')
+        x = tc.draw(g.integers(p.get('lo',0),p.get('hi',3)),name='x')
         calls.append(x)
         tc.note(p['label']+str(x))
         for condition in [True]*p['checks']+[x>0]:
@@ -2017,6 +2017,14 @@ def wire(p,db):
                     for line in f.read_text().splitlines()]
         stored = [row['metadata'] for row in lines('testcases')]
         titles = [row['title'] for row in lines('info')]
+    if 'ordinals' in p:
+        steps,hints = [],[]
+        for status,_,_,_,data in events:
+            if data.get('phase')=='shrink':
+                steps.append([data['choice_nodes'][0]['value'],status,data.get('shrink')])
+            else:
+                hints.append(data.get('reproduction_blob'))
+        return dict(calls=calls,failures=failures,events=steps,hints=hints)
     return dict(calls=calls,failures=failures,events=events,info=info,
                 files=[len(stored),stored==raw,len(titles),titles==info])
 

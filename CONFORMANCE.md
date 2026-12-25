@@ -7298,3 +7298,8 @@ initially missed all 40 histories per batch because it wrote no files.
 Both batches now match 40/40, including joined workers and callback
 mutations. Retention and recovery after a failed append have separate
 Python regressions. The wire comparison retains its four partial subsets.
+
+[F531 shrink candidate ordinals](properties/README.md#shrink-candidate-ordinals-f531)
+separates cached attempts from observed executions. Native Python matched
+calls and exceptions in 28/28 steps per seed. Both replay subsets match
+exactly. Five search subsets still lack pass and candidate details.

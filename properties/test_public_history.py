@@ -1855,6 +1855,58 @@ class Histories(unittest.TestCase):
             self.assertEqual(changed['failures'],[['ValueError',['5'],[]]])
             self.assertEqual(rows['fixed-replay']['failures'][0][2],['item_1 = v2=7'])
 
+    def test_ordinals(self):
+        for seed,suffix in [(1603101,''),(1603259,'-fresh')]:
+            batch = law.run(law.ordinals,seed)
+            self.assertEqual(batch,report('public-ordinals'+suffix))
+            for name,r in batch['subsets'].items():
+                self.assertEqual((r['same_execution'],r['total']),(4,4))
+                self.assertEqual(r['exact'],4 if name in ('changed','restored') else 0)
+                if not r['exact']:
+                    self.assertEqual(r['first']['field'],'.events[0][2].candidate')
+
+    def test_relocated_ordinal_prefix(self):
+        # Campaign 1603561, k=1206, seed=2047, budget=8, reduced to the
+        # first even k with offset 53 for inner seed 1 and width 99.
+        for args in [(1206,2047,8),(76,1,1)]:
+            steps = list(law.ordinals(*args))
+            original,native = (law.execute([steps],flag)[0] for flag in ('-I','-S'))
+            law.verify_ordinals(steps,original)
+            i = next(i for i,(name,_,_) in enumerate(steps) if name=='relocated')
+            self.assertEqual(original[i]['calls'],native[i]['calls'])
+            self.assertEqual([s['candidate'] for _,_,s in original[i]['events']
+                              if s['invocation']==34],list(range(2,17)))
+
+    def test_ordinal_mutations(self):
+        from copy import deepcopy
+        steps = list(law.ordinals(2,0,1))
+        original = law.execute([steps],'-I')[0]
+        law.verify_ordinals(steps,original)
+        for fault in ('dense','stale','probe','carry','replay','translated'):
+            with self.subTest(fault=fault):
+                rows = deepcopy(original)
+                events = rows[0]['events']
+                if fault=='dense':
+                    counts = {}
+                    for _,_,s in events:
+                        i = s['invocation']
+                        counts[i] = counts.get(i,int(i==34))+1
+                        s['candidate'] = counts[i]
+                elif fault=='stale':
+                    next(s for x,_,s in events if x==21)['accepted'] = True
+                elif fault=='probe':
+                    for _,_,s in events:
+                        s['kind'] = 'full'
+                elif fault=='carry':
+                    for _,_,s in rows[-1]['events']:
+                        s['invocation'] += 79
+                elif fault=='replay':
+                    rows[1]['calls'].pop()
+                else:
+                    rows[-2]['events'][-1][2]['candidate'] += 1
+                with self.assertRaises(ValueError):
+                    law.verify_ordinals(steps,rows)
+
     def test_journal(self):
         for seed,suffix in [(1602101,''),(1602259,'-fresh')]:
             batch = law.run(law.journal,seed)

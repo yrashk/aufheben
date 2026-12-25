@@ -11207,6 +11207,150 @@
         ]
       }
     },
+    "ordinals": {
+      "seed": 1603101,
+      "sha256": "4b55b40cae780cc93229d8f25050d867046f1f9f5dd1a3acc0a0d2af03ca3bc3",
+      "profiles": [
+        {
+          "original": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.ObservationMetadata.to_json",
+            "hegel.PredicateCounts.update_count",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.run",
+            "hegel.test"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.assume",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.note",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.add_observability_callback",
+            "hegel.generators.integers",
+            "hegel.remove_observability_callback",
+            "hegel.reproduce_failure",
+            "hegel.run",
+            "hegel.test"
+          ]
+        }
+      ],
+      "subsets": {
+        "search": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "raised": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "relocated": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "translated": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "journal": {
       "seed": 1602101,
       "sha256": "062f5f3adf50605bbf0808bc151e3c7d16c8597f59b533416068d83a7e9461f7",

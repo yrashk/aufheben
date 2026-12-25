@@ -13018,3 +13018,44 @@ and a failed cleanup attempt followed by a directory change.
 Run `python -m unittest test_public_history.Histories.test_observation_files_repair`
 to check before and after scores. All, raised, callback and shrinking
 still differ in shrink metadata. These histories earn no exact credit.
+
+### Shrink candidate ordinals (F531)
+
+    python public_history.py ordinals
+    python public_history.py ordinals --seed 1603259 --subset raised
+    python -m unittest test_public_history.Histories.test_ordinals test_public_history.Histories.test_ordinal_mutations
+
+The [driver](../baselines/python_history.py) reuses the wire callback.
+Compare every draw, status, shrink object, final recording and exception.
+The [model](public_history.py) first checks the pinned original against
+plain generation, then tracks the best failing value. Each accepted
+candidate must fail and strictly lower that value. The
+[observer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/observability/shrinking.rs#L4-L122)
+counts candidates answered by the cache. The
+[scheduler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs#L150-L205)
+enters passes even when they emit no observations.
+
+| Subset | Required path |
+|---|---|
+| search | Fail at 23 on 10 through 109 or 137. Require a binary search gap and a failing upper probe rejected for lack of improvement. |
+| changed | Replay the observed final blob at threshold 24. Require four passes and DidNotReproduce. |
+| raised | Start a fresh search at threshold 24 and verify the new minimum. |
+| restored | Replay the first recording at 23 and fail once. |
+| relocated | Move both endpoints and threshold by 100 + k. Check the new start against plain generation. |
+| translated | Shift by 1 through 99. Require the same relative draws and all shrink fields. |
+| reset | Repeat the initial schedule after replay and both moves. Require identical invocation and candidate numbers. |
+
+The [primary](reports/public-ordinals.json) and [fresh](reports/public-ordinals-fresh.json)
+batches each match 8/28 exactly. All 28 match calls and exceptions. Native
+Python supplies only acceptance in shrink metadata. These are paired
+measurements of the same steps. Keep the older wire reports separate.
+The [mutation test](test_public_history.py) renumbers visible candidates,
+leaks acceptance, changes a probe to a full attempt, carries invocations
+across runs, truncates replay and changes the translated last ordinal.
+
+Regression `python -m unittest test_public_history.Histories.test_relocated_ordinal_prefix`
+replays campaign 1603561 at k=1206, inner seed 2047 and budget input 8.
+The reduced case (k=76, seed 1, budget input 1) draws 186 then 239 on
+186..285 with two cases. Invocation 34 emits candidates 2 through 16
+consecutively. Relocation must skip candidate 1 but can lack an internal
+gap. This regression is part of relocated and adds no points.

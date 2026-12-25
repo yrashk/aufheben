@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'ordinals': ('F531',),
     'journal': ('F530',),
     'handoff': ('F529',),
     'publication': ('F528',),
@@ -2175,6 +2176,10 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('ordinals','Why do candidate numbers skip during shrinking?',
+         'Track a failing integer as the shrinker lowers it. Check gaps from cached attempts, '
+         'a failing probe that cannot improve the minimum and a new search after replay. '
+         'Move the bounds and threshold together and compare the starting draws.'),
         ('journal','Which records can a listener already read from disk?',
          'Use one directory across two failures and two replays. Switch the phase mask, '
          'change the predicate and mutate the features in the listener. Check the saved '

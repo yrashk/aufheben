@@ -2114,7 +2114,7 @@ def run(law,seed,subset=None):
     original,native = (execute(histories,flag) for flag in ('-I','-S'))
     groups = {}
     summarize = {alternatives:witness,spines:spine_witness,minima:witness,health:witness,repeat:witness,cadence:cadence_witness,attempts:machine_witness}.get(law,lambda r:r)
-    verifier = {command:verify_command, workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
+    verifier = {ordinals:verify_ordinals, command:verify_command, workers:verify_workers, sources:verify_sources, civil:verify_civil, internet:verify_internet,
         alternatives:verify_alternatives, pool:verify_pool, search:verify_search, edits:verify_edits, rounding:verify_rounding,
         health:verify_health, repeat:verify_repeat, iterator:verify_iterator, scores:verify_scores,
         frontier:verify_frontier,cadence:verify_cadence,spines:verify_spines,
@@ -2136,7 +2136,7 @@ def run(law,seed,subset=None):
                 same = not difference([a['failures'],a['calls'][-1:]],[b['failures'],b['calls'][-1:]])
                 group['same_minimum'] = group.get('same_minimum',0)+int(same)
                 group['same_blob'] = group.get('same_blob',0)+int(a['hints']==b['hints'])
-            if law==wire:
+            if law in (wire,ordinals):
                 same = not difference([a['calls'],a['failures']],[b['calls'],b['failures']])
                 group['same_execution'] = group.get('same_execution',0)+int(same)
             if law==workers:
@@ -3868,6 +3868,67 @@ def journal(k,seed,budget):
                           stored=stored,titles=titles,dates=True)
 
 
+def ordinals(k,seed,budget):
+    width = (99,127)[k%2]
+    base = dict(wire=True,ordinals=True,lo=10,hi=10+width,goal=23,checks=1,
+                label='x=',seed=seed%3,budget=budget+1,disk=False,observe=['shrink'])
+    yield 'search',base,None
+    yield 'changed',dict(base,recording=0,goal=24),None
+    yield 'raised',dict(base,goal=24),None
+    yield 'restored',dict(base,recording=0),None
+    yield 'relocated',dict(base,lo=110+k,hi=110+k+width,goal=123+k),None
+    delta = 1+k%99
+    yield 'translated',dict(base,lo=10+delta,hi=10+width+delta,goal=23+delta),None
+    yield 'reset',base,None
+
+
+def verify_ordinals(history,outputs):
+    for (name,p,_),out in zip(history,outputs,strict=True):
+        goal,lo = p['goal'],p['lo']
+        if 'recording' in p:
+            hit = goal==23
+            if out!=dict(calls=[23]*(1 if hit else 4),events=[],hints=[],
+                         failures=[['ValueError',[23]] if hit else ['DidNotReproduce',[]]]):
+                raise ValueError('changed or restored replay')
+            continue
+        calls = out['calls']
+        plain = ref.record(dict(kind='integer',lo=lo,hi=p['hi']),p['seed'],budget=2)
+        if (calls[:2]!=[e['draws'][0] for e in plain['trace']]
+                or out['failures']!=[['ValueError',[goal]]] or out['hints']!=[canonical((goal,))]
+                or calls[0]!=lo or calls[1]<=goal or calls[1:7]!=[calls[1]]*6
+                or calls[-1]!=goal or calls[7:-1]!=[e[0] for e in out['events']]):
+            raise ValueError('shrink execution or minimum')
+        best = calls[1]
+        previous = (0,0)
+        gap = probe = False
+        for x,status,s in out['events']:
+            key = s['invocation'],s['candidate']
+            if (key<=previous or min(key)<1 or s['misaligned'] or s['sweep']!='fast'
+                    or not lo<=x<=p['hi'] or status!=('failed' if x>=goal else 'passed')
+                    or s['accepted'] is not (goal<=x<best)):
+                raise ValueError('candidate order or verdict')
+            if s['accepted']:
+                best = x
+            if key[0]==previous[0] and key[1]>previous[1]+1 and s['pass']=='binary_search_integer_towards_zero':
+                gap = True
+            if s['kind']=='probe' and x==p['hi'] and not s['accepted']:
+                probe = True
+            previous = key
+        first = out['events'][0][2]
+        binary = [s for _,_,s in out['events'] if s['invocation']==34]
+        # Relocation can change the initial draw. In particular, offset 53
+        # emits 2 through 16 without another gap inside this invocation.
+        if (not binary or binary[0]['candidate']!=2 or binary[0]['pass']!='binary_search_integer_towards_zero'
+                or (not gap and name!='relocated') or not probe or best!=goal or first['pass']!='try_trivial_spans'
+                or (first['invocation'],first['candidate'])!=(10,1)):
+            raise ValueError('unreached cache gap, probe or reset')
+        relative = ([x-lo for x in calls],[[x-lo,status,s] for x,status,s in out['events']])
+        if name=='search':
+            baseline = relative
+        elif name in ('translated','reset') and relative!=baseline:
+            raise ValueError('translation or invocation reset')
+
+
 def wire(k,seed,budget):
     base = dict(wire=True,seed=[0,4,7,9][seed%4],budget=budget,goal=1,checks=1+k%4,
                 label=f'v{k}=',disk=True,observe=['generate','shrink'])
@@ -4406,6 +4467,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1603101:(ordinals,),
     1602101:(journal,),
     1601101:(handoff,),
     1600101:(publication,),

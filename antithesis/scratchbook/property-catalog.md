@@ -371,3 +371,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   distinguishes case capture, routing, handler failure and statistics.
 * [F530 observation append order](properties/append-order.md) (high priority)
   checks the prefix visible during callback delivery across runs and replay.
+* [F531 shrink candidate ordinals](properties/shrink-ordinals.md) (high priority)
+  checks gaps, verdicts and run boundaries across translated intervals.

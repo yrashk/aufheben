@@ -394,3 +394,5 @@ F375 varies exception chains on calls two through seven. The native trace publis
 F528 tests final masks with a fixed listener. F385–387 leave 0/40 exact on each seed, including 24/40 matching without statistics. Probe mid-confirmation changes and ensure a missing delivery cannot masquerade as a missing registration.
 
 F467–469 retain four exact wire steps of 44. Current law reads a fresh directory only after a run with a listener. Probe repeated runs, file-only delivery, callback timing and changes to the phase mask.
+
+F531 scan. The wire law exercises 0..3 with initial failure 3 and fixed pass IDs. public-wire.json matches 28/44. Missing checks include wider starts, relocated bounds, gaps within a pass and ordinal resets across runs.
