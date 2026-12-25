@@ -1591,6 +1591,9 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
             section = guide.split('id="public-restoration"')[1].split('</details>')[0]
             self.assertIn('10 subsets',section)
+            self.assertEqual(section.count('<td>4/4</td>'),20)
+            for suffix in ('','-fresh'):
+                self.assertIn(f'properties/reports/before-stateful-restoration{suffix}.json',section)
             self.assertIn('predecessor',section)
             self.assertIn('findings.html#F527"',section)
             self.assertIn('properties.html#public-restoration"',pages['findings.html'].split('id="F527"')[1].split('</details>')[0])
@@ -1959,7 +1962,7 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.StateMachine.build_machine' in calls,step!='constructor')
                     runs = step in ('rule','dual-class')
                     self.assertEqual('hegel.Machine.run' in calls,runs)
-                    self.assertEqual('hegel.TestCase.note' in calls,runs and path=='original')
+                    self.assertEqual('hegel.TestCase.note' in calls,runs)
 
     def test_pattern_replay_reach(self):
         law = self.data['laws']['patterns']
@@ -2047,11 +2050,20 @@ class HistoryEntriesTest(unittest.TestCase):
                     calls = law['profiles'][index][path]
                     pooled = step in ('shared','ordinary')
                     self.assertIn('hegel.TestCase.clone',calls)
-                    self.assertEqual('hegel.ConcurrentPool.add' in calls,step=='shared' and path=='original')
-                    self.assertEqual('hegel.Pool.values_reusable' in calls,pooled and path=='original')
+                    self.assertEqual('hegel.ConcurrentPool.add' in calls,step=='shared')
+                    self.assertEqual('hegel.Pool.values_reusable' in calls,pooled)
                     self.assertEqual('hegel.TestCase.set_worker' in calls,step in ('marked','negative'))
-                    self.assertEqual('hegel.TestCase.note' in calls,
-                                     not pooled and (path=='original' or step!='marked'))
+                    self.assertEqual('hegel.TestCase.note' in calls,not pooled)
+
+    def test_restoration_reach(self):
+        law = self.data['laws']['restoration']
+        for path in ('original','native'):
+            for step in ('record','accept','duplicate','outside'):
+                for index in law['subsets'][step]:
+                    calls = law['profiles'][index][path]
+                    self.assertIn('hegel.Pool.add',calls)
+                    for method in ('values_consumed','values_reusable'):
+                        self.assertEqual('hegel.Pool.'+method in calls,step!='duplicate')
 
     def test_command_reach(self):
         law = self.data['laws']['command']

@@ -11342,8 +11342,7 @@ order of valid and invalid overrides and replays both recordings.
 The [primary](reports/public-dispatch.json) and
 [fresh](reports/public-dispatch-fresh.json) batches each contain four
 examples across 21 subsets. Both include the same smallest example.
-Only the two validation controls match (8/84 comparisons). The other
-76 error before rule execution on the native path. These sequential
+All 84 comparisons now match, up from the two validation controls (8/84). These sequential
 Python comparisons do not affect worker ranks.
 
 ### Character and pattern replay (F428–F430)
@@ -11574,10 +11573,8 @@ in worker prefixes are removed. Filter variants use constructed tapes.
 Regression tests also replay original recordings directly.
 
 The [primary](reports/public-workers.json) and
-[fresh](reports/public-workers-fresh.json) batches each score 0/96
-exact comparisons. Native Python errors on 76 at new_pool or set_worker.
-The other 20 agree after excluding rendered text and notes. They remain
-failures. The batches share their smallest example. No simultaneous
+[fresh](reports/public-workers-fresh.json) batches each score 96/96
+exact comparisons. Before the repair 76 errored and the other 20 differed in rendering. The batches share their smallest example. No simultaneous
 thread execution, timing distribution or worker ranking is measured.
 
 ### Command-line replay and printer dispatch (F458–F460)
@@ -12828,3 +12825,31 @@ across ten subsets. Record, raise, accept, reject and repair share the
 generated sequence. Predecessor, swap, duplicate, outside and short edit
 the tape to distinguish a missing member from an invalid recording.
 The batches overlap at seed zero and stay outside the worker ranking.
+
+### Python pool and machine repair
+
+Run `python -m unittest test_public_history.Histories.test_stateful_repair`
+to compare each subset with its archived result. Run the full module
+to regenerate comparisons in memory and check the archived failure
+categories. The original runs under `-I` and native Python under `-S`.
+Each column links the same examples on both sides of the change.
+
+| Law | Primary before | Primary now | Fresh before | Fresh now |
+|---|---|---|---|---|
+| restoration | [0/40](reports/before-stateful-restoration.json) | [40/40](reports/public-restoration.json) | [0/40](reports/before-stateful-restoration-fresh.json) | [40/40](reports/public-restoration-fresh.json) |
+| pool | [0/12](reports/before-stateful-pool.json) | [12/12](reports/public-pool.json) | [0/12](reports/before-stateful-pool-fresh.json) | [12/12](reports/public-pool-fresh.json) |
+| workers | [0/96](reports/before-stateful-workers.json) | [96/96](reports/public-workers.json) | [0/96](reports/before-stateful-workers-fresh.json) | [96/96](reports/public-workers-fresh.json) |
+| dispatch | [8/84](reports/before-stateful-dispatch.json) | [84/84](reports/public-dispatch.json) | [8/84](reports/before-stateful-dispatch-fresh.json) | [84/84](reports/public-dispatch-fresh.json) |
+| rules | [0/68](reports/before-stateful-rules.json) | [68/68](reports/public-rules.json) | [0/68](reports/before-stateful-rules-fresh.json) | [68/68](reports/public-rules-fresh.json) |
+| attempts | [0/52](reports/before-stateful-attempts.json) | [52/52](reports/public-attempts.json) | [0/52](reports/before-stateful-attempts-fresh.json) | [52/52](reports/public-attempts-fresh.json) |
+| wire | [0/44](reports/before-stateful-wire.json) | [0/44](reports/public-wire.json) | [0/44](reports/before-stateful-wire-fresh.json) | [0/44](reports/public-wire-fresh.json) |
+| confirmation | [20/100](reports/before-stateful-confirmation.json) | [52/100](reports/public-confirmation.json) | [20/100](reports/before-stateful-confirmation-fresh.json) | [52/100](reports/public-confirmation-fresh.json) |
+| walks | [132/264](reports/before-stateful-walks.json) | [132/264](reports/public-walks.json) | [132/264](reports/before-stateful-walks-fresh.json) | [132/264](reports/public-walks-fresh.json) |
+
+The first six laws exercise 88 subsets with four histories each per
+batch. Seeds overlap. Worker checks normalize elapsed milliseconds.
+Strict confirmation now agrees for changes on calls two through five.
+Call six emits an extra observation. Quiet retries, graph construction
+and replay, file output and shrink metadata still differ. Wire matches
+all 44 calls and exception histories per batch under its narrower
+comparison. These public histories stay separate from worker rankings.

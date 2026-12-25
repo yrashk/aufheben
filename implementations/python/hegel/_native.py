@@ -1,4 +1,5 @@
 """Pure Python backend for the upstream hegel frontend."""
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -137,6 +138,10 @@ class _Observations:
     """One family per callback, including nested clone streams."""
 
     def __init__(self):
+        self.started = time.monotonic()
+        self.ids = set()
+        self.highest = -1
+        self.unused = 0
         self.features = {}
         self.targets = {}
         self.lock = threading.Lock()
@@ -169,10 +174,35 @@ class _ExactReplay:
                 self.first = stream, position
 
 
+class _Block:
+    """An indented output section sharing the enclosing choice stream."""
+    def __init__(self, case, indent):
+        self.case = case
+        self.document = case.printer(79).section(indent)
+
+    def __getattr__(self, name):
+        return getattr(self.case, name)
+
+    def printer(self, max_width):
+        return self.document
+
+    def block(self, indent):
+        return _Block(self, indent)
+
+    def note(self, message):
+        self.notes.append(message)
+        self.document.text(message)
+        self.document.hard_break()
+
+
 class TestCase(Case):
     def __init__(self, stream=None, prefix=()):
         super().__init__(stream, prefix)
         self.stack = []
+        self.observed = self.child_spans
+        self.round_boundaries = []
+        self.worker = None
+        self.paused = 0
         self.root_labels = []
         self.field_labels = []
         self.notes = []
@@ -214,6 +244,9 @@ class TestCase(Case):
             child.stream_path = self.stream_path + (self.clone_count,)
             self.clone_count += 1
         child.scores = self.scores
+        child.document = self.printer(79).section()
+        if self.worker is not None:
+            child.set_worker(self.worker)
         child.strict_prefix = self.strict_prefix
         child.replaying = self.replaying
         return child
@@ -232,6 +265,45 @@ class TestCase(Case):
                 self._miss()
         super().record_node(node)
 
+    def new_pool(self):
+        from .state_engine import Pool
+        return Pool()
+
+    def new_state_machine(self, minimum, maximum, steps):
+        from .state_engine import Machine
+        return Machine(minimum, maximum, steps)
+
+    def set_worker(self, index):
+        self.worker = index
+        elapsed = (time.monotonic() - self.scores.started) * 1000
+        self.printer(79).tokens.append(("worker", f"[worker {index} +{elapsed:.3f}ms] "))
+
+    def block(self, indent):
+        return _Block(self, indent)
+
+    def pause_faults(self):
+        self.paused += 1
+
+    def unpause_faults(self):
+        self.paused -= 1
+
+    def record_spans(self, kind, length):
+        # The public frontend opens generator spans explicitly.
+        pass
+
+    def primitive_span(self, kind):
+        self.observed.append([str(label_from_name("hegel."+kind)), len(self.nodes)-1,
+                              len(self.nodes), False])
+
+    @contextmanager
+    def observed_span(self, label):
+        entry = [str(label), len(self.nodes), None, False]
+        self.observed.append(entry)
+        try:
+            yield entry
+        finally:
+            entry[2] = len(self.nodes)
+
     def start_span(self, label):
         if not self.stack:
             self.root_labels.append(label)
@@ -239,10 +311,14 @@ class TestCase(Case):
             self.field_labels.append(label)
         active = self.span(label)
         active.__enter__()
-        self.stack.append(active)
+        observed = self.observed_span(label)
+        self.stack.append((active, observed, observed.__enter__()))
 
     def stop_span(self, discard):
-        self.stack.pop().__exit__(None, None, None)
+        active, observed, entry = self.stack.pop()
+        entry[-1] = discard
+        observed.__exit__(None, None, None)
+        active.__exit__(None, None, None)
 
     def printer(self, max_width):
         if self.document is None:
@@ -291,7 +367,7 @@ class TestCase(Case):
                         phase=self.phase, interesting_origin=self.origin, traceback=detail,
                         reproduction_blob=encoded, data_status={STATUS_VALID: 2, STATUS_INTERESTING: 3,
                         STATUS_INVALID: 1, STATUS_OVERRUN: 0}[self.status],
-                        choice_nodes=encode(nodes), choice_spans=None)
+                        choice_nodes=encode(nodes), choice_spans=self.observed if nodes is not None else None)
         metadata.setdefault("status_reason_location", None)
         output = self.document.value().decode().strip() if self.document else ""
         with self.scores.lock:
@@ -315,6 +391,9 @@ class TestCase(Case):
 
     def note(self, message):
         self.notes.append(message)
+        printer = self.printer(79)
+        printer.text(message)
+        printer.hard_break()
 
     def boolean(self, q, forced=None, collection=False):
         # A replay can supply a forced value beyond the tape. A shrink
@@ -325,15 +404,15 @@ class TestCase(Case):
         return super().boolean(q, forced, collection)
 
     def generate_integer(self, min_value, max_value):
-        if self.strict_prefix and len(self.nodes) == len(self.prefix):
-            self.record_spans("integer", 0)
-            self._miss()
-        return self.integer(min_value, max_value)
+        with self.observed_span(label_from_name("hegel.integer")):
+            if self.strict_prefix and len(self.nodes) == len(self.prefix):
+                self._miss()
+            return self.integer(min_value, max_value)
 
     def generate_boolean(self, p, forced=None):
         if forced is None and p in (0, 1):
             forced = bool(p)
-        with self.span("bool"):
+        with self.span("bool"), self.observed_span(label_from_name("hegel.boolean")):
             return self.boolean(p, forced)
 
     def generate_float(self, width, min_value, max_value, allow_nan, allow_infinity,
@@ -460,7 +539,7 @@ class Run:
 
     @classmethod
     def start(cls, settings, sink):
-        return cls(settings)
+        return cls(settings, sink=sink)
 
     @classmethod
     def start_blob(cls, settings, encoded, sink):
@@ -568,6 +647,7 @@ class Run:
                             (depth and len(leaf) == 1 and leaf[0]["type"] == "integer")):
                         return self.shrink_choices(callback, case, outcome, rng)
                     values = node_values(case.nodes)
+                    matches = 0
                     for attempt in range(5):
                         check = TestCase(None, values)
                         check.strict_prefix = check.replaying = True
@@ -577,8 +657,19 @@ class Run:
                             check.start = getattr(case, "start", start)
                             check.property = getattr(case, "property", "<unknown>")
                         confirmed = callback(check)
-                        if confirmed.exception is None or confirmed.origin != outcome.origin:
+                        if confirmed.exception is not None and confirmed.origin == outcome.origin:
+                            matches += 1
+                        elif options["nondeterminism_strictness"] == NONDETERMINISM_ERROR:
+                            from .errors import Flaky
                             raise Flaky("The original failure did not reproduce")
+                    if matches < 5:
+                        message = f"The original failure reproduced on {matches} of 5 replays"
+                        if options["verbosity"] != VERBOSITY_QUIET:
+                            outcome.exception.add_note(message)
+                            if (options["nondeterminism_strictness"] == NONDETERMINISM_WARN
+                                    and self.sink is not None):
+                                self.sink(message)
+                        return outcome.exception, blob(values) if matches else None
                     return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
                     simple = self.simplify_recursive(callback, case, outcome)
@@ -917,9 +1008,10 @@ class Run:
         best = tuple(n["value"] for n in case.nodes)
         seen = {key(best)}
         failure = outcome.exception
+        boundaries = case.round_boundaries
 
         def probe(proposal):
-            nonlocal best, failure
+            nonlocal best, failure, boundaries
             identity = key(proposal)
             if identity in seen or len(seen) >= 1000:
                 return False
@@ -930,12 +1022,18 @@ class Run:
                 return False
             actual = tuple(n["value"] for n in fresh.nodes)
             if all(type(x) in (bool, int) for x in actual) and order(actual) < order(best):
+                boundaries = fresh.round_boundaries
                 best, failure = actual, result.exception
                 return True
             return False
 
         while len(seen) < 1000:
             previous = best
+            # Remove whole rounds, including rejected ones. A successful
+            # replay can change the lengths and eligibility of later rounds.
+            if any(probe(best[:lo] + best[hi:])
+                   for lo, hi in zip(boundaries, boundaries[1:])):
+                continue
             for i in range(len(best)):
                 if probe(best[:i]):
                     break

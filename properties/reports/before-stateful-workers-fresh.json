@@ -1,0 +1,3095 @@
+{
+  "law": "workers",
+  "seed": 1568273,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 33,
+      "seed": 5250,
+      "budget": 5
+    },
+    {
+      "k": 3149,
+      "seed": 1155369,
+      "budget": 17
+    },
+    {
+      "k": 6,
+      "seed": 127,
+      "budget": 10
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "46a599fc41a9d7c8e3f309e6e5194750ef7807fdd36b7a9ced5786cb7d81a639",
+  "subsets": {
+    "ordinary": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": 4,
+                "x_1": 2,
+                "x_2": 3,
+                "x_3": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "9193352034248264578",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        2,
+                        3,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        2,
+                        3,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": 4,
+                "x_1": 2,
+                "x_2": 3,
+                "x_3": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "9193352034248264578",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        2,
+                        3,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        2,
+                        3,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+            ]
+          ],
+          "hints": [
+            "AXicZca3DQAACMRAE75h/4GhQkI0PgegmFDGQ75vh2wJ+gBb"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4",
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAIAAAAFAAAAAAUAAAAA"
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "ordinary-same": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "shared": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "tail_1": 4,
+                "x_1": 2,
+                "x_2": 3,
+                "x_3": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "9193352034248264578",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        2,
+                        3,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        2,
+                        3,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "tail_1": 4,
+                "x_1": 2,
+                "x_2": 3,
+                "x_3": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "9193352034248264578",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        2,
+                        3,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        2,
+                        3,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12747873710313776464",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "492321035988792017",
+                        1,
+                        2,
+                        false
+                      ],
+                      [
+                        "10119267611688507634",
+                        1,
+                        2,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    },
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+            ]
+          ],
+          "hints": [
+            "AXicZca3DQAACMRAE75h/4GhQkI0PgegmFDGQ75vh2wJ+gBb"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4",
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAIAAAAFAAAAAAUAAAAA"
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "shared-same": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 2\nx_3 = 2\nx_2 = 3\ntail_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "reverse": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "early-empty": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                3,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                3,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                3,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                3,
+                0,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "child-short": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "extra": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ]
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "retain": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "retain-miss": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              4
+            ],
+            [
+              [
+                2,
+                2,
+                false
+              ],
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "caught": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                3
+              ],
+              2,
+              [
+                3,
+                2,
+                false
+              ],
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                3,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "accepted": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                3
+              ],
+              1,
+              [
+                2,
+                1,
+                false
+              ],
+              [
+                2,
+                0,
+                true
+              ],
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "exhaust": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_pool'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "unmarked": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 4,
+      "first": {
+        "index": 0,
+        "field": ".events[0][4]",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4"
+            ]
+          ],
+          "hints": [
+            "AXicY2ZgYGBlBBIMXCCSGYnNBKFYAAPnADo="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4",
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 0,
+                        "max_value": 9,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 0,
+                        "max_value": 9,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "x_1 = 4"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 0,
+                        "max_value": 9,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 0,
+                        "max_value": 9,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              "x_1 = 4"
+            ]
+          ],
+          "hints": [
+            "AXicY2ZgYGBlBBIMXCCSGYnNBKFYAAPnADo="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 4\nP",
+            "saved"
+          ]
+        }
+      }
+    },
+    "unmarked-same": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 4,
+      "first": {
+        "index": 0,
+        "field": ".trailers[0]",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 4\nP"
+          ]
+        }
+      }
+    },
+    "marked": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "L\nx_3 = 3\n[worker 2] R\n[worker 2] x_2 = 2\n[worker 3] P\n[worker 3] x_1 = 4"
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 4,
+                "x_2": 2,
+                "x_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 9,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "L\nx_3 = 3\n[worker 2] R\n[worker 2] x_2 = 2\n[worker 3] P\n[worker 3] x_1 = 4"
+            ]
+          ],
+          "hints": [
+            "AXicY2ZgYGBlBBIMXCCSGYnNBKFYAAPnADo="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\n[worker 2] R\n[worker 2] x_2 = 2\n[worker 3] P\n[worker 3] x_1 = 4",
+            "saved"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": []
+                  }
+                }
+              ],
+              ""
+            ]
+          ],
+          "hints": [
+            "AAEAAAAFAAAAAA=="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": [
+            "saved"
+          ]
+        }
+      }
+    },
+    "marked-same": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\n[worker 2] R\n[worker 2] x_2 = 2\n[worker 3] P\n[worker 3] x_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "reverse-notes": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              3,
+              2,
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_1 = 3\n[worker 2] R\n[worker 2] x_2 = 2\n[worker 3] P\n[worker 3] x_3 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "maximum": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              "index=True must be a non-negative integer",
+              3,
+              2,
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_1 = 3\n[worker 9223372036854775807] R\n[worker 9223372036854775807] x_2 = 2\n[worker 3] P\n[worker 3] x_3 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "renumber": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              2,
+              3,
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_2 = 3\n[worker 2] R\n[worker 2] x_1 = 2\n[worker 0] P\n[worker 0] x_3 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    },
+    "negative": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 4,
+      "first": {
+        "index": 0,
+        "field": ".trailers[0]",
+        "original": {
+          "calls": [
+            [
+              "index=-1 must be a non-negative integer",
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "index=-1 must be a non-negative integer",
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 4\nP"
+          ]
+        }
+      }
+    },
+    "overflow": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 4,
+      "first": {
+        "index": 0,
+        "field": ".trailers[0]",
+        "original": {
+          "calls": [
+            [
+              "index=9223372036854775808 must be a non-negative integer",
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "L\nx_3 = 3\nR\nx_2 = 2\nP\nx_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "index=9223372036854775808 must be a non-negative integer",
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 4\nP"
+          ]
+        }
+      }
+    },
+    "no-notes": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 4,
+      "first": {
+        "index": 0,
+        "field": ".trailers[0]",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_3 = 3\nx_2 = 2\nx_1 = 4"
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "3"
+              ]
+            ]
+          ],
+          "trailers": [
+            "x_1 = 4"
+          ]
+        }
+      }
+    },
+    "label-miss": {
+      "exact": 0,
+      "total": 4,
+      "without_rendering": 0,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ],
+            [
+              4,
+              2,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ],
+          "trailers": []
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'set_worker'"
+              ]
+            ]
+          ],
+          "trailers": []
+        }
+      }
+    }
+  }
+}

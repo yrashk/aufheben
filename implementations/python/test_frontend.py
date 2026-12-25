@@ -6,6 +6,54 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_pool_exception_replay(self):
+        rows = []
+        accept = repair = False
+
+        def prop(tc):
+            pool = hegel.Pool(tc)
+            a, b, c = [], [], []
+            pool.add(a)
+            pool.add(b)
+            seen = []
+
+            def inspect(item):
+                seen.append(item)
+                if len(seen) == 1:
+                    pool.add(c)
+                    self.assertIs(tc.draw(pool.values_reusable()), c)
+                    return False
+                if accept:
+                    return True
+                raise LookupError
+
+            try:
+                self.assertIs(tc.draw(pool.values_consumed().filter(inspect)), c)
+            except LookupError:
+                self.assertFalse(accept)
+            self.assertIs(seen[0], b)
+            self.assertIs(seen[1], c)
+            for item in ([a, b] if accept else [a, b, c]):
+                self.assertIs(tc.draw(pool.values_consumed()), item)
+            self.assertEqual(len(pool), 0)
+            rows.append(tc.draw(g.integers(0, 10)))
+            if not repair:
+                raise ValueError(rows[-1])
+
+        with self.assertRaises(ValueError) as failed:
+            hegel.run(prop, database=None, seed=0, test_cases=1, phases=[hegel.Phase.generate])
+        saved = failed.exception.__notes__[-1].split('"')[1]
+        self.assertEqual(saved, 'AXicbcoxCgAACMPA1EXo/x+skyA0yy0xm8WhRyVISw8UqgCL')
+        self.assertEqual(rows, [7] * 6)
+        accept = True
+        with self.assertRaises(ValueError):
+            hegel.run(prop, database=None, reproduce_blob=saved)
+        self.assertEqual(rows[6:], [2])
+        accept, repair = False, True
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(prop, database=None, reproduce_blob=saved)
+        self.assertEqual(rows[7:], [7] * 4)
+
     def test_boolean_target_plateau(self):
         events = []
 

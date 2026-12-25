@@ -1,0 +1,5206 @@
+{
+  "law": "walks",
+  "seed": 1542259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2048,
+      "seed": 16,
+      "budget": 10
+    },
+    {
+      "k": 1624,
+      "seed": 168,
+      "budget": 15
+    },
+    {
+      "k": 3371,
+      "seed": 1285278285,
+      "budget": 3
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "0d94b01becbef9e34e8d0c793160eaad9d1ee4d224e378c5fa2d7ef7dc851081",
+  "subsets": {
+    "flat-save-bridge": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-bridge": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1].length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              4,
+              6,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 4,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 5,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 4,
+                    "min_value": 4,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 6,
+                    "min_value": 6,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icrZAxCsJQDIaTl7wn6Owk6CCIq4OTungJRwcPILg6eQWv4OJdHAuCV/AELRReG2jaDm9LAwl/hnz5kxhjpEe2KrPbdsoAMKoTXJ3SIHRxLj6X5f71Fv2dXQ+/43Mner7+3zf5aSF6ojNjqTgQxmvrsPGmgc0CZ1rgSNnc46h5NrGZh8EEtegT53sT26OyKcEmE5va14YEO5jYQUoFNylhWQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 1,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 2,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 4,
+                    "max_value": 4,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 5,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-apart": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-apart": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[1].length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1,
+              3,
+              6,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 2,
+                    "min_value": 2,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 5,
+                    "min_value": 5,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 1,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 6,
+                    "min_value": 6,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icrc4hDoNAEAXQmZ3uivYIJK2oqa1ua2pq6yoreoAegFugSRAYzsAV8CQ4NCcAzLKTMGDWLZP8yTf7Zq21lt5jm0WvtCQAMC6gXHYuCOt8h+p3vucF9zr6P5pncuN+vHTxtf+cuB/kzZ43bsQshML5bzI4H1BBBxSJrT22DrI1ik0em4Js0mIbj22CbMNrAg/zS30="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 1,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 2,
+                    "max_value": 2,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 5,
+                    "max_value": 5,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-siblings": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-siblings": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icnY0xDkBAEEVndiUSjiCh0GjVKEicQamgdwC3cAWNI7iDRFQSV3ABVGMnsYlCZZL/500x/xMRyTk/6mVPRwEAUglQyXi2nvKaKj/uB+bVaZIt6yJmN9jb8Cw8Zlv/WOxS6FPgKww/CvBXgcl2A3rJH3I="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-bare": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-bare": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icjYwxDkBAEEVndgsJR5BQaLSiROMGKuUWanEAZ9C4gsZd9BK9ROIEVMPIShSKLWbyZvL/IyKSm4o7qtdCAIC8B1CDOqcqSIeRf7PbZEveJ8xeuLfRUfrMjs6D/bTEewr8CPBHisZSi9cF9hwjIw=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-forced": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-forced": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": true,
+                "draw_3": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 1.0
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": true,
+                "draw_3": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 1.0
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icjYwhCoBAEEVndoOgRxA0WKxiVIs3MBk3mMUDeAaLV7B4F7tgFwRPoGlkZAXDhg0zvBn+f0RE8lDpQO1eSQDgAdSg7qWJ8mnm3+p3xVaOGXMQn31y1SGzp/Pgvi3xnQJ/AjRI0Vrq8HoA9rkjJA=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": true,
+                "draw_3": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true,
+                  "constraints": {
+                    "p": 1.0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-fair": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-fair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": false,
+                "draw_3": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": false,
+                "draw_3": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 7,
+                    "min_value": 7,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icjU6hCoNQFL1PxwYb7AcGWxiMhRXTwlwx7AsGiwsWxeAHmAyCYDNq1OB3CCa7YLb5AaKWp/ehIGIw3Ms5h3MOh1JK+SJ2npbmfXgA2PQHpD8k/yaVr2IQoZad9HcuuS/E53tpCPXvgvgw+GHPUtxIOfymqDzaoxBOS6eafZO+ql8l89Lt4CcswarGLWRhH1m9b4evA+RIMHA="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": false,
+                "draw_3": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-save-clone": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-save-clone": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 1,
+                "draw_2": 2,
+                "draw_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 1,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 2,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 1,
+                "draw_2": 2,
+                "draw_3": 3
+              },
+              [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 1,
+                        "min_value": 1,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 2,
+                        "min_value": 2,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 3,
+                    "min_value": 3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "A3icbY4xDkAwGIX/tiwsdgmDxWrGYrKajAYHkFg5hbgBg7vYhSuYjEylTZtI0+G94cv73/8opZTMbXH1+T6aAGB8AiTkhWcX3aXPmCOYyQwsHsGCAf6nkaYB6RswkcfVs9ZBMi3yPVHY5jbpkQ0xKLNsOYH3EWYvc+0iFQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 1,
+                "draw_2": 2,
+                "draw_3": 3
+              },
+              [
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 1,
+                        "max_value": 1,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 2,
+                        "max_value": 2,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "NameError",
+              [
+                "name 'Flaky' is not defined"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "graph-bridge-1246": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-1246": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-bridge-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ],
+            [
+              1,
+              2,
+              4,
+              6,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-repair": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-bridge-1345": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              3,
+              4,
+              5,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-1345": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-bridge-1247": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-1247": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-bridge-126": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-126": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-bridge-124": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              4,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-bridge-124": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-apart-125": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2,
+              5,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-apart-125": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-apart-136": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              3,
+              6,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-apart-136": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-apart-126": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-apart-126": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-apart-135": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-apart-135": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-before": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-before": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-discard": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-discard": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-between": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-between": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-other": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-other": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-nested": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-nested": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-insert": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              true,
+              7,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-insert": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-append": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              7,
+              true,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-append": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-omit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              7,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-omit": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-flip": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              false,
+              7,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-flip": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-unforce": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-unforce": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-earlier": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ],
+            [
+              3,
+              true
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-earlier": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-later": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              3,
+              false,
+              true,
+              7,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-later": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-reorder": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              2,
+              1,
+              3,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-reorder": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-empty": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              "clone",
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-empty": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-unused": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1,
+              "end"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "hit"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-unused": {
+      "exact": 4,
+      "total": 4
+    },
+    "graph-parent": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ],
+            [
+              "clone",
+              "clone",
+              "clone",
+              2,
+              1
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "expected raw blob"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "flat-parent": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

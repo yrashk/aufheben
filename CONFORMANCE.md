@@ -6665,12 +6665,11 @@ Explicit replay, persistence and failure discovery have distinct scores.
 
 The [public API probes](properties/README.md#stateful-pool-retries-and-target-search)
 pass the independent assertions on original Python 0.6.1 with core 0.53.8.
-Native Python still raises AttributeError at new_pool. The target
-search now matches both batches. Both laws stay outside the ranking.
+Native Python matches both batches for pool retry and target search. Both laws stay outside the ranking.
 
 | Law | Exact at 1531101 | Exact at 1531259 | Distinct requests |
 |---|---|---|---|
-| Pool retry | [0/12](properties/reports/public-pool.json) | [0/12](properties/reports/public-pool-fresh.json) | 21 |
+| Pool retry | [12/12](properties/reports/public-pool.json) | [12/12](properties/reports/public-pool-fresh.json) | 21 |
 | Target search | [24/24](properties/reports/public-search.json) | [24/24](properties/reports/public-search-fresh.json) | 42 |
 
 ### Public recording edits (F358–F360)
@@ -6753,7 +6752,7 @@ about real thread interleavings or asynchronous failures.
 | Law | 1541101 | 1541259 | Native limitations per batch |
 | --- | --- | --- | --- |
 | F374 identity | [52/96](properties/reports/public-identity.json) | [52/96](properties/reports/public-identity-fresh.json) | 40 distinct-origin traces differ. Four captured pairs are unreached. All supplied pairs and duplicate replays match. |
-| F375–376 confirmation | [20/100](properties/reports/public-confirmation.json) | [20/100](properties/reports/public-confirmation-fresh.json) | 60 changed-origin checks hit NameError for Flaky. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
+| F375–376 confirmation | [52/100](properties/reports/public-confirmation.json) | [52/100](properties/reports/public-confirmation-fresh.json) | 32 additional strict changes match. Observation timing on call six and quiet confirmation still differ. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
 | F377 signals | [20/24](properties/reports/public-signals.json) | [20/24](properties/reports/public-signals-fresh.json) | Four nested shrinks report two instead of one. The four mixed-hint replay subsets match. |
 
 ### Graph replay paths
@@ -6763,7 +6762,7 @@ F378–F381 share one law. The two batches
 [1542259](properties/reports/public-walks-fresh.json) each contain
 264 distinct requests with one shared boundary history. In each batch
 native Python matched all 132 ordinary recording steps. The 28 graph
-creation attempts hit NameError during confirmation. All 104 supplied
+creation attempts diverge during confirmation. All 104 supplied
 graph replays errored before a callback. Scores include all 264 steps.
 Branch checks use two specific path shapes, with integer translation
 and nested spans. Concurrent clone execution and general graph
@@ -6780,8 +6779,8 @@ selections, checks, choices, spans and callbacks.
 
 | Law | 1543101 | 1543259 | Native limitation |
 | --- | --- | --- | --- |
-| F382–383 rules | [0/68](properties/reports/public-rules.json) | [0/68](properties/reports/public-rules-fresh.json) | Every step errors at new_state_machine before registration. |
-| F384 attempts | [0/52](properties/reports/public-attempts.json) | [0/52](properties/reports/public-attempts-fresh.json) | Every step errors before the first invariant. No claim about concurrent scheduling. |
+| F382–383 rules | [68/68](properties/reports/public-rules.json) | [68/68](properties/reports/public-rules-fresh.json) | Weighted choices, rejections and invariant edits match. |
+| F384 attempts | [52/52](properties/reports/public-attempts.json) | [52/52](properties/reports/public-attempts-fresh.json) | Retry counts and discarded spans match. No claim about concurrent scheduling. |
 
 ### Python observer delivery
 
@@ -6930,9 +6929,7 @@ that excludes statistics.
 [F425–F427](properties/README.md#decorated-machines-and-settings-recovery-f425f427)
 extend the sequential checks through inherited methods, decorated tests,
 class construction and partial overrides. Original Python reaches the
-rule and invariant bodies. Native Python matches constructor and step
-validation but still lacks new_state_machine. The error counts overlap
-the underlying capability gap in F382–384 and earn no worker credit.
+rule and invariant bodies. Native Python matches 84/84 steps per batch, including the two validation controls. These steps earn no worker credit.
 
 ### Character and pattern replay
 
@@ -7008,8 +7005,7 @@ visible separately from those controls.
 
 [F455–F457](properties/README.md#worker-labels-and-shared-pools-f455f457)
 track worker attribution, consuming filters and pool balances on two
-clone streams. Keep missing native Python pool and worker methods
-separate from omitted child reports on otherwise matching replays.
+clone streams. Native Python matches 96/96 steps per batch after elapsed milliseconds are removed. These controlled schedules do not measure contention.
 
 ### Command-line invocation
 
@@ -7036,7 +7032,7 @@ in these cases. The native unknown-profile diagnostic differs.
 
 [F467–F469](properties/README.md#observation-metadata-f467f469)
 separate matching callback execution and replay from missing native
-Python file output, statistics, choice spans and shrink details.
+Python file output, statistics and shrink details.
 
 ### Multiple failure partitions
 
@@ -7274,4 +7270,5 @@ separate. The measurements cover deterministic Python callbacks.
 
 [F527 pool restoration](properties/README.md#pool-restoration-f527)
 checks exception cleanup, identity, fresh ID windows and changed
-predicates. Native Python initially errored on all 40 steps per batch.
+predicates. Native Python went from 40 errors to 40 exact steps in each batch.
+[Paired evidence](properties/README.md#python-pool-and-machine-repair) preserves the earlier results for all nine affected laws.

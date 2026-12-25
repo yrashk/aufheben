@@ -441,10 +441,16 @@ def _drive_run(
     __tracebackhide__ = True
     def evaluate(handle):
         outcome = _run_test_case(handle, test_fn)
-        if outcome.exception is not None and settings.get_verbosity() != Verbosity.quiet.value:
+        verbose = settings.get_verbosity() in (Verbosity.verbose.value, Verbosity.debug.value)
+        if verbose or (outcome.exception is not None and settings.get_verbosity() != Verbosity.quiet.value):
             lines = handle.document.value().decode().splitlines() if handle.document else []
-            if lines or handle.notes:
-                outcome.exception.add_note("\n".join(lines + handle.notes))
+            if verbose and run.sink is not None:
+                for line in lines:
+                    run.sink(line)
+                if outcome.exception is not None:
+                    run.sink(f"{type(outcome.exception).__name__}: {outcome.exception}")
+            if outcome.exception is not None and lines:
+                outcome.exception.add_note("\n".join(lines))
         return outcome
 
     failure = run.execute(evaluate)

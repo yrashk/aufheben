@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "22ea08198198b1d661ba37d29d7b4fdd8ecefcb7427ed8673d1ff07cddf32409",
+  "sha256": "7c07cc171c1836c062dcf723b2f0482d6cbcc417ee0685b75cdfe81252d39b7d",
   "subsets": {
     "flat-save-bridge": {
       "exact": 4,
@@ -34,7 +34,6 @@
     "graph-save-bridge": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls[1].length",
@@ -392,6 +391,26 @@
             ],
             [
               1
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1
+            ],
+            [
+              1,
+              2,
+              4,
+              5,
+              "end"
+            ],
+            [
+              1
             ]
           ],
           "events": [
@@ -445,14 +464,32 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "gave_up",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 1,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -466,7 +503,6 @@
     "graph-save-apart": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls[1].length",
@@ -769,6 +805,24 @@
             ],
             [
               1
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1
+            ],
+            [
+              1,
+              2,
+              5,
+              "end"
+            ],
+            [
+              1
             ]
           ],
           "events": [
@@ -811,14 +865,32 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "gave_up",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 1,
+                    "max_value": 1,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -832,7 +904,6 @@
     "graph-save-siblings": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls.length",
@@ -1082,6 +1153,26 @@
               3,
               7,
               "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
             ]
           ],
           "events": [
@@ -1113,14 +1204,43 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -1134,7 +1254,6 @@
     "graph-save-bare": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls.length",
@@ -1390,6 +1509,26 @@
               3,
               7,
               "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
+            ],
+            [
+              3,
+              7,
+              "end"
             ]
           ],
           "events": [
@@ -1424,14 +1563,46 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -1445,7 +1616,6 @@
     "graph-save-forced": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls.length",
@@ -1753,6 +1923,30 @@
               true,
               7,
               "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
+            ],
+            [
+              3,
+              true,
+              7,
+              "end"
             ]
           ],
           "events": [
@@ -1796,14 +1990,55 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": true,
+                "draw_3": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true,
+                  "constraints": {
+                    "p": 1.0
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -1817,7 +2052,6 @@
     "graph-save-fair": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls.length",
@@ -2125,6 +2359,30 @@
               false,
               7,
               "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
+            ],
+            [
+              3,
+              false,
+              7,
+              "end"
             ]
           ],
           "events": [
@@ -2168,14 +2426,55 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 3,
+                "draw_2": false,
+                "draw_3": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                },
+                {
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false,
+                  "constraints": {
+                    "p": 0.5
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 7,
+                    "max_value": 7,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]
@@ -2189,7 +2488,6 @@
     "graph-save-clone": {
       "exact": 0,
       "total": 4,
-      "errors": 4,
       "first": {
         "index": 0,
         "field": ".calls.length",
@@ -2659,6 +2957,38 @@
               2,
               3,
               "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
+            ],
+            [
+              "clone",
+              "clone",
+              1,
+              2,
+              3,
+              "end"
             ]
           ],
           "events": [
@@ -2749,14 +3079,102 @@
                   }
                 }
               ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 1,
+                "draw_2": 2,
+                "draw_3": 3
+              },
+              [
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 1,
+                        "max_value": 1,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "clone",
+                  "value": [
+                    {
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false,
+                      "constraints": {
+                        "min_value": 2,
+                        "max_value": 2,
+                        "weights": null,
+                        "shrink_towards": 0
+                      }
+                    }
+                  ],
+                  "was_forced": false,
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 3,
+                    "max_value": 3,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ]
             ]
           ],
           "hints": [],
           "failures": [
             [
-              "NameError",
+              "KeyError",
               [
-                "name 'Flaky' is not defined"
+                "first"
               ]
             ]
           ]

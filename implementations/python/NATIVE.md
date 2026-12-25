@@ -199,3 +199,19 @@ interleaved budgets. Nondeterministic races, statistics, multiple
 simultaneous failure origins and exhaustive combinations of growth,
 rejection and shrink phases remain open. The direct worker has no
 public target callback.
+
+### Stateful Python frontend
+
+[Pool and machine choices](hegel/state_engine.py) implement the pinned
+[ID allocation and pool selection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3095-L3196)
+and [rule scheduling](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state_machine.rs#L135-L727)
+in Python under the [upstream MIT notice](LICENSE.hegel). Clones share
+the ID allocator. Each worker tracks its own rule eligibility.
+The [single-block encoder](hegel/short_deflate.py) now handles the long
+retry histories up to 32 KiB ([miniz notice](LICENSE.miniz)).
+Larger inputs still use the standard library fallback.
+
+[Results](../../properties/README.md#python-pool-and-machine-repair)
+cover controlled schedules. The clock prefix uses worker assignment
+time. Comparisons exclude elapsed milliseconds. The nondeterministic
+fallback counts matches in five replays and does not build a graph.

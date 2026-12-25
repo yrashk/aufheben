@@ -508,3 +508,26 @@ outside this evidence. Event ordering under thread contention is untested.
 From properties/, `python -m unittest test_public_history` passed 117
 tests. Both Python workers matched all 739 frozen runs. The direct
 worker checks portable tapes and does not expose this public optimizer.
+
+### Pool restoration and rule scheduling (F527)
+
+With CPython 3.12.14, run the two edition 2 README programs with
+`python -S`. Both passed. Strict bounds failed at (0, 0, 0). Adding a
+dollar failed at zero cents, reproduced from `AAEAAAAACgEAAAAA` and
+raised DidNotReproduce after restoring floor division.
+
+Run `python -S -m unittest test_engine test_frontend` and, with the local
+test dependencies, `python -m pytest -q tests/test_stateful.py`. All 42
+retained stateful tests passed. The race depends on thread timing.
+The pool regression also passed on isolated hegeltest 0.6.1 with
+libhegel 0.53.8. Removing reinsertion from Pool.restore failed it.
+At seed zero the interrupted filter leaves three distinct empty lists
+and tail 7. Accepting the last borrow on the same recording leaves two
+and tail 2. Repair gives four misses.
+
+See [paired histories](../../properties/README.md#python-pool-and-machine-repair).
+Run `python history_surface.py` and `python -m unittest test_public_history`
+from properties with the pinned original installed. Both Python workers
+matched 739 frozen runs separately. Round removal is a bounded fallback.
+General shrink traces, graph recordings, confirmation under changing
+predicates, observation files and exact worker timing remain open.

@@ -2981,7 +2981,7 @@
       "category": "Generation",
       "title": "A rejected rule can consume an item",
       "case": "Put 0 and 1 in a pool. Reject the first filter candidate. On the second, reject inside the predicate or immediately after the consuming draw returns.",
-      "body": "With one permitted step and seed zero, the original retries the rule in both cases. The [invariant sees](properties/reports/public-pool.json) two survivors for an interrupted predicate and one survivor after a completed draw. The native Python handle lacks new_pool. Switching to reusable draws also breaks the conservation check."
+      "body": "With one permitted step and seed zero, the original retries the rule in both cases. The [invariant sees](properties/reports/public-pool.json) two survivors for an interrupted predicate and one survivor after a completed draw. Native Python now matches both retry paths. Switching to reusable draws also breaks the conservation check."
     },
     {
       "id": "F357",
@@ -3114,7 +3114,7 @@
       "category": "Settings",
       "title": "Moving a suppressed raise can break confirmation",
       "case": "Draw zero every time. Keep the visible ValueError fixed and move its underlying KeyError to another line on the sixth callback.",
-      "body": "With strictness error the original raises Flaky on callback six. Moving the change to callback seven leaves all six callbacks unchanged. Native Python raises [NameError for Flaky](properties/reports/public-confirmation.json) on the changed path."
+      "body": "With strictness error the original raises Flaky on callback six. Moving the change to callback seven leaves all six callbacks unchanged. Native Python now raises Flaky, but the [sixth callback](properties/reports/public-confirmation.json) emits an extra observation."
     },
     {
       "id": "F376",
@@ -3163,7 +3163,7 @@
       "category": "Replay",
       "title": "Reversing rule weights changes generation while replay keeps the chosen index",
       "case": "With seed seven and one step, give rules A and B weights one and nine. Reject the first attempted rule, then draw an integer suffix.",
-      "body": "The original generates AB and suffix two. Reversing weights generates AA and zero. Replaying the first recording with reversed weights still yields AB and two. Rejecting both steps leaves the same suffix with zero successes. Native Python [cannot start the machine](properties/reports/public-rules.json)."
+      "body": "The original generates AB and suffix two. Reversing weights generates AA and zero. Replaying the first recording with reversed weights still yields AB and two. Rejecting both steps leaves the same suffix with zero successes. Native Python [matches the rule sequence](properties/reports/public-rules.json)."
     },
     {
       "id": "F383",
@@ -3464,21 +3464,21 @@
       "category": "Replay",
       "title": "An invariant override can also run as its inherited rule",
       "case": "Declare tick as rule advance in a parent. Override tick as an always-run invariant named verify. Use one step and move the failure from the first to the fourth invocation.",
-      "body": "Original Python calls the child body four times. The failure report identifies the initial invariant, inherited rule, intermediate invariant and final invariant in that order. Failing on visit five misses on four attempts. Native Python stops at new_state_machine. See [the dispatch histories](properties/reports/public-dispatch.json)."
+      "body": "Original Python calls the child body four times. The failure report identifies the initial invariant, inherited rule, intermediate invariant and final invariant in that order. Failing on visit five misses on four attempts. Native Python matches the same visits. See [the dispatch histories](properties/reports/public-dispatch.json)."
     },
     {
       "id": "F426",
       "category": "Replay",
       "title": "An undecorated method can keep the parent rule name",
       "case": "Remove the invariant decorator from the child override. Replay the same choices with a failure at the first visit, then redecorate the method as rule changed.",
-      "body": "The original always invokes the child implementation. The first report still names advance. The second names changed. The [shadow and rename subsets](properties/reports/public-dispatch-fresh.json) check the failure text separately from the callback. Native execution stops before the body."
+      "body": "The original always invokes the child implementation. The first report still names advance. The second names changed. The [shadow and rename subsets](properties/reports/public-dispatch-fresh.json) check the failure text separately from the callback. Both engines agree on the names."
     },
     {
       "id": "F427",
       "category": "Generation",
       "title": "An invalid override can leave a built machine with a shorter step limit",
       "case": "Set a two-step limit. Request one step followed by an unknown option. Catch the error and retry without overrides. Reverse the option order as a control.",
-      "body": "Original Python retains the first update on a built machine. Classes and instances rebuild with two steps. Reversing the options also keeps two steps. The two-step recording interrupts after one step on the shortened machine. Both frontends agree on the [constructor and invalid-limit controls](properties/reports/public-dispatch.json). Native Python cannot execute the retry."
+      "body": "Original Python retains the first update on a built machine. Classes and instances rebuild with two steps. Reversing the options also keeps two steps. The two-step recording interrupts after one step on the shortened machine. Both frontends agree on the [constructor and invalid-limit controls](properties/reports/public-dispatch.json). Native Python also matches the retry."
     },
     {
       "id": "F428",
@@ -3674,21 +3674,21 @@
       "category": "Replay",
       "title": "An empty pool and an exhausted clone stop at different balances",
       "case": "Seed zero and budget one. Add two and three through separate clones. Reuse on the left, consume on the right and consume on the left. Fail after the parent draws four.",
-      "body": "Consuming on all three steps leaves zero entries before the third draw. Moving just the last draw to the right instead leaves one entry but no remaining choice on that clone. Both [partial histories](properties/reports/public-workers.json) miss four times. Native Python lacks new_pool."
+      "body": "Consuming on all three steps leaves zero entries before the third draw. Moving just the last draw to the right instead leaves one entry but no remaining choice on that clone. Both [partial histories](properties/reports/public-workers.json) miss four times. Native Python matches both interruptions."
     },
     {
       "id": "F456",
       "category": "Generation",
       "title": "A predicate error restores pool entries for another clone",
       "case": "Reject the first consuming candidate on the left and raise LookupError on the second. Catch it and let the right clone reuse and drain the pool. Then accept the second candidate or reject both.",
-      "body": "After the error both entries are available. Acceptance leaves one entry and a shorter drain still reaches the parent digit. Rejecting both interrupts before the other clone draws. The [filter replays](properties/reports/public-workers-fresh.json) use a synthetic two-stream recording. Native Python stops during pool creation."
+      "body": "After the error both entries are available. Acceptance leaves one entry and a shorter drain still reaches the parent digit. Rejecting both interrupts before the other clone draws. The [filter replays](properties/reports/public-workers-fresh.json) use a synthetic two-stream recording. Native Python matches each pool balance."
     },
     {
       "id": "F457",
       "category": "Reports",
       "title": "Worker labels follow clone creation while draw names follow execution",
       "case": "Clone once, set worker two, clone again and relabel the parent three. Draw a digit on the parent, second clone and first clone. Reverse that schedule and change worker two to the largest valid index.",
-      "body": "Values stay with their streams. The original groups the first clone, second clone and parent in that order. Invalid relabelling leaves the inherited worker intact. Native Python lacks set_worker. Without labels it reproduces the digits but omits both child sections. The [comparison](properties/reports/public-workers.json) ignores elapsed times and scores the remaining report text."
+      "body": "Values stay with their streams. The original groups the first clone, second clone and parent in that order. Invalid relabelling leaves the inherited worker intact. Native Python retains the child sections with and without labels. The [comparison](properties/reports/public-workers.json) ignores elapsed times and scores the remaining report text."
     },
     {
       "id": "F458",
@@ -3758,7 +3758,7 @@
       "category": "Reports",
       "title": "Serialized metadata agrees with the original observation files",
       "case": "Draw an integer from zero to three, note it, repeat an assumption at one site and reject zero. Compare each callback\u2019s metadata with its JSON Lines record in order.",
-      "body": "The [primary histories](properties/reports/public-wire.json) preserve notes, counts, status, choices and process field names. The original writes the same metadata seen in callbacks. Native Python omits the files and reports no choice spans. The callback-only control disables storage on both paths."
+      "body": "The [primary histories](properties/reports/public-wire.json) preserve notes, counts, status, choices and process field names. The original writes the same metadata seen in callbacks. Native Python reports choice spans but omits the files. The callback-only control disables storage on both paths."
     },
     {
       "id": "F468",

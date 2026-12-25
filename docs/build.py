@@ -1985,7 +1985,7 @@ def public_history_laws():
          'Compare callback metadata with the saved JSON lines. Replay both the '
          'accepted minimum and a larger failing probe under a stricter predicate. '
          'Native Python matches the calls and exceptions but omits files, statistics, '
-         'choice spans and shrink details.'),
+         'and some shrink details.'),
         ('profiles','When does a wrapper resolve its settings profile?',
          'Replace the active profile between calls, fail a second update, then replay '
          'a saved draw with generation disabled. Compare the printer callbacks with '
@@ -2001,7 +2001,7 @@ def public_history_laws():
         ('workers','Which worker owns a replayed draw?',
          'Reorder two clones and a parent. Distinguish a depleted pool from an exhausted '
          'clone stream and check the report after changing worker labels. Native Python '
-         'loses child output and lacks new_pool and set_worker.'),
+         'matches the schedules after normalizing elapsed milliseconds.'),
         ('sources','Which time zone source does an existing generator use?',
          'Change the process default, add zone data and reverse an alias. Compare name '
          'snapshots with datetime lookup on replay. Native Python matches the default '
@@ -2041,8 +2041,7 @@ def public_history_laws():
         ('dispatch','Which method runs in an inherited rule slot?',
          'Replay one decorated body as both a rule and an invariant. Change its failure visit, '
          'then retry a failed settings update through a class, instance or built machine. '
-         'Native Python matches only constructor and step validation. The remaining subsets '
-         'error at new_state_machine before any rule executes.'),
+         'Both engines reach the inherited rule and preserve its displayed name.'),
         ('wrappers','Which cases belong to a decorated method?',
          'Build sibling wrappers around one function. Change explicit cases and recordings '
          'before and during calls. Compare bound, positional and keyword receivers. Both '
@@ -2112,15 +2111,14 @@ def public_history_laws():
          'summary. The second count excludes only that summary from the same histories.'),
         ('rules','Which rule runs after a rejection?',
          'Change the weights and replay a saved choice. Toggle intermediate invariant checks '
-         'and distinguish a second rule attempt from the final check. Native Python lacks '
-         'the state machine handle.'),
+         'and distinguish a second rule attempt from the final check. Both engines agree on these sequential traces.'),
         ('attempts','When does the first successful step shorten the attempt budget?',
          'Compare a late first success with no success. Inspect discarded spans even when '
-         'the recordings match. Native Python errors before rule selection.'),
+         'the recordings match. Both engines match even at the retry cap.'),
         ('walks','Which paths can a failure graph replay?',
          'Record alternating paths. Cross their suffixes at a shared span, insert empty or '
          'forced draws and change clone order. Every graph edit has an ordinary tape control. '
-         'Native Python matches the ordinary controls and errors on graph creation and replay.'),
+         'Native Python matches ordinary controls. Graph creation diverges and graph replay errors.'),
         ('identity','What makes two failures distinct?',
          'Change a hidden context, override it with a cause or edit the structure of a group. '
          'Compare origin grouping during search with repeated failures in recording order. '
@@ -2128,7 +2126,7 @@ def public_history_laws():
         ('confirmation','When does a change of exception become visible?',
          'Move the hidden raise site or change the exception type on a selected invocation. '
          'Compare strict and quiet confirmation. Replay an ordinary recording and a graph '
-         'through their retry limits. Native Python errors on changed origins and graph input.'),
+         'through their retry limits. Strict changes on calls two through five match. Later observations and quiet retries can differ.'),
         ('signals','Which nested exceptions control replay?',
          'Combine rejection, an invalid argument and a user error. Reverse the group or remove '
          'the user error. Wrapping one user error can change the final counterexample.'),
@@ -2180,7 +2178,7 @@ def public_history_laws():
          'object by identity, including a choice that falls in a gap between IDs.'),
         ('pool','When does a rejected step consume a pool item?',
          'Reject in a consuming predicate, just after the draw, or after all candidates fail. '
-         'Compare the retry drain and intermediate pool sizes. The native handle lacks new_pool.'),
+         'Compare the retry drain and intermediate pool sizes. Both engines restore interrupted borrows.'),
         ('search','Can a rejected score lead the target search?',
          'Disallow the warm-up winner or the first improvement. Check the winner, search direction, '
          'observed scores and budget. Native Python matches all six subsets.'),
@@ -2202,6 +2200,8 @@ def public_history_laws():
             groups.append(report['subsets'])
             previous = ''
             versions = []
+            if name in 'restoration pool workers dispatch rules attempts wire confirmation walks'.split():
+                versions.append(('stateful','before pools'))
             if name in ('reservations','scores','competition'):
                 versions.append(('target','before replay'))
             if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):

@@ -62,9 +62,18 @@ class Printer:
     def resolve(self):
         self.live = False
 
+    def section(self, indent=0):
+        child = Printer(self.width)
+        self.tokens.append(("section", (indent, child)))
+        return child
+
     def flatten(self):
         for kind, item in self.tokens:
-            if kind == "region":
+            if kind == "section":
+                indent, child = item
+                for line in child.value().decode().splitlines():
+                    yield "line", " " * indent + line
+            elif kind == "region":
                 yield from item.flatten()
                 item.live = False
             else:
@@ -86,7 +95,14 @@ class Printer:
             elif kind in ("hard", "comment"):
                 length += self.width+1
         lines, line, indent, stack = [], "", 0, []
+        prefix = ""
         for i, (kind, arg) in enumerate(tokens):
+            if kind == "worker":
+                prefix = arg
+                continue
+            if kind == "line":
+                lines.append(arg)
+                continue
             broken = stack and stack[-1][1]
             if kind == "open":
                 stack.append((indent, len(line) + lengths.get(i, 0) > self.width))
@@ -99,7 +115,7 @@ class Printer:
                     line = " " * indent
                 line += arg
             elif kind == "hard" or (kind == "break" and broken):
-                lines.append(line.rstrip())
+                lines.append(prefix + line.rstrip())
                 line = " " * indent
             elif kind != "if" or broken:
                 line += arg

@@ -126,7 +126,7 @@ def tokens(data):
 
 
 def compress(data):
-    if len(data) > 8192:
+    if len(data) > 32768:
         return zlib.compress(data)
     bits = size = 0
 

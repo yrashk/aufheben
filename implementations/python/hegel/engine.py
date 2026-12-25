@@ -405,7 +405,7 @@ def key(values):
 
 
 def mutate(case, rng, seen):
-    groups = [sorted(set(g)) for g in case.spans.values()]
+    groups = [sorted(set(g) - {None}) for g in case.spans.values()]
     groups = [g for g in groups if len(g) > 1]
     if not groups:
         return

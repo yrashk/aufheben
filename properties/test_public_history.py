@@ -46,10 +46,30 @@ class Histories(unittest.TestCase):
         self.assertEqual([e[2]['x_1'] for e in negative['events'][-2:]],[-2,-1])
         self.assertEqual(len(runs['negative-lower-collapse']['failures']),1)
 
+    def test_stateful_repair(self):
+        for name in 'restoration pool workers dispatch rules attempts wire confirmation walks'.split():
+            for suffix in ('', '-fresh'):
+                old = report('before-stateful-'+name+suffix)
+                new = report('public-'+name+suffix)
+                for key in ('law','seed','examples','hegeltest','libhegel'):
+                    self.assertEqual(old[key],new[key])
+                self.assertEqual(list(old['subsets']),list(new['subsets']))
+                for step,r in new['subsets'].items():
+                    if name == 'confirmation':
+                        passed = step in ('initial','replacement','repair') or (
+                            step.startswith(('type-','site-')) and step[-1] in '23457')
+                    elif name == 'walks':
+                        passed = step.startswith('flat-')
+                    else:
+                        passed = name != 'wire'
+                    self.assertEqual((r['exact'],r['total']),(4 if passed else 0,4),(name,step))
+                    self.assertGreaterEqual(r['exact'],old['subsets'][step]['exact'])
+
     def test_pool_restoration(self):
         for seed,suffix in [(1599101,''),(1599259,'-fresh')]:
             batch = law.run(law.restoration,seed)
             self.assertEqual(batch,report('public-restoration'+suffix))
+            batch = report('before-stateful-restoration'+suffix)
             self.assertEqual(len(batch['subsets']),10)
             for r in batch['subsets'].values():
                 self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
@@ -85,6 +105,8 @@ class Histories(unittest.TestCase):
                     distinct.update(json.dumps(p,sort_keys=True) for _,p,_ in campaign(**row))
                 if campaign==law.search:
                     actual = report('before-search-search'+suffix)
+                else:
+                    actual = report('before-stateful-pool'+suffix)
                 for r in actual['subsets'].values():
                     self.assertEqual((r['total'],r['exact'],r['errors']),(4,0,4))
                     failure, = r['first']['native']['failures']
@@ -387,6 +409,8 @@ class Histories(unittest.TestCase):
             for seed,suffix in [(1541101,''),(1541259,'-fresh')]:
                 batch = law.run(campaign,seed)
                 self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                if campaign == law.confirmation:
+                    batch = report('before-stateful-confirmation'+suffix)
                 self.assertEqual(len(batch['subsets']),count)
                 for name,r in batch['subsets'].items():
                     self.assertEqual(r['total'],4)
@@ -449,6 +473,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1542101,''),(1542259,'-fresh')]:
             batch = law.run(law.walks,seed)
             self.assertEqual(batch,report('public-walks'+suffix))
+            batch = report('before-stateful-walks'+suffix)
             self.assertEqual(len(batch['subsets']),66)
             for name,r in batch['subsets'].items():
                 self.assertEqual(r['total'],4)
@@ -493,6 +518,7 @@ class Histories(unittest.TestCase):
             for seed,suffix in [(1543101,''),(1543259,'-fresh')]:
                 batch = law.run(campaign,seed)
                 self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                batch = report('before-stateful-'+campaign.__name__+suffix)
                 self.assertEqual(len(batch['subsets']),count)
                 for r in batch['subsets'].values():
                     self.assertEqual((r['total'],r['errors'],r['exact']),(4,4,0))
@@ -1190,6 +1216,7 @@ class Histories(unittest.TestCase):
         for seed,tail in [(1558101,''),(1558259,'-fresh')]:
             batch = law.run(law.dispatch,seed)
             self.assertEqual(batch,report('public-dispatch'+tail))
+            batch = report('before-stateful-dispatch'+tail)
             self.assertEqual(len(batch['subsets']),21)
             for name,r in batch['subsets'].items():
                 if name in ('constructor','invalid-limit'):
@@ -1576,6 +1603,7 @@ class Histories(unittest.TestCase):
         for seed,tail in [(1568101,''),(1568273,'-fresh')]:
             batch = law.run(law.workers,seed)
             self.assertEqual(batch,report('public-workers'+tail))
+            batch = report('before-stateful-workers'+tail)
             self.assertEqual(len(batch['subsets']),24)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['exact'],r['total']),(0,4))

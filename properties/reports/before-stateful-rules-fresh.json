@@ -1,0 +1,2671 @@
+{
+  "law": "rules",
+  "seed": 1543259,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 687,
+      "seed": 402,
+      "budget": 11
+    },
+    {
+      "k": 529,
+      "seed": 62174,
+      "budget": 17
+    },
+    {
+      "k": 1566,
+      "seed": 109559719,
+      "budget": 18
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "b16caf47c6a846a1b2652297c0409009577d485f94157291c7feb5be761a2c28",
+  "subsets": {
+    "weighted": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 64,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  9,
+                  false
+                ],
+                [
+                  "3801989509734900596",
+                  6,
+                  7,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  8,
+                  9,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  9,
+                  10,
+                  false
+                ],
+                [
+                  "12151622342271564127",
+                  10,
+                  11,
+                  false
+                ],
+                [
+                  "4292566895643532246",
+                  10,
+                  11,
+                  false
+                ]
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 2
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 64,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  9,
+                  false
+                ],
+                [
+                  "3801989509734900596",
+                  6,
+                  7,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  8,
+                  9,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  9,
+                  10,
+                  false
+                ],
+                [
+                  "12151622342271564127",
+                  10,
+                  11,
+                  false
+                ],
+                [
+                  "4292566895643532246",
+                  10,
+                  11,
+                  false
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42YAAi5GIOHAyMgIZTIwMiA4QAaMyQQAEA0AhA=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "reversed": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            },
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            },
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            },
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            },
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            },
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 0
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "draw_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 64,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  9,
+                  false
+                ],
+                [
+                  "3801989509734900596",
+                  6,
+                  7,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  8,
+                  9,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  9,
+                  10,
+                  false
+                ],
+                [
+                  "12151622342271564127",
+                  10,
+                  11,
+                  false
+                ],
+                [
+                  "4292566895643532246",
+                  10,
+                  11,
+                  false
+                ]
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "draw_1": 0
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 64,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.25098039215686274
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  9,
+                  false
+                ],
+                [
+                  "3801989509734900596",
+                  6,
+                  7,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  8,
+                  9,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  9,
+                  10,
+                  false
+                ],
+                [
+                  "12151622342271564127",
+                  10,
+                  11,
+                  false
+                ],
+                [
+                  "4292566895643532246",
+                  10,
+                  11,
+                  false
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic42YAAi5GIOHAyMgIZTIwMqByYEwAD/8AgQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "sampled": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.0
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 1.0
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  6,
+                  7,
+                  false
+                ]
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.0
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 1.0
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  6,
+                  7,
+                  false
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2cAAi5GEMnIyAhngjkAAp4AJQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "always": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.0
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  6,
+                  false
+                ]
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [
+                {
+                  "constraints": {
+                    "max_value": 254,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.02
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.0
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": true
+                },
+                {
+                  "constraints": {
+                    "p": 0.9999999997671694
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                }
+              ],
+              [
+                [
+                  "13628141335024534264",
+                  1,
+                  5,
+                  true
+                ],
+                [
+                  "3801989509734900596",
+                  2,
+                  3,
+                  false
+                ],
+                [
+                  "12925731602437354673",
+                  4,
+                  5,
+                  false
+                ],
+                [
+                  "13628141335024534264",
+                  5,
+                  6,
+                  false
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicY2MAAi5GEMnIyAhnAiEAAjkAIg=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            },
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              [],
+              null
+            ],
+            [
+              null,
+              "failed",
+              {},
+              [],
+              null
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "swap": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "AB",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "one": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "early": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [],
+              "end": true
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "none": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "AB",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "AB",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            },
+            {
+              "path": "AB",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [],
+              "end": true,
+              "suffix": 2
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "sampled-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "sampled-toggle": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].accepted",
+        "original": {
+          "calls": [
+            {
+              "path": "AA",
+              "accepted": 1,
+              "checks": [
+                0,
+                1,
+                2,
+                2
+              ],
+              "probes": [
+                0,
+                1,
+                2,
+                2
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "2"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "sampled-first": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "sampled-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "always-same": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "always-toggle": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "always-first": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1
+              ],
+              "probes": [
+                0,
+                1
+              ]
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "1"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "always-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].checks.length",
+        "original": {
+          "calls": [
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            },
+            {
+              "path": "A",
+              "accepted": 0,
+              "checks": [
+                0,
+                1,
+                1
+              ],
+              "probes": [
+                0,
+                1,
+                1
+              ],
+              "end": true
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            {
+              "path": "",
+              "accepted": 0,
+              "checks": [],
+              "probes": []
+            }
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "'TestCase' object has no attribute 'new_state_machine'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
