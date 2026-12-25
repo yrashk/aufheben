@@ -1601,6 +1601,14 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
+    if slug in ('float-stream','subnormal-stream','float-copy-repaired'):
+        name = slug.removesuffix('-repaired')
+        for batch,suffix in [(current,''),(fresh,'-fresh')]:
+            update = json.loads((ROOT/f'properties/reports/c-{name}{suffix}.json').read_text())
+            require(all(update[k]==batch[k] for k in ('seed','examples','sha256','hegeltest','libhegel'))
+                    and set(update['workers'])=={'c'} and 'c' in batch['workers'],
+                    f'Changed C sampling inputs for {slug}{suffix}')
+            batch['workers'].update(update['workers'])
     if slug in ('float-infinity','float-sign','float-nan-tie','float-suffix'):
         for batch, suffix in [(current,''),(fresh,'-fresh')]:
             update = json.loads((ROOT / f'properties/reports/python-{slug}{suffix}.json').read_text())
@@ -3258,10 +3266,12 @@ def float_copy_law(data):
     Replay each copy, widen both fields and change the failure threshold.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each cell counts exact
     outcomes in 24 trials including repeated controls. Both C++ paths, both Python paths and Lua now match
-    after diverging during generation. Kotlin now generates and replays the copies. Five paths returned errors
+    after diverging during generation. Kotlin and C now generate and replay the copies. Four paths returned errors
     throughout. These scores do not affect rank.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
+    <p>C sampling · <a href="{BLOB}/properties/reports/c-float-copy.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/c-float-copy-fresh.json">Fresh run</a></p>
     <p>Kotlin sampling · <a href="{BLOB}/properties/reports/kotlin-float-copy.json">First run</a> ·
     <a href="{BLOB}/properties/reports/kotlin-float-copy-fresh.json">Fresh run</a></p>
     <p>After repairs · <a href="{BLOB}/properties/reports/float-copy-repaired.json">First run</a> ·
@@ -3576,6 +3586,21 @@ def float_shrink_law(data):
 
 
 def float_stream_law(data):
+    c_links = []
+    distinct = set()
+    total = 0
+    for suffix in ('','-fresh','-expanded','-varied','-extra'):
+        path = f'properties/reports/c-sampling{suffix}.json'
+        report = json.loads((ROOT/path).read_text())
+        count = 0
+        for batch in report['batches']:
+            require(not batch['failures'] and len(batch['inputs'])==report['cases'],
+                    f'Incomplete C generation campaign in {path}')
+            distinct.update(json.dumps(i,sort_keys=True) for i in batch['inputs'])
+            count += len(batch['inputs'])
+        total += count
+        c_links.append(f'<a href="{BLOB}/{path}">Seed {report["seed"]} ({count})</a>')
+    require((total,len(distinct))==(2268,2267),'Changed C sampling overlap')
     tiny_steps = 'single longer fresh wide narrow reveal retarget tighten'.split()
     tiny, tiny_rows, tiny_code = history_results(data,'subnormal-stream',12,tiny_steps,has_before=False)
     tiny_headers = ''.join(f'<th>{step}</th>' for step in tiny_steps)
@@ -3603,6 +3628,15 @@ def float_stream_law(data):
     <tbody>{''.join(tiny_rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/subnormal-stream.json">Seed 1608101</a> ·
     <a href="{BLOB}/properties/reports/subnormal-stream-fresh.json">Seed 1608259</a></p>
+    <p>C originally matched only the replay columns in the subnormal table.
+    Both tables now use the same inputs with the native float sampler.
+    <a href="{BLOB}/properties/reports/c-float-stream.json">Stream rerun</a> ·
+    <a href="{BLOB}/properties/reports/c-float-stream-fresh.json">Fresh stream</a> ·
+    <a href="{BLOB}/properties/reports/c-subnormal-stream.json">Subnormal rerun</a> ·
+    <a href="{BLOB}/properties/reports/c-subnormal-stream-fresh.json">Fresh subnormals</a></p>
+    <p>C also matched {total:,} generation requests across nine families
+    with {len(distinct):,} distinct inputs. Float shrinking remains open.
+    {' · '.join(c_links)}</p>
     <p>Kotlin matched <a href="{BLOB}/properties/reports/kotlin-float-stream.json">both</a>
     <a href="{BLOB}/properties/reports/kotlin-float-stream-fresh.json">stream runs</a>.
     Across nine float families it matched 1,404 distinct generation requests at budgets 1–64.

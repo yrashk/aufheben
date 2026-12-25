@@ -7343,3 +7343,9 @@ still lacks float generation and replay.
 and 96 replay checks to F505–506. Ten paths matched both initially.
 C matched only replay. Ada, COBOL, Fortran and Pascal errored on valid
 controls. No extra ranking credit.
+
+[C sampling](properties/README.md#subnormal-streams-f536) now matches
+both batches of F505–506, F519 and F536. Eleven of 15 paths match these
+histories. The C public callback can generate, save and replay floats
+with a changed predicate. It keeps the first failure. The 240 generation
+errors on failure windows and the public shrink gap remain open.

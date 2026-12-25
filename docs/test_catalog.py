@@ -1600,9 +1600,10 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn('properties/reports/kotlin-floats.json',section)
             for slug in ('float-copy','float-stream'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
-                self.assertIn('10 of 15 paths matched',section)
+                self.assertIn('11 of 15 paths matched',section)
                 for suffix in ('','-fresh'):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
+                    self.assertIn(f'properties/reports/c-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-sampling{suffix}.json',guide)
             self.assertIn('properties/reports/kotlin-floats-generated.json',guide)
@@ -1715,6 +1716,10 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn('properties.html#float-shrink"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])
             for slug in ('float-shrink-before','float-shrink-before-fresh','lua-float-windows','lua-float-windows-fresh','lua-float-windows-expanded'):
                 self.assertIn(f'properties/reports/{slug}.json',guide)
+            for suffix in ('','-fresh','-expanded','-varied','-extra'):
+                self.assertIn(f'properties/reports/c-sampling{suffix}.json',guide)
+            for suffix in ('','-fresh'):
+                self.assertIn(f'properties/reports/c-subnormal-stream{suffix}.json',guide)
             for key in ('F505','F506','F536'):
                 self.assertIn(f'findings.html#{key}"',guide)
                 self.assertIn('properties.html#float-stream"',pages['findings.html'].split(f'id="{key}"')[1].split('</details>')[0])

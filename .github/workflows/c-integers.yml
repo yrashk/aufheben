@@ -46,6 +46,7 @@ jobs:
           python -m pip install -r requirements.txt
           python check_float_product.py --worker c ../implementations/c/build/worker
           python check_c_floats.py
+          python check_c_sampling.py
           python float_bounds.py --worker c ../implementations/c/build/worker --out "$RUNNER_TEMP/c-bounds.json"
           GIANT_C=../implementations/c/build/worker python -m unittest test_giant_translation
           CC=gcc-14 sh check_giant_mutations.sh

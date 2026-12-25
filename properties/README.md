@@ -13245,3 +13245,14 @@ and [1608259](reports/subnormal-stream-fresh.json).
 python subnormal_stream.py --worker python 'python -S ../implementations/python/worker.py' --subset reveal --out /tmp/reveal.json
 python -m unittest test_float_stream test_subnormal_stream
 ```
+
+C now matches both [stream](reports/c-float-stream.json) and
+[subnormal](reports/c-subnormal-stream.json) batches and the
+[copy histories](reports/c-float-copy.json), including their `-fresh`
+counterparts. Run `python check_c_sampling.py` after building the C
+worker. It also reruns [1584491](reports/c-sampling.json),
+[1585491](reports/c-sampling-fresh.json), [1585683](reports/c-sampling-expanded.json),
+[1608437](reports/c-sampling-varied.json) and [1608581](reports/c-sampling-extra.json)
+across nine float families. One of the 2,268 requests repeats.
+The tuple checker now includes F536 for 1,192 checks per path plus
+the Java control. Its 192 F536 checks overlap the C sampling checker.

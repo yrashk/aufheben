@@ -1,0 +1,142 @@
+{
+  "seed": 1585259,
+  "examples": [
+    {
+      "exponent": 0,
+      "ceiling": 25,
+      "limit": 50,
+      "seed": 0,
+      "budget": 3
+    },
+    {
+      "exponent": -10,
+      "ceiling": 27,
+      "limit": 142,
+      "seed": 348,
+      "budget": 12
+    },
+    {
+      "exponent": -7,
+      "ceiling": 28,
+      "limit": 197,
+      "seed": 8191,
+      "budget": 32
+    },
+    {
+      "exponent": -85,
+      "ceiling": 25,
+      "limit": 191,
+      "seed": 8,
+      "budget": 9
+    },
+    {
+      "exponent": 29,
+      "ceiling": 32,
+      "limit": 140,
+      "seed": 50,
+      "budget": 12
+    },
+    {
+      "exponent": -74,
+      "ceiling": 27,
+      "limit": 51,
+      "seed": 149794,
+      "budget": 4
+    },
+    {
+      "exponent": 2,
+      "ceiling": 35,
+      "limit": 79,
+      "seed": 1865,
+      "budget": 3
+    },
+    {
+      "exponent": 69,
+      "ceiling": 33,
+      "limit": 82,
+      "seed": 34809,
+      "budget": 32
+    },
+    {
+      "exponent": 87,
+      "ceiling": 29,
+      "limit": 200,
+      "seed": 21362641582,
+      "budget": 4
+    },
+    {
+      "exponent": -19,
+      "ceiling": 32,
+      "limit": 184,
+      "seed": 5,
+      "budget": 3
+    },
+    {
+      "exponent": 75,
+      "ceiling": 33,
+      "limit": 95,
+      "seed": 48958,
+      "budget": 4
+    },
+    {
+      "exponent": 36,
+      "ceiling": 29,
+      "limit": 152,
+      "seed": 511,
+      "budget": 3
+    }
+  ],
+  "sha256": "e44dd4a3679b6c4404fb754cadb692ded7377d9f323a82e778377b4be569bc32",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "single": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "adjacent": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "last_half": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fallback": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "2fa221629b5bc1afd011ae2c0a3465e48c4ad3a3"
+}

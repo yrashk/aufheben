@@ -1,4 +1,4 @@
-"""Run the supplied and generated float tuple replays against built workers."""
+"""Run the supplied and generated float tuple histories against built workers."""
 import argparse
 import json
 from pathlib import Path
@@ -9,6 +9,7 @@ import float_product_search
 import mixed_order
 import tuple_ties
 import overflow_order
+import subnormal_stream
 
 
 def main():
@@ -17,7 +18,7 @@ def main():
     args = parser.parse_args()
     histories = []
     expected = {}
-    for law in (float_product, float_product_search, mixed_order, tuple_ties, overflow_order):
+    for law in (float_product, float_product_search, mixed_order, tuple_ties, overflow_order, subnormal_stream):
         slug = law.__name__.replace('_','-')
         for suffix in ('','-fresh'):
             saved = json.loads(Path(f'reports/{slug}{suffix}.json').read_text())

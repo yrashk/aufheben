@@ -1,0 +1,137 @@
+{
+  "seed": 1608101,
+  "examples": [
+    {
+      "power": 1,
+      "negative": false,
+      "limit": 9,
+      "budget": 3,
+      "seed": 0
+    },
+    {
+      "power": 19,
+      "negative": false,
+      "limit": 42,
+      "budget": 32,
+      "seed": 127
+    },
+    {
+      "power": 12,
+      "negative": true,
+      "limit": 74,
+      "budget": 32,
+      "seed": 277
+    },
+    {
+      "power": 6,
+      "negative": true,
+      "limit": 114,
+      "budget": 3,
+      "seed": 269
+    },
+    {
+      "power": 22,
+      "negative": false,
+      "limit": 66,
+      "budget": 10,
+      "seed": 359
+    },
+    {
+      "power": 22,
+      "negative": true,
+      "limit": 64,
+      "budget": 32,
+      "seed": 3464
+    },
+    {
+      "power": 21,
+      "negative": true,
+      "limit": 110,
+      "budget": 10,
+      "seed": 556317853
+    },
+    {
+      "power": 5,
+      "negative": true,
+      "limit": 177,
+      "budget": 11,
+      "seed": 8192
+    },
+    {
+      "power": 18,
+      "negative": true,
+      "limit": 34,
+      "budget": 9,
+      "seed": 200147
+    },
+    {
+      "power": 8,
+      "negative": true,
+      "limit": 134,
+      "budget": 11,
+      "seed": 56818131
+    },
+    {
+      "power": 13,
+      "negative": true,
+      "limit": 167,
+      "budget": 32,
+      "seed": 539
+    },
+    {
+      "power": 15,
+      "negative": false,
+      "limit": 149,
+      "budget": 10,
+      "seed": 15251715632029020
+    }
+  ],
+  "sha256": "193de3b6c2eb2944850463068854bbff22d640fd4f6fd7baf2a6432f9e76a851",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c": {
+      "single": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "longer": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "fresh": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "wide": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "reveal": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "retarget": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "tighten": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "2fa221629b5bc1afd011ae2c0a3465e48c4ad3a3"
+}
