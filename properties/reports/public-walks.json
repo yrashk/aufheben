@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "7c07cc171c1836c062dcf723b2f0482d6cbcc417ee0685b75cdfe81252d39b7d",
+  "sha256": "216262cf76b78703e7da4237de460d9d312c4ec3aa958271ac952091d1e3d17c",
   "subsets": {
     "flat-save-bridge": {
       "exact": 4,
@@ -464,24 +464,6 @@
                   }
                 }
               ]
-            ],
-            [
-              null,
-              "gave_up",
-              {},
-              [
-                {
-                  "type": "integer",
-                  "value": 1,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 1,
-                    "max_value": 1,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
             ]
           ],
           "hints": [],
@@ -865,24 +847,6 @@
                   }
                 }
               ]
-            ],
-            [
-              null,
-              "gave_up",
-              {},
-              [
-                {
-                  "type": "integer",
-                  "value": 1,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 1,
-                    "max_value": 1,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
             ]
           ],
           "hints": [],
@@ -1178,35 +1142,6 @@
           "events": [
             [
               "generate",
-              "failed",
-              {},
-              [
-                {
-                  "type": "integer",
-                  "value": 3,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 3,
-                    "max_value": 3,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                },
-                {
-                  "type": "integer",
-                  "value": 7,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 7,
-                    "max_value": 7,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
-            ],
-            [
-              null,
               "failed",
               {},
               [
@@ -1534,38 +1469,6 @@
           "events": [
             [
               "generate",
-              "failed",
-              {
-                "draw_1": 3,
-                "draw_2": 7
-              },
-              [
-                {
-                  "type": "integer",
-                  "value": 3,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 3,
-                    "max_value": 3,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                },
-                {
-                  "type": "integer",
-                  "value": 7,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 7,
-                    "max_value": 7,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
-            ],
-            [
-              null,
               "failed",
               {
                 "draw_1": 3,
@@ -1990,47 +1893,6 @@
                   }
                 }
               ]
-            ],
-            [
-              null,
-              "failed",
-              {
-                "draw_1": 3,
-                "draw_2": true,
-                "draw_3": 7
-              },
-              [
-                {
-                  "type": "integer",
-                  "value": 3,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 3,
-                    "max_value": 3,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                },
-                {
-                  "type": "boolean",
-                  "value": true,
-                  "was_forced": true,
-                  "constraints": {
-                    "p": 1.0
-                  }
-                },
-                {
-                  "type": "integer",
-                  "value": 7,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 7,
-                    "max_value": 7,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
             ]
           ],
           "hints": [],
@@ -2388,47 +2250,6 @@
           "events": [
             [
               "generate",
-              "failed",
-              {
-                "draw_1": 3,
-                "draw_2": false,
-                "draw_3": 7
-              },
-              [
-                {
-                  "type": "integer",
-                  "value": 3,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 3,
-                    "max_value": 3,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                },
-                {
-                  "type": "boolean",
-                  "value": false,
-                  "was_forced": false,
-                  "constraints": {
-                    "p": 0.5
-                  }
-                },
-                {
-                  "type": "integer",
-                  "value": 7,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 7,
-                    "max_value": 7,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
-            ],
-            [
-              null,
               "failed",
               {
                 "draw_1": 3,
@@ -2994,94 +2815,6 @@
           "events": [
             [
               "generate",
-              "failed",
-              {
-                "draw_1": 1,
-                "draw_2": 2,
-                "draw_3": 3
-              },
-              [
-                {
-                  "type": "clone",
-                  "value": [
-                    {
-                      "type": "integer",
-                      "value": 1,
-                      "was_forced": false,
-                      "constraints": {
-                        "min_value": 1,
-                        "max_value": 1,
-                        "weights": null,
-                        "shrink_towards": 0
-                      }
-                    }
-                  ],
-                  "was_forced": false,
-                  "constraints": {
-                    "spans": [
-                      [
-                        "12151622342271564127",
-                        0,
-                        1,
-                        false
-                      ],
-                      [
-                        "4292566895643532246",
-                        0,
-                        1,
-                        false
-                      ]
-                    ]
-                  }
-                },
-                {
-                  "type": "clone",
-                  "value": [
-                    {
-                      "type": "integer",
-                      "value": 2,
-                      "was_forced": false,
-                      "constraints": {
-                        "min_value": 2,
-                        "max_value": 2,
-                        "weights": null,
-                        "shrink_towards": 0
-                      }
-                    }
-                  ],
-                  "was_forced": false,
-                  "constraints": {
-                    "spans": [
-                      [
-                        "12151622342271564127",
-                        0,
-                        1,
-                        false
-                      ],
-                      [
-                        "4292566895643532246",
-                        0,
-                        1,
-                        false
-                      ]
-                    ]
-                  }
-                },
-                {
-                  "type": "integer",
-                  "value": 3,
-                  "was_forced": false,
-                  "constraints": {
-                    "min_value": 3,
-                    "max_value": 3,
-                    "weights": null,
-                    "shrink_towards": 0
-                  }
-                }
-              ]
-            ],
-            [
-              null,
               "failed",
               {
                 "draw_1": 1,

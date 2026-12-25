@@ -531,3 +531,22 @@ from properties with the pinned original installed. Both Python workers
 matched 739 frozen runs separately. Round removal is a bounded fallback.
 General shrink traces, graph recordings, confirmation under changing
 predicates, observation files and exact worker timing remain open.
+
+### Strict final observations (F528)
+
+CPython 3.12.14 passed both edition 2 examples under `python -S`.
+Strict picker bounds failed at (0, 0, 0). An extra dollar failed at
+zero cents and reproduced from `AAEAAAAACgEAAAAA`. Restoring floor
+division gave DidNotReproduce on that recording.
+
+Run `python -S -m unittest test_engine test_frontend` (91 passed) and
+`python -m pytest -q tests/test_stateful.py` (42 passed). The new
+test_final_observation_delivery also passed on isolated hegeltest 0.6.1
+with libhegel 0.53.8. Delivering before checking the origin leaked a
+sixth event on rejection. Copying the generation listeners dropped the
+stable final event when the generation phase was hidden. Both mutations
+failed the regression. Replay after rejection completed four attempts.
+
+[Paired evidence](../../properties/README.md#strict-final-observations-f528)
+covers strict generation with shrinking disabled. Statistics, quiet
+confirmation, graph replay and general listener changes remain incomplete.

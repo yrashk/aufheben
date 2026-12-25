@@ -215,3 +215,9 @@ Larger inputs still use the standard library fallback.
 cover controlled schedules. The clock prefix uses worker assignment
 time. Comparisons exclude elapsed milliseconds. The nondeterministic
 fallback counts matches in five replays and does not build a graph.
+
+For [strict confirmation](../../properties/README.md#strict-final-observations-f528)
+the Python backend captures the last visit independently of the generation
+mask and delivers it after checking status and origin. The regression
+compares the visit number and feature payload on the actual replay.
+Quiet retry scheduling and graph replay remain open.

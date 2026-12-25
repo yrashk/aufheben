@@ -6,6 +6,41 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_final_observation_delivery(self):
+        visits, events = [], []
+        change = False
+
+        def prop(tc):
+            visits.append(tc.draw(g.integers(0, 9)))
+            tc.event('visit-' + str(len(visits)))
+            if change and len(visits) >= 6:
+                tc.reject()
+            raise ValueError(visits[-1])
+
+        def collect(obs):
+            if isinstance(obs, hegel.TestCaseObservation):
+                events.append((len(visits), obs.metadata.phase, obs.features))
+
+        options = dict(database=None, seed=0, test_cases=1,
+                       phases=[hegel.Phase.generate], nondeterminism_strictness='error')
+        with hegel.observe(collect):
+            with self.assertRaises(ValueError) as failed:
+                hegel.run(prop, observability_phases=[], **options)
+            self.assertEqual(visits, [7] * 6)
+            self.assertEqual(events, [(6, None, {'visit-6': ''})])
+            saved = failed.exception.__notes__[-1].split('"')[1]
+            self.assertEqual(saved, 'AAEAAAAACgEAAAAH')
+            visits.clear()
+            events.clear()
+            change = True
+            with self.assertRaises(hegel.Flaky):
+                hegel.run(prop, observability_phases=[hegel.Phase.generate], **options)
+            self.assertEqual(visits, [7] * 6)
+            with self.assertRaises(hegel.DidNotReproduce):
+                hegel.run(prop, database=None, reproduce_blob=saved)
+            self.assertEqual(visits, [7] * 10)
+            self.assertEqual(events, [(1, 'generate', {'visit-1': ''})])
+
     def test_pool_exception_replay(self):
         rows = []
         accept = repair = False

@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "c17c69acdcd6f1f26d544d5d9d38c30dda76b5d909a8447e5a14a20df68f11b3",
+  "sha256": "fab96b2190c03e35354560360e7f6309d429fa5cfa8c335f9ba4c031e0b561c2",
   "subsets": {
     "parent-fail": {
       "exact": 0,
@@ -2398,6 +2398,28 @@
               ]
             ],
             [
+              "first",
+              "new",
+              "local",
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 2,
+                      "max_value": 2,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ]
+              ]
+            ],
+            [
               "second",
               "new",
               "local",
@@ -2425,28 +2447,6 @@
               "local",
               [
                 "generate",
-                "failed",
-                [
-                  {
-                    "type": "integer",
-                    "value": 2,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 2,
-                      "max_value": 2,
-                      "weights": null,
-                      "shrink_towards": 0
-                    }
-                  }
-                ]
-              ]
-            ],
-            [
-              "first",
-              "old",
-              "local",
-              [
-                null,
                 "failed",
                 [
                   {
@@ -2778,7 +2778,7 @@
     "delivery-fail": {
       "exact": 0,
       "total": 4,
-      "without_statistics": 0,
+      "without_statistics": 4,
       "first": {
         "index": 0,
         "field": ".events[5][0]",
@@ -3178,6 +3178,28 @@
               ]
             ],
             [
+              "first",
+              "new",
+              "local",
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 2,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 2,
+                      "max_value": 2,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ]
+              ]
+            ],
+            [
               "second",
               "new",
               "local",
@@ -3205,28 +3227,6 @@
               "local",
               [
                 "generate",
-                "failed",
-                [
-                  {
-                    "type": "integer",
-                    "value": 2,
-                    "was_forced": false,
-                    "constraints": {
-                      "min_value": 2,
-                      "max_value": 2,
-                      "weights": null,
-                      "shrink_towards": 0
-                    }
-                  }
-                ]
-              ]
-            ],
-            [
-              "first",
-              "old",
-              "local",
-              [
-                null,
                 "failed",
                 [
                   {

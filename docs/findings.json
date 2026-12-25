@@ -3114,7 +3114,7 @@
       "category": "Settings",
       "title": "Moving a suppressed raise can break confirmation",
       "case": "Draw zero every time. Keep the visible ValueError fixed and move its underlying KeyError to another line on the sixth callback.",
-      "body": "With strictness error the original raises Flaky on callback six. Moving the change to callback seven leaves all six callbacks unchanged. Native Python now raises Flaky, but the [sixth callback](properties/reports/public-confirmation.json) emits an extra observation."
+      "body": "With strictness error the original raises Flaky on callback six. Moving the change to callback seven leaves all six callbacks unchanged. Both engines now raise Flaky and suppress the [sixth observation](properties/reports/public-confirmation.json)."
     },
     {
       "id": "F376",

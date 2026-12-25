@@ -2127,7 +2127,7 @@ def public_history_laws():
         ('confirmation','When does a change of exception become visible?',
          'Move the hidden raise site or change the exception type on a selected invocation. '
          'Compare strict and quiet confirmation. Replay an ordinary recording and a graph '
-         'through their retry limits. Strict changes on calls two through five match. Later observations and quiet retries can differ.'),
+         'through their retry limits. Strict changes on calls two through six match. Quiet retries and graph replay still differ.'),
         ('signals','Which nested exceptions control replay?',
          'Combine rejection, an invalid argument and a user error. Reverse the group or remove '
          'the user error. Wrapping one user error can change the final counterexample.'),
@@ -2206,6 +2206,8 @@ def public_history_laws():
             versions = []
             if name in 'restoration pool workers dispatch rules attempts wire confirmation walks'.split():
                 versions.append(('stateful','before pools'))
+            if name in ('publication','listeners','confirmation','walks'):
+                versions.append(('delivery','before final delivery'))
             if name in ('reservations','scores','competition'):
                 versions.append(('target','before replay'))
             if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):

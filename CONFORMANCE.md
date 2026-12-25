@@ -6752,7 +6752,7 @@ about real thread interleavings or asynchronous failures.
 | Law | 1541101 | 1541259 | Native limitations per batch |
 | --- | --- | --- | --- |
 | F374 identity | [52/96](properties/reports/public-identity.json) | [52/96](properties/reports/public-identity-fresh.json) | 40 distinct-origin traces differ. Four captured pairs are unreached. All supplied pairs and duplicate replays match. |
-| F375–376 confirmation | [52/100](properties/reports/public-confirmation.json) | [52/100](properties/reports/public-confirmation-fresh.json) | 32 additional strict changes match. Observation timing on call six and quiet confirmation still differ. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
+| F375–376 confirmation | [60/100](properties/reports/public-confirmation.json) | [60/100](properties/reports/public-confirmation-fresh.json) | All strict changes match. Quiet confirmation still differs. 20 graph inputs error before a callback. Stable confirmation and ordinary replay match. |
 | F377 signals | [20/24](properties/reports/public-signals.json) | [20/24](properties/reports/public-signals-fresh.json) | Four nested shrinks report two instead of one. The four mixed-hint replay subsets match. |
 
 ### Graph replay paths
@@ -6786,7 +6786,7 @@ selections, checks, choices, spans and callbacks.
 
 | Law | 1544101 | 1544259 | Native limitation |
 | --- | --- | --- | --- |
-| F385–387 listeners | [0/40](properties/reports/public-listeners.json) | [0/40](properties/reports/public-listeners-fresh.json) | Missing statistics summaries in every history. Without summaries 20/40 agree per batch. |
+| F385–387 listeners | [0/40](properties/reports/public-listeners.json) | [0/40](properties/reports/public-listeners-fresh.json) | Missing statistics summaries in every history. Without summaries 24/40 agree per batch. |
 
 The second comparison is diagnostic and overlaps the first. Native Python
 captures recipients before the test, retains them through final failure and
@@ -7277,3 +7277,5 @@ predicates. Native Python went from 40 errors to 40 exact steps in each batch.
 checks publication on the last replay. Native Python initially matched
 64/84 steps per batch. Four abort paths leaked a case and one stable
 control lost the final case under an empty phase mask.
+Both batches now match 84/84 steps. Strict confirmation, quiet retries
+and statistics remain separately scored.

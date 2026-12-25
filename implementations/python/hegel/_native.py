@@ -208,6 +208,7 @@ class TestCase(Case):
         self.notes = []
         self.document = None
         self.listeners = []
+        self.defer_observation = False
         self.scores = _Observations()
         self.phase = "generate"
         self.collections = []
@@ -386,7 +387,7 @@ class TestCase(Case):
         self.status = status
         self.origin = origin
         self.summary, self.detail = summary, detail
-        if self.listeners and self.phase != "shrink":
+        if self.listeners and self.phase != "shrink" and not self.defer_observation:
             self.emit_observation()
 
     def note(self, message):
@@ -653,7 +654,10 @@ class Run:
                         check.strict_prefix = check.replaying = True
                         if attempt == 4:
                             check.phase = None
-                            check.listeners = case.listeners
+                            # Capture the final visit independently of the generation
+                            # mask. Strict replay may still abort after the callback.
+                            check.listeners = ObservationListener.current()
+                            check.defer_observation = True
                             check.start = getattr(case, "start", start)
                             check.property = getattr(case, "property", "<unknown>")
                         confirmed = callback(check)
@@ -670,6 +674,9 @@ class Run:
                                     and self.sink is not None):
                                 self.sink(message)
                         return outcome.exception, blob(values) if matches else None
+                    if check.listeners:
+                        check.listeners = ObservationListener.current()
+                        check.emit_observation()
                     return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
                     simple = self.simplify_recursive(callback, case, outcome)

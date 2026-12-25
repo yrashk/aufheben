@@ -1592,6 +1592,9 @@ class CatalogTest(unittest.TestCase):
             section = guide.split('id="public-publication"')[1].split('</details>')[0]
             self.assertIn('21 subsets',section)
             self.assertIn('hidden-stable-6',section)
+            self.assertEqual(section.count('<td>4/4</td>'),42)
+            for suffix in ('','-fresh'):
+                self.assertIn(f'properties/reports/before-delivery-publication{suffix}.json',section)
             self.assertIn('findings.html#F528"',section)
             section = guide.split('id="public-restoration"')[1].split('</details>')[0]
             self.assertIn('10 subsets',section)

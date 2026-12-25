@@ -12834,7 +12834,7 @@ to regenerate comparisons in memory and check the archived failure
 categories. The original runs under `-I` and native Python under `-S`.
 Each column links the same examples on both sides of the change.
 
-| Law | Primary before | Primary now | Fresh before | Fresh now |
+| Law | Primary before | Primary after pools | Fresh before | Fresh after pools |
 |---|---|---|---|---|
 | restoration | [0/40](reports/before-stateful-restoration.json) | [40/40](reports/public-restoration.json) | [0/40](reports/before-stateful-restoration-fresh.json) | [40/40](reports/public-restoration-fresh.json) |
 | pool | [0/12](reports/before-stateful-pool.json) | [12/12](reports/public-pool.json) | [0/12](reports/before-stateful-pool-fresh.json) | [12/12](reports/public-pool-fresh.json) |
@@ -12843,13 +12843,13 @@ Each column links the same examples on both sides of the change.
 | rules | [0/68](reports/before-stateful-rules.json) | [68/68](reports/public-rules.json) | [0/68](reports/before-stateful-rules-fresh.json) | [68/68](reports/public-rules-fresh.json) |
 | attempts | [0/52](reports/before-stateful-attempts.json) | [52/52](reports/public-attempts.json) | [0/52](reports/before-stateful-attempts-fresh.json) | [52/52](reports/public-attempts-fresh.json) |
 | wire | [0/44](reports/before-stateful-wire.json) | [0/44](reports/public-wire.json) | [0/44](reports/before-stateful-wire-fresh.json) | [0/44](reports/public-wire-fresh.json) |
-| confirmation | [20/100](reports/before-stateful-confirmation.json) | [52/100](reports/public-confirmation.json) | [20/100](reports/before-stateful-confirmation-fresh.json) | [52/100](reports/public-confirmation-fresh.json) |
-| walks | [132/264](reports/before-stateful-walks.json) | [132/264](reports/public-walks.json) | [132/264](reports/before-stateful-walks-fresh.json) | [132/264](reports/public-walks-fresh.json) |
+| confirmation | [20/100](reports/before-stateful-confirmation.json) | [52/100](reports/before-delivery-confirmation.json) | [20/100](reports/before-stateful-confirmation-fresh.json) | [52/100](reports/before-delivery-confirmation-fresh.json) |
+| walks | [132/264](reports/before-stateful-walks.json) | [132/264](reports/before-delivery-walks.json) | [132/264](reports/before-stateful-walks-fresh.json) | [132/264](reports/before-delivery-walks-fresh.json) |
 
 The first six laws exercise 88 subsets with four histories each per
 batch. Seeds overlap. Worker checks normalize elapsed milliseconds.
 Strict confirmation now agrees for changes on calls two through five.
-Call six emits an extra observation. Quiet retries, graph construction
+Call six still emitted an extra observation at this revision. Quiet retries, graph construction
 and replay, file output and shrink metadata still differ. Wire matches
 all 44 calls and exception histories per batch under its narrower
 comparison. These public histories stay separate from worker rankings.
@@ -12873,3 +12873,21 @@ python -m unittest test_public_history.Histories.test_publication test_public_hi
 [1600259](reports/public-publication-fresh.json) each score 21 subsets
 over four programs. Both share the seed-zero boundary. These checks
 overlap F375 and stay outside worker rankings.
+
+The pinned [final replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L2046-L2072)
+checks both status and origin. At seed zero and budget one the recording
+`AAEAAAAACgEAAAAH` holds 7. Only a stable failure publishes visit six.
+The following links preserve each earlier trace, including quiet graph
+attempts where the first difference and the score stay unchanged.
+
+| Law | Primary before | Primary after | Fresh before | Fresh after |
+|---|---|---|---|---|
+| publication | [64/84](reports/before-delivery-publication.json) | [84/84](reports/public-publication.json) | [64/84](reports/before-delivery-publication-fresh.json) | [84/84](reports/public-publication-fresh.json) |
+| confirmation | [52/100](reports/before-delivery-confirmation.json) | [60/100](reports/public-confirmation.json) | [52/100](reports/before-delivery-confirmation-fresh.json) | [60/100](reports/public-confirmation-fresh.json) |
+| listeners | [0/40](reports/before-delivery-listeners.json) | [0/40](reports/public-listeners.json) | [0/40](reports/before-delivery-listeners-fresh.json) | [0/40](reports/public-listeners-fresh.json) |
+| walks | [132/264](reports/before-delivery-walks.json) | [132/264](reports/public-walks.json) | [132/264](reports/before-delivery-walks-fresh.json) | [132/264](reports/public-walks-fresh.json) |
+
+Listener schedules agree on 24/40 steps when statistics are removed,
+up from 20/40. This diagnostic earns no exact credit. Run
+`python -m unittest test_public_history.Histories.test_delivery_repair`
+to check the paired reports and subset scores.

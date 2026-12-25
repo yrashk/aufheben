@@ -50,7 +50,8 @@ class Histories(unittest.TestCase):
         for name in 'restoration pool workers dispatch rules attempts wire confirmation walks'.split():
             for suffix in ('', '-fresh'):
                 old = report('before-stateful-'+name+suffix)
-                new = report('public-'+name+suffix)
+                version = 'before-delivery-' if name in ('confirmation','walks') else 'public-'
+                new = report(version+name+suffix)
                 for key in ('law','seed','examples','hegeltest','libhegel'):
                     self.assertEqual(old[key],new[key])
                 self.assertEqual(list(old['subsets']),list(new['subsets']))
@@ -70,12 +71,32 @@ class Histories(unittest.TestCase):
             batch = law.run(law.publication,seed)
             self.assertEqual(batch,report('public-publication'+suffix))
             self.assertEqual(len(batch['subsets']),21)
+            for r in batch['subsets'].values():
+                self.assertEqual((r['total'],r['exact']),(4,4))
+            batch = report('before-delivery-publication'+suffix)
             for name,r in batch['subsets'].items():
                 missed = name=='hidden-stable-6' or (
                     name.startswith('generate-') and name.endswith('-6') and 'stable' not in name)
                 self.assertEqual((r['total'],r['exact']),(4,0 if missed else 4))
                 if missed:
                     self.assertEqual(r['first']['field'],'.events.length')
+
+    def test_delivery_repair(self):
+        for name in ('publication','listeners','confirmation','walks'):
+            for suffix in ('','-fresh'):
+                old = report('before-delivery-'+name+suffix)
+                new = report('public-'+name+suffix)
+                for key in ('law','seed','examples','hegeltest','libhegel'):
+                    self.assertEqual(old[key],new[key])
+                self.assertEqual(list(old['subsets']),list(new['subsets']))
+                for step,r in new['subsets'].items():
+                    before = old['subsets'][step]
+                    gain = name=='confirmation' and step in ('type-6','site-6')
+                    if name!='publication':
+                        self.assertEqual(r['exact'],before['exact']+4*gain)
+                    if name=='listeners':
+                        self.assertEqual(r['without_statistics'],
+                                         before['without_statistics']+4*(step=='delivery-fail'))
 
     def test_publication_mutations(self):
         steps = list(law.publication(2,0,1))
@@ -602,7 +623,7 @@ class Histories(unittest.TestCase):
             self.assertEqual(len(batch['subsets']),10)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['exact'],r['total']),(0,4))
-                same = name.startswith(('child-','parent-')) or name=='delivery-pass'
+                same = name.startswith(('child-','parent-','delivery-'))
                 self.assertEqual(r['without_statistics'],4 if same else 0)
 
     def test_listener_mutations(self):
