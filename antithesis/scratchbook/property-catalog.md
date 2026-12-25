@@ -365,3 +365,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   distinguishes score reservations from visible events across generation and confirmation.
 * [F527 pool restoration](properties/pool-restoration.md) (high priority)
   follows equal objects through a throwing filter, new entries and replay gaps.
+* [F528 final case delivery](properties/final-delivery.md) (high priority)
+  separates confirmed failures from strict aborts under an empty observation mask.

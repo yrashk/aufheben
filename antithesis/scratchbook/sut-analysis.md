@@ -469,3 +469,5 @@ while 3284–3314 passes recorded targets to observation independently.
 F527 scope is restoring borrowed pool entries after a failed filter.
 Python stateful.py 1030–1081 delegates selection and restoration to
 the handle. Pinned native/data_source.rs 510–554 selects active IDs.
+
+F528 discovery scope. A strict confirmation can change on its last callback. Trace the publication boundary between failure evaluation and final listener delivery across changed predicates and observation masks. See pinned test_runner.rs and Python runner.py.

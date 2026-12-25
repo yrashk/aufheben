@@ -12853,3 +12853,23 @@ Call six emits an extra observation. Quiet retries, graph construction
 and replay, file output and shrink metadata still differ. Wire matches
 all 44 calls and exception histories per batch under its narrower
 comparison. These public histories stay separate from worker rankings.
+
+### Strict final observations (F528)
+
+[Publication](public_history.py) varies integer bounds, seed and budget,
+then changes the fifth or sixth visit into a pass, rejection, different
+exception or extra draw. Compare the exact visit number, features,
+arguments, nodes and phase. Hiding generation leaves only the stable
+sixth failure. The original recording must match the independently
+encoded tape used for pass, reject and replacement replays.
+
+```sh
+python public_history.py publication --subset hidden-stable-6
+python public_history.py publication --seed 1600259 --subset generate-extra-6
+python -m unittest test_public_history.Histories.test_publication test_public_history.Histories.test_publication_mutations
+```
+
+[1600101](reports/public-publication.json) and
+[1600259](reports/public-publication-fresh.json) each score 21 subsets
+over four programs. Both share the seed-zero boundary. These checks
+overlap F375 and stay outside worker rankings.

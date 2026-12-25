@@ -1139,6 +1139,33 @@ def identity(k,seed,budget):
                 yield 'captured',captured,dict(calls=calls,events=[],hints=[],failures=failures)
 
 
+def publication(k,seed,budget):
+    """Only a confirmed final failure is visible outside the phase mask."""
+    base = dict(structure='publication',lo=0,hi=k+7,seed=seed,budget=budget,
+                phases=['generate'],strict='error')
+    raw = ref.record(dict(kind='integer',lo=0,hi=k+7),seed,budget=budget)
+    x = raw['trace'][0]['draws'][0]
+    for mask in ('generate','hidden'):
+        visible = ['generate'] if mask=='generate' else []
+        for mode in ('stable','pass','reject','replace','extra'):
+            for change in ([6] if mode=='stable' else [5,6]):
+                p = dict(base,mode=mode,change=change,visible=visible)
+                stable = mode=='stable'
+                r = observed(p,[x]*change,[('generate',x)] if visible else [],
+                             [x] if stable else [],lambda v:'ValueError')
+                for event in r['events']:
+                    visit = 1 if event[0] else 6
+                    event.extend([visit,{'visit-'+str(visit):''}])
+                if not stable:
+                    r['failures'] = [['Flaky',[]]]
+                yield f'{mask}-{mode}-{change}',p,r
+    for mode in ('pass','reject','replace'):
+        p = dict(base,mode=mode,change=1,blob=canonical((x,)))
+        changed = mode=='replace'
+        yield 'replay-'+mode,p,dict(calls=[x]*(1 if changed else 4),events=[],hints=[],
+            failures=[['TypeError',[str(x)]]] if changed else [['DidNotReproduce',[]]])
+
+
 def confirmation(k,seed,budget):
     x = k-2
     base = dict(lo=x,hi=x,seed=seed,budget=budget,phases=['generate'])
@@ -4303,6 +4330,7 @@ seeds = {
     1561101:(calendar,),
     1560101:(ticks,),
     1559101:(patterns,),
+    1600101:(publication,),
     1599101:(restoration,),
     1598101:(masking,),
     1597101:(reservations,),

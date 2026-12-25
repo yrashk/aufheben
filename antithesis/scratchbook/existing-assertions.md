@@ -388,3 +388,5 @@ Python tests/test_test_case.py checks ordinary target and event calls.
 F356 checks conservation after retry. F455–457 cover worker routing.
 Neither pins how entries added by a filter and newly restored entries
 compete for the next recorded index when equal objects coexist.
+
+F375 varies exception chains on calls two through seven. The native trace publishes a second event on call six even though strictness aborts. Audit passes, rejections and listener visibility separately.

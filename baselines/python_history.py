@@ -310,6 +310,21 @@ def structure(tc,p,calls):
         calls.append('unexpected suffix')
     if len(calls)<p.get('until',1) or p.get('repair') or x==p.get('allow_value'):
         return
+    if p['structure']=='publication':
+        visit = len(calls)
+        tc.event('visit-'+str(visit))
+        if visit >= p['change']:
+            mode = p['mode']
+            if mode == 'pass':
+                return
+            if mode == 'reject':
+                tc.reject()
+            if mode == 'extra':
+                tc.draw(g.booleans())
+                calls.append('unexpected suffix')
+            if mode == 'replace':
+                raise TypeError(x)
+        raise ValueError(x)
     if p['structure']=='signals':
         leaves = [h.AssumeFailed(),h.InvalidArgument('bad')]
         if x and not p.get('remove'):
@@ -850,6 +865,8 @@ def run(p, db):
                 events.append([o.metadata.phase,o.status,o.metadata.choice_nodes])
             else:
                 events.append([o.metadata.phase,o.status,o.arguments,o.metadata.choice_nodes])
+                if p.get('structure') == 'publication':
+                    events[-1].extend([len(calls),o.features])
                 if 'steps' in p:
                     events[-1].append(o.metadata.choice_spans)
                 if 'masking' in p or 'suffix' in p or 'octets' in p or 'goals' in p or 'score' in p or 'precision' in p or 'scale' in p or 'bias' in p:

@@ -7272,3 +7272,8 @@ separate. The measurements cover deterministic Python callbacks.
 checks exception cleanup, identity, fresh ID windows and changed
 predicates. Native Python went from 40 errors to 40 exact steps in each batch.
 [Paired evidence](properties/README.md#python-pool-and-machine-repair) preserves the earlier results for all nine affected laws.
+
+[F528 strict final observations](properties/README.md#strict-final-observations-f528)
+checks publication on the last replay. Native Python initially matched
+64/84 steps per batch. Four abort paths leaked a case and one stable
+control lost the final case under an empty phase mask.

@@ -65,6 +65,36 @@ class Histories(unittest.TestCase):
                     self.assertEqual((r['exact'],r['total']),(4 if passed else 0,4),(name,step))
                     self.assertGreaterEqual(r['exact'],old['subsets'][step]['exact'])
 
+    def test_publication(self):
+        for seed,suffix in [(1600101,''),(1600259,'-fresh')]:
+            batch = law.run(law.publication,seed)
+            self.assertEqual(batch,report('public-publication'+suffix))
+            self.assertEqual(len(batch['subsets']),21)
+            for name,r in batch['subsets'].items():
+                missed = name=='hidden-stable-6' or (
+                    name.startswith('generate-') and name.endswith('-6') and 'stable' not in name)
+                self.assertEqual((r['total'],r['exact']),(4,0 if missed else 4))
+                if missed:
+                    self.assertEqual(r['first']['field'],'.events.length')
+
+    def test_publication_mutations(self):
+        steps = list(law.publication(2,0,1))
+        results, = law.execute([steps],'-I')
+        cases = {name:r for (name,_,_),r in zip(steps,results,strict=True)}
+        stable = cases['hidden-stable-6']
+        self.assertEqual(stable['hints'],['AAEAAAAACgEAAAAH'])
+        self.assertEqual(stable['events'][0][-2:],[6,{'visit-6':''}])
+        self.assertEqual(cases['replay-reject']['calls'],[7]*4)
+        self.assertEqual(cases['replay-replace']['calls'],[7])
+        for change in ('pass','reject','extra','replace'):
+            failed = cases['generate-'+change+'-6']
+            self.assertEqual(failed['calls'],[7]*6)
+            self.assertEqual(failed['failures'],[['Flaky',[]]])
+            self.assertEqual(failed['hints'],[])
+            self.assertEqual(failed['events'],cases['generate-'+change+'-5']['events'])
+            leaked = dict(failed,events=failed['events']+stable['events'])
+            self.assertEqual(law.difference(failed,leaked)[0],'.events.length')
+
     def test_pool_restoration(self):
         for seed,suffix in [(1599101,''),(1599259,'-fresh')]:
             batch = law.run(law.restoration,seed)

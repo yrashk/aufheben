@@ -1,0 +1,644 @@
+{
+  "law": "publication",
+  "seed": 1600101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 4095,
+      "seed": 0,
+      "budget": 13
+    },
+    {
+      "k": 15,
+      "seed": 2714425,
+      "budget": 2
+    },
+    {
+      "k": 194,
+      "seed": 28234,
+      "budget": 16
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "42eeb78e64fd1c989b1ba30feae603503d239d4163adb986485f8243d4d04a85",
+  "subsets": {
+    "generate-stable-6": {
+      "exact": 4,
+      "total": 4
+    },
+    "generate-pass-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "generate-pass-6": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ],
+            [
+              null,
+              "passed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              6,
+              {
+                "visit-6": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "generate-reject-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "generate-reject-6": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ],
+            [
+              null,
+              "gave_up",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              6,
+              {
+                "visit-6": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "generate-replace-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "generate-replace-6": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ],
+            [
+              null,
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              6,
+              {
+                "visit-6": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "generate-extra-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "generate-extra-6": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              1,
+              {
+                "visit-1": ""
+              }
+            ],
+            [
+              null,
+              "gave_up",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false,
+                  "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                    "weights": null,
+                    "shrink_towards": 0
+                  }
+                }
+              ],
+              6,
+              {
+                "visit-6": ""
+              }
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "hidden-stable-6": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              null,
+              "failed",
+              {
+                "x_1": 7
+              },
+              [
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              6,
+              {
+                "visit-6": ""
+              }
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "hidden-pass-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-pass-6": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-reject-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-reject-6": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-replace-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-replace-6": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-extra-5": {
+      "exact": 4,
+      "total": 4
+    },
+    "hidden-extra-6": {
+      "exact": 4,
+      "total": 4
+    },
+    "replay-pass": {
+      "exact": 4,
+      "total": 4
+    },
+    "replay-reject": {
+      "exact": 4,
+      "total": 4
+    },
+    "replay-replace": {
+      "exact": 4,
+      "total": 4
+    }
+  }
+}

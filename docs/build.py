@@ -1789,6 +1789,7 @@ def replay_divergence_law():
 
 
 PUBLIC_FINDINGS = {
+    'publication': ('F528',),
     'restoration': ('F527',),
     'masking': ('F526',),
     'reservations': ('F525',),
@@ -2172,6 +2173,9 @@ def public_history_laws():
          'Replay both recordings after changing a duplicate sample or recursive branch. '
          'For Unicode, compare category filtering and an explicit alphabet. Four interrupted '
          'draws differ from four successful calls to a repaired predicate.'),
+        ('publication','When may a listener see the last failed case?',
+         'Change a failure on call five or six, then hide generation observations. '
+         'Compare callback numbers, event labels, recorded choices and replay outcomes.'),
         ('restoration','Which pool entries survive a predicate exception?',
          'Borrow one of several equal lists, add another and draw again while the first '
          'entry is unavailable. Change the predicate on replay and check each remaining '

@@ -1589,6 +1589,10 @@ class CatalogTest(unittest.TestCase):
                     self.assertIn(f'properties/reports/kotlin-{slug}{suffix}.json',section)
             for suffix in ('','-fresh','-expanded','-extra'):
                 self.assertIn(f'properties/reports/kotlin-float-windows{suffix}.json',guide)
+            section = guide.split('id="public-publication"')[1].split('</details>')[0]
+            self.assertIn('21 subsets',section)
+            self.assertIn('hidden-stable-6',section)
+            self.assertIn('findings.html#F528"',section)
             section = guide.split('id="public-restoration"')[1].split('</details>')[0]
             self.assertIn('10 subsets',section)
             self.assertEqual(section.count('<td>4/4</td>'),20)
