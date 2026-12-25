@@ -1568,12 +1568,36 @@ def kotlin_float_scores(batch, slug, suffix):
         previous[step] = {'counts': counts}
 
 
+C_FLOAT_LAWS = set(('overflow-order float-shape float-overflow float-thirds float-collision '
+                    'float-transfer float-plateau zero-projection float-slots float-verdict '
+                    'float-midpoint float-shrink float-winner').split())
+
+
+def c_float_scores(batch,slug,suffix):
+    evidence = json.loads((ROOT/'properties/reports/c-floats.json').read_text())
+    require(set(evidence['laws']) == {law+tag for law in C_FLOAT_LAWS for tag in ('','-fresh')},
+            'Changed C float coverage')
+    update = evidence['laws'][slug+suffix]
+    previous = batch['workers']['c']
+    require(all(evidence[k]==batch[k] for k in ('hegeltest','libhegel'))
+            and all(update[k]==batch[k] for k in ('seed','sha256'))
+            and update['counts'].keys()==previous.keys(), f'Stale C comparison for {slug}')
+    for step,counts in update['counts'].items():
+        size = sum(previous[step]['counts'].values())
+        category = 'exact' if step in update['replay'] else 'worker'
+        require(counts=={category:size}, f'Changed C float results for {slug}/{step}')
+        previous[step] = {'counts':counts}
+
+
 def history_results(data, slug, count, steps, *, has_before=True):
     def report(suffix):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original = report('-before') if has_before else None
     current, fresh = map(report, ('', '-fresh'))
+    if slug in C_FLOAT_LAWS:
+        c_float_scores(current,slug,'')
+        c_float_scores(fresh,slug,'-fresh')
     if slug in KOTLIN_FLOAT_LAWS or slug in KOTLIN_FLOAT_UPDATES:
         kotlin_float_scores(current,slug,'')
         kotlin_float_scores(fresh,slug,'-fresh')
@@ -1679,6 +1703,9 @@ def history_results(data, slug, count, steps, *, has_before=True):
     if slug in KOTLIN_FLOAT_LAWS:
         code = (f'<p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay update</a> · <a href="{BLOB}/properties/reports/kotlin-floats-generated.json">After sampling</a>'
                 ' · Original reports retain the earlier errors.</p>' + code)
+    if slug in C_FLOAT_LAWS:
+        code = (f'<p><a href="{BLOB}/properties/reports/c-floats.json">C reruns on the same inputs</a>'
+                ' · Supplied replays matched. Generation and shrinking remain unsupported.</p>' + code)
     return matched, rows, code
 
 
@@ -3259,7 +3286,7 @@ def float_thirds_law(data):
     <p>Compare the right steps at 4.5 units, at equality and one integer above.
     Open the next bound to reproduce zero, change the predicate to miss it,
     then move the bound in and out. {matched} of {len(rows)} paths matched all
-    24 trials per column. Five returned errors throughout. Replay only.</p>
+    24 trials per column. Four returned errors throughout. Replay only.</p>
     <p><a href="{BLOB}/properties/reports/kotlin-floats.json">Kotlin replay results</a>
     replace the original Kotlin row. A separate
     <a href="{BLOB}/properties/reports/kotlin-thirds-extra.json">Kotlin seed</a>
@@ -3290,7 +3317,7 @@ def float_overflow_law(data):
     threshold relative to the projected integer. One below and equal reproduce.
     One above passes. The raw choice stays in the consumed tape.</p>
     <p>{matched} of {len(rows)} paths matched every step. Each column counts
-    exact replays in 24 trials including repeated controls. Five paths returned
+    exact replays in 24 trials including repeated controls. Four paths returned
     errors throughout. This extends <a href="#float-shape">scalar and singleton
     replay</a> without adding ranking points.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
@@ -3333,7 +3360,7 @@ def float_shape_law(data):
     <tbody>{''.join(rows)}</tbody></table>
     <p>Two paths initially matched all steps. Six accepted an inexact binary32
     bound on at least one shape. Standalone C++ also rejected valid scalar
-    predicates. Five paths still error on the controls.</p>
+    predicates. Four paths still error on the controls.</p>
     <p>Before scalar and singleton repairs ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-shape.json">First run</a> ·
     <a href="{BLOB}/properties/reports/float-shape-before/float-shape-fresh.json">Fresh run</a></p>
@@ -3623,7 +3650,7 @@ def float_plateau_law(data):
     isolate the <a href="findings.html#F502">two rounding operations</a>.
     Finite adds a lower bound and requires recovery after rejection.</p>
     <p>{matched} of {len(rows)} workers matched every step. Each cell counts matches in
-    24 trials across 23 distinct parameter sets. Five workers errored on valid controls.</p>
+    24 trials across 23 distinct parameter sets. Four workers errored on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     {earlier_float_results('float-plateau','Lua')}
@@ -3652,7 +3679,7 @@ def zero_projection_law(data):
     a time and require rejection between two successful controls.</p>
     <p>{matched} of {len(rows)} paths matched every step. Cells count matches in
     24 trials across 23 distinct parameter sets. Direct zero replays reuse inputs.
-    Five workers returned errors on valid controls.</p>
+    Four workers returned errors on valid controls.</p>
     <table><thead><tr><th>Native path</th>{headers}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     {earlier_float_results('zero-projection','Lua')}
@@ -3675,6 +3702,7 @@ def float_collision_law(data):
                for suffix in ('', '-fresh')]
     for batch, suffix in zip(reports, ('','-fresh'), strict=True):
         kotlin_float_scores(batch,'float-collision',suffix)
+        c_float_scores(batch,'float-collision',suffix)
     breakdown = []
     for step in ('clamp', 'scalar', 'minus_zero', 'plus_zero'):
         counts = Counter()
@@ -3701,7 +3729,7 @@ def float_collision_law(data):
     <p>Each row below breaks down the same 360 worker trials for one subset.</p>
     <table><thead><tr><th>Subset</th><th>Exact</th><th>Callback mismatch</th><th>Worker error</th></tr></thead>
     <tbody>{''.join(breakdown)}</tbody></table>
-    <p>Both Python paths, Racket, both C++ paths, Java, Go, Lua, Kotlin and TypeScript now match. Five paths errored on valid replays.</p>
+    <p>Both Python paths, Racket, both C++ paths, Java, Go, Lua, Kotlin, C and TypeScript now match. Four paths errored on valid replays.</p>
     {earlier_float_results('float-collision','endpoint')}
     {earlier_float_results('float-collision','Racket')}
     {earlier_float_results('float-collision')}

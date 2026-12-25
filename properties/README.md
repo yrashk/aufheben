@@ -13213,3 +13213,12 @@ including a shared boundary case. These earn no separate ranking points.
 python overflow_order.py --worker python 'python -S ../implementations/python/worker.py' --seed 1607101 --subset tie --out /tmp/order.json
 python -m unittest test_overflow_order
 ```
+
+The [C reruns](reports/c-floats.json) use the same input hashes as
+the initial campaigns. Run `python check_c_floats.py` with the extended
+worker built to rebuild all 26 batches. The checker retains generation
+errors separately from replay outcomes. It also rejects both signs of
+the smallest binary64 subnormal at width 32 between width 64 controls.
+The 2,974 replay checks include the 168 F535 checks in
+`check_float_product.py`. The latter now runs 1,000 checks per path,
+plus Java's exception control. Do not sum the two totals.

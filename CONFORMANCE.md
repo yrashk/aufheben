@@ -7332,3 +7332,9 @@ remain unsupported. This change covers the C worker's replay path.
 F517 with a rounded prefix and a remapped second field. Ten paths
 matched all 168 supplied checks. Ada, C, COBOL, Fortran and Pascal
 rejected valid controls in both initial batches.
+
+[C float reruns](properties/reports/c-floats.json) match all 2,974
+supplied replay checks across 13 laws, including F535, and report
+240 generation errors in the shrink and midpoint campaigns. Eleven of
+15 paths match all seven F535 subsets. The C public callback API
+still lacks float generation and replay.

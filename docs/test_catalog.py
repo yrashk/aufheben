@@ -1594,8 +1594,9 @@ class CatalogTest(unittest.TestCase):
             for slug in ('float-thirds','float-overflow','float-shape','float-product','float-verdict',
                          'float-slots','float-plateau','float-transfer','float-collision','zero-projection'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
-                expected = 11 if slug=='float-product' else 10
-                self.assertRegex(section,rf'{expected} of 15 (?:native paths|paths|workers) matched')
+                self.assertRegex(section,r'11 of 15 (?:native paths|paths|workers) matched')
+                if slug!='float-product':
+                    self.assertIn('properties/reports/c-floats.json',section)
                 self.assertIn('properties/reports/kotlin-floats.json',section)
             for slug in ('float-copy','float-stream'):
                 section = guide.split(f'id="{slug}"')[1].split('</details>')[0]
