@@ -565,3 +565,26 @@ hegeltest 0.6.1 with libhegel 0.53.8.
 cover interrupted integer draws at depths one through four. Replaying
 the recorded zero against a threshold of one gave four misses at each
 depth. General clone scheduling and mixed shrinking remain incomplete.
+
+### Summary delivery and listener changes (F529)
+
+CPython 3.12.14 passed both edition 2 README programs with `python -S`.
+Strict picker bounds failed at (0, 0, 0). An extra dollar failed at
+zero cents and reproduced from `AAEAAAAACgEAAAAA`. Restoring floor
+division gave DidNotReproduce on the same recording.
+
+Run `python -S -m unittest test_engine test_frontend` (93 tests) and
+`python -m pytest -q tests/test_stateful.py tests/test_runner.py::test_an_output_sink_raising_is_reported_as_unraisable tests/test_test_case.py::test_target_event_and_event_value`
+(42 stateful tests and two output checks). The new observer regression
+also passed on isolated hegeltest 0.6.1 with libhegel 0.53.8. Propagating
+the listener error or skipping generation accounting failed the test.
+Replaying the saved 7 under the repaired predicate gave four misses.
+Both Python workers matched 739 frozen runs independently.
+
+[Paired evidence](../../properties/README.md#listener-handoff-f529)
+excludes runtime lines. Native durations measure the callback, without a
+separate data-generation estimate. The default error hook prints the
+traceback directly. Custom hooks receive the exception fields on a
+SimpleNamespace. Exact default diagnostics, simultaneous listener
+changes, file output, detailed shrink metadata, nondeterministic
+measurements and statistics on specialized fallback reducers remain open.

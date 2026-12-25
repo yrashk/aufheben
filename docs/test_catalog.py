@@ -1592,6 +1592,9 @@ class CatalogTest(unittest.TestCase):
             section = guide.split('id="public-handoff"')[1].split('</details>')[0]
             self.assertIn('17 subsets',section)
             self.assertIn('raise-6-fail',section)
+            self.assertEqual(section.count('<td>4/4</td>'),34)
+            for suffix in ('','-fresh'):
+                self.assertIn(f'properties/reports/before-summary-handoff{suffix}.json',section)
             self.assertIn('findings.html#F529"',section)
             section = guide.split('id="public-publication"')[1].split('</details>')[0]
             self.assertIn('21 subsets',section)

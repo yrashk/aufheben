@@ -6704,7 +6704,7 @@ Health exceptions compare check identity and omit diagnostic prose.
 
 | Law | 1534101 | 1534259 | Native limitation |
 | --- | --- | --- | --- |
-| F364 accounting | [0/20](properties/reports/public-accounting.json) | [0/20](properties/reports/public-accounting-fresh.json) | Missing statistics summary even when per-case observations agree. |
+| F364 accounting | [20/20](properties/reports/public-accounting.json) | [20/20](properties/reports/public-accounting-fresh.json) | Both numeric readings survive a label collision. Timings excluded. |
 | F365 health | [8/32](properties/reports/public-health.json) | [8/32](properties/reports/public-health-fresh.json) | Matches exhaustion and 1,000 spans. Overruns affect the filter budget and 1,001 spans still pass. |
 | F366 repeat | [0/24](properties/reports/public-repeat.json) | [0/24](properties/reports/public-repeat-fresh.json) | All 24 attempts error before a step runs. |
 
@@ -6786,16 +6786,16 @@ selections, checks, choices, spans and callbacks.
 
 | Law | 1544101 | 1544259 | Native limitation |
 | --- | --- | --- | --- |
-| F385–387 listeners | [0/40](properties/reports/public-listeners.json) | [0/40](properties/reports/public-listeners-fresh.json) | Missing statistics summaries in every history. Without summaries 24/40 agree per batch. |
+| F385–387 listeners | [40/40](properties/reports/public-listeners.json) | [40/40](properties/reports/public-listeners-fresh.json) | Listener scopes, exception handling and summary titles match. |
 
 The second comparison is diagnostic and overlaps the first. Native Python
-captures recipients before the test, retains them through final failure and
-can propagate a listener error instead of saving the test failure. Joined
+selects recipients at delivery and preserves a failing property when
+a listener raises. Joined
 producers exercise scope cleanup without requiring scheduler interleavings.
 
 | Law | 1544101 | 1544259 | Native limitation |
 | --- | --- | --- | --- |
-| F388 reentrant | [0/48](properties/reports/public-reentrant.json) | [0/48](properties/reports/public-reentrant-fresh.json) | 16 missing summary triggers, 16 inner errors replacing the outer failure and 16 otherwise matching histories missing summaries. |
+| F388 reentrant | [48/48](properties/reports/public-reentrant.json) | [48/48](properties/reports/public-reentrant-fresh.json) | All 16 summary-triggered histories now run. Both recordings retain their owners. |
 
 The two runs can save identical bytes. Compare owner, draw order, observed
 phases, unraisable exception and both repaired replays separately.
@@ -6920,8 +6920,7 @@ even when signed zeros and final recordings match.
 [F422–F424](properties/README.md#decorator-snapshots-and-receiver-binding-f422f424)
 exercise test, explicit_test_case and reproduce_failure through bound
 methods and unbound wrappers. Both frontends mishandle an unbound
-keyword receiver after accepting the call signature. Native statistics
-delivery remains open. Keep exact scores separate from the comparison
+keyword receiver after accepting the call signature. Summary delivery matches in all 60 cases per batch. Keep exact scores separate from the comparison
 that excludes statistics.
 
 ### Decorated machine dispatch
@@ -7032,7 +7031,7 @@ in these cases. The native unknown-profile diagnostic differs.
 
 [F467–F469](properties/README.md#observation-metadata-f467f469)
 separate matching callback execution and replay from missing native
-Python file output, statistics and shrink details.
+Python file output and shrink details. Callback-only replay now matches 4/4.
 
 ### Multiple failure partitions
 
@@ -7288,3 +7287,6 @@ worker matched the primary batch independently.
 [F529 listener handoff](properties/README.md#listener-handoff-f529)
 separates the observer set at capture from the set at dispatch. Native
 Python initially matched 0/68 steps per batch, omitting every summary.
+After repair both batches match 68/68. The linked comparison retains
+each earlier report for F364, F385–388, F422–424, F467–469 and F529.
+Timing lines and concurrent racing changes remain outside these histories.

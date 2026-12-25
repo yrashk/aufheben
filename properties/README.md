@@ -11317,7 +11317,7 @@ across repeated calls. The pinned writer records three integers separately.
 Test actual method and class method binding, signatures, explicit values,
 callbacks, exception groups and observation titles. Timing text is excluded.
 The [primary](reports/public-wrappers.json) and
-[fresh](reports/public-wrappers-fresh.json) batches each show 20/60
+[fresh](reports/public-wrappers-fresh.json) batches each show 60/60
 exact comparisons over 15 subsets. Each has 60/60 matches when statistics
 events are excluded. This diagnostic overlaps the exact comparison.
 Both include a common boundary example. Neither changes worker scores.
@@ -11706,14 +11706,13 @@ metadata equality, number of info rows and ordered title equality.
 * F469 covers minimum, minimum-changed, probe-changed, probe-fixed and
   callback-replay. Seed zero at budget one starts at three. Replay the
   actual minimum and discarded probe at threshold two. Only the second
-  still fails. Replay emits statistics alone on the original path.
+  still fails. Replay emits statistics alone on both paths.
 
 Both [primary](reports/public-wire.json) and [fresh](reports/public-wire-fresh.json)
-score 0/44 exact. The same_execution diagnostic matches 44/44 calls and
+score 4/44 exact. The same_execution diagnostic matches 44/44 calls and
 terminal outcomes per batch (exception type and ValueError arguments).
-It earns no extra credit. Native Python omits statistics, JSON Lines
-files and choice spans, and only supplies acceptance in shrink records.
-Exploratory seeds 0 through 9 reproduced both ratios. Primary histories
+It earns no extra credit. Native Python omits JSON Lines files and only
+supplies acceptance in shrink records. At the original measurement, primary histories
 reach 129/147 original and 121/147 native Python bodies. All 7,632 earlier
 per-path entry sets through ddadd856 were retained.
 
@@ -12842,7 +12841,7 @@ Each column links the same examples on both sides of the change.
 | dispatch | [8/84](reports/before-stateful-dispatch.json) | [84/84](reports/public-dispatch.json) | [8/84](reports/before-stateful-dispatch-fresh.json) | [84/84](reports/public-dispatch-fresh.json) |
 | rules | [0/68](reports/before-stateful-rules.json) | [68/68](reports/public-rules.json) | [0/68](reports/before-stateful-rules-fresh.json) | [68/68](reports/public-rules-fresh.json) |
 | attempts | [0/52](reports/before-stateful-attempts.json) | [52/52](reports/public-attempts.json) | [0/52](reports/before-stateful-attempts-fresh.json) | [52/52](reports/public-attempts-fresh.json) |
-| wire | [0/44](reports/before-stateful-wire.json) | [0/44](reports/public-wire.json) | [0/44](reports/before-stateful-wire-fresh.json) | [0/44](reports/public-wire-fresh.json) |
+| wire | [0/44](reports/before-stateful-wire.json) | [0/44](reports/before-summary-wire.json) | [0/44](reports/before-stateful-wire-fresh.json) | [0/44](reports/before-summary-wire-fresh.json) |
 | confirmation | [20/100](reports/before-stateful-confirmation.json) | [52/100](reports/before-delivery-confirmation.json) | [20/100](reports/before-stateful-confirmation-fresh.json) | [52/100](reports/before-delivery-confirmation-fresh.json) |
 | walks | [132/264](reports/before-stateful-walks.json) | [132/264](reports/before-delivery-walks.json) | [132/264](reports/before-stateful-walks-fresh.json) | [132/264](reports/before-delivery-walks-fresh.json) |
 
@@ -12884,10 +12883,10 @@ attempts where the first difference and the score stay unchanged.
 |---|---|---|---|---|
 | publication | [64/84](reports/before-delivery-publication.json) | [84/84](reports/public-publication.json) | [64/84](reports/before-delivery-publication-fresh.json) | [84/84](reports/public-publication-fresh.json) |
 | confirmation | [52/100](reports/before-delivery-confirmation.json) | [60/100](reports/public-confirmation.json) | [52/100](reports/before-delivery-confirmation-fresh.json) | [60/100](reports/public-confirmation-fresh.json) |
-| listeners | [0/40](reports/before-delivery-listeners.json) | [0/40](reports/public-listeners.json) | [0/40](reports/before-delivery-listeners-fresh.json) | [0/40](reports/public-listeners-fresh.json) |
+| listeners | [0/40](reports/before-delivery-listeners.json) | [0/40](reports/before-summary-listeners.json) | [0/40](reports/before-delivery-listeners-fresh.json) | [0/40](reports/before-summary-listeners-fresh.json) |
 | walks | [132/264](reports/before-delivery-walks.json) | [132/264](reports/public-walks.json) | [132/264](reports/before-delivery-walks-fresh.json) | [132/264](reports/public-walks-fresh.json) |
 
-Listener schedules agree on 24/40 steps when statistics are removed,
+At this revision listener schedules agreed on 24/40 steps when statistics are removed,
 up from 20/40. This diagnostic earns no exact credit. Run
 `python -m unittest test_public_history.Histories.test_delivery_repair`
 to check the paired reports and subset scores.
@@ -12955,3 +12954,28 @@ python -m unittest test_public_history.Histories.test_handoff test_public_histor
 [1601101](reports/public-handoff.json) and [1601259](reports/public-handoff-fresh.json)
 each run four examples across 17 subsets. Seed zero overlaps. F385–388
 and F528 share controls with this law. No worker ranking changes.
+
+The [pinned listener registry](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/observability.py#L124-L196)
+and [phase accounting](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/run_statistics.rs#L92-L198)
+give different views of a failure. At seed zero, budget one, the last
+event has ordinal 6. The summary counts one failure with ordinal 1.
+A late registration on visit five can see the sixth visit even if it
+missed generation. A parent-local registration alone cannot enable
+capture in a worker. A replacement installed during final delivery
+receives only the summary. Raising during delivery still saves
+`AAEAAAAACgEAAAAH`.
+
+| Law | Primary before | Primary after | Fresh before | Fresh after |
+|---|---|---|---|---|
+| handoff | [0/68](reports/before-summary-handoff.json) | [68/68](reports/public-handoff.json) | [0/68](reports/before-summary-handoff-fresh.json) | [68/68](reports/public-handoff-fresh.json) |
+| listeners | [0/40](reports/before-summary-listeners.json) | [40/40](reports/public-listeners.json) | [0/40](reports/before-summary-listeners-fresh.json) | [40/40](reports/public-listeners-fresh.json) |
+| reentrant | [0/48](reports/before-summary-reentrant.json) | [48/48](reports/public-reentrant.json) | [0/48](reports/before-summary-reentrant-fresh.json) | [48/48](reports/public-reentrant-fresh.json) |
+| wrappers | [20/60](reports/before-summary-wrappers.json) | [60/60](reports/public-wrappers.json) | [20/60](reports/before-summary-wrappers-fresh.json) | [60/60](reports/public-wrappers-fresh.json) |
+| accounting | [0/20](reports/before-summary-accounting.json) | [20/20](reports/public-accounting.json) | [0/20](reports/before-summary-accounting-fresh.json) | [20/20](reports/public-accounting-fresh.json) |
+| wire | [0/44](reports/before-summary-wire.json) | [4/44](reports/public-wire.json) | [0/44](reports/before-summary-wire-fresh.json) | [4/44](reports/public-wire-fresh.json) |
+
+Run `python -m unittest test_public_history.Histories.test_summary_repair`
+for the paired comparison and the whole module to replay all histories.
+The wire comparison fully matches only callback-only replay. JSON Lines
+output and shrink details remain open. Listener and wrapper histories
+check summary titles. Handoff and accounting also check selected contents.

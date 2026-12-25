@@ -1,0 +1,1564 @@
+{
+  "law": "handoff",
+  "seed": 1601101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2048,
+      "seed": 8191,
+      "budget": 15
+    },
+    {
+      "k": 179,
+      "seed": 37237211,
+      "budget": 6
+    },
+    {
+      "k": 32,
+      "seed": 281991,
+      "budget": 13
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "d660e2d5911b95b3f5c90059c5f8a151e1ead906be54c1fc74f071ff47919d23",
+  "subsets": {
+    "none-1-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "none-5-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "none-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "none-6-abort": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because test was flaky"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "parent-1-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-5-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "parent-6-abort": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because test was flaky"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "global-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "global-6-abort": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because test was flaky"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "local-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "local-6-abort": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because test was flaky"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "delivery-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "old",
+              "local",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "old",
+              "local",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "delivery-6-abort": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "old",
+              "local",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because test was flaky"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "Flaky",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "raise-6-fail": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "old",
+              "local",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "constraints": {
+                      "max_value": 9,
+                      "min_value": 0,
+                      "shrink_towards": 0,
+                      "weights": null
+                    },
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false
+                  }
+                ],
+                {
+                  "ordinal": 6.0,
+                  "target:score": 6.0,
+                  "visit": ""
+                }
+              ]
+            ],
+            [
+              "error",
+              "local",
+              6,
+              [
+                "RuntimeError",
+                "final observer"
+              ]
+            ],
+            [
+              "new",
+              "global",
+              6,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 1 test cases):",
+                  "* visit: 100.0% of test cases",
+                  "* ordinal: count 1, min 1, median 1, mean 1.00, p90 1, max 1",
+                  "- 0 passing, 1 failing, and 0 invalid test cases",
+                  "- Found 1 distinct error in this phase",
+                  "- Highest target score: 1  (label=\"score\")",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAH"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "7"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "old",
+              "local",
+              6,
+              [
+                null,
+                "failed",
+                [
+                  {
+                    "type": "integer",
+                    "value": 7,
+                    "was_forced": false,
+                    "constraints": {
+                      "min_value": 0,
+                      "max_value": 9,
+                      "weights": null,
+                      "shrink_towards": 0
+                    }
+                  }
+                ],
+                {
+                  "target:score": 6.0,
+                  "visit": "",
+                  "ordinal": 6.0
+                }
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "RuntimeError",
+              [
+                "final observer"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "none-1-repair": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              4,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        }
+      }
+    },
+    "global-1-repair": {
+      "exact": 0,
+      "total": 4,
+      "first": {
+        "index": 0,
+        "field": ".events.length",
+        "original": {
+          "calls": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [
+            [
+              "new",
+              "global",
+              4,
+              [
+                "Hegel Statistics",
+                [
+                  "Statistics (over 0 test cases): no events were recorded; record them with tc.event(..) or tc.event_value(..)",
+                  "- Stopped because nothing left to do"
+                ]
+              ]
+            ]
+          ],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

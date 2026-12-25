@@ -131,7 +131,33 @@ class ObservationListener:
 
     @classmethod
     def current(cls):
-        return [x for x in cls.listeners if x.thread in (None, threading.get_ident())]
+        return [x for x in cls.listeners.copy() if x.thread in (None, threading.get_ident())]
+
+    @classmethod
+    def deliver(cls, line):
+        # A callback may change the next delivery or run another property.
+        for listener in cls.current():
+            deliver_line(listener.sink, line)
+
+
+def deliver_line(sink, line):
+    """An observation or output failure must not replace the test outcome."""
+    try:
+        sink(line)
+    except BaseException as error:
+        import sys
+        import traceback
+        from types import SimpleNamespace
+        args = SimpleNamespace(exc_type=type(error), exc_value=error,
+                               exc_traceback=error.__traceback__, err_msg=None,
+                               object=sink)
+        try:
+            if sys.unraisablehook is sys.__unraisablehook__:
+                traceback.print_exception(error)
+            else:
+                sys.unraisablehook(args)
+        except BaseException:
+            traceback.print_exc()
 
 
 class _Observations:
@@ -142,6 +168,8 @@ class _Observations:
         self.ids = set()
         self.highest = -1
         self.unused = 0
+        self.events = set()
+        self.readings = []
         self.features = {}
         self.targets = {}
         self.lock = threading.Lock()
@@ -341,6 +369,7 @@ class TestCase(Case):
 
     def event(self, label):
         with self.scores.lock:
+            self.scores.events.add(label)
             self.scores.features[label] = ""
 
     def event_value(self, value, label):
@@ -350,6 +379,7 @@ class TestCase(Case):
                 f"tc.event_value({_target_label(label)}, {number}) requires a finite value; "
                 "got non-finite value")
         with self.scores.lock:
+            self.scores.readings.append((label, value))
             self.scores.features[label] = value
 
     def emit_observation(self, accepted=None):
@@ -380,8 +410,7 @@ class TestCase(Case):
                                how_generated=(f"during {self.phase} phase" if self.phase else "minimal failing test case"),
                                features=features,
                                coverage=None, timing=timing, metadata=metadata))
-        for listener in self.listeners:
-            listener.sink(line)
+        ObservationListener.deliver(line)
 
     def freeze_spans(self):
         # An interrupted draw bypasses stop_span. Each clone has its own
@@ -548,7 +577,7 @@ class Run:
     """Schedule the existing frontend's property callback in-process."""
 
     def __init__(self, settings, encoded=None, sink=None):
-        self.sink = sink
+        self.sink = None if sink is None else lambda line: deliver_line(sink, line)
         self.settings = settings
         self.encoded = encoded
 
@@ -561,6 +590,36 @@ class Run:
         return cls(settings, encoded, sink)
 
     def execute(self, callback):
+        from .errors import Flaky
+        from .run_statistics import Statistics
+
+        self.statistics = Statistics()
+        self.started = time.time()
+        self.show_stats = self.settings.options["show_statistics"]
+        try:
+            return self._execute(callback)
+        except Flaky:
+            self.statistics.reason = "test was flaky"
+            raise
+        finally:
+            if self.show_stats or ObservationListener.current():
+                content = self.statistics.describe()
+                if self.show_stats and self.sink is not None:
+                    for line in content.splitlines():
+                        self.sink(line)
+                ObservationListener.deliver(json.dumps(dict(
+                    type="info", title="Hegel Statistics", content=content,
+                    property=getattr(self.settings, "database_key", None) or "<unknown>",
+                    run_start=self.started)))
+
+    def measured(self, callback, case):
+        start = time.monotonic()
+        result = callback(case)
+        if self.show_stats or ObservationListener.current():
+            self.statistics.record(case, time.monotonic() - start)
+        return result
+
+    def _execute(self, callback):
         import secrets
         from .engine import key, mutate
         from .errors import FailedHealthCheck, Unsatisfiable
@@ -598,7 +657,7 @@ class Run:
             seed = 0 if options["derandomize"] else secrets.randbits(64)
         rng = Stream.seeded(seed)
         budget = options["test_cases"]
-        start = time.time()
+        start = self.started
         valid = invalid = 0
         proposals = iter(())
         seen = set()
@@ -614,7 +673,7 @@ class Run:
                 probe.listeners = ObservationListener.current()
                 probe.start = start
                 probe.property = getattr(self.settings, "database_key", None) or "<unknown>"
-            result = callback(probe)
+            result = self.measured(callback, probe)
             if result.exception is not None:
                 failure = probe, result
                 return None, True
@@ -632,7 +691,7 @@ class Run:
                 case.listeners = ObservationListener.current()
                 case.start = start
                 case.property = getattr(self.settings, "database_key", None) or "<unknown>"
-            outcome = callback(case)
+            outcome = self.measured(callback, case)
             if outcome.status == STATUS_VALID:
                 valid += 1
                 if options["phases"] & PHASE_TARGET:
@@ -689,7 +748,6 @@ class Run:
                                 self.sink(message)
                         return outcome.exception, blob(values) if matches else None
                     if check.listeners:
-                        check.listeners = ObservationListener.current()
                         check.emit_observation()
                     return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
@@ -741,6 +799,8 @@ class Run:
                     break
             if not tape:
                 break
+        if valid >= budget:
+            self.statistics.reason = f"settings.test_cases={budget}"
         return None
 
     @staticmethod
@@ -788,7 +848,7 @@ class Run:
                 probe.listeners = ObservationListener.current()
                 probe.start = getattr(case, "start", time.time())
                 probe.property = getattr(case, "property", "<unknown>")
-            outcome = callback(probe)
+            outcome = self.measured(callback, probe) if phase == "shrink" else callback(probe)
             if program["kind"] == "float-prefix" and phase == "shrink":
                 # The property can stop consuming choices when its head changes.
                 common = min(len(probe.nodes), len(nodes))
@@ -810,6 +870,7 @@ class Run:
             return "reject" if outcome.status == STATUS_INVALID else "pass"
 
         def report(accepted):
+            self.statistics.shrinks += int(accepted)
             if probe.listeners:
                 probe.emit_observation(accepted)
 
@@ -903,8 +964,10 @@ class Run:
                 probe.listeners = ObservationListener.current()
                 probe.start = getattr(case, "start", time.time())
                 probe.property = getattr(case, "property", "<unknown>")
-            outcome = callback(probe)
+            outcome = self.measured(callback, probe) if phase == "shrink" else callback(probe)
             failed = outcome.exception is not None and outcome.origin == original.origin
+            if phase == "shrink" and accept and failed:
+                self.statistics.shrinks += 1
             if phase == "shrink" and probe.listeners:
                 probe.emit_observation(accept and failed)
             if phase != "shrink" and not failed:

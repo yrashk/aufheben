@@ -225,3 +225,11 @@ Quiet retry scheduling and graph replay remain open.
 At case completion the frontend closes outstanding observation spans at
 each stream’s local position. [F99](../../properties/README.md#closing-interrupted-child-spans-f99)
 compares the frontend and direct engine on the same child deletions.
+
+[Summary accounting](hegel/run_statistics.py) adapts the pinned
+[run statistics](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/run_statistics.rs#L92-L315)
+in Python under the [MIT notice](LICENSE.hegel). The native engine
+keeps all numeric readings and one occurrence per categorical label
+per accepted generated case, independently of the last displayed
+feature. Each delivery snapshots current observers. [F529](../../properties/README.md#listener-handoff-f529)
+covers joined workers, listener replacement and error recovery.

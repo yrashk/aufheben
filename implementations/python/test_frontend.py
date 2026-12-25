@@ -6,6 +6,49 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_observer_failure_preserves_recording(self):
+        from unittest.mock import patch
+        from hegel.observability import add_observability_callback as add
+        from hegel.observability import remove_observability_callback as remove
+
+        visits, messages, errors = [], [], []
+        repair = False
+
+        def prop(tc):
+            x = tc.draw(g.integers(0, 9))
+            visits.append(x)
+            tc.event_value('ordinal', len(visits))
+            if not repair:
+                raise ValueError(x)
+
+        def first(obs):
+            messages.append(obs.features['ordinal'])
+            remove(first)
+            add(second)
+            raise RuntimeError('observer')
+
+        def second(obs):
+            messages.append(obs.content.splitlines()[0])
+
+        with patch('sys.unraisablehook', errors.append):
+            add(first)
+            try:
+                with self.assertRaises(ValueError) as failed:
+                    hegel.run(prop, seed=0, database=None, test_cases=1,
+                              phases=[hegel.Phase.generate], observability_phases=[])
+                saved = failed.exception.__notes__[-1].split('"')[1]
+                repair = True
+                with self.assertRaises(hegel.DidNotReproduce):
+                    hegel.run(prop, database=None, reproduce_blob=saved)
+            finally:
+                remove(first)
+                remove(second)
+        self.assertEqual(visits, [7] * 10)
+        self.assertEqual(saved, 'AAEAAAAACgEAAAAH')
+        self.assertEqual([(e.exc_type, str(e.exc_value)) for e in errors], [(RuntimeError, 'observer')])
+        self.assertEqual(messages[:2], [6, 'Statistics (over 1 test cases):'])
+        self.assertTrue(messages[2].startswith('Statistics (over 0 test cases):'))
+
     def test_final_observation_delivery(self):
         visits, events = [], []
         change = False

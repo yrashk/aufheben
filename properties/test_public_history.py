@@ -50,7 +50,8 @@ class Histories(unittest.TestCase):
         for name in 'restoration pool workers dispatch rules attempts wire confirmation walks'.split():
             for suffix in ('', '-fresh'):
                 old = report('before-stateful-'+name+suffix)
-                version = 'before-delivery-' if name in ('confirmation','walks') else 'public-'
+                version = 'before-delivery-' if name in ('confirmation','walks') else (
+                    'before-summary-' if name=='wire' else 'public-')
                 new = report(version+name+suffix)
                 for key in ('law','seed','examples','hegeltest','libhegel'):
                     self.assertEqual(old[key],new[key])
@@ -85,7 +86,8 @@ class Histories(unittest.TestCase):
         for name in ('publication','listeners','confirmation','walks'):
             for suffix in ('','-fresh'):
                 old = report('before-delivery-'+name+suffix)
-                new = report('public-'+name+suffix)
+                prefix = 'before-summary-' if name=='listeners' else 'public-'
+                new = report(prefix+name+suffix)
                 for key in ('law','seed','examples','hegeltest','libhegel'):
                     self.assertEqual(old[key],new[key])
                 self.assertEqual(list(old['subsets']),list(new['subsets']))
@@ -285,6 +287,8 @@ class Histories(unittest.TestCase):
             for seed,suffix in [(1534101,''),(1534259,'-fresh')]:
                 batch = law.run(campaign,seed)
                 self.assertEqual(batch,report('public-'+campaign.__name__+suffix))
+                if campaign==law.accounting:
+                    batch = report('before-summary-accounting'+suffix)
                 self.assertEqual(len(batch['subsets']),count)
                 for name,r in batch['subsets'].items():
                     self.assertEqual(r['total'],4)
@@ -616,10 +620,29 @@ class Histories(unittest.TestCase):
         self.assertNotIn('suffix',steps['cut'][1]['calls'][0])
         self.assertEqual(steps['extend'][1]['calls'][0]['suffix'],8)
 
+    def test_summary_repair(self):
+        for name in 'handoff listeners reentrant wrappers accounting wire'.split():
+            for suffix in ('','-fresh'):
+                old = report('before-summary-'+name+suffix)
+                new = report('public-'+name+suffix)
+                for key in ('law','seed','examples','hegeltest','libhegel'):
+                    self.assertEqual(old[key],new[key])
+                self.assertEqual(list(old['subsets']),list(new['subsets']))
+                for step,r in new['subsets'].items():
+                    passed = name!='wire' or step=='callback-replay'
+                    self.assertEqual((r['total'],r['exact']),(4,4 if passed else 0),(name,step))
+                    self.assertEqual(r.get('unreached',0),0)
+                    self.assertGreaterEqual(r['exact'],old['subsets'][step]['exact'])
+                    if name=='wire':
+                        self.assertEqual(r['same_execution'],4)
+                        if not passed:
+                            self.assertEqual(r['first']['native']['files'][::2],[0,0])
+
     def test_handoff(self):
         for seed,suffix in [(1601101,''),(1601259,'-fresh')]:
             batch = law.run(law.handoff,seed)
             self.assertEqual(batch,report('public-handoff'+suffix))
+            batch = report('before-summary-handoff'+suffix)
             self.assertEqual(len(batch['subsets']),17)
             for r in batch['subsets'].values():
                 self.assertEqual((r['exact'],r['total']),(0,4))
@@ -645,6 +668,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1544101,''),(1544259,'-fresh')]:
             batch = law.run(law.listeners,seed)
             self.assertEqual(batch,report('public-listeners'+suffix))
+            batch = report('before-summary-listeners'+suffix)
             self.assertEqual(len(batch['subsets']),10)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['exact'],r['total']),(0,4))
@@ -676,6 +700,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1544101,''),(1544259,'-fresh')]:
             batch = law.run(law.reentrant,seed)
             self.assertEqual(batch,report('public-reentrant'+suffix))
+            batch = report('before-summary-reentrant'+suffix)
             self.assertEqual(len(batch['subsets']),12)
             for name,r in batch['subsets'].items():
                 missed = '-summary-' in name
@@ -1253,6 +1278,7 @@ class Histories(unittest.TestCase):
         for seed,tail in [(1557101,''),(1557259,'-fresh')]:
             batch = law.run(law.wrappers,seed)
             self.assertEqual(batch,report('public-wrappers'+tail))
+            batch = report('before-summary-wrappers'+tail)
             self.assertEqual(len(batch['subsets']),15)
             for name,r in batch['subsets'].items():
                 self.assertEqual((r['exact'],r['total']),(4 if name in exact else 0,4),name)
@@ -1831,6 +1857,7 @@ class Histories(unittest.TestCase):
         for seed,suffix in [(1572101,''),(1572285,'-fresh')]:
             actual = law.run(law.wire,seed)
             self.assertEqual(actual,report('public-wire'+suffix))
+            actual = report('before-summary-wire'+suffix)
             self.assertEqual(len(actual['subsets']),11)
             for name,result in actual['subsets'].items():
                 self.assertEqual((result['exact'],result['same_execution'],result['total']),(0,4,4),name)

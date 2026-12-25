@@ -1986,7 +1986,7 @@ def public_history_laws():
         ('wire','Can a discarded shrink attempt still reproduce the failure?',
          'Compare callback metadata with the saved JSON lines. Replay both the '
          'accepted minimum and a larger failing probe under a stricter predicate. '
-         'Native Python matches the calls and exceptions but omits files, statistics, '
+         'Native Python matches the calls and exceptions but omits files '
          'and some shrink details.'),
         ('profiles','When does a wrapper resolve its settings profile?',
          'Replace the active profile between calls, fail a second update, then replay '
@@ -2047,7 +2047,7 @@ def public_history_laws():
         ('wrappers','Which cases belong to a decorated method?',
          'Build sibling wrappers around one function. Change explicit cases and recordings '
          'before and during calls. Compare bound, positional and keyword receivers. Both '
-         'paths reject an advertised call form. Native Python omits statistics events.'),
+         'paths reject an advertised call form. Both emit statistics for each replay.'),
         ('representatives','Which equal element survives a set draw?',
          'Track the type of each candidate as a filter changes. Compare sets, frozen sets and '
          'samples with and without replacement. The original and native paths save the same '
@@ -2109,8 +2109,8 @@ def public_history_laws():
          'summary events from the comparison. A missing trigger still counts as unreached.'),
         ('listeners','Who receives the next observation?',
          'Move a listener change from the test body to the first delivery. Raise inside the '
-         'listener or leave an overlapping thread scope. Native Python omits the statistics '
-         'summary. The second count excludes only that summary from the same histories.'),
+         'listener or leave an overlapping thread scope. The second count excludes only '
+         'statistics from the same histories.'),
         ('rules','Which rule runs after a rejection?',
          'Change the weights and replay a saved choice. Toggle intermediate invariant checks '
          'and distinguish a second rule attempt from the final check. Both engines agree on these sequential traces.'),
@@ -2153,7 +2153,7 @@ def public_history_laws():
          'hint with a restartable list, a higher threshold and an unchanged first item.'),
         ('accounting','Which event readings count after a rejection?',
          'Reverse two numeric samples, reject before recording, share a label with a frequency '
-         'or hide the observations. Native Python omits the statistics summary.'),
+         'or hide the observations. The summary counts both accepted readings.'),
         ('health','Do overruns and rejections spend the same health budget?',
          'Interleave stack overruns with explicit rejections. Compare successive suppressions, '
          'a single case, unbounded choices and 1,000 versus 1,001 balanced spans.'),
@@ -2213,6 +2213,8 @@ def public_history_laws():
                 versions.append(('stateful','before pools'))
             if name in ('publication','listeners','confirmation','walks'):
                 versions.append(('delivery','before final delivery'))
+            if name in ('handoff','listeners','reentrant','wrappers','accounting','wire'):
+                versions.append(('summary','before summaries'))
             if name in ('reservations','scores','competition'):
                 versions.append(('target','before replay'))
             if name in ('masking','search','scores','competition','frontier','rounding','cadence','octets','suffix'):

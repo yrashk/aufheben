@@ -3037,7 +3037,7 @@
       "category": "Reports",
       "title": "One event label can have two summary rows",
       "case": "Record reading twice numerically and once as a frequency. Reject one case and accept the next.",
-      "body": "Both cases show only the last feature for reading. The [original summary](properties/reports/public-accounting.json) counts two accepted numeric samples and one frequency. Moving rejection earlier changes the observed features without changing the summary. Native Python skips the summary."
+      "body": "Both cases show only the last feature for reading. The [original summary](properties/reports/public-accounting.json) counts two accepted numeric samples and one frequency. Moving rejection earlier changes the observed features without changing the summary. Native Python matches these summary lines."
     },
     {
       "id": "F365",
@@ -3184,28 +3184,28 @@
       "category": "Reports",
       "title": "A child can remove a global listener registered by its parent",
       "case": "Register the same callback locally and globally. Let a joined child enter and exit a local observation context.",
-      "body": "The child receives both streams until exit. Its next case reaches neither listener even though observation remains enabled by the parent’s local registration. The parent then receives only local deliveries. Native Python agrees on case delivery but [omits the statistics summaries](properties/reports/public-listeners.json)."
+      "body": "The child receives both streams until exit. Its next case reaches neither listener even though observation remains enabled by the parent’s local registration. The parent then receives only local deliveries. Native Python matches [case and summary delivery](properties/reports/public-listeners.json)."
     },
     {
       "id": "F386",
       "category": "Reports",
       "title": "Replacing an observer during the draw changes who sees that case",
       "case": "Draw two, swap observers and fail. Then move the swap into the first observer delivery.",
-      "body": "In the original, the replacement receives both the generated and final failure when the swap happens in the body. Moving it into delivery transfers only the final failure. Native Python [delivers both to the old observer](properties/reports/public-listeners-fresh.json) in either schedule."
+      "body": "In the original, the replacement receives both the generated and final failure when the swap happens in the body. Moving it into delivery transfers only the final failure. Native Python [matches both schedules](properties/reports/public-listeners-fresh.json)."
     },
     {
       "id": "F387",
       "category": "Reports",
       "title": "A listener error can mask the test failure",
       "case": "Replace the first listener during delivery and raise RuntimeError from it. Keep a second observer active.",
-      "body": "Pinned Python reports the listener error once through the unraisable hook. The test still saves its ValueError and the repaired predicate runs four times during replay. Native Python [raises the listener error](properties/reports/public-listeners.json) before saving a recording. A passing test also raises."
+      "body": "Pinned Python reports the listener error once through the unraisable hook. The test still saves its ValueError and the repaired predicate runs four times during replay. Native Python [preserves both outcomes](properties/reports/public-listeners.json) when a listener raises."
     },
     {
       "id": "F388",
       "category": "Reports",
       "title": "Two identical recordings can belong to different failures",
       "case": "Fail on two. While observing the generated failure, run another test that fails on two. Repair and replay its recording before returning.",
-      "body": "The original saves the inner failure first, reports its exception through the unraisable hook and then saves the outer failure. Each repair makes four calls. Native Python [saves only the inner failure](properties/reports/public-reentrant.json). Moving the nested test to the statistics callback [prevents it from starting](properties/reports/public-reentrant-fresh.json) in native Python."
+      "body": "The original saves the inner failure first, reports its exception through the unraisable hook and then saves the outer failure. Each repair makes four calls. Native Python saves [both failures](properties/reports/public-reentrant.json), including when the [summary starts the nested test](properties/reports/public-reentrant-fresh.json)."
     },
     {
       "id": "F389",
@@ -3450,7 +3450,7 @@
       "category": "Replay",
       "title": "A recording added inside a replay takes effect on the next call",
       "case": "Replay one and zero, adding a recording for two during the first callback. Fail on all three values and call the same method twice.",
-      "body": "The first call reports one and zero. The next reports two, one and zero. Changing the predicate to accept every value causes four attempts per recording and no fallback to explicit cases. The original emits statistics once per recording. Native Python omits them. See [the ordered traces](properties/reports/public-wrappers-fresh.json)."
+      "body": "The first call reports one and zero. The next reports two, one and zero. Changing the predicate to accept every value causes four attempts per recording and no fallback to explicit cases. Both paths emit statistics once per recording. See [the ordered traces](properties/reports/public-wrappers-fresh.json)."
     },
     {
       "id": "F424",
@@ -3772,7 +3772,7 @@
       "category": "Reports",
       "title": "A discarded failing probe has its own usable recording",
       "case": "Shrink three to one, then keep the recording for the unsuccessful attempt to shorten via two. Change the failure predicate to require at least two.",
-      "body": "Both Python paths replay the minimum four times without failure and reproduce the discarded probe once. The original emits only statistics during replay. Native Python omits them. The [separate scores](properties/reports/public-wire.json) show the matching executions alongside the full observation differences."
+      "body": "Both Python paths replay the minimum four times without failure and reproduce the discarded probe once. Both emit only statistics during replay. The [separate scores](properties/reports/public-wire.json) show the matching executions alongside the full observation differences."
     },
     {
       "id": "F470",

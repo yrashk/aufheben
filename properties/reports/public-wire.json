@@ -25,7 +25,7 @@
   ],
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "sha256": "c834d4f499a6260cd71b36f03eabc9657d70ada3c8a43076b137fa222fefb52a",
+  "sha256": "28ae3ee7f42f054bd7678b21104601c0df0fb1b5e2a8a08a6d886b2ce918d824",
   "subsets": {
     "all": {
       "exact": 0,
@@ -586,12 +586,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -1155,12 +1157,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -1724,12 +1728,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -1981,12 +1987,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -2458,12 +2466,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -2623,12 +2633,14 @@
               }
             ]
           ],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             false,
             0,
-            true
+            false
           ]
         }
       }
@@ -2676,12 +2688,14 @@
             ]
           ],
           "events": [],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             true,
             0,
-            true
+            false
           ]
         }
       }
@@ -2731,12 +2745,14 @@
             ]
           ],
           "events": [],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             true,
             0,
-            true
+            false
           ]
         }
       }
@@ -2784,12 +2800,14 @@
             ]
           ],
           "events": [],
-          "info": [],
+          "info": [
+            "Hegel Statistics"
+          ],
           "files": [
             0,
             true,
             0,
-            true
+            false
           ]
         }
       }
@@ -2839,36 +2857,6 @@
             ]
           ],
           "events": [],
-          "info": [],
-          "files": [
-            0,
-            true,
-            0,
-            true
-          ]
-        }
-      }
-    },
-    "callback-replay": {
-      "exact": 0,
-      "total": 4,
-      "same_execution": 4,
-      "first": {
-        "index": 0,
-        "field": ".files[3]",
-        "original": {
-          "calls": [
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [],
           "info": [
             "Hegel Statistics"
           ],
@@ -2878,29 +2866,13 @@
             0,
             false
           ]
-        },
-        "native": {
-          "calls": [
-            1
-          ],
-          "failures": [
-            [
-              "ValueError",
-              [
-                1
-              ]
-            ]
-          ],
-          "events": [],
-          "info": [],
-          "files": [
-            0,
-            true,
-            0,
-            true
-          ]
         }
       }
+    },
+    "callback-replay": {
+      "exact": 4,
+      "total": 4,
+      "same_execution": 4
     }
   }
 }
